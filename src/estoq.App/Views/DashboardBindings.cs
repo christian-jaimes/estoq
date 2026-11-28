@@ -13,6 +13,9 @@ public static class DashboardBindings
     /// <summary>The tone of a change is shown by arrow and words as well as colour: 1 good, -1 bad, 0 neutral.</summary>
     public static Visibility WhenTone(int tone, int wanted) => tone == wanted ? Visibility.Visible : Visibility.Collapsed;
 
+    /// <summary>Collapses an element whose text is empty (a KPI without a previous period).</summary>
+    public static Visibility WhenText(string text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+
     /// <summary>Success or danger colour for a KPI change. The two tokens are the same in light and dark, so the application-level lookup is safe.</summary>
     public static Brush ToneBrush(int tone) => (Brush)Application.Current.Resources[tone < 0 ? "EqDangerBrush" : "EqSuccessBrush"];
 

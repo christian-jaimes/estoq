@@ -147,7 +147,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         var previous = period.Previous();
 
         DateButtonText = _dates is { } chosen
-            ? _localizer.Format("Sales_DateLabel", chosen.From.ToString(DateFormat, culture), chosen.To.ToString(DateFormat, culture))
+            ? _localizer.Format("Sales_DateLabel", chosen.From.ToString(DateFormat, CultureInfo.InvariantCulture), chosen.To.ToString(DateFormat, CultureInfo.InvariantCulture))
             : _localizer["Sales_AllDates"];
 
         _report = [(_localizer["Dash_ReportSection_Period"], _localizer["Dash_ReportLabel_From"], period.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
@@ -223,20 +223,20 @@ public sealed partial class DashboardViewModel : ObservableObject
             var change = DashboardCalculator.PercentChange(current, previous);
             if (change is not { } percent)
             {
-                Kpis.Add(new DashboardKpi(glyph, _localizer[labelKey], value, _localizer["Dash_NoPrevious"], string.Empty, 0));
+                Kpis.Add(new DashboardKpi(glyph, _localizer[labelKey], value, string.Empty, string.Empty, 0, string.Empty));
                 return;
             }
 
             var glyphOfChange = percent > 0 ? "" : percent < 0 ? "" : string.Empty;
             var tone = percent == 0 ? 0 : (percent > 0) != risingIsBad ? 1 : -1;
-            var text = _localizer.Format("Dash_ChangeVsPrevious", (percent > 0 ? "+" : string.Empty) + percent.ToString("0.0", culture) + "%");
-            Kpis.Add(new DashboardKpi(glyph, _localizer[labelKey], value, text, glyphOfChange, tone));
+            var text = (percent > 0 ? "+" : string.Empty) + percent.ToString("0.0", culture) + "%";
+            Kpis.Add(new DashboardKpi(glyph, _localizer[labelKey], value, text, glyphOfChange, tone, _localizer.Format("Dash_ChangeVsPrevious", text)));
         }
 
         Add("\uEF6E", "Dash_KpiTransactions", now.Transactions.ToString("N0", culture), now.Transactions, before.Transactions);
+        Add("\uE53B", "Dash_KpiItems", now.ItemsSold.ToString("N0", culture), now.ItemsSold, before.ItemsSold);
         Add("\uE8CC", "Dash_KpiSales", Money(now.Sales), now.Sales, before.Sales);
         Add("\uEF63", "Dash_KpiRefunds", Money(now.Refunds), now.Refunds, before.Refunds, risingIsBad: true);
-        Add("\uE53B", "Dash_KpiItems", now.ItemsSold.ToString("N0", culture), now.ItemsSold, before.ItemsSold);
         if (_access.ShowGrossProfit)
         {
             Add("\uE8E5", "Dash_KpiProfit", Money(now.GrossProfit), now.GrossProfit, before.GrossProfit);
@@ -250,9 +250,9 @@ public sealed partial class DashboardViewModel : ObservableObject
 
         var series = DashboardCalculator.SalesOverTime(lines, period, _granularity, rate, mode);
         SalesSeries = [.. series.Select(point => new ChartPoint(
-            point.Start.ToString(AxisDateFormat, culture),
+            point.Start.ToString(AxisDateFormat, CultureInfo.InvariantCulture),
             point.Amount,
-            (point.End == point.Start ? point.Start.ToString(DateFormat, culture) : $"{point.Start.ToString(DateFormat, culture)} - {point.End.ToString(DateFormat, culture)}") + ": " + Money(point.Amount)))];
+            (point.End == point.Start ? point.Start.ToString(DateFormat, CultureInfo.InvariantCulture) : $"{point.Start.ToString(DateFormat, CultureInfo.InvariantCulture)} - {point.End.ToString(DateFormat, CultureInfo.InvariantCulture)}") + ": " + Money(point.Amount)))];
         HasSalesSeries = series.Count >= 2 && series.Any(point => point.Amount > 0m);
         foreach (var point in series)
         {

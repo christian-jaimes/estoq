@@ -566,7 +566,6 @@
   <data name="Notif_ReturnWithoutReceipt_Detail" xml:space="preserve"><value>Devuelta al precio de hoy sin recibo. Revísala.</value></data>
   <data name="Dash_Granularity_Daily" xml:space="preserve"><value>Diario</value></data>
   <data name="Dash_Granularity_Weekly" xml:space="preserve"><value>Semanal</value></data>
-  <data name="Dash_NoPrevious" xml:space="preserve"><value>Sin datos previos</value></data>
   <data name="Dash_ChangeVsPrevious" xml:space="preserve"><value>{0} vs período anterior</value></data>
   <data name="Dash_KpiSales" xml:space="preserve"><value>Ventas</value></data>
   <data name="Dash_KpiTransactions" xml:space="preserve"><value>Transacciones</value></data>

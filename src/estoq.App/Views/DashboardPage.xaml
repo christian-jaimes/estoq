@@ -96,29 +96,37 @@
         </ItemsRepeater.Layout>
         <ItemsRepeater.ItemTemplate>
           <DataTemplate x:DataType="vm:DashboardKpi">
-            <Border Style="{StaticResource EqCardStyle}" Padding="16,14">
-              <Grid ColumnSpacing="14">
+            <Border Style="{StaticResource EqCardStyle}" Padding="14,12">
+              <Grid ColumnSpacing="10">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto" />
                   <ColumnDefinition Width="1" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <FontIcon Glyph="{x:Bind Glyph}" Style="{StaticResource EqIconStyle}" FontSize="28" Foreground="{ThemeResource EqGoldInkBrush}" VerticalAlignment="Center" />
+                <FontIcon Glyph="{x:Bind Glyph}" Style="{StaticResource EqIconStyle}" FontSize="24" Foreground="{ThemeResource EqGoldInkBrush}" VerticalAlignment="Center" />
                 <Border Grid.Column="1" Background="{ThemeResource EqBorderBrush}" />
                 <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
-                  <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                  <Grid ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" MinHeight="20"
+                               ToolTipService.ToolTip="{x:Bind Label}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1" VerticalAlignment="Top" MinHeight="20"
+                                Visibility="{x:Bind local:DashboardBindings.WhenText(Change)}" ToolTipService.ToolTip="{x:Bind ChangeTip}">
+                      <FontIcon Glyph="{x:Bind ChangeGlyph}" Style="{StaticResource EqIconStyle}" FontSize="16" VerticalAlignment="Center"
+                                Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone)}" />
+                      <TextBlock Text="{x:Bind Change}" Style="{StaticResource EqCaptionStyle}" VerticalAlignment="Center"
+                                 Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone)}" Visibility="{x:Bind local:DashboardBindings.WhenTone(Tone, 1)}" />
+                      <TextBlock Text="{x:Bind Change}" Style="{StaticResource EqCaptionStyle}" VerticalAlignment="Center"
+                                 Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone)}" Visibility="{x:Bind local:DashboardBindings.WhenTone(Tone, -1)}" />
+                      <TextBlock Text="{x:Bind Change}" Style="{StaticResource EqCaptionStyle}" VerticalAlignment="Center"
+                                 Visibility="{x:Bind local:DashboardBindings.WhenTone(Tone, 0)}" />
+                    </StackPanel>
+                  </Grid>
                   <TextBlock Text="{x:Bind Value}" Style="{StaticResource EqKpiStyle}" FontSize="24" TextTrimming="CharacterEllipsis"
                              ToolTipService.ToolTip="{x:Bind Value}" />
-                  <StackPanel Orientation="Horizontal" Spacing="4">
-                    <FontIcon Glyph="{x:Bind ChangeGlyph}" Style="{StaticResource EqIconStyle}" FontSize="16" VerticalAlignment="Center"
-                              Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone)}" />
-                    <TextBlock Text="{x:Bind Change}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                               Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone)}" Visibility="{x:Bind local:DashboardBindings.WhenTone(Tone, 1)}" />
-                    <TextBlock Text="{x:Bind Change}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                               Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone)}" Visibility="{x:Bind local:DashboardBindings.WhenTone(Tone, -1)}" />
-                    <TextBlock Text="{x:Bind Change}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                               Visibility="{x:Bind local:DashboardBindings.WhenTone(Tone, 0)}" />
-                  </StackPanel>
                 </StackPanel>
               </Grid>
             </Border>
