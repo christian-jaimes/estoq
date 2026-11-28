@@ -564,7 +564,6 @@
   <data name="Ret_KpiNewItems" xml:space="preserve"><value>Artículos nuevos</value></data>
   <data name="Notif_ReturnWithoutReceipt_Title" xml:space="preserve"><value>La devolución {0} no tuvo recibo</value></data>
   <data name="Notif_ReturnWithoutReceipt_Detail" xml:space="preserve"><value>Devuelta al precio de hoy sin recibo. Revísala.</value></data>
-  <data name="Dash_SubtitleRange" xml:space="preserve"><value>{0} al {1}</value></data>
   <data name="Dash_Granularity_Daily" xml:space="preserve"><value>Diario</value></data>
   <data name="Dash_Granularity_Weekly" xml:space="preserve"><value>Semanal</value></data>
   <data name="Dash_NoPrevious" xml:space="preserve"><value>Sin datos previos</value></data>

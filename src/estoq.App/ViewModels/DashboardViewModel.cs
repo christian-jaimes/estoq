@@ -27,6 +27,10 @@ public sealed partial class DashboardViewModel : ObservableObject
     private readonly INavigationService _navigation;
     private readonly IReportExportService _export;
 
+    // Default display formats until the user-configurable settings exist: DD/MM/YYYY, and DD/MM on the chart axis.
+    private const string DateFormat = "dd/MM/yyyy";
+    private const string AxisDateFormat = "dd/MM";
+
     private DateRange? _dates = DateRange.Of(QuickRange.ThisMonth, DateOnly.FromDateTime(DateTime.Today));
     private SeriesGranularity _granularity = SeriesGranularity.Daily;
     private DashboardAccess _access = DashboardAccess.For(Estoq.Core.Roles.UserRole.Cashier);
@@ -76,9 +80,6 @@ public sealed partial class DashboardViewModel : ObservableObject
         ExportStatus = string.Empty;
         Refresh();
     }
-
-    [ObservableProperty]
-    public partial string Subtitle { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial IReadOnlyList<ChartPoint> SalesSeries { get; set; } = [];
@@ -146,9 +147,8 @@ public sealed partial class DashboardViewModel : ObservableObject
         var previous = period.Previous();
 
         DateButtonText = _dates is { } chosen
-            ? _localizer.Format("Sales_DateLabel", chosen.From.ToString("d", culture), chosen.To.ToString("d", culture))
+            ? _localizer.Format("Sales_DateLabel", chosen.From.ToString(DateFormat, culture), chosen.To.ToString(DateFormat, culture))
             : _localizer["Sales_AllDates"];
-        Subtitle = _localizer.Format("Dash_SubtitleRange", period.Start.ToString("d MMM yyyy", culture), period.End.ToString("d MMM yyyy", culture));
 
         _report = [(_localizer["Dash_ReportSection_Period"], _localizer["Dash_ReportLabel_From"], period.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
                    (_localizer["Dash_ReportSection_Period"], _localizer["Dash_ReportLabel_To"], period.End.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))];
@@ -250,9 +250,9 @@ public sealed partial class DashboardViewModel : ObservableObject
 
         var series = DashboardCalculator.SalesOverTime(lines, period, _granularity, rate, mode);
         SalesSeries = [.. series.Select(point => new ChartPoint(
-            point.Start.ToString("d MMM", culture),
+            point.Start.ToString(AxisDateFormat, culture),
             point.Amount,
-            (point.End == point.Start ? point.Start.ToString("d MMM", culture) : $"{point.Start.ToString("d MMM", culture)} - {point.End.ToString("d MMM", culture)}") + ": " + Money(point.Amount)))];
+            (point.End == point.Start ? point.Start.ToString(DateFormat, culture) : $"{point.Start.ToString(DateFormat, culture)} - {point.End.ToString(DateFormat, culture)}") + ": " + Money(point.Amount)))];
         HasSalesSeries = series.Count >= 2 && series.Any(point => point.Amount > 0m);
         foreach (var point in series)
         {

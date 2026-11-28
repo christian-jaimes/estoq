@@ -564,7 +564,6 @@
   <data name="Ret_KpiNewItems" xml:space="preserve"><value>New items</value></data>
   <data name="Notif_ReturnWithoutReceipt_Title" xml:space="preserve"><value>Return {0} had no receipt</value></data>
   <data name="Notif_ReturnWithoutReceipt_Detail" xml:space="preserve"><value>Returned at today's price without a receipt. Review it.</value></data>
-  <data name="Dash_SubtitleRange" xml:space="preserve"><value>{0} to {1}</value></data>
   <data name="Dash_Granularity_Daily" xml:space="preserve"><value>Daily</value></data>
   <data name="Dash_Granularity_Weekly" xml:space="preserve"><value>Weekly</value></data>
   <data name="Dash_NoPrevious" xml:space="preserve"><value>No earlier data</value></data>

@@ -69,36 +69,25 @@
         <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
 
-      <!-- Title, subtitle with the period, date filter and Export report. -->
-      <StackPanel Grid.Row="0" Spacing="12">
-        <Grid ColumnSpacing="16">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <StackPanel Spacing="2">
-            <TextBlock Text="{x:Bind ViewModel.Title}" Style="{StaticResource EqPageTitleStyle}" />
-            <TextBlock Text="{x:Bind ViewModel.Subtitle, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" />
-          </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"
-                      Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.CanExport), Mode=OneWay}">
-            <TextBlock Text="{x:Bind ViewModel.ExportStatus, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" />
-            <Button Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.ExportCommand}"
-                    Content="{x:Bind services:Loc.Get('Dash_Export')}" />
-          </StackPanel>
-        </Grid>
+      <!-- Title, subtitle with the period and the date filter. -->
+      <Grid Grid.Row="0" ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{x:Bind ViewModel.Title}" Style="{StaticResource EqPageTitleStyle}" VerticalAlignment="Center" />
         <!-- Date filter: the shared date range picker (shortcuts, From and To, calendars), the same one as on Sales. -->
-        <Button Style="{StaticResource EqFilterButtonStyle}" Click="OnDateClick" HorizontalAlignment="Left" Width="226"
+        <Button Grid.Column="1" Style="{StaticResource EqFilterButtonStyle}" Click="OnDateClick" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="226"
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Sales_DateRange')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Sales_DateRange')}">
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
             <FontIcon Glyph="&#xE935;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center"
                       Foreground="{ThemeResource EqGoldInkBrush}" />
-            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DateButtonText, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DateButtonText, Mode=OneWay}" VerticalAlignment="Center" />
             <FontIcon Grid.Column="2" Glyph="&#xE313;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
           </Grid>
         </Button>
-      </StackPanel>
+      </Grid>
 
       <!-- KPI cards: icon, label, value, change against the previous period. They wrap when the window is narrow. -->
       <ItemsRepeater Grid.Row="1" ItemsSource="{x:Bind ViewModel.Kpis, Mode=OneWay}">
