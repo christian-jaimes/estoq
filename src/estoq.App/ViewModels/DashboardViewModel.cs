@@ -13,12 +13,11 @@ namespace Estoq.App.ViewModels;
 
 /// <summary>
 /// The dashboard overview (docs/features/dashboard.md): KPI cards with the change against the previous period, sales over time,
-/// sales by payment method, top sellers, sales by category and low stock. The figures come from <see cref="DashboardCalculator"/>;
+/// top brands, top sellers, sales by category and low stock. The figures come from <see cref="DashboardCalculator"/>;
 /// this class picks what the signed-in role may see, formats it and keeps the range and granularity choices.
 /// </summary>
 public sealed partial class DashboardViewModel : ObservableObject
 {
-    private const int TopPaymentMethods = 4;
 
     private readonly ILocalizer _localizer;
     private readonly ISessionService _session;
@@ -59,7 +58,7 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public ObservableCollection<DashboardKpi> Kpis { get; } = [];
 
-    public ObservableCollection<PaymentRow> Payments { get; } = [];
+    public ObservableCollection<BrandRow> TopBrands { get; } = [];
 
     public ObservableCollection<CategoryRow> Categories { get; } = [];
 
@@ -90,12 +89,6 @@ public sealed partial class DashboardViewModel : ObservableObject
     public partial IReadOnlyList<ChartPoint> SalesSeries { get; set; } = [];
 
     [ObservableProperty]
-    public partial IReadOnlyList<DonutSlice> PaymentSlices { get; set; } = [];
-
-    [ObservableProperty]
-    public partial string PaymentTotal { get; set; } = string.Empty;
-
-    [ObservableProperty]
     public partial string LowStockCount { get; set; } = string.Empty;
 
     [ObservableProperty]
@@ -108,7 +101,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     public partial bool HasSalesSeries { get; set; }
 
     [ObservableProperty]
-    public partial bool HasPayments { get; set; }
+    public partial bool HasTopBrands { get; set; }
 
     [ObservableProperty]
     public partial bool HasTopProducts { get; set; }
@@ -163,7 +156,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         BuildKpis(now, before, currency, culture);
 
         Categories.Clear();
-        Payments.Clear();
+        TopBrands.Clear();
         TopProducts.Clear();
         if (_access.ShowCharts)
         {
@@ -172,8 +165,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         else
         {
             SalesSeries = [];
-            PaymentSlices = [];
-            HasSalesSeries = HasPayments = HasTopProducts = HasCategories = false;
+            HasSalesSeries = HasTopBrands = HasTopProducts = HasCategories = false;
         }
 
         BuildLowStock();
@@ -308,30 +300,15 @@ public sealed partial class DashboardViewModel : ObservableObject
             _report.Add((_localizer["Dash_ReportSection_Series"], point.From.ToString(_granularity == SeriesGranularity.Hourly ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd", CultureInfo.InvariantCulture), DashboardReport.Number(point.Amount)));
         }
 
-        // The four chart colours go to the four biggest methods; the rest share one "Other methods" row and the muted colour.
-        var payments = DashboardCalculator.ByPayment(lines, period, rate, mode);
-        var shown = payments.Take(TopPaymentMethods).ToList();
-        var rest = payments.Skip(TopPaymentMethods).ToList();
-        var slices = new List<DonutSlice>();
-        for (var i = 0; i < shown.Count; i++)
+        // Top five brands by units; the first bar is full and the others are scaled to it.
+        var brands = DashboardCalculator.TopBrands(lines, period, rate, mode);
+        foreach (var brand in brands)
         {
-            Payments.Add(new PaymentRow(_localizer["Pos_Method_" + shown[i].Method], Percent(shown[i].Share), Money(shown[i].Amount), i));
-            slices.Add(new DonutSlice((double)shown[i].Share, i));
-            _report.Add((_localizer["Dash_ReportSection_Payments"], _localizer["Pos_Method_" + shown[i].Method], DashboardReport.Number(shown[i].Amount)));
+            TopBrands.Add(new BrandRow(brand.Brand, brand.Units.ToString("N0", culture), Money(brand.Sales), (double)brand.Units / brands[0].Units));
+            _report.Add((_localizer["Dash_ReportSection_Brands"], brand.Brand, brand.Units.ToString(CultureInfo.InvariantCulture)));
         }
 
-        if (rest.Count > 0)
-        {
-            var amount = rest.Sum(share => share.Amount);
-            var share = rest.Sum(item => item.Share);
-            Payments.Add(new PaymentRow(_localizer["Dash_PaymentOther"], Percent(share), Money(amount), ChartPalette.Colors - 1));
-            slices.Add(new DonutSlice((double)share, ChartPalette.Colors - 1));
-            _report.Add((_localizer["Dash_ReportSection_Payments"], _localizer["Dash_PaymentOther"], DashboardReport.Number(amount)));
-        }
-
-        PaymentSlices = slices;
-        HasPayments = payments.Count > 0;
-        PaymentTotal = Money(payments.Sum(item => item.Amount));
+        HasTopBrands = TopBrands.Count > 0;
 
         foreach (var product in DashboardCalculator.TopProducts(lines, period, rate, mode))
         {

@@ -174,43 +174,30 @@
               <RowDefinition Height="Auto" MinHeight="{StaticResource EqControlHeight}" />
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <TextBlock Text="{x:Bind services:Loc.Get('Dash_SalesByPayment')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-            <Grid Grid.Row="1" ColumnSpacing="16" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasPayments), Mode=OneWay}">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
-              <controls:DonutChart Width="140" Height="140" VerticalAlignment="Center" Slices="{x:Bind ViewModel.PaymentSlices, Mode=OneWay}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="0" MaxWidth="84">
-                  <TextBlock Text="{x:Bind services:Loc.Get('Dash_Total')}" Style="{StaticResource EqCaptionStyle}" HorizontalAlignment="Center" />
-                  <TextBlock Text="{x:Bind ViewModel.PaymentTotal, Mode=OneWay}" Style="{StaticResource EqLabelStyle}" HorizontalAlignment="Center"
-                             TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-              </controls:DonutChart>
-              <ItemsRepeater Grid.Column="1" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.Payments, Mode=OneWay}">
-                <ItemsRepeater.Layout>
-                  <StackLayout Orientation="Vertical" Spacing="8" />
-                </ItemsRepeater.Layout>
-                <ItemsRepeater.ItemTemplate>
-                  <DataTemplate x:DataType="vm:PaymentRow">
+            <TextBlock Text="{x:Bind services:Loc.Get('Dash_TopBrands')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <ItemsRepeater Grid.Row="1" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.TopBrands, Mode=OneWay}"
+                           Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasTopBrands), Mode=OneWay}">
+              <ItemsRepeater.Layout>
+                <StackLayout Orientation="Vertical" Spacing="12" />
+              </ItemsRepeater.Layout>
+              <ItemsRepeater.ItemTemplate>
+                <DataTemplate x:DataType="vm:BrandRow">
+                  <StackPanel Spacing="6" ToolTipService.ToolTip="{x:Bind Sales}">
                     <Grid ColumnSpacing="8">
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" MinWidth="88" />
                       </Grid.ColumnDefinitions>
-                      <controls:ChartSwatch ColorIndex="{x:Bind ColorIndex}" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="1" Text="{x:Bind Label}" Style="{StaticResource EqTableCellStyle}" FontSize="14" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="2" Text="{x:Bind Share}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" TextWrapping="NoWrap" />
-                      <TextBlock Grid.Column="3" Text="{x:Bind Amount}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="14" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{x:Bind Brand}" Style="{StaticResource EqTableCellStyle}" FontSize="14" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{x:Bind Units}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="14" />
                     </Grid>
-                  </DataTemplate>
-                </ItemsRepeater.ItemTemplate>
-              </ItemsRepeater>
-            </Grid>
-            <TextBlock Grid.Row="1" Text="{x:Bind services:Loc.Get('Dash_EmptyPayments')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
-                       VerticalAlignment="Center" TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasPayments), Mode=OneWay}" />
+                    <controls:ShareBar Fraction="{x:Bind Fraction}" ColorIndex="0" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+            <TextBlock Grid.Row="1" Text="{x:Bind services:Loc.Get('Dash_EmptyBrands')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
+                       VerticalAlignment="Center" TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasTopBrands), Mode=OneWay}" />
           </Grid>
         </Border>
       </Grid>

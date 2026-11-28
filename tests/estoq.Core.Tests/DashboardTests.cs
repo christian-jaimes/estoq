@@ -15,11 +15,11 @@ public class DashboardTests
     private static readonly DatePeriod Last7 = new(Today.AddDays(-6), Today);
 
     private static DashboardLine Sale(string transaction, string day, string article, int units, decimal price, decimal cost,
-        string category = "Menswear", PaymentMethod payment = PaymentMethod.Cash, string seller = "") =>
-        new(transaction, DateTime.Parse(day + " 10:00", Invariant), article, "Name " + article, "SKU-" + article, category, seller, payment, units, price, cost, false);
+        string category = "Menswear", string brand = "Acme", string seller = "") =>
+        new(transaction, DateTime.Parse(day + " 10:00", Invariant), article, "Name " + article, "SKU-" + article, category, brand, seller, units, price, cost, false);
 
     private static DashboardLine Return(string transaction, string day, string article, int units, decimal price, decimal cost) =>
-        new(transaction, DateTime.Parse(day + " 12:00", Invariant), article, "Name " + article, "SKU-" + article, "Menswear", "", PaymentMethod.Cash, units, price, cost, true);
+        new(transaction, DateTime.Parse(day + " 12:00", Invariant), article, "Name " + article, "SKU-" + article, "Menswear", "Acme", "", units, price, cost, true);
 
     [Theory]
     [InlineData("2026-11-18", "2026-11-18", "2026-11-18", "2026-11-18")] // today
@@ -216,22 +216,59 @@ public class DashboardTests
     }
 
     [Fact]
-    public void PaymentAndCategorySharesAddUpAndAreSortedBiggestFirst()
+    public void CategorySharesAreSortedBiggestFirst()
     {
         var lines = new[]
         {
-            Sale("1", "2026-11-10", "A", 1, 30m, 10m, "Menswear", PaymentMethod.Cash),
-            Sale("2", "2026-11-10", "B", 1, 70m, 10m, "Footwear", PaymentMethod.Card),
+            Sale("1", "2026-11-10", "A", 1, 30m, 10m, "Menswear"),
+            Sale("2", "2026-11-10", "B", 1, 70m, 10m, "Footwear"),
             Return("2", "2026-11-11", "B", 1, 70m, 10m), // returns never count as sales
         };
         var period = Month;
-        var payments = DashboardCalculator.ByPayment(lines, period, Sixteen, TaxMode.Included);
-        Assert.Equal([PaymentMethod.Card, PaymentMethod.Cash], payments.Select(share => share.Method));
-        Assert.Equal(0.7m, payments[0].Share);
-        Assert.Equal(1m, payments.Sum(share => share.Share));
         var categories = DashboardCalculator.ByCategory(lines, period, Sixteen, TaxMode.Included);
         Assert.Equal(["Footwear", "Menswear"], categories.Select(share => share.Category));
         Assert.Equal(70m, categories[0].Amount);
+    }
+
+    [Fact]
+    public void TopBrandsRankByUnitsThenSalesThenNameAndStopAtFive()
+    {
+        var lines = new List<DashboardLine>();
+        for (var i = 1; i <= 7; i++)
+        {
+            lines.Add(Sale("T" + i, "2026-11-10", "ART" + i, i, 10m, 4m, brand: "Brand" + i));
+        }
+
+        var top = DashboardCalculator.TopBrands(lines, Month, Sixteen, TaxMode.Included);
+        Assert.Equal(["Brand7", "Brand6", "Brand5", "Brand4", "Brand3"], top.Select(item => item.Brand));
+        Assert.Equal([1, 2, 3, 4, 5], top.Select(item => item.Rank));
+        Assert.Equal(7, top[0].Units);
+
+        // Same units: the bigger sales win, then the name.
+        var ties = new[]
+        {
+            Sale("A", "2026-11-10", "A1", 2, 10m, 4m, brand: "Zeta"),
+            Sale("B", "2026-11-10", "B1", 2, 30m, 4m, brand: "Beta"),
+            Sale("C", "2026-11-10", "C1", 2, 30m, 4m, brand: "Alpha"),
+        };
+        Assert.Equal(["Alpha", "Beta", "Zeta"], DashboardCalculator.TopBrands(ties, Month, Sixteen, TaxMode.Included).Select(item => item.Brand));
+    }
+
+    [Fact]
+    public void TopBrandsGroupCaseInsensitivelyIgnoreReturnsEmptyBrandsAndOtherPeriods()
+    {
+        var lines = new[]
+        {
+            Sale("1", "2026-11-10", "A", 2, 10m, 4m, brand: "Levi's"),
+            Sale("2", "2026-11-11", "B", 1, 10m, 4m, brand: "LEVI'S"),
+            Return("3", "2026-11-12", "A", 2, 10m, 4m), // returns never count
+            Sale("4", "2026-11-10", "C", 9, 10m, 4m, brand: ""), // no brand: not shown
+            Sale("5", "2026-09-10", "D", 9, 10m, 4m, brand: "Old"), // outside the period
+        };
+        var top = DashboardCalculator.TopBrands(lines, Month, Sixteen, TaxMode.Included);
+        var only = Assert.Single(top);
+        Assert.Equal("Levi's", only.Brand);
+        Assert.Equal(3, only.Units);
     }
 
     [Fact]

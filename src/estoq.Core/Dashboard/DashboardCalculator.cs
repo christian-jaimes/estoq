@@ -24,7 +24,7 @@ public enum SeriesGranularity
 /// </summary>
 public sealed record SeriesPoint(DateTime From, DateTime To, decimal Amount);
 
-public sealed record PaymentShare(PaymentMethod Method, decimal Amount, decimal Share);
+public sealed record BrandSales(int Rank, string Brand, int Units, decimal Sales);
 
 public sealed record CategoryShare(string Category, decimal Amount, decimal Share);
 
@@ -156,15 +156,16 @@ public static class DashboardCalculator
         return points;
     }
 
-    /// <summary>Sales per payment method, biggest first. Shares add up to 1 (before display rounding).</summary>
-    public static IReadOnlyList<PaymentShare> ByPayment(IEnumerable<DashboardLine> lines, DatePeriod period, TaxRate rate, TaxMode mode)
+    /// <summary>The best selling brands by units (ties by sales, then name), ranked from 1. Returns do not count and lines without a brand are left out.</summary>
+    public static IReadOnlyList<BrandSales> TopBrands(IEnumerable<DashboardLine> lines, DatePeriod period, TaxRate rate, TaxMode mode, int count = 5)
     {
-        var sold = InPeriod(lines, period).Where(line => !line.IsReturn).ToList();
-        var total = sold.Sum(line => Gross(line, rate, mode));
-        return [.. sold.GroupBy(line => line.Payment)
-            .Select(group => (Method: group.Key, Amount: group.Sum(line => Gross(line, rate, mode))))
-            .OrderByDescending(item => item.Amount).ThenBy(item => item.Method)
-            .Select(item => new PaymentShare(item.Method, item.Amount, total == 0m ? 0m : item.Amount / total))];
+        var ranked = InPeriod(lines, period).Where(line => !line.IsReturn && line.Brand.Length > 0)
+            .GroupBy(line => line.Brand, StringComparer.OrdinalIgnoreCase)
+            .Select(group => (Brand: group.First().Brand, Units: group.Sum(line => line.Units), Sales: group.Sum(line => Gross(line, rate, mode))))
+            .OrderByDescending(item => item.Units).ThenByDescending(item => item.Sales).ThenBy(item => item.Brand, StringComparer.OrdinalIgnoreCase)
+            .Take(count)
+            .ToList();
+        return [.. ranked.Select((item, index) => new BrandSales(index + 1, item.Brand, item.Units, item.Sales))];
     }
 
     /// <summary>Sales per category, biggest first.</summary>

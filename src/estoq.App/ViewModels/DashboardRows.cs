@@ -4,7 +4,7 @@ namespace Estoq.App.ViewModels;
 public sealed record DashboardKpi(string Glyph, string Label, string Value, string Change, string ChangeGlyph, int Tone, string ChangeTip);
 
 /// <summary>A row of the payment legend. <paramref name="ColorIndex"/> is the chart colour slot shared with the donut.</summary>
-public sealed record PaymentRow(string Label, string Share, string Amount, int ColorIndex);
+public sealed record BrandRow(string Brand, string Units, string Sales, double Fraction);
 
 public sealed record CategoryRow(string Label, string Share, string Amount, double Fraction, int ColorIndex);
 

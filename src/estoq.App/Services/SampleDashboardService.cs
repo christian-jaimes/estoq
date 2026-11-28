@@ -1,6 +1,5 @@
 using System.Globalization;
 using Estoq.Core.Dashboard;
-using Estoq.Core.Sales;
 
 namespace Estoq.App.Services;
 
@@ -8,24 +7,11 @@ namespace Estoq.App.Services;
 /// Dashboard data from the sample tables: <c>dummy_article.csv</c> (dimension) and <c>dummy_stock_movements.csv</c> (fact).
 /// A "sale" movement is a sold line and a "return" movement a returned line; lines sharing a receipt number are one transaction,
 /// and a movement logged without a receipt counts as a transaction of its own.
-/// The sample tables keep no payment method and no seller. Until the back end stores them, the payment method is a fixed,
-/// repeatable mix worked out from the transaction (see <see cref="PaymentFor"/>) and the seller is left empty.
+/// The sample tables keep no seller, so it is left empty until the back end stores it.
 /// </summary>
 internal sealed class SampleDashboardService : IDashboardService
 {
     private const string MovementDateFormat = "dd-MM-yy HH:mm";
-
-    // The mix the sample payments follow: cash most, then card, with a tail of the others.
-    private static readonly (PaymentMethod Method, int Weight)[] PaymentMix =
-    [
-        (PaymentMethod.Cash, 38),
-        (PaymentMethod.Card, 34),
-        (PaymentMethod.Transfer, 12),
-        (PaymentMethod.Zelle, 6),
-        (PaymentMethod.MobilePayment, 5),
-        (PaymentMethod.Usdt, 3),
-        (PaymentMethod.PayPal, 2),
-    ];
 
     public IReadOnlyList<DashboardLine> LoadLines()
     {
@@ -55,8 +41,8 @@ internal sealed class SampleDashboardService : IDashboardService
                 var receipt = SampleCsv.Get(row, "receipt_number");
                 var transaction = receipt.Length > 0 ? SampleSaleHistory.Normalize(receipt) : SampleCsv.Get(row, "movement_id");
                 lines.Add(new DashboardLine(
-                    transaction, at, articleId, article.Name, article.Sku, article.Category, string.Empty,
-                    PaymentFor(transaction), Math.Abs(quantity), price, cost, isReturn));
+                    transaction, at, articleId, article.Name, article.Sku, article.Category, article.Brand, string.Empty,
+                    Math.Abs(quantity), price, cost, isReturn));
             }
 
             return lines;
@@ -90,33 +76,9 @@ internal sealed class SampleDashboardService : IDashboardService
         }
     }
 
-    /// <summary>A repeatable pseudo-random method for the transaction, following <see cref="PaymentMix"/>; the same transaction always gets the same method.</summary>
-    internal static PaymentMethod PaymentFor(string transaction)
+    private static Dictionary<string, (string Name, string Sku, string Category, string Brand)> LoadArticles()
     {
-        // FNV-1a: string.GetHashCode changes from run to run, and the sample payments must not.
-        var hash = 2166136261u;
-        foreach (var character in transaction)
-        {
-            hash = (hash ^ character) * 16777619u;
-        }
-
-        var pick = (int)(hash % (uint)PaymentMix.Sum(entry => entry.Weight));
-        foreach (var (method, weight) in PaymentMix)
-        {
-            if (pick < weight)
-            {
-                return method;
-            }
-
-            pick -= weight;
-        }
-
-        return PaymentMethod.Cash;
-    }
-
-    private static Dictionary<string, (string Name, string Sku, string Category)> LoadArticles()
-    {
-        var articles = new Dictionary<string, (string Name, string Sku, string Category)>(StringComparer.OrdinalIgnoreCase);
+        var articles = new Dictionary<string, (string Name, string Sku, string Category, string Brand)>(StringComparer.OrdinalIgnoreCase);
         foreach (var row in SampleCsv.Read(StockMovementLog.ArticleFile))
         {
             var active = SampleCsv.Get(row, "is_active");
@@ -128,7 +90,8 @@ internal sealed class SampleDashboardService : IDashboardService
             articles[SampleCsv.Get(row, "article_id")] = (
                 SampleCsv.Get(row, "article_name"),
                 SampleCsv.Get(row, "sku"),
-                SampleCsv.Get(row, "category_name"));
+                SampleCsv.Get(row, "category_name"),
+                SampleCsv.Get(row, "brand_name"));
         }
 
         return articles;
