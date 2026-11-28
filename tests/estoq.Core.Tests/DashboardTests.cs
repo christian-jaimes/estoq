@@ -145,10 +145,74 @@ public class DashboardTests
         };
         var series = DashboardCalculator.SalesOverTime(lines, Month, SeriesGranularity.Weekly, Sixteen, TaxMode.Included);
         Assert.Equal(4, series.Count);
-        Assert.Equal((new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 1)), (series[0].Start, series[0].End));
-        Assert.Equal((new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 8)), (series[1].Start, series[1].End));
-        Assert.Equal(new DateOnly(2026, 11, 18), series[3].End);
+        Assert.Equal((new DateTime(2026, 11, 1), new DateTime(2026, 11, 1)), (series[0].From, series[0].To));
+        Assert.Equal((new DateTime(2026, 11, 2), new DateTime(2026, 11, 8)), (series[1].From, series[1].To));
+        Assert.Equal(new DateTime(2026, 11, 18), series[3].To);
         Assert.Equal([10m, 25m, 0m, 7m], series.Select(point => point.Amount));
+    }
+
+    private static DatePeriod Days(int count) => new(new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 1).AddDays(count - 1));
+
+    [Theory]
+    [InlineData(1, "Hourly")]
+    [InlineData(2, "Daily")]
+    [InlineData(13, "Daily")]
+    [InlineData(14, "Daily,Weekly")]
+    [InlineData(31, "Daily,Weekly")]
+    [InlineData(59, "Daily,Weekly")]
+    [InlineData(60, "Daily,Weekly,Monthly")]
+    [InlineData(92, "Daily,Weekly,Monthly")]
+    [InlineData(93, "Weekly,Monthly")]
+    [InlineData(365, "Weekly,Monthly")]
+    public void GranularitiesFollowThePeriodLength(int days, string expected) =>
+        Assert.Equal(expected, string.Join(',', DashboardCalculator.AvailableGranularities(Days(days))));
+
+    [Theory]
+    [InlineData(1, SeriesGranularity.Hourly)]
+    [InlineData(2, SeriesGranularity.Daily)]
+    [InlineData(14, SeriesGranularity.Daily)]
+    [InlineData(31, SeriesGranularity.Daily)]
+    [InlineData(32, SeriesGranularity.Weekly)]
+    [InlineData(60, SeriesGranularity.Weekly)]
+    [InlineData(92, SeriesGranularity.Weekly)]
+    [InlineData(93, SeriesGranularity.Weekly)]
+    [InlineData(179, SeriesGranularity.Weekly)]
+    [InlineData(180, SeriesGranularity.Monthly)]
+    public void DefaultGranularityFollowsThePeriodLength(int days, SeriesGranularity expected) =>
+        Assert.Equal(expected, DashboardCalculator.DefaultGranularity(Days(days)));
+
+    [Fact]
+    public void DefaultGranularityIsAlwaysAvailable()
+    {
+        for (var days = 1; days <= 800; days++)
+        {
+            Assert.Contains(DashboardCalculator.DefaultGranularity(Days(days)), DashboardCalculator.AvailableGranularities(Days(days)));
+        }
+    }
+
+    [Fact]
+    public void HourlySeriesHas24PointsAndPutsSalesInTheirHour()
+    {
+        var day = new DatePeriod(new DateOnly(2026, 11, 18), new DateOnly(2026, 11, 18));
+        var lines = new[] { Sale("1", "2026-11-18", "A", 1, 10m, 4m), Sale("2", "2026-11-18", "A", 2, 10m, 4m), Sale("3", "2026-11-17", "A", 1, 99m, 4m) };
+        var series = DashboardCalculator.SalesOverTime(lines, day, SeriesGranularity.Hourly, Sixteen, TaxMode.Included);
+        Assert.Equal(24, series.Count);
+        Assert.Equal(new DateTime(2026, 11, 18, 10, 0, 0), series[10].From);
+        Assert.Equal(30m, series[10].Amount);
+        Assert.Equal(30m, series.Sum(point => point.Amount));
+    }
+
+    [Fact]
+    public void MonthlySeriesUsesCalendarMonthsClippedToThePeriodIncludingEmptyOnes()
+    {
+        var period = new DatePeriod(new DateOnly(2026, 9, 15), new DateOnly(2026, 11, 18));
+        var lines = new[] { Sale("1", "2026-09-20", "A", 1, 10m, 4m), Sale("2", "2026-11-02", "A", 1, 5m, 4m) };
+        var series = DashboardCalculator.SalesOverTime(lines, period, SeriesGranularity.Monthly, Sixteen, TaxMode.Included);
+        Assert.Equal(3, series.Count);
+        Assert.Equal((new DateTime(2026, 9, 15), new DateTime(2026, 9, 30)), (series[0].From, series[0].To));
+        Assert.Equal((new DateTime(2026, 10, 1), new DateTime(2026, 10, 31)), (series[1].From, series[1].To));
+        Assert.Equal(new DateTime(2026, 11, 18), series[2].To);
+        Assert.Equal([10m, 0m, 5m], series.Select(point => point.Amount));
     }
 
     [Fact]

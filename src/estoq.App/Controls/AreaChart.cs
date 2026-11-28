@@ -9,8 +9,8 @@ using Windows.Foundation;
 
 namespace Estoq.App.Controls;
 
-/// <summary>One point of an <see cref="AreaChart"/>: the text under the axis, the value, and the text of its tooltip.</summary>
-public sealed record ChartPoint(string Label, decimal Value, string Tooltip);
+/// <summary>One point of an <see cref="AreaChart"/>: the text under the axis, the value, and the two lines of its tooltip (the date or range, then the amount).</summary>
+public sealed record ChartPoint(string Label, decimal Value, string TooltipTitle, string TooltipDetail);
 
 /// <summary>
 /// A gold area chart with value gridlines, labels under the axis and a hover marker with the exact value.
@@ -29,8 +29,9 @@ public sealed partial class AreaChart : Grid
 
     private readonly Canvas _canvas = new();
     private readonly Canvas _hover = new() { IsHitTestVisible = false };
-    private readonly Border _tip = new() { Padding = new Thickness(10, 4, 10, 4), CornerRadius = new CornerRadius(999), Visibility = Visibility.Collapsed };
-    private readonly TextBlock _tipText = new() { FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+    private readonly Border _tip = new() { Padding = new Thickness(12, 8, 12, 8), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Visibility = Visibility.Collapsed };
+    private readonly TextBlock _tipTitle = new() { FontSize = 12 };
+    private readonly TextBlock _tipDetail = new() { FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
     private readonly Ellipse _dot = new() { Width = 10, Height = 10, Visibility = Visibility.Collapsed };
     private readonly Line _guide = new() { StrokeThickness = 1, Visibility = Visibility.Collapsed };
     private List<Point> _positions = [];
@@ -40,7 +41,10 @@ public sealed partial class AreaChart : Grid
         Background = new SolidColorBrush(Colors.Transparent);
         Children.Add(_canvas);
         Children.Add(_hover);
-        _tip.Child = _tipText;
+        var tipLines = new StackPanel { Spacing = 2 };
+        tipLines.Children.Add(_tipTitle);
+        tipLines.Children.Add(_tipDetail);
+        _tip.Child = tipLines;
         _hover.Children.Add(_guide);
         _hover.Children.Add(_dot);
         _hover.Children.Add(_tip);
@@ -131,8 +135,10 @@ public sealed partial class AreaChart : Grid
         _guide.Stroke = border;
         _guide.Y1 = TopGutter;
         _guide.Y2 = TopGutter + plotHeight;
-        _tip.Background = gold;
-        _tipText.Foreground = Services.ThemeBrushes.Get(this, "EqOnGoldBrush");
+        _tip.Background = Services.ThemeBrushes.Get(this, "EqSurfaceElevatedBrush");
+        _tip.BorderBrush = border;
+        _tipTitle.Foreground = secondary;
+        _tipDetail.Foreground = Services.ThemeBrushes.Get(this, "EqTextBrush");
     }
 
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
@@ -156,11 +162,14 @@ public sealed partial class AreaChart : Grid
         _guide.X1 = _guide.X2 = position.X;
         Canvas.SetLeft(_dot, position.X - 5);
         Canvas.SetTop(_dot, position.Y - 5);
-        _tipText.Text = points[nearest].Tooltip;
+        _tipTitle.Text = points[nearest].TooltipTitle;
+        _tipDetail.Text = points[nearest].TooltipDetail;
         _tip.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var left = Math.Clamp(position.X - _tip.DesiredSize.Width / 2, 0, Math.Max(0, ActualWidth - _tip.DesiredSize.Width));
         Canvas.SetLeft(_tip, left);
-        Canvas.SetTop(_tip, Math.Max(0, position.Y - _tip.DesiredSize.Height - 12));
+        // Centred 12 px above the point; below it when there is no room above, so the dot is never covered.
+        var above = position.Y - _tip.DesiredSize.Height - 12;
+        Canvas.SetTop(_tip, above >= 0 ? above : Math.Min(position.Y + 12, Math.Max(0, ActualHeight - _tip.DesiredSize.Height)));
         _guide.Visibility = _dot.Visibility = _tip.Visibility = Visibility.Visible;
     }
 

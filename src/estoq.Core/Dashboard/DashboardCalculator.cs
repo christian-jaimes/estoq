@@ -12,12 +12,17 @@ public sealed record DashboardTotals(int Transactions, decimal Sales, decimal Re
 
 public enum SeriesGranularity
 {
+    Hourly,
     Daily,
     Weekly,
+    Monthly,
 }
 
-/// <summary>One point of sales over time: the days it covers (a single day for Daily) and the sales in them.</summary>
-public sealed record SeriesPoint(DateOnly Start, DateOnly End, decimal Amount);
+/// <summary>
+/// One point of sales over time. <paramref name="From"/> is the start of its bucket (the hour for Hourly, otherwise midnight of the first day)
+/// and <paramref name="To"/> the last day it covers (midnight of that day; the same hour as From for Hourly).
+/// </summary>
+public sealed record SeriesPoint(DateTime From, DateTime To, decimal Amount);
 
 public sealed record PaymentShare(PaymentMethod Method, decimal Amount, decimal Share);
 
@@ -78,18 +83,73 @@ public static class DashboardCalculator
     public static decimal? PercentChange(decimal current, decimal previous) =>
         previous == 0m ? null : Math.Round((current - previous) / Math.Abs(previous) * 100m, 1, MidpointRounding.AwayFromZero);
 
-    /// <summary>Sales per day, or per calendar week (Monday to Sunday, clipped to the period), with a point for every empty day or week.</summary>
+    /// <summary>The granularities that make sense for a period, in the order Hourly, Daily, Weekly, Monthly. A single day is Hourly only; short ranges are never Weekly or Monthly.</summary>
+    public static IReadOnlyList<SeriesGranularity> AvailableGranularities(DatePeriod period)
+    {
+        var days = period.Days;
+        var available = new List<SeriesGranularity>();
+        if (days == 1)
+        {
+            available.Add(SeriesGranularity.Hourly);
+        }
+
+        if (days is >= 2 and <= 92)
+        {
+            available.Add(SeriesGranularity.Daily);
+        }
+
+        if (days >= 14)
+        {
+            available.Add(SeriesGranularity.Weekly);
+        }
+
+        if (days >= 60)
+        {
+            available.Add(SeriesGranularity.Monthly);
+        }
+
+        return available;
+    }
+
+    /// <summary>The granularity shown first for a period: Hourly for a day, Daily up to 31 days, Weekly up to 179, Monthly from 180.</summary>
+    public static SeriesGranularity DefaultGranularity(DatePeriod period) => period.Days switch
+    {
+        1 => SeriesGranularity.Hourly,
+        <= 31 => SeriesGranularity.Daily,
+        < 180 => SeriesGranularity.Weekly,
+        _ => SeriesGranularity.Monthly,
+    };
+
+    /// <summary>Sales per hour of the single day, per day, per calendar week (Monday to Sunday) or per calendar month, the last two clipped to the period, with a point for every empty bucket.</summary>
     public static IReadOnlyList<SeriesPoint> SalesOverTime(
         IEnumerable<DashboardLine> lines, DatePeriod period, SeriesGranularity granularity, TaxRate rate, TaxMode mode)
     {
         var sold = InPeriod(lines, period).Where(line => !line.IsReturn).ToList();
         var points = new List<SeriesPoint>();
+        if (granularity == SeriesGranularity.Hourly)
+        {
+            var day = period.Start.ToDateTime(TimeOnly.MinValue);
+            for (var hour = 0; hour < 24; hour++)
+            {
+                var from = day.AddHours(hour);
+                points.Add(new SeriesPoint(from, from, sold.Where(line => line.At >= from && line.At < from.AddHours(1)).Sum(line => Gross(line, rate, mode))));
+            }
+
+            return points;
+        }
+
         var start = period.Start;
         while (start <= period.End)
         {
-            var end = granularity == SeriesGranularity.Daily ? start : EndOfWeek(start) < period.End ? EndOfWeek(start) : period.End;
+            var natural = granularity switch
+            {
+                SeriesGranularity.Daily => start,
+                SeriesGranularity.Weekly => EndOfWeek(start),
+                _ => new DateOnly(start.Year, start.Month, DateTime.DaysInMonth(start.Year, start.Month)),
+            };
+            var end = natural < period.End ? natural : period.End;
             var bucket = new DatePeriod(start, end);
-            points.Add(new SeriesPoint(start, end, sold.Where(line => bucket.Contains(line.At)).Sum(line => Gross(line, rate, mode))));
+            points.Add(new SeriesPoint(start.ToDateTime(TimeOnly.MinValue), end.ToDateTime(TimeOnly.MinValue), sold.Where(line => bucket.Contains(line.At)).Sum(line => Gross(line, rate, mode))));
             start = end.AddDays(1);
         }
 

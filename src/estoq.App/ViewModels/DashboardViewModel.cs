@@ -30,6 +30,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     // Default display formats until the user-configurable settings exist: DD/MM/YYYY, and DD/MM on the chart axis.
     private const string DateFormat = "dd/MM/yyyy";
     private const string AxisDateFormat = "dd/MM";
+    private const string HourFormat = "HH:mm";
 
     private DateRange? _dates = DateRange.Of(QuickRange.ThisMonth, DateOnly.FromDateTime(DateTime.Today));
     private SeriesGranularity _granularity = SeriesGranularity.Daily;
@@ -51,6 +52,10 @@ public sealed partial class DashboardViewModel : ObservableObject
     }
 
     public ObservableCollection<CurrencyChipViewModel> Granularities { get; } = [];
+
+    /// <summary>False when the period allows a single granularity (a day, or a short range): the chips are hidden then.</summary>
+    [ObservableProperty]
+    public partial bool HasGranularityChoice { get; set; }
 
     public ObservableCollection<DashboardKpi> Kpis { get; } = [];
 
@@ -128,7 +133,6 @@ public sealed partial class DashboardViewModel : ObservableObject
         _access = DashboardAccess.For(_session.Role);
         ShowCharts = _access.ShowCharts;
         CanExport = _access.CanExport;
-        BuildChoices();
 
         var culture = _localizer.Culture;
         var currency = _currency = _pointOfSale.GetSettings().Rates.BaseCurrency;
@@ -145,6 +149,7 @@ public sealed partial class DashboardViewModel : ObservableObject
             ? DatePeriod.From(picked, today)
             : new DatePeriod(lines.Count == 0 ? today : DateOnly.FromDateTime(lines.Min(line => line.At)), today);
         var previous = period.Previous();
+        BuildChoices(period);
 
         DateButtonText = _dates is { } chosen
             ? _localizer.Format("Sales_DateLabel", chosen.From.ToString(DateFormat, CultureInfo.InvariantCulture), chosen.To.ToString(DateFormat, CultureInfo.InvariantCulture))
@@ -178,9 +183,17 @@ public sealed partial class DashboardViewModel : ObservableObject
     /// Builds the daily/weekly chips. While the language is unchanged the existing chips only move their selection, so the chip being
     /// clicked is not torn out from under the pointer.
     /// </summary>
-    private void BuildChoices()
+    private void BuildChoices(DatePeriod period)
     {
-        Sync(Granularities, Enum.GetValues<SeriesGranularity>(), _granularity, granularity => _localizer["Dash_Granularity_" + granularity], SelectGranularity);
+        // Only the granularities that make sense for the period; the choice is kept while it is still offered, else the default for the period.
+        var available = DashboardCalculator.AvailableGranularities(period);
+        if (!available.Contains(_granularity))
+        {
+            _granularity = DashboardCalculator.DefaultGranularity(period);
+        }
+
+        HasGranularityChoice = available.Count > 1;
+        Sync(Granularities, [.. available], _granularity, granularity => _localizer["Dash_Granularity_" + granularity], SelectGranularity);
     }
 
     private static void Sync<T>(ObservableCollection<CurrencyChipViewModel> chips, T[] values, T selected, Func<T, string> label, Action<string> select)
@@ -202,6 +215,40 @@ public sealed partial class DashboardViewModel : ObservableObject
             chips.Add(new CurrencyChipViewModel(value.ToString(), label(value), EqualityComparer<T>.Default.Equals(value, selected), select));
         }
     }
+
+    /// <summary>Under-axis label: "HH:mm", "dd/MM", "W47" (ISO week of the bucket start) or the abbreviated month, with the two-digit year when the series crosses a year.</summary>
+    private string AxisLabel(SeriesPoint point, bool spansYears)
+    {
+        var culture = _localizer.Culture;
+        switch (_granularity)
+        {
+            case SeriesGranularity.Hourly:
+                return point.From.ToString(HourFormat, CultureInfo.InvariantCulture);
+            case SeriesGranularity.Weekly:
+                return "W" + ISOWeek.GetWeekOfYear(point.From).ToString(CultureInfo.InvariantCulture);
+            case SeriesGranularity.Monthly:
+                var month = Capitalise(culture.DateTimeFormat.AbbreviatedMonthNames[point.From.Month - 1].TrimEnd('.'), culture);
+                return spansYears ? month + " " + (point.From.Year % 100).ToString("00", CultureInfo.InvariantCulture) : month;
+            default:
+                return point.From.ToString(AxisDateFormat, CultureInfo.InvariantCulture);
+        }
+    }
+
+    private string TooltipTitle(SeriesPoint point)
+    {
+        var invariant = CultureInfo.InvariantCulture;
+        return _granularity switch
+        {
+            SeriesGranularity.Hourly => point.From.ToString(DateFormat + " " + HourFormat, invariant),
+            SeriesGranularity.Monthly => Capitalise(point.From.ToString("MMMM yyyy", _localizer.Culture), _localizer.Culture),
+            SeriesGranularity.Weekly => "W" + ISOWeek.GetWeekOfYear(point.From).ToString(invariant) + " · "
+                + (point.To != point.From ? point.From.ToString(DateFormat, invariant) + " - " + point.To.ToString(DateFormat, invariant) : point.From.ToString(DateFormat, invariant)),
+            _ => point.From.ToString(DateFormat, invariant),
+        };
+    }
+
+    private static string Capitalise(string text, CultureInfo culture) =>
+        text.Length == 0 ? text : char.ToUpper(text[0], culture) + text[1..];
 
     private void SelectGranularity(string code)
     {
@@ -249,14 +296,16 @@ public sealed partial class DashboardViewModel : ObservableObject
         string Percent(decimal share) => share.ToString("P0", culture);
 
         var series = DashboardCalculator.SalesOverTime(lines, period, _granularity, rate, mode);
+        var spansYears = series.Count > 0 && series[0].From.Year != series[^1].From.Year;
         SalesSeries = [.. series.Select(point => new ChartPoint(
-            point.Start.ToString(AxisDateFormat, CultureInfo.InvariantCulture),
+            AxisLabel(point, spansYears),
             point.Amount,
-            (point.End == point.Start ? point.Start.ToString(DateFormat, CultureInfo.InvariantCulture) : $"{point.Start.ToString(DateFormat, CultureInfo.InvariantCulture)} - {point.End.ToString(DateFormat, CultureInfo.InvariantCulture)}") + ": " + Money(point.Amount)))];
+            TooltipTitle(point),
+            Money(point.Amount)))];
         HasSalesSeries = series.Count >= 2 && series.Any(point => point.Amount > 0m);
         foreach (var point in series)
         {
-            _report.Add((_localizer["Dash_ReportSection_Series"], point.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), DashboardReport.Number(point.Amount)));
+            _report.Add((_localizer["Dash_ReportSection_Series"], point.From.ToString(_granularity == SeriesGranularity.Hourly ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd", CultureInfo.InvariantCulture), DashboardReport.Number(point.Amount)));
         }
 
         // The four chart colours go to the four biggest methods; the rest share one "Other methods" row and the muted colour.
