@@ -1,17 +1,18 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:wf="using:Windows.UI">
 
   <!-- Design tokens from Branding/estoq design system.md (v1.1). Components read tokens only; never hard-code a hex. -->
 
   <!-- Gold replaces the Windows accent colour for stock controls (focus, selection, toggles). -->
-  <Color x:Key="SystemAccentColor">#B99A5E</Color>
-  <Color x:Key="SystemAccentColorLight1">#CBB07A</Color>
-  <Color x:Key="SystemAccentColorLight2">#D6BE8F</Color>
-  <Color x:Key="SystemAccentColorLight3">#E2C995</Color>
-  <Color x:Key="SystemAccentColorDark1">#A68A55</Color>
-  <Color x:Key="SystemAccentColorDark2">#8F7640</Color>
-  <Color x:Key="SystemAccentColorDark3">#7D6128</Color>
+  <wf:Color x:Key="SystemAccentColor">#B99A5E</wf:Color>
+  <wf:Color x:Key="SystemAccentColorLight1">#CBB07A</wf:Color>
+  <wf:Color x:Key="SystemAccentColorLight2">#D6BE8F</wf:Color>
+  <wf:Color x:Key="SystemAccentColorLight3">#E2C995</wf:Color>
+  <wf:Color x:Key="SystemAccentColorDark1">#A68A55</wf:Color>
+  <wf:Color x:Key="SystemAccentColorDark2">#8F7640</wf:Color>
+  <wf:Color x:Key="SystemAccentColorDark3">#7D6128</wf:Color>
 
   <!-- Radius: sm 6, md 8, lg 12, xl 16. -->
   <CornerRadius x:Key="EqRadiusSm">6</CornerRadius>
@@ -52,8 +53,8 @@
 
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
-      <Color x:Key="EqGoldInk">#7D6128</Color>
-      <Color x:Key="EqGoldHover">#A38750</Color>
+      <wf:Color x:Key="EqGoldInk">#7D6128</wf:Color>
+      <wf:Color x:Key="EqGoldHover">#A38750</wf:Color>
       <SolidColorBrush x:Key="EqBgBrush" Color="#F1EFE9" />
       <SolidColorBrush x:Key="EqSurfaceBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="EqSurfaceElevatedBrush" Color="#FAF9F6" />
@@ -80,13 +81,19 @@
       <SolidColorBrush x:Key="EqChart2Brush" Color="#2563D9" />
       <SolidColorBrush x:Key="EqChart3Brush" Color="#D6338A" />
       <SolidColorBrush x:Key="EqChart4Brush" Color="#3838B8" />
+      <SolidColorBrush x:Key="EqChart5Brush" Color="#1F9C89" />
+      <SolidColorBrush x:Key="EqChart6Brush" Color="#D4601F" />
+      <SolidColorBrush x:Key="EqChart7Brush" Color="#3D8F3D" />
+      <SolidColorBrush x:Key="EqChart8Brush" Color="#1A97BF" />
+      <SolidColorBrush x:Key="EqChart9Brush" Color="#9A45C0" />
+      <SolidColorBrush x:Key="EqChart10Brush" Color="#86A31F" />
       <SolidColorBrush x:Key="EqChartMutedBrush" Color="#C9C7C0" />
       <x:Double x:Key="EqCardShadowOpacity">0.06</x:Double>
       <SolidColorBrush x:Key="EqScrimBrush" Color="#8C141619" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
-      <Color x:Key="EqGoldInk">#B99A5E</Color>
-      <Color x:Key="EqGoldHover">#E2C995</Color>
+      <wf:Color x:Key="EqGoldInk">#B99A5E</wf:Color>
+      <wf:Color x:Key="EqGoldHover">#E2C995</wf:Color>
       <SolidColorBrush x:Key="EqBgBrush" Color="#141619" />
       <SolidColorBrush x:Key="EqSurfaceBrush" Color="#1C2023" />
       <SolidColorBrush x:Key="EqSurfaceElevatedBrush" Color="#282C31" />
@@ -111,6 +118,12 @@
       <SolidColorBrush x:Key="EqChart2Brush" Color="#3B82F6" />
       <SolidColorBrush x:Key="EqChart3Brush" Color="#E0509E" />
       <SolidColorBrush x:Key="EqChart4Brush" Color="#8B7BFF" />
+      <SolidColorBrush x:Key="EqChart5Brush" Color="#2DB5A0" />
+      <SolidColorBrush x:Key="EqChart6Brush" Color="#EB7A3E" />
+      <SolidColorBrush x:Key="EqChart7Brush" Color="#5AAE63" />
+      <SolidColorBrush x:Key="EqChart8Brush" Color="#38B6E0" />
+      <SolidColorBrush x:Key="EqChart9Brush" Color="#B46BDC" />
+      <SolidColorBrush x:Key="EqChart10Brush" Color="#A9C23F" />
       <SolidColorBrush x:Key="EqChartMutedBrush" Color="#4A4F57" />
       <x:Double x:Key="EqCardShadowOpacity">0.30</x:Double>
       <SolidColorBrush x:Key="EqScrimBrush" Color="#B3000000" />

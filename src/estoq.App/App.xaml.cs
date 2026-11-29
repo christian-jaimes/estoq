@@ -80,6 +80,8 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<ILogoPickerService, LogoPickerService>();
         services.AddSingleton<IRecoveryKeyPrinter, RecoveryKeyPrinter>();
         services.AddSingleton<IReceiptPrinter, ReceiptPrinter>();
+        services.AddSingleton<IDashboardService, SampleDashboardService>();
+        services.AddSingleton<IReportExportService, ReportExportService>();
         services.AddSingleton<WelcomeStepViewModel>();
         services.AddSingleton<OwnerStepViewModel>();
         services.AddSingleton<StoreStepViewModel>();
@@ -88,7 +90,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<SetupWizardViewModel>();
         services.AddSingleton<ISalesService, SampleSalesService>();
         services.AddTransient<SalesViewModel>();
-        services.AddTransient<DashboardViewModel>();
+        services.AddSingleton<DashboardViewModel>();
         services.AddTransient<PlaceholderViewModel>();
         return services.BuildServiceProvider();
     }

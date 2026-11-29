@@ -384,7 +384,7 @@
   <data name="Sales_PreviousMonth" xml:space="preserve"><value>Previous month</value></data>
   <data name="Sales_NextMonth" xml:space="preserve"><value>Next month</value></data>
   <data name="Sales_AllDates" xml:space="preserve"><value>All dates</value></data>
-  <data name="Sales_KpiTotal" xml:space="preserve"><value>Total sales</value></data>
+  <data name="Sales_KpiTotal" xml:space="preserve"><value>Sales</value></data>
   <data name="Sales_KpiTransactions" xml:space="preserve"><value>Transactions</value></data>
   <data name="Sales_KpiItems" xml:space="preserve"><value>Items sold</value></data>
   <data name="Sales_KpiAverage" xml:space="preserve"><value>Average sale</value></data>
@@ -564,6 +564,49 @@
   <data name="Ret_KpiNewItems" xml:space="preserve"><value>New items</value></data>
   <data name="Notif_ReturnWithoutReceipt_Title" xml:space="preserve"><value>Return {0} had no receipt</value></data>
   <data name="Notif_ReturnWithoutReceipt_Detail" xml:space="preserve"><value>Returned at today's price without a receipt. Review it.</value></data>
+  <data name="Dash_Granularity_Hourly" xml:space="preserve"><value>Hourly</value></data>
+  <data name="Dash_Granularity_Daily" xml:space="preserve"><value>Daily</value></data>
+  <data name="Dash_Granularity_Weekly" xml:space="preserve"><value>Weekly</value></data>
+  <data name="Dash_Granularity_Monthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Dash_ChangeVsPrevious" xml:space="preserve"><value>{0} vs previous period</value></data>
+  <data name="Dash_KpiSales" xml:space="preserve"><value>Sales</value></data>
+  <data name="Dash_KpiTransactions" xml:space="preserve"><value>Transactions</value></data>
+  <data name="Dash_KpiItems" xml:space="preserve"><value>Items sold</value></data>
+  <data name="Dash_KpiProfit" xml:space="preserve"><value>Gross profit</value></data>
+  <data name="Dash_KpiRefunds" xml:space="preserve"><value>Refunds</value></data>
+  <data name="Dash_LowStockTitle" xml:space="preserve"><value>Low-stock items</value></data>
+  <data name="Dash_ReportSection_Period" xml:space="preserve"><value>Period</value></data>
+  <data name="Dash_ReportSection_Totals" xml:space="preserve"><value>Totals</value></data>
+  <data name="Dash_ReportSection_Series" xml:space="preserve"><value>Sales by day</value></data>
+  <data name="Dash_ReportSection_Brands" xml:space="preserve"><value>Top brands (units)</value></data>
+  <data name="Dash_ReportSection_Stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Dash_FilterDay" xml:space="preserve"><value>Day {0}</value></data>
+  <data name="Dash_FilterBrand" xml:space="preserve"><value>Brand: {0}</value></data>
+  <data name="Dash_FilterType" xml:space="preserve"><value>Type: {0}</value></data>
+  <data name="Dash_FilterClearAll" xml:space="preserve"><value>Clear all</value></data>
+  <data name="Dash_ReportLabel_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Dash_ReportLabel_Brand" xml:space="preserve"><value>Brand</value></data>
+  <data name="Dash_FilterClear" xml:space="preserve"><value>Remove this filter</value></data>
+  <data name="Dash_ReportLabel_Type" xml:space="preserve"><value>Product type</value></data>
+  <data name="Dash_ReportLabel_From" xml:space="preserve"><value>From</value></data>
+  <data name="Dash_ReportLabel_To" xml:space="preserve"><value>To</value></data>
+  <data name="Dash_ReportFileName" xml:space="preserve"><value>estoq-dashboard-{0}</value></data>
+  <data name="Dash_ReportSaved" xml:space="preserve"><value>Report saved</value></data>
+  <data name="Dash_Export" xml:space="preserve"><value>Export report</value></data>
+  <data name="Dash_SalesOverTime" xml:space="preserve"><value>Sales over time</value></data>
+  <data name="Dash_EmptySales" xml:space="preserve"><value>Not enough sales in this period to draw a chart.</value></data>
+  <data name="Dash_TypeOtherCount" xml:space="preserve"><value>Other types ({0})</value></data>
+  <data name="Dash_UnitsCount" xml:space="preserve"><value>{0} units</value></data>
+  <data name="Dash_TipSales" xml:space="preserve"><value>Sales</value></data>
+  <data name="Dash_TipQuantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Dash_TipShare" xml:space="preserve"><value>Share</value></data>
+  <data name="Dash_ReportSection_TypeUnits" xml:space="preserve"><value>Units sold by product type</value></data>
+  <data name="Dash_TypeOther" xml:space="preserve"><value>Other types</value></data>
+  <data name="Dash_StockByType" xml:space="preserve"><value>Sales per type</value></data>
+  <data name="Dash_EmptyTypes" xml:space="preserve"><value>No sales in this period.</value></data>
+  <data name="Dash_ReportSection_Types" xml:space="preserve"><value>Sales by product type</value></data>
+  <data name="Dash_TopBrands" xml:space="preserve"><value>Top 5 brands</value></data>
+  <data name="Dash_EmptyBrands" xml:space="preserve"><value>No sales in this period.</value></data>
   <data name="Inventory_KpiFilterHint" xml:space="preserve">
     <value>Click to filter the table by this status. Click again to clear.</value>
   </data>
