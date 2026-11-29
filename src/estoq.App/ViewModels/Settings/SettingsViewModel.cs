@@ -37,10 +37,10 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         Sections =
         [
-            new SettingsSectionItemViewModel(SettingsSection.Account, ""),
-            new SettingsSectionItemViewModel(SettingsSection.Store, ""),
-            new SettingsSectionItemViewModel(SettingsSection.Staff, ""),
-            new SettingsSectionItemViewModel(SettingsSection.ExchangeRates, ""),
+            new SettingsSectionItemViewModel(SettingsSection.Account, "\uF0D3"),
+            new SettingsSectionItemViewModel(SettingsSection.Store, "\uE9B2"),
+            new SettingsSectionItemViewModel(SettingsSection.Staff, "\uE899"),
+            new SettingsSectionItemViewModel(SettingsSection.ExchangeRates, "\uE8D4"),
         ];
 
         Account.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AccountSettingsViewModel.IsDirty)) { OnPropertyChanged(nameof(CanSave)); } };
