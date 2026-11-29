@@ -106,8 +106,15 @@
               <Grid Grid.Column="0" Width="32" Height="32">
                 <Border CornerRadius="{StaticResource EqRadiusXl}" Background="{ThemeResource EqOnGoldBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1">
                   <TextBlock Text="{x:Bind ViewModel.UserInitials}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                             FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}" Foreground="{ThemeResource EqGoldBrush}" />
+                             FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}" Foreground="{ThemeResource EqGoldBrush}"
+                             Visibility="{x:Bind ViewModel.HasNoProfilePhoto, Mode=OneWay}" />
                 </Border>
+                <!-- Profile photo from Account settings, shown instead of the initials. -->
+                <Ellipse Visibility="{x:Bind ViewModel.HasProfilePhoto, Mode=OneWay}">
+                  <Ellipse.Fill>
+                    <ImageBrush ImageSource="{x:Bind ViewModel.ProfilePhoto, Mode=OneWay}" Stretch="UniformToFill" />
+                  </Ellipse.Fill>
+                </Ellipse>
                 <Border x:Name="AccountHoverGear" CornerRadius="{StaticResource EqRadiusXl}" Background="{ThemeResource EqHoverFillBrush}" Opacity="0"
                         Visibility="{x:Bind ViewModel.IsSidebarCollapsed, Mode=OneWay}">
                   <FontIcon Glyph="&#xE8B8;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
