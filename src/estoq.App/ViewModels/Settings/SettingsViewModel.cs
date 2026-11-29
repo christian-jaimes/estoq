@@ -14,12 +14,10 @@ namespace Estoq.App.ViewModels.Settings;
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
-    private readonly ISettingsService _settings;
     private readonly ISessionService _session;
     private readonly ILocalizer _localizer;
 
     public SettingsViewModel(
-        ISettingsService settings,
         ISessionService session,
         ILocalizer localizer,
         AccountSettingsViewModel account,
@@ -27,7 +25,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         StaffSettingsViewModel staff,
         ExchangeRatesViewModel rates)
     {
-        _settings = settings;
         _session = session;
         _localizer = localizer;
         Account = account;
@@ -45,7 +42,6 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         Account.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AccountSettingsViewModel.IsDirty)) { OnPropertyChanged(nameof(CanSave)); } };
         Store.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(StoreSettingsViewModel.IsDirty)) { OnPropertyChanged(nameof(CanSave)); } };
-        _settings.Changed += (_, _) => RefreshHistory();
         _localizer.LanguageChanged += (_, _) => RefreshStrings();
     }
 
@@ -65,8 +61,6 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public ObservableCollection<SettingsSectionItemViewModel> VisibleSections { get; } = [];
 
-    public ObservableCollection<HistoryRowViewModel> HistoryRows { get; } = [];
-
     [ObservableProperty]
     public partial SettingsSection Selected { get; set; } = SettingsSection.Account;
 
@@ -78,32 +72,16 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool IsRates => Selected == SettingsSection.ExchangeRates;
 
-    /// <summary>Heading and description of the selected section, shown at the top of the right card.</summary>
-    public string SectionTitle => _localizer[$"Settings_{Selected}_Heading"];
-
-    public string SectionDescription => _localizer[$"Settings_{Selected}_Description"];
-
     /// <summary>Save changes is on only when Account or Store has unsaved edits.</summary>
     public bool CanSave => Account.IsDirty || (SettingsSections.CanOpen(_session.Role, SettingsSection.Store) && Store.IsDirty);
 
-    /// <summary>Owners and managers read the history of Store and Staff.</summary>
-    public bool CanShowHistory => SettingsSections.CanSeeHistory(_session.Role) && Selected is SettingsSection.Store or SettingsSection.Staff;
-
-    [ObservableProperty]
-    public partial bool IsHistoryOpen { get; set; }
-
-    public bool HasHistoryRows => HistoryRows.Count > 0;
-
-    public bool HasNoHistoryRows => HistoryRows.Count == 0;
-
-    /// <summary>Starts a fresh visit: everything reloaded, Account selected, no unsaved edits, history closed.</summary>
+    /// <summary>Starts a fresh visit: everything reloaded, Account selected, no unsaved edits.</summary>
     public void Reset()
     {
         Account.Reset();
         Store.Reset();
         Staff.Reset();
         Rates.Reset();
-        IsHistoryOpen = false;
         RefreshStrings();
         Select(SettingsSection.Account);
     }
@@ -128,7 +106,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         Staff.RefreshStrings();
         Rates.RefreshStrings();
         RaiseSectionChanged();
-        RefreshHistory();
     }
 
     [RelayCommand]
@@ -140,13 +117,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         Selected = section;
-    }
-
-    [RelayCommand]
-    private void ToggleHistory()
-    {
-        IsHistoryOpen = !IsHistoryOpen;
-        RefreshHistory();
     }
 
     /// <summary>Validates and saves Account and Store together. Selects the section that has a problem and stays open.</summary>
@@ -191,7 +161,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         RaiseSectionChanged();
-        RefreshHistory();
     }
 
     private void RaiseSectionChanged()
@@ -200,25 +169,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(IsStore));
         OnPropertyChanged(nameof(IsStaff));
         OnPropertyChanged(nameof(IsRates));
-        OnPropertyChanged(nameof(SectionTitle));
-        OnPropertyChanged(nameof(SectionDescription));
-        OnPropertyChanged(nameof(CanShowHistory));
         OnPropertyChanged(nameof(CanSave));
-    }
-
-    private void RefreshHistory()
-    {
-        HistoryRows.Clear();
-        if (IsHistoryOpen && CanShowHistory)
-        {
-            var index = 0;
-            foreach (var change in _settings.History(Selected))
-            {
-                HistoryRows.Add(new HistoryRowViewModel(change, _localizer, index++ % 2 == 1));
-            }
-        }
-
-        OnPropertyChanged(nameof(HasHistoryRows));
-        OnPropertyChanged(nameof(HasNoHistoryRows));
     }
 }
