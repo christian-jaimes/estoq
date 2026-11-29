@@ -21,5 +21,5 @@ public sealed record DashboardLine(
     decimal UnitCost,
     bool IsReturn);
 
-/// <summary>Stock on hand of one article, summed across locations, with its product type (the dress shirt, the jacket...) and its brand.</summary>
-public sealed record StockOnHand(string ArticleId, string Name, string Sku, int OnHand, string ProductType = "", string Brand = "");
+/// <summary>Stock on hand of one article, summed across locations.</summary>
+public sealed record StockOnHand(string ArticleId, string Name, string Sku, int OnHand);

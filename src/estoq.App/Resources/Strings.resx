@@ -596,12 +596,15 @@
   <data name="Dash_SalesOverTime" xml:space="preserve"><value>Sales over time</value></data>
   <data name="Dash_EmptySales" xml:space="preserve"><value>Not enough sales in this period to draw a chart.</value></data>
   <data name="Dash_TypeOtherCount" xml:space="preserve"><value>Other types ({0})</value></data>
-  <data name="Dash_TypeOther" xml:space="preserve"><value>Other types</value></data>
-  <data name="Dash_TotalStock" xml:space="preserve"><value>Total stock: {0} units</value></data>
   <data name="Dash_UnitsCount" xml:space="preserve"><value>{0} units</value></data>
-  <data name="Dash_StockByType" xml:space="preserve"><value>Store product types</value></data>
-  <data name="Dash_EmptyStockTypes" xml:space="preserve"><value>No stock to show.</value></data>
-  <data name="Dash_ReportSection_StockTypes" xml:space="preserve"><value>Stock by product type</value></data>
+  <data name="Dash_TipSales" xml:space="preserve"><value>Sales</value></data>
+  <data name="Dash_TipQuantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Dash_TipShare" xml:space="preserve"><value>Share</value></data>
+  <data name="Dash_ReportSection_TypeUnits" xml:space="preserve"><value>Units sold by product type</value></data>
+  <data name="Dash_TypeOther" xml:space="preserve"><value>Other types</value></data>
+  <data name="Dash_StockByType" xml:space="preserve"><value>Sales per type</value></data>
+  <data name="Dash_EmptyTypes" xml:space="preserve"><value>No sales in this period.</value></data>
+  <data name="Dash_ReportSection_Types" xml:space="preserve"><value>Sales by product type</value></data>
   <data name="Dash_TopBrands" xml:space="preserve"><value>Top 5 brands</value></data>
   <data name="Dash_EmptyBrands" xml:space="preserve"><value>No sales in this period.</value></data>
   <data name="Inventory_KpiFilterHint" xml:space="preserve">

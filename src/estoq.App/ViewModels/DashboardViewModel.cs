@@ -13,7 +13,7 @@ namespace Estoq.App.ViewModels;
 
 /// <summary>
 /// The dashboard overview (docs/features/dashboard.md): KPI cards with the change against the previous period, sales over time,
-/// top brands, low stock and the stock by product type. The figures come from <see cref="DashboardCalculator"/>;
+/// top brands, low stock and the sales by product type. The figures come from <see cref="DashboardCalculator"/>;
 /// this class picks what the signed-in role may see, formats it and keeps the range and granularity choices.
 /// </summary>
 public sealed partial class DashboardViewModel : ObservableObject
@@ -57,12 +57,8 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public ObservableCollection<BrandRow> TopBrands { get; } = [];
 
-    /// <summary>The product types legend in up to three columns, filled column by column (the biggest types first). Every entry is shown.</summary>
-    public ObservableCollection<LegendRow> StockLegendFirst { get; } = [];
-
-    public ObservableCollection<LegendRow> StockLegendSecond { get; } = [];
-
-    public ObservableCollection<LegendRow> StockLegendThird { get; } = [];
+    /// <summary>The entries of the product types legend, the biggest type first and "Other types" last; the page lays them out in rows.</summary>
+    public ObservableCollection<LegendRow> StockLegend { get; } = [];
 
     // The full lists and how many rows of each the card can show (the page reports it from the card's height); the collections above and below show that many.
     private List<BrandRow> _brandRows = [];
@@ -132,13 +128,6 @@ public sealed partial class DashboardViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasStockTypes { get; set; }
 
-    /// <summary>How many legend columns are in use (1 to 3); the page gives the unused ones no width.</summary>
-    [ObservableProperty]
-    public partial int LegendColumns { get; set; } = 1;
-
-    [ObservableProperty]
-    public partial string StockTotalText { get; set; } = string.Empty;
-
     [ObservableProperty]
     public partial IReadOnlyList<StackedSegment> StockSegments { get; set; } = [];
 
@@ -184,32 +173,21 @@ public sealed partial class DashboardViewModel : ObservableObject
         var previous = period.Previous();
         BuildChoices(period);
 
-        // The stock bar is the type selector, so it shows every type of the brand picked (stock is today's position: no time filter).
-        _types = StockDistribution.FoldBeyond(StockDistribution.ByType(new DashboardFilter(null, _brandFilter).ApplyToStock(stock)));
-        IReadOnlyList<string>? typeMembers = null;
-        if (_typeFilterKey == TypeShare.OtherKey)
-        {
-            var other = _types.FirstOrDefault(type => type.IsOther);
-            typeMembers = other?.Members;
-            _typeFilterKey = other is null ? null : _typeFilterKey;
-        }
-        else if (_typeFilterKey is not null)
-        {
-            typeMembers = [_typeFilterKey];
-        }
-
-        var filter = new DashboardFilter(_timeFilter, _brandFilter, typeMembers);
-
+        // The types bar is the type selector: sales by type over the lines the time and brand picks leave (never its own type pick), so it keeps every type.
         // The trendline shows every bucket, filtered by the brand and the type; a time pick that is no longer one of its buckets (another granularity or range) goes.
+        var (types, members) = ResolveTypes(allLines, period, rate, mode, _timeFilter);
+        var filter = new DashboardFilter(_timeFilter, _brandFilter, members);
         _seriesPoints = _access.ShowCharts
             ? [.. DashboardCalculator.SalesOverTime(filter.Without(FilterDimension.Time).Apply(allLines), period, _granularity, rate, mode)]
             : [];
         if (_timeFilter is not null && !_seriesPoints.Any(point => _timeFilter.IsPoint(_granularity, point)))
         {
             _timeFilter = null;
-            filter = filter.Without(FilterDimension.Time);
+            (types, members) = ResolveTypes(allLines, period, rate, mode, null);
+            filter = new DashboardFilter(null, _brandFilter, members);
         }
 
+        _types = types;
         SelectedBucketIndex = _timeFilter is null ? -1 : _seriesPoints.FindIndex(point => _timeFilter.IsPoint(_granularity, point));
         SelectedStockKey = _typeFilterKey;
         BuildFilterChips(culture);
@@ -256,7 +234,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         }
 
         AddLowStockToReport(stock);
-        BuildStockTypes(_types, culture);
+        BuildTypes(_types, currency, culture);
     }
 
     /// <summary>
@@ -508,6 +486,29 @@ public sealed partial class DashboardViewModel : ObservableObject
         _typeFilterKey = null;
     }
 
+    /// <summary>
+    /// The sales by product type for the types bar, folded to the ten biggest and "other", and the product types the type pick stands for (null for none).
+    /// A pick on the "other" group maps to the types it holds now; with no such group left the pick goes.
+    /// </summary>
+    private (IReadOnlyList<TypeShare> Types, IReadOnlyList<string>? Members) ResolveTypes(
+        IReadOnlyList<DashboardLine> allLines, DatePeriod period, TaxRate rate, TaxMode mode, TimeBucket? time)
+    {
+        var types = TypeDistribution.FoldBeyond(DashboardCalculator.SalesByType(new DashboardFilter(time, _brandFilter).Apply(allLines), period, rate, mode));
+        IReadOnlyList<string>? members = null;
+        if (_typeFilterKey == TypeShare.OtherKey)
+        {
+            var other = types.FirstOrDefault(type => type.IsOther);
+            members = other?.Members;
+            _typeFilterKey = other is null ? null : _typeFilterKey;
+        }
+        else if (_typeFilterKey is not null)
+        {
+            members = [_typeFilterKey];
+        }
+
+        return (types, members);
+    }
+
     /// <summary>One chip per active filter, in the order time, brand, type.</summary>
     private void BuildFilterChips(CultureInfo culture)
     {
@@ -539,23 +540,12 @@ public sealed partial class DashboardViewModel : ObservableObject
         _ => Capitalise(bucket.From.ToString("MMMM yyyy", culture), culture),
     };
 
-    /// <summary>One column for up to three entries, two for four to six, three from seven; the legend fills them one after the other.</summary>
     private void ShowLegend()
     {
-        var columns = _legend.Count >= 7 ? 3 : _legend.Count >= 4 ? 2 : 1;
-        var perColumn = columns == 0 || _legend.Count == 0 ? 0 : (_legend.Count + columns - 1) / columns;
-        ShowRows(StockLegendFirst, _legend, perColumn);
-        ShowRows(StockLegendSecond, [.. _legend.Skip(perColumn)], perColumn);
-        ShowRows(StockLegendThird, [.. _legend.Skip(2 * perColumn)], perColumn);
-        LegendColumns = _legend.Count == 0 ? 1 : columns;
-    }
-
-    private static void ShowRows<T>(ObservableCollection<T> shown, List<T> all, int limit)
-    {
-        shown.Clear();
-        foreach (var row in all.Take(limit))
+        StockLegend.Clear();
+        foreach (var entry in _legend)
         {
-            shown.Add(row);
+            StockLegend.Add(entry);
         }
     }
 
@@ -563,11 +553,10 @@ public sealed partial class DashboardViewModel : ObservableObject
     private void AddLowStockToReport(IReadOnlyList<StockOnHand> stock) =>
         _report.Add((_localizer["Dash_ReportSection_Stock"], _localizer["Dash_LowStockTitle"], LowStock.Items(stock).Count.ToString(CultureInfo.InvariantCulture)));
 
-    /// <summary>The units in stock by product type: the four biggest types, the rest folded into "Other types". Charts only, so a cashier's report has none.</summary>
-    private void BuildStockTypes(IReadOnlyList<TypeShare> types, CultureInfo culture)
+    /// <summary>The sales by product type: the ten biggest types, the rest folded into "Other types". Charts only, so a cashier's report has none.</summary>
+    private void BuildTypes(IReadOnlyList<TypeShare> types, string currency, CultureInfo culture)
     {
         HasStockTypes = false;
-        StockTotalText = string.Empty;
         StockSegments = [];
         _legend = [];
         ShowLegend();
@@ -576,7 +565,7 @@ public sealed partial class DashboardViewModel : ObservableObject
             return;
         }
 
-        // The ten biggest product types, the rest as one "Other types" segment; the legend lists the same entries, and hovering a segment shows its card.
+        // The ten biggest product types by sales, the rest as one "Other types" segment; the legend lists the same entries, and hovering a segment shows its card.
         // Every type has its own colour by rank (the largest takes the first), the muted slot is for "Other".
         var dimOthers = _typeFilterKey is not null && types.Any(type => string.Equals(type.Key, _typeFilterKey, StringComparison.OrdinalIgnoreCase));
         var segments = new List<StackedSegment>();
@@ -587,17 +576,18 @@ public sealed partial class DashboardViewModel : ObservableObject
             var color = type.IsOther ? ChartPalette.Colors - 1 : i;
             var title = type.IsOther ? _localizer.Format("Dash_TypeOtherCount", type.Types) : type.ProductType;
             var share = type.Share.ToString(type.Share < 0.01m ? "P1" : "P0", culture);
-            var units = type.Units.ToString("N0", culture);
-            segments.Add(new StackedSegment((double)type.Share, color, title, $"{units} · {share}", share, type.Key));
-            _legend.Add(new LegendRow(type.IsOther ? _localizer["Dash_TypeOther"] : type.ProductType, _localizer.Format("Dash_UnitsCount", units), color, type.Key,
+            var amount = CurrencyFormat.Amount(type.Amount, currency, culture);
+            var units = _localizer.Format("Dash_UnitsCount", type.Units.ToString("N0", culture));
+            segments.Add(new StackedSegment((double)type.Share, color, title, amount, units, share, share, type.Key));
+            _legend.Add(new LegendRow(type.IsOther ? _localizer["Dash_TypeOther"] : type.ProductType, color, type.Key,
                 !dimOthers || string.Equals(type.Key, _typeFilterKey, StringComparison.OrdinalIgnoreCase) ? 1 : 0.55));
-            _report.Add((_localizer["Dash_ReportSection_StockTypes"], type.IsOther ? _localizer["Dash_TypeOther"] : type.ProductType, type.Units.ToString(CultureInfo.InvariantCulture)));
+            _report.Add((_localizer["Dash_ReportSection_Types"], type.IsOther ? _localizer["Dash_TypeOther"] : type.ProductType, DashboardReport.Number(type.Amount)));
+            _report.Add((_localizer["Dash_ReportSection_TypeUnits"], type.IsOther ? _localizer["Dash_TypeOther"] : type.ProductType, type.Units.ToString(CultureInfo.InvariantCulture)));
         }
 
         ShowLegend();
         StockSegments = segments;
         HasStockTypes = types.Count > 0;
-        StockTotalText = _localizer.Format("Dash_TotalStock", types.Sum(item => item.Units).ToString("N0", culture));
     }
 
     [RelayCommand]

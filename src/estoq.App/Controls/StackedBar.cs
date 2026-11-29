@@ -4,16 +4,18 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Shapes;
 using Windows.Foundation;
 using Windows.UI.ViewManagement;
 
 namespace Estoq.App.Controls;
 
 /// <summary>
-/// One segment of a <see cref="StackedBar"/>: its share of the bar (0 to 1), its chart colour slot, the two lines of its hover card (the name, then the
-/// figures), the short label written inside it (the percentage) and its <paramref name="Key"/>, which identifies it when it is clicked or selected.
+/// One segment of a <see cref="StackedBar"/>: its share of the bar (0 to 1), its chart colour slot, what its hover card shows (the name, then the sales amount,
+/// the quantity and the share, already formatted), the short label written inside it (the percentage) and its <paramref name="Key"/>, which identifies it when
+/// it is clicked or selected.
 /// </summary>
-public sealed record StackedSegment(double Fraction, int ColorIndex, string Title, string Detail, string Label, string Key);
+public sealed record StackedSegment(double Fraction, int ColorIndex, string Title, string Sales, string Quantity, string Share, string Label, string Key);
 
 /// <summary>
 /// A single bar cut into square segments whose widths follow their fractions, with only the ends of the whole bar rounded and a small gap between segments.
@@ -41,8 +43,15 @@ public sealed partial class StackedBar : Grid
     private readonly Grid _track = new() { Height = BarHeight };
     private readonly Canvas _hover = new() { IsHitTestVisible = false };
     private readonly Border _tip = new() { Padding = new Thickness(12, 8, 12, 8), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Visibility = Visibility.Collapsed };
-    private readonly TextBlock _tipTitle = new() { FontSize = 12 };
-    private readonly TextBlock _tipDetail = new() { FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+    private readonly Ellipse _tipDot = new() { Width = 10, Height = 10, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _tipTitle = new() { FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+    private readonly TextBlock[] _tipLabels = [new() { FontSize = 12 }, new() { FontSize = 12 }, new() { FontSize = 12 }];
+    private readonly TextBlock[] _tipValues =
+    [
+        new() { FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Right },
+        new() { FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Right },
+        new() { FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Right },
+    ];
     private readonly List<(double Left, double Width, Border Piece)> _pieces = [];
     private List<bool> _popped = [];
     private int _hovered = -1;
@@ -52,9 +61,26 @@ public sealed partial class StackedBar : Grid
     {
         Height = BarHeight;
         Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
-        var lines = new StackPanel { Spacing = 2 };
-        lines.Children.Add(_tipTitle);
-        lines.Children.Add(_tipDetail);
+        // The hover card: the colour dot and the name, then the sales, the quantity and the share, each as a muted label on the left and the value on the right.
+        var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        header.Children.Add(_tipDot);
+        header.Children.Add(_tipTitle);
+        var figures = new Grid { ColumnSpacing = 16, RowSpacing = 2 };
+        figures.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        figures.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        for (var i = 0; i < _tipLabels.Length; i++)
+        {
+            figures.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Grid.SetRow(_tipLabels[i], i);
+            Grid.SetRow(_tipValues[i], i);
+            Grid.SetColumn(_tipValues[i], 1);
+            figures.Children.Add(_tipLabels[i]);
+            figures.Children.Add(_tipValues[i]);
+        }
+
+        var lines = new StackPanel { Spacing = 6 };
+        lines.Children.Add(header);
+        lines.Children.Add(figures);
         _tip.Child = lines;
         _hover.Children.Add(_tip);
         Children.Add(_track);
@@ -66,6 +92,13 @@ public sealed partial class StackedBar : Grid
         PointerExited += (_, _) => HideHover();
         Tapped += OnTapped;
     }
+
+    /// <summary>The captions of the hover card's rows (localized by the page).</summary>
+    public string SalesCaption { get; set; } = string.Empty;
+
+    public string QuantityCaption { get; set; } = string.Empty;
+
+    public string ShareCaption { get; set; } = string.Empty;
 
     /// <summary>Raised when a segment is clicked or tapped.</summary>
     public event EventHandler<StackedSegment>? SegmentInvoked;
@@ -92,8 +125,16 @@ public sealed partial class StackedBar : Grid
         _pieces.Clear();
         _tip.Background = Services.ThemeBrushes.Get(this, "EqSurfaceElevatedBrush");
         _tip.BorderBrush = Services.ThemeBrushes.Get(this, "EqBorderBrush");
-        _tipTitle.Foreground = Services.ThemeBrushes.Get(this, "EqTextSecondaryBrush");
-        _tipDetail.Foreground = Services.ThemeBrushes.Get(this, "EqTextBrush");
+        _tipTitle.Foreground = Services.ThemeBrushes.Get(this, "EqTextBrush");
+        foreach (var label in _tipLabels)
+        {
+            label.Foreground = Services.ThemeBrushes.Get(this, "EqTextSecondaryBrush");
+        }
+
+        foreach (var value in _tipValues)
+        {
+            value.Foreground = Services.ThemeBrushes.Get(this, "EqTextBrush");
+        }
         if (Segments is not { Count: > 0 } segments || ActualWidth <= 0)
         {
             _popped = [];
@@ -285,8 +326,16 @@ public sealed partial class StackedBar : Grid
         }
 
         ProtectedCursor = InputSystemCursor.Create(InputSystemCursorShape.Hand);
-        _tipTitle.Text = segments[hit].Title;
-        _tipDetail.Text = segments[hit].Detail;
+        var segment = segments[hit];
+        _tipDot.Fill = ChartPalette.Brush(this, segment.ColorIndex);
+        _tipTitle.Text = segment.Title;
+        string[] captions = [SalesCaption, QuantityCaption, ShareCaption];
+        string[] values = [segment.Sales, segment.Quantity, segment.Share];
+        for (var i = 0; i < captions.Length; i++)
+        {
+            _tipLabels[i].Text = captions[i];
+            _tipValues[i].Text = values[i];
+        }
         _tip.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var centre = _pieces[hit].Left + _pieces[hit].Width / 2;
         Canvas.SetLeft(_tip, Math.Clamp(centre - _tip.DesiredSize.Width / 2, 0, Math.Max(0, ActualWidth - _tip.DesiredSize.Width)));

@@ -65,16 +65,14 @@
 
     <!-- One legend entry: colour dot, type name, units. -->
     <DataTemplate x:Key="LegendTemplate" x:DataType="vm:LegendRow">
-      <controls:PointerGrid MinHeight="24" ColumnSpacing="10" Background="Transparent" CornerRadius="6" Opacity="{x:Bind Opacity}" Tag="{x:Bind Key}"
+      <controls:PointerGrid MinHeight="28" ColumnSpacing="10" Background="Transparent" CornerRadius="6" Opacity="{x:Bind Opacity}" Tag="{x:Bind Key}"
             Tapped="OnLegendTapped" PointerEntered="OnLegendPointerEntered" PointerExited="OnLegendPointerExited">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <controls:ChartSwatch ColorIndex="{x:Bind ColorIndex}" VerticalAlignment="Center" />
         <TextBlock Grid.Column="1" Text="{x:Bind Label}" Style="{StaticResource EqTableCellStyle}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Label}" />
-        <TextBlock Grid.Column="2" Text="{x:Bind Units}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" TextWrapping="NoWrap" />
       </controls:PointerGrid>
     </DataTemplate>
 
@@ -96,8 +94,8 @@
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
-        <RowDefinition x:Name="ChartsRow" Height="*" />
-        <RowDefinition Height="1.1*" />
+        <RowDefinition x:Name="ChartsRow" Height="1.3*" />
+        <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
       <!-- Title, subtitle with the period and the date filter. -->
@@ -269,27 +267,18 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <TextBlock Text="{x:Bind services:Loc.Get('Dash_StockByType')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.StockTotalText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center"
-                         Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasStockTypes), Mode=OneWay}" />
             </Grid>
-            <controls:StackedBar x:Name="StockBar" Grid.Row="1" Canvas.ZIndex="1" Segments="{x:Bind ViewModel.StockSegments, Mode=OneWay}" SelectedKey="{x:Bind ViewModel.SelectedStockKey, Mode=OneWay}"
+            <controls:StackedBar x:Name="StockBar" Grid.Row="1" Canvas.ZIndex="1" SalesCaption="{x:Bind services:Loc.Get('Dash_TipSales')}" QuantityCaption="{x:Bind services:Loc.Get('Dash_TipQuantity')}" ShareCaption="{x:Bind services:Loc.Get('Dash_TipShare')}" Segments="{x:Bind ViewModel.StockSegments, Mode=OneWay}" SelectedKey="{x:Bind ViewModel.SelectedStockKey, Mode=OneWay}"
                                  Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasStockTypes), Mode=OneWay}" />
+            <!-- The legend wraps in rows (about six entries each), equal-width cells so the names line up; the page caps the columns by the entries and the width. -->
             <Grid x:Name="LegendHost" Grid.Row="2" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasStockTypes), Mode=OneWay}">
-              <!-- Up to three legend columns with a divider between them; code-behind gives the unused ones no width. -->
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition x:Name="LegendDivider1" Width="1" />
-                <ColumnDefinition x:Name="LegendSecond" Width="*" />
-                <ColumnDefinition x:Name="LegendDivider2" Width="1" />
-                <ColumnDefinition x:Name="LegendThird" Width="*" />
-              </Grid.ColumnDefinitions>
-              <ItemsRepeater x:Name="LegendFirstList" Margin="0,0,20,0" ItemsSource="{x:Bind ViewModel.StockLegendFirst, Mode=OneWay}" ItemTemplate="{StaticResource LegendTemplate}" />
-              <Border Grid.Column="1" Background="{ThemeResource EqBorderBrush}" />
-              <ItemsRepeater Grid.Column="2" Margin="20,0,20,0" ItemsSource="{x:Bind ViewModel.StockLegendSecond, Mode=OneWay}" ItemTemplate="{StaticResource LegendTemplate}" />
-              <Border Grid.Column="3" Background="{ThemeResource EqBorderBrush}" />
-              <ItemsRepeater Grid.Column="4" Margin="20,0,0,0" ItemsSource="{x:Bind ViewModel.StockLegendThird, Mode=OneWay}" ItemTemplate="{StaticResource LegendTemplate}" />
+              <ItemsRepeater ItemsSource="{x:Bind ViewModel.StockLegend, Mode=OneWay}" ItemTemplate="{StaticResource LegendTemplate}">
+                <ItemsRepeater.Layout>
+                  <UniformGridLayout x:Name="LegendLayout" MinItemWidth="150" MinItemHeight="28" MinColumnSpacing="16" MinRowSpacing="4" ItemsStretch="Fill" MaximumRowsOrColumns="6" />
+                </ItemsRepeater.Layout>
+              </ItemsRepeater>
             </Grid>
-            <TextBlock Grid.Row="1" Grid.RowSpan="2" Text="{x:Bind services:Loc.Get('Dash_EmptyStockTypes')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
+            <TextBlock Grid.Row="1" Grid.RowSpan="2" Text="{x:Bind services:Loc.Get('Dash_EmptyTypes')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
                        VerticalAlignment="Center" TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasStockTypes), Mode=OneWay}" />
           </Grid>
         </Border>

@@ -45,7 +45,7 @@ public enum FilterDimension
 }
 
 /// <summary>
-/// What the user picked across the dashboard's visualizations: a time bucket (trendline), one brand (top brands) and a set of product types (stock bar,
+/// What the user picked across the dashboard's visualizations: a time bucket (trendline), one brand (top brands) and a set of product types (types bar,
 /// several for its "other" group). The picks combine (every one must hold). A visualization shows the data filtered by the OTHER dimensions only (see
 /// <see cref="Without"/>), so it keeps showing everything it lets the user pick from; the KPI cards use all of them.
 /// </summary>
@@ -86,11 +86,4 @@ public sealed record DashboardFilter(TimeBucket? Time = null, string? Brand = nu
 
         return DashboardCalculator.FilterByTypes(result, Types ?? []);
     }
-
-    /// <summary>
-    /// The stock that passes the filter. Stock on hand is the position today, so a time bucket does not change it, and the stock bar is the product
-    /// type selector (it is filtered by the brand only).
-    /// </summary>
-    public IReadOnlyList<StockOnHand> ApplyToStock(IEnumerable<StockOnHand> stock) =>
-        Brand is { } brand ? [.. stock.Where(level => string.Equals(level.Brand, brand, StringComparison.OrdinalIgnoreCase))] : [.. stock];
 }

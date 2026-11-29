@@ -17,6 +17,7 @@ public sealed partial class DashboardPage : Page
     private const double BrandRowHeight = 34;
     private const double BrandRowGap = 12;
     private const int MostRows = 5;
+    private const int MostLegendColumns = 6;
 
     public DashboardPage()
     {
@@ -30,12 +31,12 @@ public sealed partial class DashboardPage : Page
             ViewModel.SetBrandRowLimit(RowsThatFit(e.NewSize.Height + BrandRowGap, 0, BrandRowHeight + BrandRowGap));
         };
         LegendHost.SizeChanged += (_, _) => ClipToSize(LegendHost);
+        ViewModel.StockLegend.CollectionChanged += (_, _) => FitLegendColumns();
         StockBar.SegmentInvoked += (_, segment) => ViewModel.SelectType(segment.Key);
         SalesChart.PointInvoked += (_, index) => ViewModel.SelectTimeBucket(index);
         Loaded += (_, _) =>
         {
             ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-            PlaceLegend();
         };
         Unloaded += (_, _) => ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
     }
@@ -48,8 +49,8 @@ public sealed partial class DashboardPage : Page
         base.OnNavigatedTo(e);
         ViewModel.ResetFilters();
         ViewModel.Refresh();
+        FitLegendColumns();
         PlaceRows();
-        PlaceLegend();
     }
 
     private void OnDateClick(object sender, RoutedEventArgs e)
@@ -165,17 +166,10 @@ public sealed partial class DashboardPage : Page
     }
 
     /// <summary>A cashier sees no charts: the charts row gets no height and the low-stock card takes all the room.</summary>
-    private void PlaceRows() => ChartsRow.Height = ViewModel.ShowCharts ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+    private void PlaceRows() => ChartsRow.Height = ViewModel.ShowCharts ? new GridLength(1.3, GridUnitType.Star) : new GridLength(0);
 
-    /// <summary>The legend uses one to three columns; the columns and dividers it does not use get no width, so the others share the card.</summary>
-    private void PlaceLegend()
-    {
-        var columns = ViewModel.LegendColumns;
-        LegendDivider1.Width = columns >= 2 ? new GridLength(1) : new GridLength(0);
-        LegendSecond.Width = columns >= 2 ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        LegendDivider2.Width = columns >= 3 ? new GridLength(1) : new GridLength(0);
-        LegendThird.Width = columns >= 3 ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-    }
+    /// <summary>The legend never has more columns than entries (up to six); the layout makes fewer when the card is narrow.</summary>
+    private void FitLegendColumns() => LegendLayout.MaximumRowsOrColumns = Math.Clamp(ViewModel.StockLegend.Count, 1, MostLegendColumns);
 
     private static int RowsThatFit(double available, double reserved, double rowHeight, int most = MostRows) =>
         Math.Clamp((int)Math.Floor((available - reserved) / rowHeight), 1, most);

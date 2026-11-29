@@ -68,7 +68,7 @@ internal sealed class SampleDashboardService : IDashboardService
                 }
             }
 
-            return [.. articles.Select(pair => new StockOnHand(pair.Key, pair.Value.Name, pair.Value.Sku, Math.Max(0, onHand.GetValueOrDefault(pair.Key)), pair.Value.ProductType, pair.Value.Brand))];
+            return [.. articles.Select(pair => new StockOnHand(pair.Key, pair.Value.Name, pair.Value.Sku, Math.Max(0, onHand.GetValueOrDefault(pair.Key))))];
         }
         catch (IOException)
         {

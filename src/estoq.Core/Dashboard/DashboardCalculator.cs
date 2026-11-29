@@ -168,6 +168,22 @@ public static class DashboardCalculator
         return points;
     }
 
+    /// <summary>
+    /// Sales per product type in the period, the biggest first (then by name): the same amount as the Sales figure (what customers paid, returns not subtracted),
+    /// so the types add up to it; the units are those sold. Lines without a product type are left out. Shares add up to 1 (before display rounding); no sales gives an empty list.
+    /// </summary>
+    public static IReadOnlyList<TypeShare> SalesByType(IEnumerable<DashboardLine> lines, DatePeriod period, TaxRate rate, TaxMode mode)
+    {
+        var groups = InPeriod(lines, period).Where(line => !line.IsReturn && line.ProductType.Length > 0)
+            .GroupBy(line => line.ProductType, StringComparer.OrdinalIgnoreCase)
+            .Select(group => (Type: group.First().ProductType, Amount: group.Sum(line => Gross(line, rate, mode)), Units: group.Sum(line => line.Units)))
+            .Where(item => item.Amount > 0m)
+            .OrderByDescending(item => item.Amount).ThenBy(item => item.Type, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var total = groups.Sum(item => item.Amount);
+        return [.. groups.Select(item => new TypeShare(item.Type, item.Amount, item.Units, item.Amount / total))];
+    }
+
     /// <summary>The best selling brands by units (ties by sales, then name), ranked from 1. Returns do not count and lines without a brand are left out.</summary>
     public static IReadOnlyList<BrandSales> TopBrands(IEnumerable<DashboardLine> lines, DatePeriod period, TaxRate rate, TaxMode mode, int count = 5)
     {
