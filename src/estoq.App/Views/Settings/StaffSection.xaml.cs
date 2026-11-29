@@ -18,9 +18,5 @@ public sealed partial class StaffSection : UserControl
 
     private void OnEditClick(object sender, RoutedEventArgs e) => ViewModel.EditCommand.Execute(RowOf(sender));
 
-    private void OnRegenerateClick(object sender, RoutedEventArgs e) => ViewModel.RegenerateCodeCommand.Execute(RowOf(sender));
-
-    private void OnToggleStatusClick(object sender, RoutedEventArgs e) => ViewModel.ToggleStatusCommand.Execute(RowOf(sender));
-
     private static StaffRowViewModel? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as StaffRowViewModel;
 }

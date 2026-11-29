@@ -37,6 +37,9 @@ public sealed partial class StaffRowViewModel : ObservableObject
 
     public string StatusText { get; }
 
+    /// <summary>Badge colour kind: success when active, danger when inactive (the words carry the meaning).</summary>
+    public string StatusKind => Member.Status == AccountStatus.Active ? "success" : "danger";
+
     public bool IsActive => Member.Status == AccountStatus.Active;
 
     public bool IsInactive => !IsActive;
@@ -71,7 +74,10 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
 
     public ObservableCollection<StaffRowViewModel> Rows { get; } = [];
 
-    public ObservableCollection<RoleChoice> Roles { get; } = [];
+    /// <summary>Roles offered in the form: the owner can pick Manager or Cashier; a manager can only add cashiers, and nobody else's role changes.</summary>
+    public ObservableCollection<RoleChoice> FormRoles { get; } = [];
+
+    private IReadOnlyList<RoleChoice> _allRoles = [];
 
     [ObservableProperty]
     public partial string Search { get; set; } = string.Empty;
@@ -103,7 +109,14 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial string FormError { get; set; } = string.Empty;
 
-    /// <summary>False when editing the owner: their role cannot change.</summary>
+    /// <summary>True while an existing person is open in the form: it then offers Regenerate code and Activate or Deactivate.</summary>
+    [ObservableProperty]
+    public partial bool IsEditingExisting { get; set; }
+
+    [ObservableProperty]
+    public partial string EditToggleText { get; set; } = string.Empty;
+
+    /// <summary>Only the owner can change a role. False for managers and when editing the owner.</summary>
     [ObservableProperty]
     public partial bool CanChangeRole { get; set; } = true;
 
@@ -127,15 +140,29 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
 
     public void RefreshStrings()
     {
-        var keep = FormRole?.Role;
-        Roles.Clear();
-        foreach (var role in new[] { UserRole.Manager, UserRole.Cashier })
+        _allRoles = [new RoleChoice(UserRole.Manager, _localizer[$"Role_{UserRole.Manager}"]), new RoleChoice(UserRole.Cashier, _localizer[$"Role_{UserRole.Cashier}"])];
+        Refresh();
+    }
+
+    /// <summary>Fills the role picker. Only the owner can choose a role; for everyone else it shows the one role that applies and is disabled.</summary>
+    private void SetRoleChoices(UserRole current)
+    {
+        var isOwner = _session.Role == UserRole.Owner;
+        CanChangeRole = isOwner && current != UserRole.Owner;
+        FormRoles.Clear();
+        if (CanChangeRole)
         {
-            Roles.Add(new RoleChoice(role, _localizer[$"Role_{role}"]));
+            foreach (var role in _allRoles)
+            {
+                FormRoles.Add(role);
+            }
+        }
+        else
+        {
+            FormRoles.Add(new RoleChoice(current, _localizer[$"Role_{current}"]));
         }
 
-        FormRole = Roles.FirstOrDefault(r => r.Role == keep) ?? Roles.LastOrDefault();
-        Refresh();
+        FormRole = FormRoles.FirstOrDefault(r => r.Role == current) ?? FormRoles[0];
     }
 
     [RelayCommand]
@@ -144,8 +171,8 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
         _editingId = null;
         FormTitle = _localizer["Settings_StaffAddTitle"];
         FormName = FormEmail = FormError = string.Empty;
-        FormRole = Roles.FirstOrDefault(r => r.Role == UserRole.Cashier);
-        CanChangeRole = true;
+        SetRoleChoices(UserRole.Cashier);
+        IsEditingExisting = false;
         FormCodeHint = _localizer["Settings_StaffCodeHintNew"];
         Notice = string.Empty;
         IsEditing = true;
@@ -164,9 +191,9 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
         FormName = row.Name;
         FormEmail = row.Member.Email;
         FormError = string.Empty;
-        CanChangeRole = row.Member.Role != UserRole.Owner;
-        FormRole = Roles.FirstOrDefault(r => r.Role == row.Member.Role)
-            ?? new RoleChoice(UserRole.Owner, _localizer[$"Role_{UserRole.Owner}"]);
+        SetRoleChoices(row.Member.Role);
+        IsEditingExisting = true;
+        EditToggleText = row.ToggleStatusText;
         FormCodeHint = string.Empty;
         Notice = string.Empty;
         IsEditing = true;
@@ -227,6 +254,26 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
         Notice = error == StaffError.None
             ? _localizer.Format("Settings_StaffCodeNotice", row.Name, _settings.Staff.First(m => m.Id == row.Id).Code)
             : _localizer[$"Settings_StaffError_{error}"];
+    }
+
+    [RelayCommand]
+    private void RegenerateEdited()
+    {
+        if (_editingId is { } id && Rows.FirstOrDefault(r => r.Id == id) is { } row)
+        {
+            RegenerateCode(row);
+            CloseForm();
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleEditedStatus()
+    {
+        if (_editingId is { } id && Rows.FirstOrDefault(r => r.Id == id) is { } row)
+        {
+            ToggleStatus(row);
+            CloseForm();
+        }
     }
 
     [RelayCommand]

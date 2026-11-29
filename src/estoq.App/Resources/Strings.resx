@@ -765,4 +765,5 @@
   <data name="Add_EditColProduct" xml:space="preserve"><value>Product / variant</value></data>
   <data name="Add_EditDiscard" xml:space="preserve"><value>Discard changes</value></data>
   <data name="Add_EditDiscardTip" xml:space="preserve"><value>Throw away these changes and go back to Inventory</value></data>
+  <data name="Settings_StaffError_RoleChangeOwnerOnly" xml:space="preserve"><value>You cannot give or change roles. Only the owner can make someone a manager.</value></data>
 </root>

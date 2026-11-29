@@ -765,4 +765,5 @@
   <data name="Add_EditColProduct" xml:space="preserve"><value>Producto / variante</value></data>
   <data name="Add_EditDiscard" xml:space="preserve"><value>Descartar cambios</value></data>
   <data name="Add_EditDiscardTip" xml:space="preserve"><value>Descartar estos cambios y volver a Inventario</value></data>
+  <data name="Settings_StaffError_RoleChangeOwnerOnly" xml:space="preserve"><value>No puedes dar ni cambiar roles. Solo el propietario puede nombrar a alguien gerente.</value></data>
 </root>

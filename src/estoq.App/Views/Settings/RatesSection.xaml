@@ -65,8 +65,8 @@
                   <ColumnDefinition Width="190" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                  <TextBlock Text="{x:Bind Code}" Style="{StaticResource EqTableCellStrongStyle}" TextAlignment="Left" />
-                  <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{x:Bind Code}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" />
+                  <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <TextBlock Grid.Column="1" Text="{x:Bind RateText}" Style="{StaticResource EqTableCellStrongStyle}" VerticalAlignment="Center" HorizontalAlignment="Right" />
                 <TextBlock Grid.Column="2" Text="{x:Bind UpdatedText}" Style="{StaticResource EqTableCellStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />

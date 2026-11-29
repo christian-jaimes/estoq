@@ -188,6 +188,33 @@ public class StaffDirectoryTests
     }
 
     [Fact]
+    public void ManagerCanOnlyAddCashiers()
+    {
+        var directory = Directory();
+        Assert.Equal(StaffError.RoleChangeOwnerOnly, directory.Add(UserRole.Manager, "M", Now, "X", null, UserRole.Manager, out var none, out _));
+        Assert.Null(none);
+        Assert.Equal(StaffError.None, directory.Add(UserRole.Owner, "C", Now, "Y", null, UserRole.Manager, out _, out _));
+    }
+
+    [Fact]
+    public void ManagerCannotChangeARole()
+    {
+        var directory = Directory();
+
+        Assert.Equal(StaffError.RoleChangeOwnerOnly, directory.Edit(UserRole.Manager, "M", Now, Cashier.Id, "Luis", "", UserRole.Manager, out _));
+        Assert.Equal(UserRole.Cashier, directory.Find(Cashier.Id)!.Role);
+    }
+
+    [Fact]
+    public void ManagerCanStillEditNameAndEmailOfACashier()
+    {
+        var directory = Directory();
+
+        Assert.Equal(StaffError.None, directory.Edit(UserRole.Manager, "M", Now, Cashier.Id, "Luis P.", "l@shop.com", UserRole.Cashier, out var audit));
+        Assert.Equal(2, audit.Count);
+    }
+
+    [Fact]
     public void OwnerKeepsAnEmail() =>
         Assert.Equal(StaffError.EmailInvalid,
             Directory().Edit(UserRole.Owner, "C", Now, Owner.Id, "Carlos", "", UserRole.Owner, out _));

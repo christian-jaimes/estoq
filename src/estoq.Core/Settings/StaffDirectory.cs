@@ -14,6 +14,9 @@ public enum StaffError
     /// <summary>There is exactly one owner: a second one cannot be added, and the owner cannot be re-roled.</summary>
     OwnerIsUnique,
 
+    /// <summary>Only the owner can give someone the Manager role or change a role; managers add and edit cashiers.</summary>
+    RoleChangeOwnerOnly,
+
     /// <summary>The name is empty.</summary>
     NameRequired,
 
@@ -48,7 +51,10 @@ public sealed class StaffDirectory
 
     public StaffMember? Find(Guid id) => _members.FirstOrDefault(member => member.Id == id);
 
-    /// <summary>Adds a staff member with a fresh unique code. Only managers and owners may; the role must not be Owner.</summary>
+    /// <summary>
+    /// Adds a staff member with a fresh unique code. Managers and owners may add; a manager can only add cashiers,
+    /// and nobody can add a second owner.
+    /// </summary>
     public StaffError Add(UserRole actor, string user, DateTimeOffset at, string name, string? email, UserRole role,
         out StaffMember? added, out IReadOnlyList<SettingChange> audit)
     {
@@ -64,6 +70,11 @@ public sealed class StaffDirectory
             return StaffError.OwnerIsUnique;
         }
 
+        if (role != UserRole.Cashier && actor != UserRole.Owner)
+        {
+            return StaffError.RoleChangeOwnerOnly;
+        }
+
         var invalid = Validate(role, name, email);
         if (invalid != StaffError.None)
         {
@@ -76,7 +87,10 @@ public sealed class StaffDirectory
         return StaffError.None;
     }
 
-    /// <summary>Changes name, email and role. The owner's role cannot change; only the owner may edit the owner.</summary>
+    /// <summary>
+    /// Changes name, email and role. The owner's role cannot change, only the owner may edit the owner, and only the owner
+    /// may change anyone's role (a manager cannot promote a cashier).
+    /// </summary>
     public StaffError Edit(UserRole actor, string user, DateTimeOffset at, Guid id, string name, string? email, UserRole role,
         out IReadOnlyList<SettingChange> audit)
     {
@@ -95,6 +109,11 @@ public sealed class StaffDirectory
         if (role != current.Role && (current.Role == UserRole.Owner || role == UserRole.Owner))
         {
             return StaffError.OwnerIsUnique;
+        }
+
+        if (role != current.Role && actor != UserRole.Owner)
+        {
+            return StaffError.RoleChangeOwnerOnly;
         }
 
         var invalid = Validate(current.Role, name, email);

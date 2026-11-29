@@ -69,47 +69,14 @@
       </Grid>
     </Border>
 
-    <!-- Add or edit form. -->
-    <Border Style="{StaticResource EqCardStyle}" Padding="16" Background="{ThemeResource EqSurfaceElevatedBrush}" Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay}">
-      <StackPanel Spacing="12">
-        <TextBlock Text="{x:Bind ViewModel.FormTitle, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" TextWrapping="Wrap" />
-        <Grid ColumnSpacing="16" RowSpacing="12">
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-          </Grid.RowDefinitions>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" MinWidth="0" />
-            <ColumnDefinition Width="*" MinWidth="0" />
-          </Grid.ColumnDefinitions>
-          <controls:EqField Label="{x:Bind services:Loc.Get('Settings_FullName')}" IsRequired="True" Text="{x:Bind ViewModel.FormName, Mode=TwoWay}" />
-          <controls:EqField Grid.Column="1" Label="{x:Bind services:Loc.Get('Store_Email')}" IsOptional="True" Text="{x:Bind ViewModel.FormEmail, Mode=TwoWay}" />
-          <StackPanel Grid.Row="1" Spacing="6">
-            <TextBlock Text="{x:Bind services:Loc.Get('Settings_Role')}" Style="{StaticResource EqLabelStyle}" />
-            <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
-              <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
-                        ItemsSource="{x:Bind ViewModel.Roles}" DisplayMemberPath="Name" SelectedItem="{x:Bind ViewModel.FormRole, Mode=TwoWay}"
-                        IsEnabled="{x:Bind ViewModel.CanChangeRole, Mode=OneWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_Role')}" />
-            </Border>
-          </StackPanel>
-          <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ViewModel.FormCodeHint, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
-        </Grid>
-        <TextBlock Text="{x:Bind ViewModel.FormError, Mode=OneWay}" FontSize="{StaticResource EqFontSm}" TextWrapping="Wrap" Foreground="{ThemeResource EqDangerBrush}" />
-        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-          <Button Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.CancelFormCommand}" Content="{x:Bind services:Loc.Get('Settings_Cancel')}" />
-          <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.SaveFormCommand}" Content="{x:Bind services:Loc.Get('Settings_StaffSave')}" />
-        </StackPanel>
-      </StackPanel>
-    </Border>
-
     <!-- Table: member, role, status, actions. -->
     <Grid RowDefinitions="Auto,Auto">
       <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" MinWidth="160" />
-          <ColumnDefinition Width="120" />
-          <ColumnDefinition Width="120" />
-          <ColumnDefinition Width="116" />
+          <ColumnDefinition Width="140" />
+          <ColumnDefinition Width="130" />
+          <ColumnDefinition Width="100" />
         </Grid.ColumnDefinitions>
         <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Settings_StaffMember')}" Style="{StaticResource EqTableHeaderTextStyle}" />
         <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Settings_Role')}" Style="{StaticResource EqTableHeaderTextStyle}" />
@@ -126,9 +93,9 @@
                 <Grid MinHeight="64" Padding="12,7,8,7" ColumnSpacing="8">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MinWidth="160" />
-                    <ColumnDefinition Width="120" />
-                    <ColumnDefinition Width="120" />
-                    <ColumnDefinition Width="116" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="100" />
                   </Grid.ColumnDefinitions>
                   <Grid Grid.Column="0" ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
@@ -140,37 +107,17 @@
                       <TextBlock Text="{x:Bind Initials}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
                                  Foreground="{ThemeResource EqOnGoldBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                      <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqTableCellStrongStyle}" TextAlignment="Left" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Text="{x:Bind Detail}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" Visibility="{x:Bind HasDetail}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                      <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{x:Bind Detail}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" Visibility="{x:Bind HasDetail}" />
                     </StackPanel>
                   </Grid>
-                  <!-- Role and status are pills with words, never colour alone. -->
-                  <Border Grid.Column="1" Style="{StaticResource EqBadgeStyle}" VerticalAlignment="Center" HorizontalAlignment="Left"
-                          Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1">
-                    <TextBlock Text="{x:Bind RoleText}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}" TextTrimming="CharacterEllipsis" />
-                  </Border>
-                  <Border Grid.Column="2" Style="{StaticResource EqBadgeStyle}" VerticalAlignment="Center" HorizontalAlignment="Left"
-                          Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <Ellipse Width="8" Height="8" Fill="{ThemeResource EqSuccessBrush}" VerticalAlignment="Center" Visibility="{x:Bind IsActive}" />
-                      <Ellipse Width="8" Height="8" Fill="{ThemeResource EqDangerBrush}" VerticalAlignment="Center" Visibility="{x:Bind IsInactive}" />
-                      <TextBlock Text="{x:Bind StatusText}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                  </Border>
+                  <!-- Role and status use the shared StatusBadge pill (same as Inventory): words first, the dot only backs them up. -->
+                  <controls:StatusBadge Grid.Column="1" Kind="neutral" Text="{x:Bind RoleText}" VerticalAlignment="Center" />
+                  <controls:StatusBadge Grid.Column="2" Kind="{x:Bind StatusKind}" Text="{x:Bind StatusText}" VerticalAlignment="Center" />
                   <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{x:Bind CanManage}">
                     <Button Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Padding="12,0" Tag="{x:Bind Id}" DataContext="{x:Bind}" Click="OnEditClick"
                             Content="{x:Bind services:Loc.Get('Settings_StaffEdit')}" />
-                    <Button Style="{StaticResource EqPlainIconButtonStyle}" DataContext="{x:Bind}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_StaffMore')}"
-                            ToolTipService.ToolTip="{x:Bind services:Loc.Get('Settings_StaffMore')}">
-                      <FontIcon Glyph="&#xE5D4;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" />
-                      <Button.Flyout>
-                        <MenuFlyout>
-                          <MenuFlyoutItem Text="{x:Bind services:Loc.Get('Settings_StaffRegenerate')}" DataContext="{x:Bind}" Click="OnRegenerateClick" />
-                          <MenuFlyoutItem Text="{x:Bind ToggleStatusText}" DataContext="{x:Bind}" Click="OnToggleStatusClick" />
-                        </MenuFlyout>
-                      </Button.Flyout>
-                    </Button>
                   </StackPanel>
                 </Grid>
               </Grid>

@@ -347,6 +347,9 @@
         </StackPanel>
       </controls:PopupShell>
 
+      <!-- Settings > Staff: add or edit dialog, dimming the whole pop-up (header and footer included). -->
+      <settings:StaffEditorDialog Visibility="{x:Bind PopupState.IsSettings, Mode=OneWay}" />
+
     <!-- Product added: confirmation over the whole pop-up (header and footer included), modelled on the point of sale's Sale completed. -->
     <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.AddProduct.IsCompleted, Mode=OneWay}">

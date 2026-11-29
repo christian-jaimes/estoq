@@ -35,4 +35,5 @@ Rules:
 - Voids, refunds, adjustments, approvals and exports write an audit log entry.
 - Every settings change (discount cap, tax rate, timeout, store details and so on) and every staff change (added, deactivated, activated, role changed, code regenerated) writes an audit log entry with the old value, the new value, who and when. Settings are never changed silently.
 - A manager cannot deactivate the owner or change the owner's role.
+- Only the owner can give or change a role. A manager can add cashiers and edit their name and email, but cannot make anyone a manager (`StaffError.RoleChangeOwnerOnly`).
 - An inactive account cannot sign in.
