@@ -117,7 +117,7 @@
             <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
           </Grid.Resources>
           <FontIcon Glyph="&#xEF7A;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" Foreground="{ThemeResource EqTextSecondaryBrush}" VerticalAlignment="Center" />
-          <AutoSuggestBox Grid.Column="1" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+          <AutoSuggestBox Grid.Column="1" Style="{StaticResource EqAutoSuggestBoxStyle}" VerticalAlignment="Center" MaxSuggestionListHeight="240"
                           PlaceholderText="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}" UpdateTextOnSelect="False"
                           TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"
                           AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}">
