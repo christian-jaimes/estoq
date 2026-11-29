@@ -84,6 +84,9 @@ public sealed partial class ShellViewModel : ObservableObject
     /// <summary>Role of the signed-in user, in the app language.</summary>
     public string UserRole => _localizer[$"Role_{_session.Role}"];
 
+    /// <summary>Gap between the avatar and the name. Zero in the rail, where the 32 px avatar fills the whole button.</summary>
+    public double AccountColumnSpacing => IsSidebarExpanded ? 12 : 0;
+
     public Microsoft.UI.Xaml.HorizontalAlignment AccountAlignment =>
         IsSidebarExpanded ? Microsoft.UI.Xaml.HorizontalAlignment.Stretch : Microsoft.UI.Xaml.HorizontalAlignment.Center;
 
@@ -118,6 +121,7 @@ public sealed partial class ShellViewModel : ObservableObject
     partial void OnIsSidebarExpandedChanged(bool value)
     {
         OnPropertyChanged(nameof(IsSidebarCollapsed));
+        OnPropertyChanged(nameof(AccountColumnSpacing));
         SidebarWidth = value ? ExpandedWidth : CollapsedWidth;
         OnPropertyChanged(nameof(SidebarColumnWidth));
         OnPropertyChanged(nameof(SidebarPadding));

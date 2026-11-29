@@ -97,7 +97,7 @@
                   Command="{x:Bind ViewModel.OpenSettingsCommand}"
                   PointerEntered="OnAccountPointerEntered" PointerExited="OnAccountPointerExited"
                   ToolTipService.ToolTip="{x:Bind services:Loc.Get('Shell_AccountSettings')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Shell_AccountSettings')}">
-            <Grid ColumnSpacing="12">
+            <Grid ColumnSpacing="{x:Bind ViewModel.AccountColumnSpacing, Mode=OneWay}">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
