@@ -57,6 +57,22 @@ public static class DashboardCalculator
     public static IReadOnlyList<DashboardLine> OwnedBy(IEnumerable<DashboardLine> lines, string seller) =>
         [.. lines.Where(line => line.Seller.Length > 0 && string.Equals(line.Seller, seller, StringComparison.OrdinalIgnoreCase))];
 
+    /// <summary>
+    /// The lines of the given product types (case-insensitive); an empty set means no filter. Every figure is then built from these lines only: a receipt
+    /// counts as a transaction when it holds at least one line of the types, and amounts and units come from those lines alone, for the period and the
+    /// previous one alike.
+    /// </summary>
+    public static IReadOnlyList<DashboardLine> FilterByTypes(IEnumerable<DashboardLine> lines, IReadOnlyCollection<string> types)
+    {
+        if (types.Count == 0)
+        {
+            return [.. lines];
+        }
+
+        var wanted = new HashSet<string>(types, StringComparer.OrdinalIgnoreCase);
+        return [.. lines.Where(line => wanted.Contains(line.ProductType))];
+    }
+
     public static DashboardTotals Totals(IEnumerable<DashboardLine> lines, DatePeriod period, TaxRate rate, TaxMode mode)
     {
         var inPeriod = InPeriod(lines, period);

@@ -4,6 +4,8 @@ using Estoq.App.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -28,6 +30,8 @@ public sealed partial class DashboardPage : Page
             ViewModel.SetBrandRowLimit(RowsThatFit(e.NewSize.Height + BrandRowGap, 0, BrandRowHeight + BrandRowGap));
         };
         LegendHost.SizeChanged += (_, _) => ClipToSize(LegendHost);
+        StockBar.SegmentInvoked += (_, segment) => ViewModel.SelectType(segment.Key);
+        SalesChart.PointInvoked += (_, index) => ViewModel.SelectTimeBucket(index);
         Loaded += (_, _) =>
         {
             ViewModel.PropertyChanged += OnViewModelPropertyChanged;
@@ -42,6 +46,7 @@ public sealed partial class DashboardPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        ViewModel.ResetFilters();
         ViewModel.Refresh();
         PlaceRows();
         PlaceLegend();
@@ -68,6 +73,87 @@ public sealed partial class DashboardPage : Page
             compact,
             flyout.Hide);
         flyout.ShowAt(anchor);
+    }
+
+    private void OnEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ViewModel.HasFilters)
+        {
+            args.Handled = true;
+            ViewModel.ClearAllFilters();
+        }
+    }
+
+    private void OnClearAllFilters(object sender, RoutedEventArgs e) => ViewModel.ClearAllFilters();
+
+    private void OnRemoveFilter(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string dimension })
+        {
+            ViewModel.ClearFilter(dimension);
+        }
+    }
+
+    private void OnBrandTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string brand })
+        {
+            ViewModel.SelectBrand(brand);
+            e.Handled = true;
+        }
+    }
+
+    private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
+
+    private void OnRowPointerExited(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 0);
+
+    /// <summary>A tap on empty space clears every filter; a tap on a control, the bar or a legend entry does not (those handle their own taps).</summary>
+    private void OnPageTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (ViewModel.HasFilters && !IsInteractive(e.OriginalSource as DependencyObject))
+        {
+            ViewModel.ClearAllFilters();
+        }
+    }
+
+    private static bool IsInteractive(DependencyObject? node)
+    {
+        while (node is not null)
+        {
+            if (node is ButtonBase or StackedBar or AreaChart or TextBox or ComboBox or ToggleSwitch or ScrollBar)
+            {
+                return true;
+            }
+
+            node = VisualTreeHelper.GetParent(node);
+        }
+
+        return false;
+    }
+
+    private void OnLegendTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string key })
+        {
+            ViewModel.SelectType(key);
+            e.Handled = true;
+        }
+    }
+
+    private void OnLegendPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Grid row)
+        {
+            row.Background = Services.ThemeBrushes.Get(row, "EqHoverFillBrush");
+        }
+    }
+
+    private void OnLegendPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Grid row)
+        {
+            row.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        }
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

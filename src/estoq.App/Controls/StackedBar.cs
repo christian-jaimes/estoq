@@ -1,3 +1,4 @@
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -9,20 +10,24 @@ using Windows.UI.ViewManagement;
 namespace Estoq.App.Controls;
 
 /// <summary>
-/// One segment of a <see cref="StackedBar"/>: its share of the bar (0 to 1), its chart colour slot, the two lines of its hover card
-/// (the name, then the figures) and the short label written inside it (the percentage).
+/// One segment of a <see cref="StackedBar"/>: its share of the bar (0 to 1), its chart colour slot, the two lines of its hover card (the name, then the
+/// figures), the short label written inside it (the percentage) and its <paramref name="Key"/>, which identifies it when it is clicked or selected.
 /// </summary>
-public sealed record StackedSegment(double Fraction, int ColorIndex, string Title, string Detail, string Label);
+public sealed record StackedSegment(double Fraction, int ColorIndex, string Title, string Detail, string Label, string Key);
 
 /// <summary>
-/// A single rounded bar cut into segments whose widths follow their fractions, with a small gap between them. Each segment shows its label when it is
-/// wide enough. Hovering a segment dims the others and shows a card below it (the same look as the <see cref="AreaChart"/> tooltip).
-/// Used for the store product types.
+/// A single bar cut into square segments whose widths follow their fractions, with only the ends of the whole bar rounded and a small gap between segments.
+/// A segment shows its label when it is wide enough. Hovering a segment pops it, dims the others and shows a card below the bar (the look of the
+/// <see cref="AreaChart"/> tooltip). A click raises <see cref="SegmentInvoked"/>; the segment whose key is <see cref="SelectedKey"/> stays popped and the
+/// others stay dimmed. Used for the store product types.
 /// </summary>
 public sealed partial class StackedBar : Grid
 {
     public static readonly DependencyProperty SegmentsProperty =
         DependencyProperty.Register(nameof(Segments), typeof(IReadOnlyList<StackedSegment>), typeof(StackedBar), new PropertyMetadata(null, (d, _) => ((StackedBar)d).Draw()));
+
+    public static readonly DependencyProperty SelectedKeyProperty =
+        DependencyProperty.Register(nameof(SelectedKey), typeof(string), typeof(StackedBar), new PropertyMetadata(null, (d, _) => ((StackedBar)d).UpdateSelection()));
 
     private const double BarHeight = 44;
     private const double Gap = 2;
@@ -39,12 +44,14 @@ public sealed partial class StackedBar : Grid
     private readonly TextBlock _tipTitle = new() { FontSize = 12 };
     private readonly TextBlock _tipDetail = new() { FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
     private readonly List<(double Left, double Width, Border Piece)> _pieces = [];
+    private List<bool> _popped = [];
     private int _hovered = -1;
+    private int _selected = -1;
 
     public StackedBar()
     {
         Height = BarHeight;
-        Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         var lines = new StackPanel { Spacing = 2 };
         lines.Children.Add(_tipTitle);
         lines.Children.Add(_tipDetail);
@@ -57,7 +64,11 @@ public sealed partial class StackedBar : Grid
         ActualThemeChanged += (_, _) => Draw();
         PointerMoved += OnPointerMoved;
         PointerExited += (_, _) => HideHover();
+        Tapped += OnTapped;
     }
+
+    /// <summary>Raised when a segment is clicked or tapped.</summary>
+    public event EventHandler<StackedSegment>? SegmentInvoked;
 
     public IReadOnlyList<StackedSegment>? Segments
     {
@@ -65,9 +76,18 @@ public sealed partial class StackedBar : Grid
         set => SetValue(SegmentsProperty, value);
     }
 
+    /// <summary>The key of the selected segment (it stays popped, the others dimmed), or null for none.</summary>
+    public string? SelectedKey
+    {
+        get => (string?)GetValue(SelectedKeyProperty);
+        set => SetValue(SelectedKeyProperty, value);
+    }
+
     private void Draw()
     {
-        HideHover();
+        _hovered = -1;
+        _tip.Visibility = Visibility.Collapsed;
+        ProtectedCursor = null;
         _track.Children.Clear();
         _pieces.Clear();
         _tip.Background = Services.ThemeBrushes.Get(this, "EqSurfaceElevatedBrush");
@@ -76,6 +96,7 @@ public sealed partial class StackedBar : Grid
         _tipDetail.Foreground = Services.ThemeBrushes.Get(this, "EqTextBrush");
         if (Segments is not { Count: > 0 } segments || ActualWidth <= 0)
         {
+            _popped = [];
             return;
         }
 
@@ -85,13 +106,14 @@ public sealed partial class StackedBar : Grid
         {
             var segment = segments[index];
             var width = Math.Max(0, segment.Fraction) * usable;
+            var last = index == segments.Count - 1;
             var piece = new Border
             {
                 Width = width,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Margin = new Thickness(left, 0, 0, 0),
                 // Square segments; only the ends of the whole bar are rounded.
-                CornerRadius = new CornerRadius(index == 0 ? BarRadius : 0, index == segments.Count - 1 ? BarRadius : 0, index == segments.Count - 1 ? BarRadius : 0, index == 0 ? BarRadius : 0),
+                CornerRadius = new CornerRadius(index == 0 ? BarRadius : 0, last ? BarRadius : 0, last ? BarRadius : 0, index == 0 ? BarRadius : 0),
                 Background = ChartPalette.Brush(this, segment.ColorIndex),
                 RenderTransformOrigin = new Point(0.5, 0.5),
                 RenderTransform = new CompositeTransform(),
@@ -114,18 +136,93 @@ public sealed partial class StackedBar : Grid
             _pieces.Add((left, width, piece));
             left += width + Gap;
         }
+
+        _popped = [.. _pieces.Select(_ => false)];
+        _selected = SelectedIndex(segments);
+        ApplyState(animate: false);
+    }
+
+    private int SelectedIndex(IReadOnlyList<StackedSegment> segments)
+    {
+        for (var i = 0; i < segments.Count; i++)
+        {
+            if (SelectedKey is not null && string.Equals(segments[i].Key, SelectedKey, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private void UpdateSelection()
+    {
+        if (Segments is { } segments && _pieces.Count == segments.Count)
+        {
+            _selected = SelectedIndex(segments);
+            ApplyState(animate: true);
+        }
+    }
+
+    /// <summary>
+    /// The hovered and the selected segments are popped and bright; while either exists every other segment is dimmed. The size change runs
+    /// in 100 ms (ease-out growing, ease-in-out back), at once when the system turns animations off.
+    /// </summary>
+    private void ApplyState(bool animate)
+    {
+        var anyActive = _hovered >= 0 || _selected >= 0;
+        for (var i = 0; i < _pieces.Count; i++)
+        {
+            var pop = i == _hovered || i == _selected;
+            _pieces[i].Piece.Opacity = anyActive && !pop ? 0.55 : 1;
+            if (_popped[i] != pop)
+            {
+                _popped[i] = pop;
+                Pop(_pieces[i].Piece, pop, animate);
+            }
+        }
+    }
+
+    private static void Pop(Border piece, bool grow, bool animate)
+    {
+        if (piece.RenderTransform is not CompositeTransform transform)
+        {
+            return;
+        }
+
+        Canvas.SetZIndex(piece, grow ? 1 : 0);
+        var scaleX = grow ? PopScaleX : 1;
+        var scaleY = grow ? PopScaleY : 1;
+        if (!animate || !new UISettings().AnimationsEnabled)
+        {
+            transform.ScaleX = scaleX;
+            transform.ScaleY = scaleY;
+            return;
+        }
+
+        EasingFunctionBase easing = new QuadraticEase { EasingMode = grow ? EasingMode.EaseOut : EasingMode.EaseInOut };
+        var storyboard = new Storyboard();
+        foreach (var (property, to) in new[] { (nameof(CompositeTransform.ScaleX), scaleX), (nameof(CompositeTransform.ScaleY), scaleY) })
+        {
+            var animation = new DoubleAnimation { To = to, Duration = TimeSpan.FromMilliseconds(PopMilliseconds), EasingFunction = easing };
+            Storyboard.SetTarget(animation, transform);
+            Storyboard.SetTargetProperty(animation, property);
+            storyboard.Children.Add(animation);
+        }
+
+        storyboard.Begin();
     }
 
     /// <summary>The label colour with the better contrast on this segment: the theme's dark or its light text colour, whichever reads more clearly.</summary>
-    private Microsoft.UI.Xaml.Media.Brush LabelBrush(int colorIndex)
+    private Brush LabelBrush(int colorIndex)
     {
         var dark = ActualTheme == ElementTheme.Light ? "EqTextBrush" : "EqBgBrush";
         var light = ActualTheme == ElementTheme.Light ? "EqBgBrush" : "EqTextBrush";
         var darkBrush = Services.ThemeBrushes.Get(this, dark);
         var lightBrush = Services.ThemeBrushes.Get(this, light);
-        if (ChartPalette.Brush(this, colorIndex) is not Microsoft.UI.Xaml.Media.SolidColorBrush fill
-            || darkBrush is not Microsoft.UI.Xaml.Media.SolidColorBrush darkText
-            || lightBrush is not Microsoft.UI.Xaml.Media.SolidColorBrush lightText)
+        if (ChartPalette.Brush(this, colorIndex) is not SolidColorBrush fill
+            || darkBrush is not SolidColorBrush darkText
+            || lightBrush is not SolidColorBrush lightText)
         {
             return lightBrush;
         }
@@ -147,51 +244,47 @@ public sealed partial class StackedBar : Grid
 
     private static double Contrast(double a, double b) => (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
 
-    private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
+    /// <summary>The segment under a point of the bar (a gap belongs to the segment before it), or -1.</summary>
+    private int HitTest(Point point)
     {
-        if (Segments is not { } segments || _pieces.Count == 0)
+        if (_pieces.Count == 0 || point.Y < 0 || point.Y > BarHeight || point.X < 0)
         {
-            return;
+            return -1;
         }
 
-        var point = e.GetCurrentPoint(_track).Position;
-        if (point.Y < 0 || point.Y > BarHeight || point.X < 0)
-        {
-            HideHover();
-            return;
-        }
-
-        // The segment whose span (up to the start of the next one, so the gaps belong to a segment) holds the pointer.
-        var hit = -1;
         for (var i = 0; i < _pieces.Count; i++)
         {
             var end = i + 1 < _pieces.Count ? _pieces[i + 1].Left : ActualWidth;
             if (point.X >= _pieces[i].Left && point.X < end)
             {
-                hit = i;
-                break;
+                return i;
             }
         }
 
+        return -1;
+    }
+
+    private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        if (Segments is not { } segments)
+        {
+            return;
+        }
+
+        var hit = HitTest(e.GetCurrentPoint(_track).Position);
         if (hit < 0)
         {
             HideHover();
             return;
         }
 
-        for (var i = 0; i < _pieces.Count; i++)
-        {
-            _pieces[i].Piece.Opacity = i == hit ? 1 : 0.55;
-        }
-
-        // The segment under the pointer pops (a little taller and wider, around its centre, over its neighbours); the one left shrinks back.
         if (hit != _hovered)
         {
-            Pop(_hovered, false);
-            Pop(hit, true);
             _hovered = hit;
+            ApplyState(animate: true);
         }
 
+        ProtectedCursor = InputSystemCursor.Create(InputSystemCursorShape.Hand);
         _tipTitle.Text = segments[hit].Title;
         _tipDetail.Text = segments[hit].Detail;
         _tip.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -202,46 +295,23 @@ public sealed partial class StackedBar : Grid
         _tip.Visibility = Visibility.Visible;
     }
 
-    /// <summary>Grows a segment to its popped size (ease-out) or back to rest (ease-in-out) in 100 ms; at once when the system turns animations off.</summary>
-    private void Pop(int index, bool grow)
+    private void OnTapped(object sender, TappedRoutedEventArgs e)
     {
-        if (index < 0 || index >= _pieces.Count || _pieces[index].Piece.RenderTransform is not CompositeTransform transform)
+        var hit = HitTest(e.GetPosition(_track));
+        if (hit >= 0 && Segments is { } segments && hit < segments.Count)
         {
-            return;
+            SegmentInvoked?.Invoke(this, segments[hit]);
         }
 
-        var piece = _pieces[index].Piece;
-        Canvas.SetZIndex(piece, grow ? 1 : 0);
-        var scaleX = grow ? PopScaleX : 1;
-        var scaleY = grow ? PopScaleY : 1;
-        if (!new UISettings().AnimationsEnabled)
-        {
-            transform.ScaleX = scaleX;
-            transform.ScaleY = scaleY;
-            return;
-        }
-
-        EasingFunctionBase easing = new QuadraticEase { EasingMode = grow ? EasingMode.EaseOut : EasingMode.EaseInOut };
-        var storyboard = new Storyboard();
-        foreach (var (property, to) in new[] { (nameof(CompositeTransform.ScaleX), scaleX), (nameof(CompositeTransform.ScaleY), scaleY) })
-        {
-            var animation = new DoubleAnimation { To = to, Duration = TimeSpan.FromMilliseconds(PopMilliseconds), EasingFunction = easing };
-            Storyboard.SetTarget(animation, transform);
-            Storyboard.SetTargetProperty(animation, property);
-            storyboard.Children.Add(animation);
-        }
-
-        storyboard.Begin();
+        // A tap on the bar is never a tap on "empty space" (which clears a selection).
+        e.Handled = true;
     }
 
     private void HideHover()
     {
-        Pop(_hovered, false);
         _hovered = -1;
         _tip.Visibility = Visibility.Collapsed;
-        foreach (var (_, _, piece) in _pieces)
-        {
-            piece.Opacity = 1;
-        }
+        ProtectedCursor = null;
+        ApplyState(animate: true);
     }
 }

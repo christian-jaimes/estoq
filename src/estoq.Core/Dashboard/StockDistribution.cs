@@ -4,7 +4,17 @@ namespace Estoq.Core.Dashboard;
 /// The units in stock of one product type and its share of all units on hand (0 to 1). <paramref name="IsOther"/> marks the folded "other types" entry,
 /// and <paramref name="Types"/> is how many product types it stands for (1 for a type of its own).
 /// </summary>
-public sealed record TypeShare(string ProductType, int Units, decimal Share, bool IsOther = false, int Types = 1);
+public sealed record TypeShare(string ProductType, int Units, decimal Share, bool IsOther = false, int Types = 1)
+{
+    /// <summary>The key of the "other" entry, which has no type of its own.</summary>
+    public const string OtherKey = "*other*";
+
+    /// <summary>Identifies the entry: its product type, or <see cref="OtherKey"/> for the folded one.</summary>
+    public string Key => IsOther ? OtherKey : ProductType;
+
+    /// <summary>The product types the entry stands for: itself, or every type folded into "other". Filtering by an entry means filtering by these.</summary>
+    public IReadOnlyList<string> Members { get; init; } = [ProductType];
+}
 
 /// <summary>How the units on hand are spread over product types, for the stock distribution bar of the dashboard.</summary>
 public static class StockDistribution
@@ -33,6 +43,6 @@ public static class StockDistribution
         }
 
         var rest = shares.Skip(top).ToList();
-        return [.. shares.Take(top), new TypeShare(string.Empty, rest.Sum(item => item.Units), rest.Sum(item => item.Share), true, rest.Count)];
+        return [.. shares.Take(top), new TypeShare(string.Empty, rest.Sum(item => item.Units), rest.Sum(item => item.Share), true, rest.Count) { Members = [.. rest.Select(item => item.ProductType)] }];
     }
 }

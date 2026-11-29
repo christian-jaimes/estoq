@@ -9,6 +9,11 @@
     xmlns:posvm="using:Estoq.App.ViewModels.PointOfSale"
     Foreground="{ThemeResource EqTextBrush}">
 
+  <!-- Esc clears the product type filter (only when there is one, so Esc keeps closing flyouts and popups). -->
+  <Page.KeyboardAccelerators>
+    <KeyboardAccelerator Key="Escape" Invoked="OnEscape" />
+  </Page.KeyboardAccelerators>
+
   <Page.Resources>
     <!-- Choice chip (range, daily/weekly): the same pill as the till's currency chips; the selected one is gold. -->
     <Style x:Key="DashChipButtonStyle" TargetType="Button">
@@ -47,9 +52,21 @@
       </Setter>
     </Style>
 
+    <!-- One active filter: its text and an X; a click removes just that filter. -->
+    <DataTemplate x:Key="FilterChipTemplate" x:DataType="vm:FilterChipRow">
+      <Button Style="{StaticResource EqFilterButtonStyle}" Click="OnRemoveFilter" Tag="{x:Bind Dimension}"
+              AutomationProperties.Name="{x:Bind Label}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Dash_FilterClear')}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{x:Bind Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="220" />
+          <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+
     <!-- One legend entry: colour dot, type name, units. -->
     <DataTemplate x:Key="LegendTemplate" x:DataType="vm:LegendRow">
-      <Grid MinHeight="24" ColumnSpacing="10">
+      <controls:PointerGrid MinHeight="24" ColumnSpacing="10" Background="Transparent" CornerRadius="6" Opacity="{x:Bind Opacity}" Tag="{x:Bind Key}"
+            Tapped="OnLegendTapped" PointerEntered="OnLegendPointerEntered" PointerExited="OnLegendPointerExited">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
@@ -58,7 +75,7 @@
         <controls:ChartSwatch ColorIndex="{x:Bind ColorIndex}" VerticalAlignment="Center" />
         <TextBlock Grid.Column="1" Text="{x:Bind Label}" Style="{StaticResource EqTableCellStyle}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Label}" />
         <TextBlock Grid.Column="2" Text="{x:Bind Units}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" TextWrapping="NoWrap" />
-      </Grid>
+      </controls:PointerGrid>
     </DataTemplate>
 
     <DataTemplate x:Key="ChipTemplate" x:DataType="posvm:CurrencyChipViewModel">
@@ -75,7 +92,7 @@
   </Page.Resources>
 
   <!-- No scrolling: the page fills the window, and the charts and bottom rows share what the title and KPI rows leave (the cards inside shrink and show fewer rows). -->
-    <Grid x:Name="PageRoot" RowSpacing="16">
+    <Grid x:Name="PageRoot" RowSpacing="16" Background="Transparent" Tapped="OnPageTapped">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
@@ -84,14 +101,26 @@
       </Grid.RowDefinitions>
 
       <!-- Title, subtitle with the period and the date filter. -->
-      <Grid Grid.Row="0" ColumnSpacing="16">
+      <Grid Grid.Row="0" ColumnSpacing="24">
         <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <TextBlock Text="{x:Bind ViewModel.Title}" Style="{StaticResource EqPageTitleStyle}" VerticalAlignment="Center" />
+        <!-- The active filters, one removable chip each. They sit in the header row, which is as tall as the date button, so showing them moves nothing. -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <ItemsRepeater ItemsSource="{x:Bind ViewModel.ActiveFilters, Mode=OneWay}" ItemTemplate="{StaticResource FilterChipTemplate}">
+            <ItemsRepeater.Layout>
+              <StackLayout Orientation="Horizontal" Spacing="8" />
+            </ItemsRepeater.Layout>
+          </ItemsRepeater>
+          <HyperlinkButton Style="{StaticResource EqLinkButtonStyle}" Click="OnClearAllFilters" VerticalAlignment="Center"
+                           Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasSeveralFilters), Mode=OneWay}"
+                           Content="{x:Bind services:Loc.Get('Dash_FilterClearAll')}" />
+        </StackPanel>
         <!-- Date filter: the shared date range picker (shortcuts, From and To, calendars), the same one as on Sales. -->
-        <Button Grid.Column="1" Style="{StaticResource EqFilterButtonStyle}" Click="OnDateClick" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="226"
+        <Button Grid.Column="2" Style="{StaticResource EqFilterButtonStyle}" Click="OnDateClick" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="226"
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Sales_DateRange')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Sales_DateRange')}">
           <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
@@ -174,7 +203,7 @@
               </ItemsRepeater>
             </Grid>
             <Grid Grid.Row="1">
-              <controls:AreaChart x:Name="SalesChart" Points="{x:Bind ViewModel.SalesSeries, Mode=OneWay}"
+              <controls:AreaChart x:Name="SalesChart" Points="{x:Bind ViewModel.SalesSeries, Mode=OneWay}" SelectedIndex="{x:Bind ViewModel.SelectedBucketIndex, Mode=OneWay}"
                                   Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasSalesSeries), Mode=OneWay}" />
               <TextBlock Text="{x:Bind services:Loc.Get('Dash_EmptySales')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center" VerticalAlignment="Center"
                          TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasSalesSeries), Mode=OneWay}" />
@@ -197,17 +226,23 @@
               </ItemsRepeater.Layout>
               <ItemsRepeater.ItemTemplate>
                 <DataTemplate x:DataType="vm:BrandRow">
-                  <StackPanel Spacing="6" ToolTipService.ToolTip="{x:Bind Sales}">
-                    <Grid ColumnSpacing="8">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{x:Bind Brand}" Style="{StaticResource EqTableCellStyle}" FontSize="14" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{x:Bind Units}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="14" />
-                    </Grid>
-                    <controls:ShareBar Fraction="{x:Bind Fraction}" ColorIndex="0" />
-                  </StackPanel>
+                  <controls:PointerGrid Tag="{x:Bind Brand}" Opacity="{x:Bind Opacity}" Background="Transparent" Padding="8,6" CornerRadius="8"
+                                        Tapped="OnBrandTapped" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited" ToolTipService.ToolTip="{x:Bind Sales}">
+                    <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" CornerRadius="8" Opacity="0" IsHitTestVisible="False" />
+                    <Border Background="{ThemeResource EqGoldTintBrush}" CornerRadius="8" IsHitTestVisible="False"
+                            Visibility="{x:Bind local:DashboardBindings.Visible(IsSelected)}" />
+                    <StackPanel Spacing="6">
+                      <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Bind Brand}" Style="{StaticResource EqTableCellStyle}" FontSize="14" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind Units}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="14" />
+                      </Grid>
+                      <controls:ShareBar Fraction="{x:Bind Fraction}" ColorIndex="0" />
+                    </StackPanel>
+                  </controls:PointerGrid>
                 </DataTemplate>
               </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
@@ -231,12 +266,13 @@
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <TextBlock Text="{x:Bind services:Loc.Get('Dash_StockByType')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StockTotalText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center"
+              <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.StockTotalText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center"
                          Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasStockTypes), Mode=OneWay}" />
             </Grid>
-            <controls:StackedBar Grid.Row="1" Canvas.ZIndex="1" Segments="{x:Bind ViewModel.StockSegments, Mode=OneWay}"
+            <controls:StackedBar x:Name="StockBar" Grid.Row="1" Canvas.ZIndex="1" Segments="{x:Bind ViewModel.StockSegments, Mode=OneWay}" SelectedKey="{x:Bind ViewModel.SelectedStockKey, Mode=OneWay}"
                                  Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasStockTypes), Mode=OneWay}" />
             <Grid x:Name="LegendHost" Grid.Row="2" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasStockTypes), Mode=OneWay}">
               <!-- Up to three legend columns with a divider between them; code-behind gives the unused ones no width. -->

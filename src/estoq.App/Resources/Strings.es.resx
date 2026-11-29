@@ -580,6 +580,14 @@
   <data name="Dash_ReportSection_Series" xml:space="preserve"><value>Ventas por día</value></data>
   <data name="Dash_ReportSection_Brands" xml:space="preserve"><value>Marcas más vendidas (unidades)</value></data>
   <data name="Dash_ReportSection_Stock" xml:space="preserve"><value>Inventario</value></data>
+  <data name="Dash_FilterDay" xml:space="preserve"><value>Día {0}</value></data>
+  <data name="Dash_FilterBrand" xml:space="preserve"><value>Marca: {0}</value></data>
+  <data name="Dash_FilterType" xml:space="preserve"><value>Tipo: {0}</value></data>
+  <data name="Dash_FilterClearAll" xml:space="preserve"><value>Quitar todo</value></data>
+  <data name="Dash_ReportLabel_Time" xml:space="preserve"><value>Periodo elegido</value></data>
+  <data name="Dash_ReportLabel_Brand" xml:space="preserve"><value>Marca</value></data>
+  <data name="Dash_FilterClear" xml:space="preserve"><value>Quitar este filtro</value></data>
+  <data name="Dash_ReportLabel_Type" xml:space="preserve"><value>Tipo de producto</value></data>
   <data name="Dash_ReportLabel_From" xml:space="preserve"><value>Desde</value></data>
   <data name="Dash_ReportLabel_To" xml:space="preserve"><value>Hasta</value></data>
   <data name="Dash_ReportFileName" xml:space="preserve"><value>estoq-panel-{0}</value></data>

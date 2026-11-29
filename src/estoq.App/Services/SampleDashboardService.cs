@@ -41,7 +41,7 @@ internal sealed class SampleDashboardService : IDashboardService
                 var receipt = SampleCsv.Get(row, "receipt_number");
                 var transaction = receipt.Length > 0 ? SampleSaleHistory.Normalize(receipt) : SampleCsv.Get(row, "movement_id");
                 lines.Add(new DashboardLine(
-                    transaction, at, article.Brand, string.Empty,
+                    transaction, at, article.Brand, article.ProductType, string.Empty,
                     Math.Abs(quantity), price, cost, isReturn));
             }
 
@@ -68,7 +68,7 @@ internal sealed class SampleDashboardService : IDashboardService
                 }
             }
 
-            return [.. articles.Select(pair => new StockOnHand(pair.Key, pair.Value.Name, pair.Value.Sku, Math.Max(0, onHand.GetValueOrDefault(pair.Key)), pair.Value.ProductType))];
+            return [.. articles.Select(pair => new StockOnHand(pair.Key, pair.Value.Name, pair.Value.Sku, Math.Max(0, onHand.GetValueOrDefault(pair.Key)), pair.Value.ProductType, pair.Value.Brand))];
         }
         catch (IOException)
         {

@@ -580,6 +580,14 @@
   <data name="Dash_ReportSection_Series" xml:space="preserve"><value>Sales by day</value></data>
   <data name="Dash_ReportSection_Brands" xml:space="preserve"><value>Top brands (units)</value></data>
   <data name="Dash_ReportSection_Stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Dash_FilterDay" xml:space="preserve"><value>Day {0}</value></data>
+  <data name="Dash_FilterBrand" xml:space="preserve"><value>Brand: {0}</value></data>
+  <data name="Dash_FilterType" xml:space="preserve"><value>Type: {0}</value></data>
+  <data name="Dash_FilterClearAll" xml:space="preserve"><value>Clear all</value></data>
+  <data name="Dash_ReportLabel_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Dash_ReportLabel_Brand" xml:space="preserve"><value>Brand</value></data>
+  <data name="Dash_FilterClear" xml:space="preserve"><value>Remove this filter</value></data>
+  <data name="Dash_ReportLabel_Type" xml:space="preserve"><value>Product type</value></data>
   <data name="Dash_ReportLabel_From" xml:space="preserve"><value>From</value></data>
   <data name="Dash_ReportLabel_To" xml:space="preserve"><value>To</value></data>
   <data name="Dash_ReportFileName" xml:space="preserve"><value>estoq-dashboard-{0}</value></data>

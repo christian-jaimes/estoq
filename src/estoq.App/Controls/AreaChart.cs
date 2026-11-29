@@ -1,5 +1,6 @@
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -20,6 +21,9 @@ public sealed partial class AreaChart : Grid
 {
     public static readonly DependencyProperty PointsProperty =
         DependencyProperty.Register(nameof(Points), typeof(IReadOnlyList<ChartPoint>), typeof(AreaChart), new PropertyMetadata(null, (d, _) => ((AreaChart)d).Draw()));
+
+    public static readonly DependencyProperty SelectedIndexProperty =
+        DependencyProperty.Register(nameof(SelectedIndex), typeof(int), typeof(AreaChart), new PropertyMetadata(-1, (d, _) => ((AreaChart)d).Draw()));
 
     private const double LeftGutter = 56;
     private const double BottomGutter = 28;
@@ -52,7 +56,22 @@ public sealed partial class AreaChart : Grid
         Loaded += (_, _) => Draw();
         ActualThemeChanged += (_, _) => Draw();
         PointerMoved += OnPointerMoved;
-        PointerExited += (_, _) => HideHover();
+        PointerExited += (_, _) =>
+        {
+            HideHover();
+            ProtectedCursor = null;
+        };
+        Tapped += OnTapped;
+    }
+
+    /// <summary>Raised with the index of the point (the bucket) nearest to a click or tap in the plot.</summary>
+    public event EventHandler<int>? PointInvoked;
+
+    /// <summary>The index of the selected point (marked with a filled dot and a vertical guide), or -1 for none.</summary>
+    public int SelectedIndex
+    {
+        get => (int)GetValue(SelectedIndexProperty);
+        set => SetValue(SelectedIndexProperty, value);
     }
 
     public IReadOnlyList<ChartPoint>? Points
@@ -119,6 +138,17 @@ public sealed partial class AreaChart : Grid
         _canvas.Children.Add(new Path { Data = areaGeometry, Fill = fill });
         _canvas.Children.Add(new Polyline { Points = linePoints, Stroke = gold, StrokeThickness = 2.5, StrokeLineJoin = PenLineJoin.Round });
 
+        // The selected point: a guide line down to the axis and a filled marker, kept while the others are only shown on hover.
+        if (SelectedIndex >= 0 && SelectedIndex < _positions.Count)
+        {
+            var chosen = _positions[SelectedIndex];
+            _canvas.Children.Add(new Line { X1 = chosen.X, X2 = chosen.X, Y1 = TopGutter, Y2 = TopGutter + plotHeight, Stroke = gold, StrokeThickness = 1.5, Opacity = 0.6 });
+            var marker = new Ellipse { Width = 14, Height = 14, Fill = gold, Stroke = Services.ThemeBrushes.Get(this, "EqSurfaceBrush"), StrokeThickness = 2 };
+            Canvas.SetLeft(marker, chosen.X - 7);
+            Canvas.SetTop(marker, chosen.Y - 7);
+            _canvas.Children.Add(marker);
+        }
+
         // About seven labels under the axis, whatever the number of points.
         var step = Math.Max(1, (int)Math.Ceiling(points.Count / 7d));
         for (var i = 0; i < points.Count; i += step)
@@ -148,15 +178,8 @@ public sealed partial class AreaChart : Grid
             return;
         }
 
-        var x = e.GetCurrentPoint(this).Position.X;
-        var nearest = 0;
-        for (var i = 1; i < _positions.Count; i++)
-        {
-            if (Math.Abs(_positions[i].X - x) < Math.Abs(_positions[nearest].X - x))
-            {
-                nearest = i;
-            }
-        }
+        var nearest = NearestIndex(e.GetCurrentPoint(this).Position.X);
+        ProtectedCursor = InputSystemCursor.Create(InputSystemCursorShape.Hand);
 
         var position = _positions[nearest];
         _guide.X1 = _guide.X2 = position.X;
@@ -171,6 +194,33 @@ public sealed partial class AreaChart : Grid
         var above = position.Y - _tip.DesiredSize.Height - 12;
         Canvas.SetTop(_tip, above >= 0 ? above : Math.Min(position.Y + 12, Math.Max(0, ActualHeight - _tip.DesiredSize.Height)));
         _guide.Visibility = _dot.Visibility = _tip.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>The point whose x is closest to <paramref name="x"/>: a click anywhere in the plot picks the bucket under it, no need to hit the dot.</summary>
+    private int NearestIndex(double x)
+    {
+        var nearest = 0;
+        for (var i = 1; i < _positions.Count; i++)
+        {
+            if (Math.Abs(_positions[i].X - x) < Math.Abs(_positions[nearest].X - x))
+            {
+                nearest = i;
+            }
+        }
+
+        return nearest;
+    }
+
+    private void OnTapped(object sender, TappedRoutedEventArgs e)
+    {
+        var position = e.GetPosition(this);
+        if (_positions.Count >= 2 && position.X >= LeftGutter - 8 && position.Y <= ActualHeight - BottomGutter + 8)
+        {
+            PointInvoked?.Invoke(this, NearestIndex(position.X));
+        }
+
+        // A tap in the chart is never a tap on "empty space" (which clears the filters).
+        e.Handled = true;
     }
 
     private void HideHover() => _guide.Visibility = _dot.Visibility = _tip.Visibility = Visibility.Collapsed;

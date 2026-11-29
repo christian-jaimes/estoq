@@ -15,11 +15,11 @@ public class DashboardTests
     private static readonly DatePeriod Last7 = new(Today.AddDays(-6), Today);
 
     private static DashboardLine Sale(string transaction, string day, string article, int units, decimal price, decimal cost,
-        string brand = "Acme", string seller = "") =>
-        new(transaction, DateTime.Parse(day + " 10:00", Invariant), brand, seller, units, price, cost, false);
+        string brand = "Acme", string seller = "", string productType = "Tops") =>
+        new(transaction, DateTime.Parse(day + " 10:00", Invariant), brand, productType, seller, units, price, cost, false);
 
-    private static DashboardLine Return(string transaction, string day, string article, int units, decimal price, decimal cost) =>
-        new(transaction, DateTime.Parse(day + " 12:00", Invariant), "Acme", "", units, price, cost, true);
+    private static DashboardLine Return(string transaction, string day, string article, int units, decimal price, decimal cost, string productType = "Tops") =>
+        new(transaction, DateTime.Parse(day + " 12:00", Invariant), "Acme", productType, "", units, price, cost, true);
 
     [Theory]
     [InlineData("2026-11-18", "2026-11-18", "2026-11-18", "2026-11-18")] // today
@@ -351,5 +351,162 @@ public class DashboardTests
         Assert.DoesNotContain(StockDistribution.FoldBeyond(ten), item => item.IsOther);
         Assert.Equal(5, StockDistribution.FoldBeyond(ten, 4).Count); // a smaller limit folds the other six
         Assert.Equal(6, StockDistribution.FoldBeyond(ten, 4)[4].Types);
+    }
+
+    [Fact]
+    public void FilterByTypesKeepsTheListedTypesCaseInsensitivelyAndAnEmptySetMeansNoFilter()
+    {
+        var lines = new[]
+        {
+            Sale("1", "2026-11-10", "A", 1, 10m, 4m, productType: "Jackets"),
+            Sale("2", "2026-11-10", "B", 1, 10m, 4m, productType: "Jeans"),
+            Sale("3", "2026-11-10", "C", 1, 10m, 4m, productType: "Belts"),
+            Return("4", "2026-11-11", "A", 1, 10m, 4m, productType: "Jackets"),
+        };
+        Assert.Equal(["1", "4"], DashboardCalculator.FilterByTypes(lines, ["jackets"]).Select(line => line.Transaction));
+        Assert.Equal(["2", "3"], DashboardCalculator.FilterByTypes(lines, ["Jeans", "BELTS"]).Select(line => line.Transaction)); // an "Other" group is a set
+        Assert.Equal(4, DashboardCalculator.FilterByTypes(lines, []).Count);
+        Assert.Empty(DashboardCalculator.FilterByTypes(lines, ["Hats"]));
+    }
+
+    [Fact]
+    public void EveryFigureComesFromTheFilteredLinesIncludingThePreviousPeriod()
+    {
+        var lines = new[]
+        {
+            // One receipt with two types: it counts once for each type, but only its own lines' units and amounts.
+            Sale("R1", "2026-11-10", "A", 2, 10m, 4m, brand: "Nike", productType: "Jackets"),
+            Sale("R1", "2026-11-10", "B", 1, 30m, 10m, brand: "Levi's", productType: "Jeans"),
+            Sale("R2", "2026-11-12", "B", 1, 30m, 10m, brand: "Levi's", productType: "Jeans"),
+            // The previous period (the 18 days before the month) holds a jacket and three jeans.
+            Sale("R0", "2026-10-20", "A", 1, 10m, 4m, brand: "Nike", productType: "Jackets"),
+            Sale("R3", "2026-10-21", "B", 3, 30m, 10m, brand: "Levi's", productType: "Jeans"),
+        };
+        var jackets = DashboardCalculator.FilterByTypes(lines, ["Jackets"]);
+        var now = DashboardCalculator.Totals(jackets, Month, Sixteen, TaxMode.Included);
+        var before = DashboardCalculator.Totals(jackets, Month.Previous(), Sixteen, TaxMode.Included);
+        Assert.Equal((1, 2), (now.Transactions, now.ItemsSold));
+        Assert.Equal((1, 1), (before.Transactions, before.ItemsSold));
+        Assert.True(now.GrossProfit > 0m);
+
+        var all = DashboardCalculator.Totals(lines, Month, Sixteen, TaxMode.Included);
+        Assert.Equal(2, all.Transactions);
+        Assert.Equal(4, all.ItemsSold);
+        Assert.True(now.Sales < all.Sales);
+
+        var brands = DashboardCalculator.TopBrands(jackets, Month, Sixteen, TaxMode.Included);
+        Assert.Equal(["Nike"], brands.Select(brand => brand.Brand));
+        var series = DashboardCalculator.SalesOverTime(jackets, Month, SeriesGranularity.Daily, Sixteen, TaxMode.Included);
+        Assert.Equal(now.Sales, series.Sum(point => point.Amount));
+    }
+
+    [Fact]
+    public void AFoldedOtherEntryFiltersByEveryTypeItStandsFor()
+    {
+        var levels = Enumerable.Range(1, 12).Select(i => Stock("T" + i, "Type" + i, i * 10)).ToList();
+        var folded = StockDistribution.FoldBeyond(StockDistribution.ByType(levels));
+        Assert.Equal("Type12", folded[0].Key);
+        Assert.Equal(["Type12"], folded[0].Members);
+        var other = folded[^1];
+        Assert.Equal(TypeShare.OtherKey, other.Key);
+        Assert.Equal(["Type2", "Type1"], other.Members);
+    }
+
+    private static DashboardLine Line(string transaction, string stamp, string brand, string type, int units = 1) =>
+        new(transaction, DateTime.Parse(stamp, Invariant), brand, type, "", units, 10m, 4m, false);
+
+    private static readonly DashboardLine[] Mixed =
+    [
+        Line("1", "2026-11-10 09:30", "Nike", "Jackets"),
+        Line("2", "2026-11-10 15:00", "Nike", "Jeans"),
+        Line("3", "2026-11-10 15:20", "Levi's", "Jeans", 2),
+        Line("4", "2026-11-11 10:00", "Nike", "Jackets"),
+        Line("5", "2026-11-12 10:00", "Levi's", "Jackets"),
+    ];
+
+    private static TimeBucket Day(string day) => new(SeriesGranularity.Daily, DateTime.Parse(day, Invariant), DateTime.Parse(day, Invariant));
+
+    [Fact]
+    public void FiltersCombineAcrossDimensions()
+    {
+        var day = new DashboardFilter(Day("2026-11-10"));
+        Assert.Equal(["1", "2", "3"], day.Apply(Mixed).Select(line => line.Transaction));
+        var dayBrand = day with { Brand = "nike" };
+        Assert.Equal(["1", "2"], dayBrand.Apply(Mixed).Select(line => line.Transaction));
+        var all = dayBrand with { Types = ["Jeans"] };
+        Assert.Equal(["2"], all.Apply(Mixed).Select(line => line.Transaction));
+        Assert.Equal(["2", "3"], (day with { Types = ["Jeans"] }).Apply(Mixed).Select(line => line.Transaction));
+        Assert.Equal(5, DashboardFilter.None.Apply(Mixed).Count);
+        Assert.True(DashboardFilter.None.IsEmpty);
+        Assert.False(all.IsEmpty);
+    }
+
+    [Fact]
+    public void AVisualizationIsFilteredByTheOtherDimensionsOnly()
+    {
+        var all = new DashboardFilter(Day("2026-11-10"), "Nike", ["Jeans"]);
+        // The trendline ignores the time pick: Nike jeans on every day.
+        Assert.Equal(["2"], all.Without(FilterDimension.Time).Apply(Mixed).Select(line => line.Transaction));
+        // The brands ignore the brand pick: jeans of that day, from every brand.
+        Assert.Equal(["2", "3"], all.Without(FilterDimension.Brand).Apply(Mixed).Select(line => line.Transaction));
+        // Whatever the types bar shows ignores the type pick: Nike lines of that day.
+        Assert.Equal(["1", "2"], all.Without(FilterDimension.Type).Apply(Mixed).Select(line => line.Transaction));
+        Assert.False(all.Without(FilterDimension.Time).Has(FilterDimension.Time));
+        Assert.True(all.Without(FilterDimension.Time).Has(FilterDimension.Brand));
+    }
+
+    [Fact]
+    public void StockFollowsTheBrandOnlyNotTheTimeOrTheType()
+    {
+        var stock = new[]
+        {
+            new StockOnHand("A", "A", "A1", 5, "Jackets", "Nike"),
+            new StockOnHand("B", "B", "B1", 7, "Jeans", "Levi's"),
+        };
+        var filter = new DashboardFilter(Day("2026-11-10"), "nike", ["Jeans"]);
+        Assert.Equal(["A"], filter.ApplyToStock(stock).Select(level => level.ArticleId));
+        Assert.Equal(2, new DashboardFilter(Day("2026-11-10"), null, ["Jeans"]).ApplyToStock(stock).Count);
+    }
+
+    [Fact]
+    public void BucketsKnowTheirRangeAndThePreviousOne()
+    {
+        var hour = new TimeBucket(SeriesGranularity.Hourly, new DateTime(2026, 11, 10, 15, 0, 0), new DateTime(2026, 11, 10, 15, 0, 0));
+        Assert.Equal(new DateTime(2026, 11, 10, 16, 0, 0), hour.EndExclusive);
+        Assert.Equal(new DateTime(2026, 11, 10, 14, 0, 0), hour.Previous().From);
+        Assert.Equal(new DateOnly(2026, 11, 10), hour.Days.Start);
+        var midnight = new TimeBucket(SeriesGranularity.Hourly, new DateTime(2026, 11, 10, 0, 0, 0), new DateTime(2026, 11, 10, 0, 0, 0));
+        Assert.Equal(new DateOnly(2026, 11, 9), midnight.Previous().Days.Start); // the hour before midnight is yesterday's 23:00
+
+        var day = Day("2026-11-10");
+        Assert.Equal(new DateTime(2026, 11, 11), day.EndExclusive);
+        Assert.Equal(new DateTime(2026, 11, 9), day.Previous().From);
+
+        var week = new TimeBucket(SeriesGranularity.Weekly, new DateTime(2026, 11, 9), new DateTime(2026, 11, 15));
+        Assert.Equal((new DateTime(2026, 11, 2), new DateTime(2026, 11, 8)), (week.Previous().From, week.Previous().To));
+        Assert.Equal(new DateTime(2026, 11, 16), week.EndExclusive);
+        Assert.Equal(7, week.Days.Days);
+    }
+
+    [Fact]
+    public void SelectingABucketComparesWithThePreviousBucketAndTheOtherFiltersApplyToBothSides()
+    {
+        var lines = Mixed.Append(Line("0", "2026-11-09 11:00", "Nike", "Jeans", 3)).ToArray();
+        var filter = new DashboardFilter(Day("2026-11-10"), "Nike", null);
+        var now = DashboardCalculator.Totals(filter.Apply(lines), filter.Time!.Days, Sixteen, TaxMode.Included);
+        var previousFilter = filter with { Time = filter.Time.Previous() };
+        var before = DashboardCalculator.Totals(previousFilter.Apply(lines), previousFilter.Time!.Days, Sixteen, TaxMode.Included);
+        Assert.Equal((2, 2), (now.Transactions, now.ItemsSold));
+        Assert.Equal((1, 3), (before.Transactions, before.ItemsSold));
+    }
+
+    [Fact]
+    public void ABucketIsAPointOfTheSeriesOnlyWithTheSameGranularityAndStart()
+    {
+        var points = DashboardCalculator.SalesOverTime(Mixed, new DatePeriod(new DateOnly(2026, 11, 10), new DateOnly(2026, 11, 12)), SeriesGranularity.Daily, Sixteen, TaxMode.Included);
+        var bucket = TimeBucket.Of(SeriesGranularity.Daily, points[1]);
+        Assert.Contains(points, point => bucket.IsPoint(SeriesGranularity.Daily, point));
+        Assert.DoesNotContain(points, point => bucket.IsPoint(SeriesGranularity.Weekly, point));
+        Assert.DoesNotContain(points.Where((_, i) => i != 1), point => bucket.IsPoint(SeriesGranularity.Daily, point));
     }
 }
