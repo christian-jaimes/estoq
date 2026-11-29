@@ -4,21 +4,34 @@ using Estoq.App.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 
 namespace Estoq.App.Views;
 
 public sealed partial class DashboardPage : Page
 {
+    // Measured sizes in device-independent pixels: a brand row is its name line plus the 8 px bar (34), 12 px apart.
+    private const double BrandRowHeight = 34;
+    private const double BrandRowGap = 12;
+    private const int MostRows = 5;
+
     public DashboardPage()
     {
         ViewModel = App.Current.Services.GetRequiredService<DashboardViewModel>();
         InitializeComponent();
         SalesChart.AxisFormat = ViewModel.AxisFormat;
+        // Each list shows as many rows as fit its card, so nothing is cut off and the page never scrolls.
+        BrandsHost.SizeChanged += (_, e) =>
+        {
+            ClipToSize(BrandsHost);
+            ViewModel.SetBrandRowLimit(RowsThatFit(e.NewSize.Height + BrandRowGap, 0, BrandRowHeight + BrandRowGap));
+        };
+        LegendHost.SizeChanged += (_, _) => ClipToSize(LegendHost);
         Loaded += (_, _) =>
         {
             ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-            PlaceLowStock();
+            PlaceLegend();
         };
         Unloaded += (_, _) => ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
     }
@@ -30,7 +43,8 @@ public sealed partial class DashboardPage : Page
     {
         base.OnNavigatedTo(e);
         ViewModel.Refresh();
-        PlaceLowStock();
+        PlaceRows();
+        PlaceLegend();
     }
 
     private void OnDateClick(object sender, RoutedEventArgs e)
@@ -60,14 +74,26 @@ public sealed partial class DashboardPage : Page
     {
         if (e.PropertyName == nameof(DashboardViewModel.ShowCharts))
         {
-            PlaceLowStock();
+            PlaceRows();
         }
     }
 
-    /// <summary>A cashier sees no charts, so the low-stock card takes the whole row instead of sitting in the third column.</summary>
-    private void PlaceLowStock()
+    /// <summary>A cashier sees no charts: the charts row gets no height and the low-stock card takes all the room.</summary>
+    private void PlaceRows() => ChartsRow.Height = ViewModel.ShowCharts ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+
+    /// <summary>The legend uses one to three columns; the columns and dividers it does not use get no width, so the others share the card.</summary>
+    private void PlaceLegend()
     {
-        Grid.SetColumn(LowStockCard, ViewModel.ShowCharts ? 2 : 0);
-        Grid.SetColumnSpan(LowStockCard, ViewModel.ShowCharts ? 1 : 3);
+        var columns = ViewModel.LegendColumns;
+        LegendDivider1.Width = columns >= 2 ? new GridLength(1) : new GridLength(0);
+        LegendSecond.Width = columns >= 2 ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        LegendDivider2.Width = columns >= 3 ? new GridLength(1) : new GridLength(0);
+        LegendThird.Width = columns >= 3 ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
     }
+
+    private static int RowsThatFit(double available, double reserved, double rowHeight, int most = MostRows) =>
+        Math.Clamp((int)Math.Floor((available - reserved) / rowHeight), 1, most);
+
+    private static void ClipToSize(FrameworkElement element) =>
+        element.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, element.ActualWidth, element.ActualHeight) };
 }

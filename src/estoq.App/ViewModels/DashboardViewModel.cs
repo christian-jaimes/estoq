@@ -13,7 +13,7 @@ namespace Estoq.App.ViewModels;
 
 /// <summary>
 /// The dashboard overview (docs/features/dashboard.md): KPI cards with the change against the previous period, sales over time,
-/// top brands, top sellers, sales by category and low stock. The figures come from <see cref="DashboardCalculator"/>;
+/// top brands, low stock and the stock by product type. The figures come from <see cref="DashboardCalculator"/>;
 /// this class picks what the signed-in role may see, formats it and keeps the range and granularity choices.
 /// </summary>
 public sealed partial class DashboardViewModel : ObservableObject
@@ -23,7 +23,6 @@ public sealed partial class DashboardViewModel : ObservableObject
     private readonly ISessionService _session;
     private readonly IDashboardService _data;
     private readonly IPointOfSaleService _pointOfSale;
-    private readonly INavigationService _navigation;
     private readonly IReportExportService _export;
 
     // Default display formats until the user-configurable settings exist: DD/MM/YYYY, and DD/MM on the chart axis.
@@ -37,14 +36,12 @@ public sealed partial class DashboardViewModel : ObservableObject
     private List<(string Section, string Label, string Value)> _report = [];
 
     public DashboardViewModel(
-        ILocalizer localizer, ISessionService session, IDashboardService data, IPointOfSaleService pointOfSale,
-        INavigationService navigation, IReportExportService export)
+        ILocalizer localizer, ISessionService session, IDashboardService data, IPointOfSaleService pointOfSale, IReportExportService export)
     {
         _localizer = localizer;
         _session = session;
         _data = data;
         _pointOfSale = pointOfSale;
-        _navigation = navigation;
         _export = export;
         _localizer.LanguageChanged += (_, _) => Refresh();
         Refresh();
@@ -60,11 +57,19 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public ObservableCollection<BrandRow> TopBrands { get; } = [];
 
-    public ObservableCollection<CategoryRow> Categories { get; } = [];
+    /// <summary>The product types legend in up to three columns, filled column by column (the biggest types first). Every entry is shown.</summary>
+    public ObservableCollection<LegendRow> StockLegendFirst { get; } = [];
 
-    public ObservableCollection<TopProductRow> TopProducts { get; } = [];
+    public ObservableCollection<LegendRow> StockLegendSecond { get; } = [];
 
-    public ObservableCollection<LowStockRow> LowStockItems { get; } = [];
+    public ObservableCollection<LegendRow> StockLegendThird { get; } = [];
+
+    // The full lists and how many rows of each the card can show (the page reports it from the card's height); the collections above and below show that many.
+    private List<BrandRow> _brandRows = [];
+    private int _brandLimit = 5;
+    private List<LegendRow> _legend = [];
+
+
 
     public string Title => _localizer["Nav_Dashboard"];
 
@@ -89,9 +94,6 @@ public sealed partial class DashboardViewModel : ObservableObject
     public partial IReadOnlyList<ChartPoint> SalesSeries { get; set; } = [];
 
     [ObservableProperty]
-    public partial string LowStockCount { get; set; } = string.Empty;
-
-    [ObservableProperty]
     public partial bool ShowCharts { get; set; }
 
     [ObservableProperty]
@@ -104,13 +106,17 @@ public sealed partial class DashboardViewModel : ObservableObject
     public partial bool HasTopBrands { get; set; }
 
     [ObservableProperty]
-    public partial bool HasTopProducts { get; set; }
+    public partial bool HasStockTypes { get; set; }
+
+    /// <summary>How many legend columns are in use (1 to 3); the page gives the unused ones no width.</summary>
+    [ObservableProperty]
+    public partial int LegendColumns { get; set; } = 1;
 
     [ObservableProperty]
-    public partial bool HasCategories { get; set; }
+    public partial string StockTotalText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool HasLowStock { get; set; }
+    public partial IReadOnlyList<StackedSegment> StockSegments { get; set; } = [];
 
     [ObservableProperty]
     public partial string ExportStatus { get; set; } = string.Empty;
@@ -155,9 +161,6 @@ public sealed partial class DashboardViewModel : ObservableObject
         var before = DashboardCalculator.Totals(lines, previous, rate, mode);
         BuildKpis(now, before, currency, culture);
 
-        Categories.Clear();
-        TopBrands.Clear();
-        TopProducts.Clear();
         if (_access.ShowCharts)
         {
             BuildCharts(lines, period, rate, mode, currency, culture);
@@ -165,10 +168,14 @@ public sealed partial class DashboardViewModel : ObservableObject
         else
         {
             SalesSeries = [];
-            HasSalesSeries = HasTopBrands = HasTopProducts = HasCategories = false;
+            HasSalesSeries = HasTopBrands = false;
+            _brandRows = [];
+            TopBrands.Clear();
         }
 
-        BuildLowStock();
+        var stock = _data.LoadStock();
+        AddLowStockToReport(stock);
+        BuildStockTypes(stock, culture);
     }
 
     /// <summary>
@@ -285,7 +292,6 @@ public sealed partial class DashboardViewModel : ObservableObject
     private void BuildCharts(IReadOnlyList<DashboardLine> lines, DatePeriod period, TaxRate rate, TaxMode mode, string currency, CultureInfo culture)
     {
         string Money(decimal amount) => CurrencyFormat.Amount(amount, currency, culture);
-        string Percent(decimal share) => share.ToString("P0", culture);
 
         var series = DashboardCalculator.SalesOverTime(lines, period, _granularity, rate, mode);
         var spansYears = series.Count > 0 && series[0].From.Year != series[^1].From.Year;
@@ -302,50 +308,86 @@ public sealed partial class DashboardViewModel : ObservableObject
 
         // Top five brands by units; the first bar is full and the others are scaled to it.
         var brands = DashboardCalculator.TopBrands(lines, period, rate, mode);
+        _brandRows = [];
         foreach (var brand in brands)
         {
-            TopBrands.Add(new BrandRow(brand.Brand, brand.Units.ToString("N0", culture), Money(brand.Sales), (double)brand.Units / brands[0].Units));
+            _brandRows.Add(new BrandRow(brand.Brand, brand.Units.ToString("N0", culture), Money(brand.Sales), (double)brand.Units / brands[0].Units));
             _report.Add((_localizer["Dash_ReportSection_Brands"], brand.Brand, brand.Units.ToString(CultureInfo.InvariantCulture)));
         }
 
-        HasTopBrands = TopBrands.Count > 0;
-
-        foreach (var product in DashboardCalculator.TopProducts(lines, period, rate, mode))
-        {
-            TopProducts.Add(new TopProductRow(product.Rank.ToString(culture), product.Name, product.Sku,
-                product.Units.ToString("N0", culture), Money(product.Sales), product.Rank % 2 == 0));
-            _report.Add((_localizer["Dash_ReportSection_Top"], $"{product.Name} ({product.Sku})", product.Units.ToString(CultureInfo.InvariantCulture)));
-        }
-
-        HasTopProducts = TopProducts.Count > 0;
-
-        var categories = DashboardCalculator.ByCategory(lines, period, rate, mode);
-        for (var i = 0; i < categories.Count; i++)
-        {
-            Categories.Add(new CategoryRow(categories[i].Category, Percent(categories[i].Share), Money(categories[i].Amount), (double)categories[i].Share, 0));
-            _report.Add((_localizer["Dash_ReportSection_Categories"], categories[i].Category, DashboardReport.Number(categories[i].Amount)));
-        }
-
-        HasCategories = Categories.Count > 0;
+        HasTopBrands = _brandRows.Count > 0;
+        ShowRows(TopBrands, _brandRows, _brandLimit);
     }
 
-    private void BuildLowStock()
+    /// <summary>How many brand rows fit the card. The page reports it from the card's height; only the rows shown change, never the figures.</summary>
+    public void SetBrandRowLimit(int limit)
     {
-        LowStockItems.Clear();
-        var low = LowStock.Items(_data.LoadStock());
-        HasLowStock = low.Count > 0;
-        LowStockCount = _localizer.Format("Dash_LowStockCount", low.Count);
-        var rows = low.Take(5).ToList();
-        for (var i = 0; i < rows.Count; i++)
+        if (limit != _brandLimit)
         {
-            LowStockItems.Add(new LowStockRow(rows[i].Name, rows[i].Sku, _localizer.Format("Dash_Left", rows[i].OnHand), rows[i].OnHand <= 2, i % 2 == 1));
+            _brandLimit = limit;
+            ShowRows(TopBrands, _brandRows, limit);
         }
-
-        _report.Add((_localizer["Dash_ReportSection_Stock"], _localizer["Dash_LowStockTitle"], low.Count.ToString(CultureInfo.InvariantCulture)));
     }
 
-    [RelayCommand]
-    private void OpenInventory() => _navigation.NavigateTo(AppRoute.Inventory);
+    /// <summary>One column for up to three entries, two for four to six, three from seven; the legend fills them one after the other.</summary>
+    private void ShowLegend()
+    {
+        var columns = _legend.Count >= 7 ? 3 : _legend.Count >= 4 ? 2 : 1;
+        var perColumn = columns == 0 || _legend.Count == 0 ? 0 : (_legend.Count + columns - 1) / columns;
+        ShowRows(StockLegendFirst, _legend, perColumn);
+        ShowRows(StockLegendSecond, [.. _legend.Skip(perColumn)], perColumn);
+        ShowRows(StockLegendThird, [.. _legend.Skip(2 * perColumn)], perColumn);
+        LegendColumns = _legend.Count == 0 ? 1 : columns;
+    }
+
+    private static void ShowRows<T>(ObservableCollection<T> shown, List<T> all, int limit)
+    {
+        shown.Clear();
+        foreach (var row in all.Take(limit))
+        {
+            shown.Add(row);
+        }
+    }
+
+    /// <summary>The CSV report keeps the count of low articles (there is no low-stock card any more).</summary>
+    private void AddLowStockToReport(IReadOnlyList<StockOnHand> stock) =>
+        _report.Add((_localizer["Dash_ReportSection_Stock"], _localizer["Dash_LowStockTitle"], LowStock.Items(stock).Count.ToString(CultureInfo.InvariantCulture)));
+
+    /// <summary>The units in stock by product type: the four biggest types, the rest folded into "Other types". Charts only, so a cashier's report has none.</summary>
+    private void BuildStockTypes(IReadOnlyList<StockOnHand> stock, CultureInfo culture)
+    {
+        HasStockTypes = false;
+        StockTotalText = string.Empty;
+        StockSegments = [];
+        _legend = [];
+        ShowLegend();
+        if (!_access.ShowCharts)
+        {
+            return;
+        }
+
+        // The ten biggest product types, the rest as one "Other types" segment; the legend lists the same entries, and hovering a segment shows its card.
+        // Every type has its own colour by rank (the largest takes the first), the muted slot is for "Other".
+        var types = StockDistribution.FoldBeyond(StockDistribution.ByType(stock));
+        var segments = new List<StackedSegment>();
+        _legend = [];
+        for (var i = 0; i < types.Count; i++)
+        {
+            var type = types[i];
+            var color = type.IsOther ? ChartPalette.Colors - 1 : i;
+            var title = type.IsOther ? _localizer.Format("Dash_TypeOtherCount", type.Types) : type.ProductType;
+            var share = type.Share.ToString(type.Share < 0.01m ? "P1" : "P0", culture);
+            var units = type.Units.ToString("N0", culture);
+            segments.Add(new StackedSegment((double)type.Share, color, title, $"{units} · {share}", share));
+            _legend.Add(new LegendRow(type.IsOther ? _localizer["Dash_TypeOther"] : type.ProductType, _localizer.Format("Dash_UnitsCount", units), color));
+            _report.Add((_localizer["Dash_ReportSection_StockTypes"], type.IsOther ? _localizer["Dash_TypeOther"] : type.ProductType, type.Units.ToString(CultureInfo.InvariantCulture)));
+        }
+
+        ShowLegend();
+        StockSegments = segments;
+        HasStockTypes = types.Count > 0;
+        StockTotalText = _localizer.Format("Dash_TotalStock", types.Sum(item => item.Units).ToString("N0", culture));
+    }
 
     [RelayCommand]
     private async Task ExportAsync()

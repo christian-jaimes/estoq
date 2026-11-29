@@ -26,10 +26,6 @@ public sealed record SeriesPoint(DateTime From, DateTime To, decimal Amount);
 
 public sealed record BrandSales(int Rank, string Brand, int Units, decimal Sales);
 
-public sealed record CategoryShare(string Category, decimal Amount, decimal Share);
-
-public sealed record TopProduct(int Rank, string ArticleId, string Name, string Sku, int Units, decimal Sales);
-
 /// <summary>
 /// The dashboard figures. Pure functions over <see cref="DashboardLine"/>s. Amounts are in the store's default currency.
 /// "Sales" is what customers paid (tax included), before refunds; refunds are shown beside it, not subtracted from it.
@@ -166,29 +162,6 @@ public static class DashboardCalculator
             .Take(count)
             .ToList();
         return [.. ranked.Select((item, index) => new BrandSales(index + 1, item.Brand, item.Units, item.Sales))];
-    }
-
-    /// <summary>Sales per category, biggest first.</summary>
-    public static IReadOnlyList<CategoryShare> ByCategory(IEnumerable<DashboardLine> lines, DatePeriod period, TaxRate rate, TaxMode mode)
-    {
-        var sold = InPeriod(lines, period).Where(line => !line.IsReturn).ToList();
-        var total = sold.Sum(line => Gross(line, rate, mode));
-        return [.. sold.GroupBy(line => line.Category, StringComparer.OrdinalIgnoreCase)
-            .Select(group => (Category: group.Key, Amount: group.Sum(line => Gross(line, rate, mode))))
-            .OrderByDescending(item => item.Amount).ThenBy(item => item.Category, StringComparer.OrdinalIgnoreCase)
-            .Select(item => new CategoryShare(item.Category, item.Amount, total == 0m ? 0m : item.Amount / total))];
-    }
-
-    /// <summary>The best sellers by units (ties by sales, then name), ranked from 1.</summary>
-    public static IReadOnlyList<TopProduct> TopProducts(IEnumerable<DashboardLine> lines, DatePeriod period, TaxRate rate, TaxMode mode, int count = 5)
-    {
-        var ranked = InPeriod(lines, period).Where(line => !line.IsReturn)
-            .GroupBy(line => line.ArticleId, StringComparer.OrdinalIgnoreCase)
-            .Select(group => (Line: group.First(), Units: group.Sum(line => line.Units), Sales: group.Sum(line => Gross(line, rate, mode))))
-            .OrderByDescending(item => item.Units).ThenByDescending(item => item.Sales).ThenBy(item => item.Line.Name, StringComparer.OrdinalIgnoreCase)
-            .Take(count)
-            .ToList();
-        return [.. ranked.Select((item, index) => new TopProduct(index + 1, item.Line.ArticleId, item.Line.Name, item.Line.Sku, item.Units, item.Sales))];
     }
 
     private static DateOnly EndOfWeek(DateOnly day) => day.AddDays((7 - (int)day.DayOfWeek) % 7);

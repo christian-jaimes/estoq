@@ -41,7 +41,7 @@ internal sealed class SampleDashboardService : IDashboardService
                 var receipt = SampleCsv.Get(row, "receipt_number");
                 var transaction = receipt.Length > 0 ? SampleSaleHistory.Normalize(receipt) : SampleCsv.Get(row, "movement_id");
                 lines.Add(new DashboardLine(
-                    transaction, at, articleId, article.Name, article.Sku, article.Category, article.Brand, string.Empty,
+                    transaction, at, article.Brand, string.Empty,
                     Math.Abs(quantity), price, cost, isReturn));
             }
 
@@ -68,7 +68,7 @@ internal sealed class SampleDashboardService : IDashboardService
                 }
             }
 
-            return [.. articles.Select(pair => new StockOnHand(pair.Key, pair.Value.Name, pair.Value.Sku, Math.Max(0, onHand.GetValueOrDefault(pair.Key))))];
+            return [.. articles.Select(pair => new StockOnHand(pair.Key, pair.Value.Name, pair.Value.Sku, Math.Max(0, onHand.GetValueOrDefault(pair.Key)), pair.Value.ProductType))];
         }
         catch (IOException)
         {
@@ -76,9 +76,9 @@ internal sealed class SampleDashboardService : IDashboardService
         }
     }
 
-    private static Dictionary<string, (string Name, string Sku, string Category, string Brand)> LoadArticles()
+    private static Dictionary<string, (string Name, string Sku, string Brand, string ProductType)> LoadArticles()
     {
-        var articles = new Dictionary<string, (string Name, string Sku, string Category, string Brand)>(StringComparer.OrdinalIgnoreCase);
+        var articles = new Dictionary<string, (string Name, string Sku, string Brand, string ProductType)>(StringComparer.OrdinalIgnoreCase);
         foreach (var row in SampleCsv.Read(StockMovementLog.ArticleFile))
         {
             var active = SampleCsv.Get(row, "is_active");
@@ -90,8 +90,8 @@ internal sealed class SampleDashboardService : IDashboardService
             articles[SampleCsv.Get(row, "article_id")] = (
                 SampleCsv.Get(row, "article_name"),
                 SampleCsv.Get(row, "sku"),
-                SampleCsv.Get(row, "category_name"),
-                SampleCsv.Get(row, "brand_name"));
+                SampleCsv.Get(row, "brand_name"),
+                SampleCsv.Get(row, "product_type"));
         }
 
         return articles;

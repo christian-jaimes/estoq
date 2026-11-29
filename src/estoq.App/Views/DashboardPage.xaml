@@ -47,6 +47,20 @@
       </Setter>
     </Style>
 
+    <!-- One legend entry: colour dot, type name, units. -->
+    <DataTemplate x:Key="LegendTemplate" x:DataType="vm:LegendRow">
+      <Grid MinHeight="24" ColumnSpacing="10">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <controls:ChartSwatch ColorIndex="{x:Bind ColorIndex}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{x:Bind Label}" Style="{StaticResource EqTableCellStyle}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Label}" />
+        <TextBlock Grid.Column="2" Text="{x:Bind Units}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+      </Grid>
+    </DataTemplate>
+
     <DataTemplate x:Key="ChipTemplate" x:DataType="posvm:CurrencyChipViewModel">
       <Button Style="{StaticResource DashChipButtonStyle}" Command="{x:Bind SelectCommand}" AutomationProperties.Name="{x:Bind Label}">
         <Grid Height="{StaticResource EqControlHeight}" MinWidth="72" CornerRadius="18">
@@ -60,13 +74,13 @@
     </DataTemplate>
   </Page.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <Grid RowSpacing="16" Padding="0,0,12,0">
+  <!-- No scrolling: the page fills the window, and the charts and bottom rows share what the title and KPI rows leave (the cards inside shrink and show fewer rows). -->
+    <Grid x:Name="PageRoot" RowSpacing="16">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="Auto" />
+        <RowDefinition x:Name="ChartsRow" Height="*" />
+        <RowDefinition Height="1.1*" />
       </Grid.RowDefinitions>
 
       <!-- Title, subtitle with the period and the date filter. -->
@@ -145,7 +159,7 @@
           <Grid RowSpacing="12">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
-              <RowDefinition Height="190" />
+              <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Grid ColumnSpacing="12" Height="{StaticResource EqControlHeight}">
               <Grid.ColumnDefinitions>
@@ -175,7 +189,8 @@
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <TextBlock Text="{x:Bind services:Loc.Get('Dash_TopBrands')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-            <ItemsRepeater Grid.Row="1" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.TopBrands, Mode=OneWay}"
+            <Grid x:Name="BrandsHost" Grid.Row="1">
+            <ItemsRepeater VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.TopBrands, Mode=OneWay}"
                            Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasTopBrands), Mode=OneWay}">
               <ItemsRepeater.Layout>
                 <StackLayout Orientation="Vertical" Spacing="12" />
@@ -196,177 +211,52 @@
                 </DataTemplate>
               </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
-            <TextBlock Grid.Row="1" Text="{x:Bind services:Loc.Get('Dash_EmptyBrands')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
+            <TextBlock Text="{x:Bind services:Loc.Get('Dash_EmptyBrands')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
                        VerticalAlignment="Center" TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasTopBrands), Mode=OneWay}" />
+            </Grid>
           </Grid>
         </Border>
       </Grid>
 
-      <!-- Top sellers, sales by category (manager and owner) and low stock (everyone). -->
-      <Grid Grid.Row="3" ColumnSpacing="16" x:Name="ListsGrid">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="1.2*" MinWidth="320" />
-          <ColumnDefinition Width="*" MinWidth="280" />
-          <ColumnDefinition Width="*" MinWidth="280" />
-        </Grid.ColumnDefinitions>
-
-        <Border x:Name="TopCard" Style="{StaticResource EqCardStyle}" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.ShowCharts), Mode=OneWay}">
-          <Grid RowSpacing="12">
+      <!-- Bottom row: the store product types bar across the full width (manager and owner). -->
+      <Grid Grid.Row="3">
+        <Border Style="{StaticResource EqCardStyle}" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.ShowCharts), Mode=OneWay}">
+          <Grid RowSpacing="16">
             <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" MinHeight="{StaticResource EqControlHeight}" />
               <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <TextBlock Text="{x:Bind services:Loc.Get('Dash_TopProducts')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" />
-            <StackPanel Grid.Row="1" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasTopProducts), Mode=OneWay}">
-              <Grid Style="{StaticResource EqTableHeaderStyle}">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="24" />
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="56" />
-                  <ColumnDefinition Width="Auto" MinWidth="84" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="#" Style="{StaticResource EqTableHeaderTextStyle}" />
-                <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Dash_ColProduct')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-                <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Dash_ColUnits')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" TextAlignment="Right" />
-                <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Dash_ColSales')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" TextAlignment="Right" />
-              </Grid>
-              <ItemsControl ItemsSource="{x:Bind ViewModel.TopProducts, Mode=OneWay}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:TopProductRow">
-                    <Grid MinHeight="56" Style="{StaticResource EqTableRowStyle}">
-                      <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind local:DashboardBindings.Visible(IsAlternateRow)}" />
-                      <Grid Padding="12,8,8,8" ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="24" />
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="56" />
-                          <ColumnDefinition Width="Auto" MinWidth="84" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{x:Bind Rank}" Style="{StaticResource EqTableCellStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
-                        <Grid Grid.Column="1" ColumnSpacing="10">
-                          <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                          </Grid.ColumnDefinitions>
-                          <!-- The sample tables hold no product pictures; the tile keeps the place the picture takes in the visual reference. -->
-                          <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource EqSurfaceElevatedBrush}" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE1A1;" Style="{StaticResource EqIconStyle}" FontSize="20" Foreground="{ThemeResource EqTextSecondaryBrush}" />
-                          </Border>
-                          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqTableCellStyle}" FontSize="14" TextTrimming="CharacterEllipsis"
-                                       ToolTipService.ToolTip="{x:Bind Name}" />
-                            <TextBlock Text="{x:Bind Sku}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-                          </StackPanel>
-                        </Grid>
-                        <TextBlock Grid.Column="2" Text="{x:Bind Units}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="14" />
-                        <TextBlock Grid.Column="3" Text="{x:Bind Sales}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="14" />
-                      </Grid>
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-            <TextBlock Grid.Row="1" Text="{x:Bind services:Loc.Get('Dash_EmptyTop')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
-                       TextAlignment="Center" Margin="0,24" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasTopProducts), Mode=OneWay}" />
-          </Grid>
-        </Border>
-
-        <Border x:Name="CategoryCard" Grid.Column="1" Style="{StaticResource EqCardStyle}" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.ShowCharts), Mode=OneWay}">
-          <Grid RowSpacing="12">
-            <Grid.RowDefinitions>
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <TextBlock Text="{x:Bind services:Loc.Get('Dash_SalesByCategory')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" />
-            <ItemsRepeater Grid.Row="1" ItemsSource="{x:Bind ViewModel.Categories, Mode=OneWay}" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasCategories), Mode=OneWay}">
-              <ItemsRepeater.Layout>
-                <StackLayout Orientation="Vertical" Spacing="14" />
-              </ItemsRepeater.Layout>
-              <ItemsRepeater.ItemTemplate>
-                <DataTemplate x:DataType="vm:CategoryRow">
-                  <StackPanel Spacing="6">
-                    <Grid ColumnSpacing="8">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" MinWidth="88" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqTableCellStyle}" FontSize="14" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{x:Bind Share}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" TextWrapping="NoWrap" />
-                      <TextBlock Grid.Column="2" Text="{x:Bind Amount}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="14" TextTrimming="CharacterEllipsis" />
-                    </Grid>
-                    <controls:ShareBar Fraction="{x:Bind Fraction}" ColorIndex="{x:Bind ColorIndex}" />
-                  </StackPanel>
-                </DataTemplate>
-              </ItemsRepeater.ItemTemplate>
-            </ItemsRepeater>
-            <TextBlock Grid.Row="1" Text="{x:Bind services:Loc.Get('Dash_EmptyCategories')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
-                       TextAlignment="Center" Margin="0,24" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasCategories), Mode=OneWay}" />
-          </Grid>
-        </Border>
-
-        <Border x:Name="LowStockCard" Grid.Column="2" Style="{StaticResource EqCardStyle}">
-          <Grid RowSpacing="12">
-            <Grid.RowDefinitions>
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid ColumnSpacing="8">
+            <Grid ColumnSpacing="12">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <StackPanel Spacing="2">
-                <TextBlock Text="{x:Bind services:Loc.Get('Dash_LowStockTitle')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{x:Bind ViewModel.LowStockCount, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" />
-              </StackPanel>
-              <HyperlinkButton Grid.Column="1" Style="{StaticResource EqLinkButtonStyle}" Command="{x:Bind ViewModel.OpenInventoryCommand}" VerticalAlignment="Top"
-                               Content="{x:Bind services:Loc.Get('Dash_ViewAll')}" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Dash_StockByType')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StockTotalText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center"
+                         Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasStockTypes), Mode=OneWay}" />
             </Grid>
-            <StackPanel Grid.Row="1" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasLowStock), Mode=OneWay}">
-              <Grid Style="{StaticResource EqTableHeaderStyle}">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" MinWidth="72" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Dash_ColProduct')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-                <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Dash_ColStock')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" TextAlignment="Right" />
-              </Grid>
-              <ItemsControl ItemsSource="{x:Bind ViewModel.LowStockItems, Mode=OneWay}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:LowStockRow">
-                    <Grid MinHeight="56" Style="{StaticResource EqTableRowStyle}">
-                      <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind local:DashboardBindings.Visible(IsAlternateRow)}" />
-                      <Grid Padding="12,8,8,8" ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="Auto" MinWidth="72" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                          <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqTableCellStyle}" FontSize="14" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}" />
-                          <TextBlock Text="{x:Bind Sku}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                        <!-- Danger fill with white words for the scarcest items, warning fill with dark words for the rest; the words say it too. -->
-                        <Border Grid.Column="1" Style="{StaticResource EqBadgeStyle}" Background="{x:Bind local:DashboardBindings.PillFill(IsCritical)}"
-                                HorizontalAlignment="Right" VerticalAlignment="Center">
-                          <Grid>
-                            <TextBlock Text="{x:Bind Left}" Style="{StaticResource EqLabelStyle}" FontSize="13" Foreground="White" TextWrapping="NoWrap"
-                                       Visibility="{x:Bind local:DashboardBindings.PillTextWhite(IsCritical)}" />
-                            <TextBlock Text="{x:Bind Left}" Style="{StaticResource EqLabelStyle}" FontSize="13" Foreground="{ThemeResource EqOnGoldBrush}" TextWrapping="NoWrap"
-                                       Visibility="{x:Bind local:DashboardBindings.PillTextDark(IsCritical)}" />
-                          </Grid>
-                        </Border>
-                      </Grid>
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-            <TextBlock Grid.Row="1" Text="{x:Bind services:Loc.Get('Dash_EmptyLowStock')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
-                       TextAlignment="Center" Margin="0,24" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasLowStock), Mode=OneWay}" />
+            <controls:StackedBar Grid.Row="1" Canvas.ZIndex="1" Segments="{x:Bind ViewModel.StockSegments, Mode=OneWay}"
+                                 Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasStockTypes), Mode=OneWay}" />
+            <Grid x:Name="LegendHost" Grid.Row="2" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasStockTypes), Mode=OneWay}">
+              <!-- Up to three legend columns with a divider between them; code-behind gives the unused ones no width. -->
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="LegendDivider1" Width="1" />
+                <ColumnDefinition x:Name="LegendSecond" Width="*" />
+                <ColumnDefinition x:Name="LegendDivider2" Width="1" />
+                <ColumnDefinition x:Name="LegendThird" Width="*" />
+              </Grid.ColumnDefinitions>
+              <ItemsRepeater x:Name="LegendFirstList" Margin="0,0,20,0" ItemsSource="{x:Bind ViewModel.StockLegendFirst, Mode=OneWay}" ItemTemplate="{StaticResource LegendTemplate}" />
+              <Border Grid.Column="1" Background="{ThemeResource EqBorderBrush}" />
+              <ItemsRepeater Grid.Column="2" Margin="20,0,20,0" ItemsSource="{x:Bind ViewModel.StockLegendSecond, Mode=OneWay}" ItemTemplate="{StaticResource LegendTemplate}" />
+              <Border Grid.Column="3" Background="{ThemeResource EqBorderBrush}" />
+              <ItemsRepeater Grid.Column="4" Margin="20,0,0,0" ItemsSource="{x:Bind ViewModel.StockLegendThird, Mode=OneWay}" ItemTemplate="{StaticResource LegendTemplate}" />
+            </Grid>
+            <TextBlock Grid.Row="1" Grid.RowSpan="2" Text="{x:Bind services:Loc.Get('Dash_EmptyStockTypes')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
+                       VerticalAlignment="Center" TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasStockTypes), Mode=OneWay}" />
           </Grid>
         </Border>
       </Grid>
     </Grid>
-  </ScrollViewer>
 </Page>

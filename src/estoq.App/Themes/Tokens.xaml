@@ -80,6 +80,12 @@
       <SolidColorBrush x:Key="EqChart2Brush" Color="#2563D9" />
       <SolidColorBrush x:Key="EqChart3Brush" Color="#D6338A" />
       <SolidColorBrush x:Key="EqChart4Brush" Color="#3838B8" />
+      <SolidColorBrush x:Key="EqChart5Brush" Color="#1F9C89" />
+      <SolidColorBrush x:Key="EqChart6Brush" Color="#D4601F" />
+      <SolidColorBrush x:Key="EqChart7Brush" Color="#3D8F3D" />
+      <SolidColorBrush x:Key="EqChart8Brush" Color="#1A97BF" />
+      <SolidColorBrush x:Key="EqChart9Brush" Color="#9A45C0" />
+      <SolidColorBrush x:Key="EqChart10Brush" Color="#86A31F" />
       <SolidColorBrush x:Key="EqChartMutedBrush" Color="#C9C7C0" />
       <x:Double x:Key="EqCardShadowOpacity">0.06</x:Double>
       <SolidColorBrush x:Key="EqScrimBrush" Color="#8C141619" />
@@ -111,6 +117,12 @@
       <SolidColorBrush x:Key="EqChart2Brush" Color="#3B82F6" />
       <SolidColorBrush x:Key="EqChart3Brush" Color="#E0509E" />
       <SolidColorBrush x:Key="EqChart4Brush" Color="#8B7BFF" />
+      <SolidColorBrush x:Key="EqChart5Brush" Color="#2DB5A0" />
+      <SolidColorBrush x:Key="EqChart6Brush" Color="#EB7A3E" />
+      <SolidColorBrush x:Key="EqChart7Brush" Color="#5AAE63" />
+      <SolidColorBrush x:Key="EqChart8Brush" Color="#38B6E0" />
+      <SolidColorBrush x:Key="EqChart9Brush" Color="#B46BDC" />
+      <SolidColorBrush x:Key="EqChart10Brush" Color="#A9C23F" />
       <SolidColorBrush x:Key="EqChartMutedBrush" Color="#4A4F57" />
       <x:Double x:Key="EqCardShadowOpacity">0.30</x:Double>
       <SolidColorBrush x:Key="EqScrimBrush" Color="#B3000000" />

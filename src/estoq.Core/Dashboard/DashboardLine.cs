@@ -12,10 +12,6 @@ namespace Estoq.Core.Dashboard;
 public sealed record DashboardLine(
     string Transaction,
     DateTime At,
-    string ArticleId,
-    string Name,
-    string Sku,
-    string Category,
     string Brand,
     string Seller,
     int Units,
@@ -23,5 +19,5 @@ public sealed record DashboardLine(
     decimal UnitCost,
     bool IsReturn);
 
-/// <summary>Stock on hand of one article, summed across locations.</summary>
-public sealed record StockOnHand(string ArticleId, string Name, string Sku, int OnHand);
+/// <summary>Stock on hand of one article, summed across locations, with its product type (the dress shirt, the jacket...).</summary>
+public sealed record StockOnHand(string ArticleId, string Name, string Sku, int OnHand, string ProductType = "");

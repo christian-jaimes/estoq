@@ -15,11 +15,11 @@ public class DashboardTests
     private static readonly DatePeriod Last7 = new(Today.AddDays(-6), Today);
 
     private static DashboardLine Sale(string transaction, string day, string article, int units, decimal price, decimal cost,
-        string category = "Menswear", string brand = "Acme", string seller = "") =>
-        new(transaction, DateTime.Parse(day + " 10:00", Invariant), article, "Name " + article, "SKU-" + article, category, brand, seller, units, price, cost, false);
+        string brand = "Acme", string seller = "") =>
+        new(transaction, DateTime.Parse(day + " 10:00", Invariant), brand, seller, units, price, cost, false);
 
     private static DashboardLine Return(string transaction, string day, string article, int units, decimal price, decimal cost) =>
-        new(transaction, DateTime.Parse(day + " 12:00", Invariant), article, "Name " + article, "SKU-" + article, "Menswear", "Acme", "", units, price, cost, true);
+        new(transaction, DateTime.Parse(day + " 12:00", Invariant), "Acme", "", units, price, cost, true);
 
     [Theory]
     [InlineData("2026-11-18", "2026-11-18", "2026-11-18", "2026-11-18")] // today
@@ -216,21 +216,6 @@ public class DashboardTests
     }
 
     [Fact]
-    public void CategorySharesAreSortedBiggestFirst()
-    {
-        var lines = new[]
-        {
-            Sale("1", "2026-11-10", "A", 1, 30m, 10m, "Menswear"),
-            Sale("2", "2026-11-10", "B", 1, 70m, 10m, "Footwear"),
-            Return("2", "2026-11-11", "B", 1, 70m, 10m), // returns never count as sales
-        };
-        var period = Month;
-        var categories = DashboardCalculator.ByCategory(lines, period, Sixteen, TaxMode.Included);
-        Assert.Equal(["Footwear", "Menswear"], categories.Select(share => share.Category));
-        Assert.Equal(70m, categories[0].Amount);
-    }
-
-    [Fact]
     public void TopBrandsRankByUnitsThenSalesThenNameAndStopAtFive()
     {
         var lines = new List<DashboardLine>();
@@ -269,18 +254,6 @@ public class DashboardTests
         var only = Assert.Single(top);
         Assert.Equal("Levi's", only.Brand);
         Assert.Equal(3, only.Units);
-    }
-
-    [Fact]
-    public void TopProductsRankByUnitsThenSalesAndStopAtFive()
-    {
-        var lines = Enumerable.Range(1, 7).Select(i => Sale("T" + i, "2026-11-10", "ART" + i, i, 10m, 4m)).ToList();
-        lines.Add(Sale("X", "2026-11-11", "ART1", 1, 10m, 4m)); // ART1 now has 2 units, same as ART2 but fewer sales
-        var top = DashboardCalculator.TopProducts(lines, Month, Sixteen, TaxMode.Included);
-        Assert.Equal(5, top.Count);
-        Assert.Equal(["ART7", "ART6", "ART5", "ART4", "ART3"], top.Select(product => product.ArticleId));
-        Assert.Equal([1, 2, 3, 4, 5], top.Select(product => product.Rank));
-        Assert.Equal(70m, top[0].Sales);
     }
 
     [Fact]
@@ -327,5 +300,56 @@ public class DashboardTests
     {
         var csv = DashboardReport.ToCsv([("Top", "Shirt, red \"XL\"", DashboardReport.Number(12.5m))]);
         Assert.Equal("section,label,value" + Environment.NewLine + "Top,\"Shirt, red \"\"XL\"\"\",12.50" + Environment.NewLine, csv);
+    }
+
+    private static StockOnHand Stock(string id, string type, int onHand) => new(id, "Name " + id, "SKU-" + id, onHand, type);
+
+    [Fact]
+    public void StockByTypeGroupsCaseInsensitivelySortsBiggestFirstAndSharesAddUp()
+    {
+        var levels = new[]
+        {
+            Stock("1", "Jacket", 10), Stock("2", "jacket", 20), Stock("3", "Jeans", 50), Stock("4", "Belt", 20),
+            Stock("5", "Cap", 0), // no stock: left out
+            Stock("6", "", 9), // no type: left out
+        };
+        var types = StockDistribution.ByType(levels);
+        Assert.Equal(["Jeans", "Jacket", "Belt"], types.Select(item => item.ProductType));
+        Assert.Equal([50, 30, 20], types.Select(item => item.Units));
+        Assert.Equal(1m, types.Sum(item => item.Share));
+        Assert.Equal(0.5m, types[0].Share);
+    }
+
+    [Fact]
+    public void StockByTypeIsEmptyWithoutStockAndBreaksTiesByName()
+    {
+        Assert.Empty(StockDistribution.ByType([]));
+        Assert.Empty(StockDistribution.ByType([Stock("1", "Jeans", 0)]));
+        var tie = StockDistribution.ByType([Stock("1", "Zip", 5), Stock("2", "Apron", 5)]);
+        Assert.Equal(["Apron", "Zip"], tie.Select(item => item.ProductType));
+    }
+
+    [Fact]
+    public void FoldBeyondKeepsTheBiggestTenAndFoldsTheRestIntoOther()
+    {
+        var levels = Enumerable.Range(1, 12).Select(i => Stock("T" + i, "Type" + i, i * 10)).ToList();
+        var folded = StockDistribution.FoldBeyond(StockDistribution.ByType(levels));
+        Assert.Equal(11, folded.Count);
+        Assert.Equal(["Type12", "Type11", "Type10", "Type9", "Type8", "Type7", "Type6", "Type5", "Type4", "Type3", ""], folded.Select(item => item.ProductType));
+        Assert.True(folded[10].IsOther);
+        Assert.Equal(30, folded[10].Units); // Type2 (20) + Type1 (10)
+        Assert.Equal(2, folded[10].Types);
+        Assert.All(folded.Take(10), item => Assert.False(item.IsOther));
+        Assert.InRange(folded.Sum(item => item.Share), 0.9999m, 1.0001m); // decimal division leaves a rounding crumb
+    }
+
+    [Fact]
+    public void FoldBeyondLeavesTenOrFewerTypesAlone()
+    {
+        var ten = StockDistribution.ByType(Enumerable.Range(1, 10).Select(i => Stock("T" + i, "Type" + i, i)).ToList());
+        Assert.Equal(10, StockDistribution.FoldBeyond(ten).Count);
+        Assert.DoesNotContain(StockDistribution.FoldBeyond(ten), item => item.IsOther);
+        Assert.Equal(5, StockDistribution.FoldBeyond(ten, 4).Count); // a smaller limit folds the other six
+        Assert.Equal(6, StockDistribution.FoldBeyond(ten, 4)[4].Types);
     }
 }
