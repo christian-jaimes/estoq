@@ -10,7 +10,7 @@ namespace Estoq.App.Services;
 /// audited. Nothing is stored, so the sample data comes back on the next launch. The staff list here is not yet the
 /// list sign-in checks; the back end makes them one table.
 /// </summary>
-public sealed class SampleSettingsService : ISettingsService
+public sealed class SampleSettingsService : ISettingsService, IStockSettings
 {
     private static readonly DateTimeOffset SeedTime = new(2026, 11, 20, 9, 0, 0, TimeSpan.Zero);
 
