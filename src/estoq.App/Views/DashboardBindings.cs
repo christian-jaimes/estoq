@@ -22,6 +22,9 @@ public static class DashboardBindings
     /// <summary>Danger fill for the scarcest stock, warning fill for the rest (same in both themes).</summary>
     public static Brush PillFill(bool critical) => (Brush)Application.Current.Resources[critical ? "EqDangerBrush" : "EqWarningBrush"];
 
+    /// <summary>The colour of a KPI change: success or danger by tone, or null (the style's own colour) when neutral.</summary>
+    public static Brush? ToneForeground(int tone) => tone == 0 ? null : ToneBrush(tone);
+
     public static Visibility PillTextWhite(bool critical) => critical ? Visibility.Visible : Visibility.Collapsed;
 
     public static Visibility PillTextDark(bool critical) => critical ? Visibility.Collapsed : Visibility.Visible;

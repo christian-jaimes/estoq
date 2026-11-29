@@ -13,10 +13,6 @@ namespace Estoq.App.Views;
 
 public sealed partial class DashboardPage : Page
 {
-    // Measured sizes in device-independent pixels: a brand row is its name line plus the 8 px bar (34), 12 px apart.
-    private const double BrandRowHeight = 34;
-    private const double BrandRowGap = 12;
-    private const int MostRows = 5;
     private const int MostLegendColumns = 6;
 
     public DashboardPage()
@@ -24,12 +20,6 @@ public sealed partial class DashboardPage : Page
         ViewModel = App.Current.Services.GetRequiredService<DashboardViewModel>();
         InitializeComponent();
         SalesChart.AxisFormat = ViewModel.AxisFormat;
-        // Each list shows as many rows as fit its card, so nothing is cut off and the page never scrolls.
-        BrandsHost.SizeChanged += (_, e) =>
-        {
-            ClipToSize(BrandsHost);
-            ViewModel.SetBrandRowLimit(RowsThatFit(e.NewSize.Height + BrandRowGap, 0, BrandRowHeight + BrandRowGap));
-        };
         LegendHost.SizeChanged += (_, _) => ClipToSize(LegendHost);
         ViewModel.StockLegend.CollectionChanged += (_, _) => FitLegendColumns();
         StockBar.SegmentInvoked += (_, segment) => ViewModel.SelectType(segment.Key);
@@ -47,8 +37,12 @@ public sealed partial class DashboardPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        ViewModel.ResetFilters();
-        ViewModel.Refresh();
+        // The values a page opens with appear at once; only later changes (a filter, a range) animate.
+        Motion.Instantly(() =>
+        {
+            ViewModel.ResetFilters();
+            ViewModel.Refresh();
+        });
         FitLegendColumns();
         PlaceRows();
     }
@@ -170,9 +164,6 @@ public sealed partial class DashboardPage : Page
 
     /// <summary>The legend never has more columns than entries (up to six); the layout makes fewer when the card is narrow.</summary>
     private void FitLegendColumns() => LegendLayout.MaximumRowsOrColumns = Math.Clamp(ViewModel.StockLegend.Count, 1, MostLegendColumns);
-
-    private static int RowsThatFit(double available, double reserved, double rowHeight, int most = MostRows) =>
-        Math.Clamp((int)Math.Floor((available - reserved) / rowHeight), 1, most);
 
     private static void ClipToSize(FrameworkElement element) =>
         element.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, element.ActualWidth, element.ActualHeight) };

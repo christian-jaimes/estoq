@@ -3,10 +3,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.Foundation;
-using Windows.UI.ViewManagement;
 
 namespace Estoq.App.Controls;
 
@@ -26,7 +24,7 @@ public sealed record StackedSegment(double Fraction, int ColorIndex, string Titl
 public sealed partial class StackedBar : Grid
 {
     public static readonly DependencyProperty SegmentsProperty =
-        DependencyProperty.Register(nameof(Segments), typeof(IReadOnlyList<StackedSegment>), typeof(StackedBar), new PropertyMetadata(null, (d, _) => ((StackedBar)d).Draw()));
+        DependencyProperty.Register(nameof(Segments), typeof(IReadOnlyList<StackedSegment>), typeof(StackedBar), new PropertyMetadata(null, (d, _) => ((StackedBar)d).OnSegmentsChanged()));
 
     public static readonly DependencyProperty SelectedKeyProperty =
         DependencyProperty.Register(nameof(SelectedKey), typeof(string), typeof(StackedBar), new PropertyMetadata(null, (d, _) => ((StackedBar)d).UpdateSelection()));
@@ -38,7 +36,6 @@ public sealed partial class StackedBar : Grid
     private const double MinLabelWidth = 32;
     private const double PopScaleX = 1.03;
     private const double PopScaleY = 1.12;
-    private const int PopMilliseconds = 100;
 
     private readonly Grid _track = new() { Height = BarHeight };
     private readonly Canvas _hover = new() { IsHitTestVisible = false };
@@ -54,6 +51,8 @@ public sealed partial class StackedBar : Grid
     ];
     private readonly List<(double Left, double Width, Border Piece)> _pieces = [];
     private List<bool> _popped = [];
+    private List<string> _keys = [];
+    private readonly Tween _tween = new();
     private int _hovered = -1;
     private int _selected = -1;
 
@@ -116,8 +115,28 @@ public sealed partial class StackedBar : Grid
         set => SetValue(SelectedKeyProperty, value);
     }
 
-    private void Draw()
+    /// <summary>Draws the bar as it is now (a resize, a theme change): every segment at its final place, at once.</summary>
+    private void Draw() => Rebuild(animate: false);
+
+    /// <summary>
+    /// New segments: they are matched with the ones shown by key, and each glides from the position and width it has on screen to its new ones (a data
+    /// tween of <see cref="Motion.DataMilliseconds"/> ms, restarted from where a running one stands); a new key grows from nothing at its place and a key that
+    /// is gone just drops out. Colours and labels change at once. Hover and click use the geometry of that moment, which reaches the final one within the tween.
+    /// </summary>
+    private void OnSegmentsChanged() => Rebuild(animate: _pieces.Count > 0 && ActualWidth > 0 && Motion.Enabled);
+
+    private void Rebuild(bool animate)
     {
+        var before = new Dictionary<string, (double Left, double Width)>(StringComparer.OrdinalIgnoreCase);
+        if (animate)
+        {
+            for (var i = 0; i < _pieces.Count && i < _keys.Count; i++)
+            {
+                before[_keys[i]] = (_pieces[i].Left, _pieces[i].Width);
+            }
+        }
+
+        _tween.Stop();
         _hovered = -1;
         _tip.Visibility = Visibility.Collapsed;
         ProtectedCursor = null;
@@ -138,11 +157,14 @@ public sealed partial class StackedBar : Grid
         if (Segments is not { Count: > 0 } segments || ActualWidth <= 0)
         {
             _popped = [];
+            _keys = [];
             return;
         }
 
+        _keys = [.. segments.Select(segment => segment.Key)];
         var usable = Math.Max(0, ActualWidth - Gap * (segments.Count - 1));
         var left = 0d;
+        var finals = new List<(double Left, double Width)>();
         for (var index = 0; index < segments.Count; index++)
         {
             var segment = segments[index];
@@ -175,12 +197,40 @@ public sealed partial class StackedBar : Grid
 
             _track.Children.Add(piece);
             _pieces.Add((left, width, piece));
+            finals.Add((left, width));
             left += width + Gap;
+        }
+
+        if (animate)
+        {
+            // Start every piece where its segment is on screen now (a new one: no width, at its own place), then glide.
+            var starts = new List<(double Left, double Width)>();
+            for (var i = 0; i < finals.Count; i++)
+            {
+                starts.Add(before.TryGetValue(_keys[i], out var known) ? known : (finals[i].Left, 0));
+            }
+
+            Place(starts, finals, 0);
+            _tween.Start(t => Place(starts, finals, t));
         }
 
         _popped = [.. _pieces.Select(_ => false)];
         _selected = SelectedIndex(segments);
         ApplyState(animate: false);
+    }
+
+    /// <summary>Puts every piece between its start and its final left and width (progress 0 to 1; at 1 exactly the final ones).</summary>
+    private void Place(List<(double Left, double Width)> starts, List<(double Left, double Width)> finals, double progress)
+    {
+        for (var i = 0; i < _pieces.Count && i < finals.Count; i++)
+        {
+            var left = progress >= 1 ? finals[i].Left : starts[i].Left + (finals[i].Left - starts[i].Left) * progress;
+            var width = progress >= 1 ? finals[i].Width : starts[i].Width + (finals[i].Width - starts[i].Width) * progress;
+            var piece = _pieces[i].Piece;
+            piece.Width = Math.Max(0, width);
+            piece.Margin = new Thickness(left, 0, 0, 0);
+            _pieces[i] = (left, Math.Max(0, width), piece);
+        }
     }
 
     private int SelectedIndex(IReadOnlyList<StackedSegment> segments)
@@ -232,26 +282,7 @@ public sealed partial class StackedBar : Grid
         }
 
         Canvas.SetZIndex(piece, grow ? 1 : 0);
-        var scaleX = grow ? PopScaleX : 1;
-        var scaleY = grow ? PopScaleY : 1;
-        if (!animate || !new UISettings().AnimationsEnabled)
-        {
-            transform.ScaleX = scaleX;
-            transform.ScaleY = scaleY;
-            return;
-        }
-
-        EasingFunctionBase easing = new QuadraticEase { EasingMode = grow ? EasingMode.EaseOut : EasingMode.EaseInOut };
-        var storyboard = new Storyboard();
-        foreach (var (property, to) in new[] { (nameof(CompositeTransform.ScaleX), scaleX), (nameof(CompositeTransform.ScaleY), scaleY) })
-        {
-            var animation = new DoubleAnimation { To = to, Duration = TimeSpan.FromMilliseconds(PopMilliseconds), EasingFunction = easing };
-            Storyboard.SetTarget(animation, transform);
-            Storyboard.SetTargetProperty(animation, property);
-            storyboard.Children.Add(animation);
-        }
-
-        storyboard.Begin();
+        PopMotion.Scale(transform, grow ? PopScaleX : 1, grow ? PopScaleY : 1, grow, animate);
     }
 
     /// <summary>The label colour with the better contrast on this segment: the theme's dark or its light text colour, whichever reads more clearly.</summary>

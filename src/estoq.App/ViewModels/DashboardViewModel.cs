@@ -53,23 +53,20 @@ public sealed partial class DashboardViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasGranularityChoice { get; set; }
 
-    public ObservableCollection<DashboardKpi> Kpis { get; } = [];
+    public ObservableCollection<KpiCard> Kpis { get; } = [];
 
-    public ObservableCollection<BrandRow> TopBrands { get; } = [];
 
     /// <summary>The entries of the product types legend, the biggest type first and "Other types" last; the page lays them out in rows.</summary>
     public ObservableCollection<LegendRow> StockLegend { get; } = [];
 
     // The full lists and how many rows of each the card can show (the page reports it from the card's height); the collections above and below show that many.
     private List<BrandRow> _brandRows = [];
-    private int _brandLimit = 5;
     private List<LegendRow> _legend = [];
     // What the user picked in the visualizations; the three combine. The time bucket belongs to the granularity and period shown, so it goes when they change.
     private TimeBucket? _timeFilter;
     private string? _brandFilter;
     private string? _typeFilterKey;
     private List<SeriesPoint> _seriesPoints = [];
-    private BrandRow? _selectedBrandRow;
     private IReadOnlyList<TypeShare> _types = [];
 
 
@@ -104,6 +101,22 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool HasSalesSeries { get; set; }
+
+    /// <summary>The five slots of the top brands card, filled from the top (null when there are fewer brands); the card gives each slot the same height.</summary>
+    [ObservableProperty]
+    public partial BrandRow? Brand1 { get; set; }
+
+    [ObservableProperty]
+    public partial BrandRow? Brand2 { get; set; }
+
+    [ObservableProperty]
+    public partial BrandRow? Brand3 { get; set; }
+
+    [ObservableProperty]
+    public partial BrandRow? Brand4 { get; set; }
+
+    [ObservableProperty]
+    public partial BrandRow? Brand5 { get; set; }
 
     [ObservableProperty]
     public partial bool HasTopBrands { get; set; }
@@ -227,10 +240,8 @@ public sealed partial class DashboardViewModel : ObservableObject
         else
         {
             SalesSeries = [];
-            HasSalesSeries = HasTopBrands = false;
-            _brandRows = [];
-            _selectedBrandRow = null;
-            TopBrands.Clear();
+            HasSalesSeries = false;
+            ShowBrands([]);
         }
 
         AddLowStockToReport(stock);
@@ -319,32 +330,55 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     private void BuildKpis(DashboardTotals now, DashboardTotals before, string currency, CultureInfo culture)
     {
-        Kpis.Clear();
         string Money(decimal amount) => CurrencyFormat.Amount(amount, currency, culture);
+        Func<double, string> count = value => ((long)Math.Round(value)).ToString("N0", culture);
+        Func<double, string> money = value => Money((decimal)value);
+        var specs = new List<(string Glyph, string Label, string Value, Func<double, string> Format, double Number, string Change, string ChangeGlyph, int Tone, string Tip)>();
 
-        void Add(string glyph, string labelKey, string value, decimal current, decimal previous, bool risingIsBad = false)
+        void Add(string glyph, string labelKey, Func<double, string> format, decimal current, decimal previous, bool risingIsBad = false)
         {
             _report.Add((_localizer["Dash_ReportSection_Totals"], _localizer[labelKey], DashboardReport.Number(current)));
+            var value = format((double)current);
             var change = DashboardCalculator.PercentChange(current, previous);
             if (change is not { } percent)
             {
-                Kpis.Add(new DashboardKpi(glyph, _localizer[labelKey], value, string.Empty, string.Empty, 0, string.Empty));
+                specs.Add((glyph, _localizer[labelKey], value, format, (double)current, string.Empty, string.Empty, 0, string.Empty));
                 return;
             }
 
             var glyphOfChange = percent > 0 ? "" : percent < 0 ? "" : string.Empty;
             var tone = percent == 0 ? 0 : (percent > 0) != risingIsBad ? 1 : -1;
             var text = (percent > 0 ? "+" : string.Empty) + percent.ToString("0.0", culture) + "%";
-            Kpis.Add(new DashboardKpi(glyph, _localizer[labelKey], value, text, glyphOfChange, tone, _localizer.Format("Dash_ChangeVsPrevious", text)));
+            specs.Add((glyph, _localizer[labelKey], value, format, (double)current, text, glyphOfChange, tone, _localizer.Format("Dash_ChangeVsPrevious", text)));
         }
 
-        Add("\uEF6E", "Dash_KpiTransactions", now.Transactions.ToString("N0", culture), now.Transactions, before.Transactions);
-        Add("\uE53B", "Dash_KpiItems", now.ItemsSold.ToString("N0", culture), now.ItemsSold, before.ItemsSold);
-        Add("\uE8CC", "Dash_KpiSales", Money(now.Sales), now.Sales, before.Sales);
-        Add("\uEF63", "Dash_KpiRefunds", Money(now.Refunds), now.Refunds, before.Refunds, risingIsBad: true);
+        Add("\uEF6E", "Dash_KpiTransactions", count, now.Transactions, before.Transactions);
+        Add("\uE53B", "Dash_KpiItems", count, now.ItemsSold, before.ItemsSold);
+        Add("\uE8CC", "Dash_KpiSales", money, now.Sales, before.Sales);
+        Add("\uEF63", "Dash_KpiRefunds", money, now.Refunds, before.Refunds, risingIsBad: true);
         if (_access.ShowGrossProfit)
         {
-            Add("\uE8E5", "Dash_KpiProfit", Money(now.GrossProfit), now.GrossProfit, before.GrossProfit);
+            Add("\uE8E5", "Dash_KpiProfit", money, now.GrossProfit, before.GrossProfit);
+        }
+
+        // The same cards are updated in place (so each figure counts to its new value); they are rebuilt only when the set of cards changes (a role without gross profit).
+        if (Kpis.Count == specs.Count && Kpis.Select(card => card.Glyph).SequenceEqual(specs.Select(spec => spec.Glyph)))
+        {
+            for (var i = 0; i < specs.Count; i++)
+            {
+                var spec = specs[i];
+                Kpis[i].Set(spec.Label, spec.Value, spec.Format, spec.Number, spec.Change, spec.ChangeGlyph, spec.Tone, spec.Tip);
+            }
+
+            return;
+        }
+
+        Kpis.Clear();
+        foreach (var spec in specs)
+        {
+            var card = new KpiCard(spec.Glyph);
+            card.Set(spec.Label, spec.Value, spec.Format, spec.Number, spec.Change, spec.ChangeGlyph, spec.Tone, spec.Tip);
+            Kpis.Add(card);
         }
     }
 
@@ -380,45 +414,28 @@ public sealed partial class DashboardViewModel : ObservableObject
         }
 
         var largest = Math.Max(1, shown.Count == 0 ? 1 : shown.Max(brand => brand.Units));
-        _brandRows = [];
-        _selectedBrandRow = null;
+        Func<double, string> unitsFormat = value => ((long)Math.Round(value)).ToString("N0", culture);
+        var rows = new List<BrandRow>();
         foreach (var brand in shown)
         {
             var isSelected = _brandFilter is not null && string.Equals(brand.Brand, _brandFilter, StringComparison.OrdinalIgnoreCase);
-            var row = new BrandRow(brand.Brand, brand.Units.ToString("N0", culture), Money(brand.Sales), (double)brand.Units / largest, _brandFilter is null || isSelected ? 1 : 0.55, isSelected);
-            _brandRows.Add(row);
-            _selectedBrandRow = isSelected ? row : _selectedBrandRow;
+            var row = new BrandRow(brand.Brand, brand.Units.ToString("N0", culture), brand.Units, unitsFormat, Money(brand.Sales), (double)brand.Units / largest, _brandFilter is null || isSelected ? 1 : 0.55, isSelected);
+            rows.Add(row);
             _report.Add((_localizer["Dash_ReportSection_Brands"], brand.Brand, brand.Units.ToString(CultureInfo.InvariantCulture)));
         }
 
-        HasTopBrands = _brandRows.Count > 0;
-        ShowBrandRows();
+        ShowBrands(rows);
     }
 
-    /// <summary>The brand rows that fit; the picked brand is always one of them (it takes the last visible place when the limit would hide it).</summary>
-    private void ShowBrandRows()
+    /// <summary>Puts up to five rows in the slots from the top (the picked brand is always among them: it took the fifth place when it was not in the top five).</summary>
+    private void ShowBrands(IReadOnlyList<BrandRow> rows)
     {
-        var visible = _brandRows.Take(_brandLimit).ToList();
-        if (_selectedBrandRow is { } selected && !visible.Contains(selected) && visible.Count > 0)
-        {
-            visible[^1] = selected;
-        }
-
-        TopBrands.Clear();
-        foreach (var row in visible)
-        {
-            TopBrands.Add(row);
-        }
-    }
-
-    /// <summary>How many brand rows fit the card. The page reports it from the card's height; only the rows shown change, never the figures.</summary>
-    public void SetBrandRowLimit(int limit)
-    {
-        if (limit != _brandLimit)
-        {
-            _brandLimit = limit;
-            ShowBrandRows();
-        }
+        Brand1 = rows.ElementAtOrDefault(0);
+        Brand2 = rows.ElementAtOrDefault(1);
+        Brand3 = rows.ElementAtOrDefault(2);
+        Brand4 = rows.ElementAtOrDefault(3);
+        Brand5 = rows.ElementAtOrDefault(4);
+        HasTopBrands = rows.Count > 0;
     }
 
     /// <summary>Picks the bucket of a trendline point as the time filter; the same bucket again clears it.</summary>
@@ -540,8 +557,19 @@ public sealed partial class DashboardViewModel : ObservableObject
         _ => Capitalise(bucket.From.ToString("MMMM yyyy", culture), culture),
     };
 
+    /// <summary>Puts the legend entries on the page. With the same number of entries they are updated in place (a colour, a name or a dimming then animates).</summary>
     private void ShowLegend()
     {
+        if (StockLegend.Count == _legend.Count)
+        {
+            for (var i = 0; i < _legend.Count; i++)
+            {
+                StockLegend[i].CopyFrom(_legend[i]);
+            }
+
+            return;
+        }
+
         StockLegend.Clear();
         foreach (var entry in _legend)
         {

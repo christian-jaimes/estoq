@@ -52,6 +52,27 @@
       </Setter>
     </Style>
 
+    <!-- One brand of the top brands: name, units and a share bar. It pops a little on hover (render transform only, so the rows around it stay put). -->
+    <DataTemplate x:Key="BrandRowTemplate" x:DataType="vm:BrandRow">
+      <controls:PointerGrid Pops="True" Tag="{x:Bind Brand}" DimOpacity="{x:Bind Opacity}" Background="Transparent" Padding="8,3" CornerRadius="8"
+                            Tapped="OnBrandTapped" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited" ToolTipService.ToolTip="{x:Bind Sales}">
+        <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" CornerRadius="8" Opacity="0" IsHitTestVisible="False" />
+        <Border Background="{ThemeResource EqGoldTintBrush}" CornerRadius="8" IsHitTestVisible="False"
+                Visibility="{x:Bind local:DashboardBindings.Visible(IsSelected)}" />
+        <StackPanel Spacing="4" VerticalAlignment="Center">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <controls:AnimatedText Text="{x:Bind Brand}" TextStyle="{StaticResource EqTableCellStyle}" TextFontSize="14" />
+            <controls:AnimatedText Grid.Column="1" Number="{x:Bind UnitsNumber}" Formatter="{x:Bind UnitsFormat}" TextStyle="{StaticResource EqTableCellStrongStyle}" TextFontSize="14" />
+          </Grid>
+          <controls:ShareBar Fraction="{x:Bind Fraction}" ColorIndex="0" />
+        </StackPanel>
+      </controls:PointerGrid>
+    </DataTemplate>
+
     <!-- One active filter: its text and an X; a click removes just that filter. -->
     <DataTemplate x:Key="FilterChipTemplate" x:DataType="vm:FilterChipRow">
       <Button Style="{StaticResource EqFilterButtonStyle}" Click="OnRemoveFilter" Tag="{x:Bind Dimension}"
@@ -65,14 +86,14 @@
 
     <!-- One legend entry: colour dot, type name, units. -->
     <DataTemplate x:Key="LegendTemplate" x:DataType="vm:LegendRow">
-      <controls:PointerGrid MinHeight="28" ColumnSpacing="10" Background="Transparent" CornerRadius="6" Opacity="{x:Bind Opacity}" Tag="{x:Bind Key}"
+      <controls:PointerGrid MinHeight="28" ColumnSpacing="10" Background="Transparent" CornerRadius="6" DimOpacity="{x:Bind Opacity, Mode=OneWay}" Tag="{x:Bind Key, Mode=OneWay}"
             Tapped="OnLegendTapped" PointerEntered="OnLegendPointerEntered" PointerExited="OnLegendPointerExited">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <controls:ChartSwatch ColorIndex="{x:Bind ColorIndex}" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{x:Bind Label}" Style="{StaticResource EqTableCellStyle}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Label}" />
+        <controls:ChartSwatch ColorIndex="{x:Bind ColorIndex, Mode=OneWay}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{x:Bind Label, Mode=OneWay}" Style="{StaticResource EqTableCellStyle}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Label, Mode=OneWay}" />
       </controls:PointerGrid>
     </DataTemplate>
 
@@ -136,7 +157,7 @@
           <UniformGridLayout MinItemWidth="210" MinRowSpacing="16" MinColumnSpacing="16" ItemsStretch="Fill" />
         </ItemsRepeater.Layout>
         <ItemsRepeater.ItemTemplate>
-          <DataTemplate x:DataType="vm:DashboardKpi">
+          <DataTemplate x:DataType="vm:KpiCard">
             <Border Style="{StaticResource EqCardStyle}" Padding="14,12">
               <Grid ColumnSpacing="10">
                 <Grid.ColumnDefinitions>
@@ -152,22 +173,18 @@
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" MinHeight="20"
-                               ToolTipService.ToolTip="{x:Bind Label}" />
+                    <TextBlock Text="{x:Bind Label, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" MinHeight="20"
+                               ToolTipService.ToolTip="{x:Bind Label, Mode=OneWay}" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1" VerticalAlignment="Top" MinHeight="20"
-                                Visibility="{x:Bind local:DashboardBindings.WhenText(Change)}" ToolTipService.ToolTip="{x:Bind ChangeTip}">
-                      <FontIcon Glyph="{x:Bind ChangeGlyph}" Style="{StaticResource EqIconStyle}" FontSize="16" VerticalAlignment="Center"
-                                Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone)}" />
-                      <TextBlock Text="{x:Bind Change}" Style="{StaticResource EqCaptionStyle}" VerticalAlignment="Center"
-                                 Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone)}" Visibility="{x:Bind local:DashboardBindings.WhenTone(Tone, 1)}" />
-                      <TextBlock Text="{x:Bind Change}" Style="{StaticResource EqCaptionStyle}" VerticalAlignment="Center"
-                                 Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone)}" Visibility="{x:Bind local:DashboardBindings.WhenTone(Tone, -1)}" />
-                      <TextBlock Text="{x:Bind Change}" Style="{StaticResource EqCaptionStyle}" VerticalAlignment="Center"
-                                 Visibility="{x:Bind local:DashboardBindings.WhenTone(Tone, 0)}" />
+                                Visibility="{x:Bind local:DashboardBindings.WhenText(Change), Mode=OneWay}" ToolTipService.ToolTip="{x:Bind ChangeTip, Mode=OneWay}">
+                      <FontIcon Glyph="{x:Bind ChangeGlyph, Mode=OneWay}" Style="{StaticResource EqIconStyle}" FontSize="16" VerticalAlignment="Center"
+                                Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone), Mode=OneWay}" />
+                      <controls:AnimatedText Text="{x:Bind Change, Mode=OneWay}" TextStyle="{StaticResource EqCaptionStyle}" VerticalAlignment="Center"
+                                             TextForeground="{x:Bind local:DashboardBindings.ToneForeground(Tone), Mode=OneWay}" />
                     </StackPanel>
                   </Grid>
-                  <TextBlock Text="{x:Bind Value}" Style="{StaticResource EqKpiStyle}" FontSize="24" TextTrimming="CharacterEllipsis"
-                             ToolTipService.ToolTip="{x:Bind Value}" />
+                  <controls:AnimatedText Number="{x:Bind Number, Mode=OneWay}" Formatter="{x:Bind Formatter, Mode=OneWay}" TextStyle="{StaticResource EqKpiStyle}" TextFontSize="24"
+                                         ToolTipService.ToolTip="{x:Bind Value, Mode=OneWay}" />
                 </StackPanel>
               </Grid>
             </Border>
@@ -216,37 +233,28 @@
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <TextBlock Text="{x:Bind services:Loc.Get('Dash_TopBrands')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-            <Grid x:Name="BrandsHost" Grid.Row="1">
-            <ItemsRepeater VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.TopBrands, Mode=OneWay}"
-                           Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasTopBrands), Mode=OneWay}">
-              <ItemsRepeater.Layout>
-                <StackLayout Orientation="Vertical" Spacing="12" />
-              </ItemsRepeater.Layout>
-              <ItemsRepeater.ItemTemplate>
-                <DataTemplate x:DataType="vm:BrandRow">
-                  <controls:PointerGrid Tag="{x:Bind Brand}" Opacity="{x:Bind Opacity}" Background="Transparent" Padding="8,6" CornerRadius="8"
-                                        Tapped="OnBrandTapped" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited" ToolTipService.ToolTip="{x:Bind Sales}">
-                    <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" CornerRadius="8" Opacity="0" IsHitTestVisible="False" />
-                    <Border Background="{ThemeResource EqGoldTintBrush}" CornerRadius="8" IsHitTestVisible="False"
-                            Visibility="{x:Bind local:DashboardBindings.Visible(IsSelected)}" />
-                    <StackPanel Spacing="6">
-                      <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{x:Bind Brand}" Style="{StaticResource EqTableCellStyle}" FontSize="14" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1" Text="{x:Bind Units}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="14" />
-                      </Grid>
-                      <controls:ShareBar Fraction="{x:Bind Fraction}" ColorIndex="0" />
-                    </StackPanel>
-                  </controls:PointerGrid>
-                </DataTemplate>
-              </ItemsRepeater.ItemTemplate>
-            </ItemsRepeater>
-            <TextBlock Text="{x:Bind services:Loc.Get('Dash_EmptyBrands')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
-                       VerticalAlignment="Center" TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasTopBrands), Mode=OneWay}" />
+            <!-- Five equal rows, always: the brands share the card's height, so none is cut off; fewer than five leave the rest empty. -->
+            <Grid x:Name="BrandsHost" Grid.Row="1" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasTopBrands), Mode=OneWay}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <ContentControl Grid.Row="0" Content="{x:Bind ViewModel.Brand1, Mode=OneWay}" ContentTemplate="{StaticResource BrandRowTemplate}"
+                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" IsTabStop="False" />
+              <ContentControl Grid.Row="1" Content="{x:Bind ViewModel.Brand2, Mode=OneWay}" ContentTemplate="{StaticResource BrandRowTemplate}"
+                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" IsTabStop="False" />
+              <ContentControl Grid.Row="2" Content="{x:Bind ViewModel.Brand3, Mode=OneWay}" ContentTemplate="{StaticResource BrandRowTemplate}"
+                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" IsTabStop="False" />
+              <ContentControl Grid.Row="3" Content="{x:Bind ViewModel.Brand4, Mode=OneWay}" ContentTemplate="{StaticResource BrandRowTemplate}"
+                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" IsTabStop="False" />
+              <ContentControl Grid.Row="4" Content="{x:Bind ViewModel.Brand5, Mode=OneWay}" ContentTemplate="{StaticResource BrandRowTemplate}"
+                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" IsTabStop="False" />
             </Grid>
+            <TextBlock Grid.Row="1" Text="{x:Bind services:Loc.Get('Dash_EmptyBrands')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
+                       VerticalAlignment="Center" TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasTopBrands), Mode=OneWay}" />
           </Grid>
         </Border>
       </Grid>
