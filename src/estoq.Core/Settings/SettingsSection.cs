@@ -6,6 +6,7 @@ namespace Estoq.Core.Settings;
 public enum SettingsSection
 {
     Account,
+    Preferences,
     Store,
     Staff,
     ExchangeRates,
@@ -17,6 +18,7 @@ public static class SettingsSections
     public static bool CanOpen(UserRole role, SettingsSection section) => section switch
     {
         SettingsSection.Account => RolePermissions.IsAllowed(role, Permission.SettingsAccount),
+        SettingsSection.Preferences => RolePermissions.IsAllowed(role, Permission.SettingsAccount),
         SettingsSection.Store => RolePermissions.IsAllowed(role, Permission.SettingsStore),
         SettingsSection.Staff => RolePermissions.IsAllowed(role, Permission.SettingsStaff),
         SettingsSection.ExchangeRates => RolePermissions.IsAllowed(role, Permission.UpdateExchangeRates),

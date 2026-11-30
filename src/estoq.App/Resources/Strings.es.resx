@@ -565,7 +565,7 @@
   <data name="Notif_ReturnWithoutReceipt_Title" xml:space="preserve"><value>La devolución {0} no tuvo recibo</value></data>
   <data name="Notif_ReturnWithoutReceipt_Detail" xml:space="preserve"><value>Devuelta al precio de hoy sin recibo. Revísala.</value></data>
   <data name="Settings_Account_Title" xml:space="preserve"><value>Cuenta</value></data>
-  <data name="Settings_Account_Subtitle" xml:space="preserve"><value>Tus datos y preferencias</value></data>
+  <data name="Settings_Account_Subtitle" xml:space="preserve"><value>Tus datos y acceso</value></data>
   <data name="Settings_Store_Title" xml:space="preserve"><value>Tienda</value></data>
   <data name="Settings_Store_Subtitle" xml:space="preserve"><value>Datos, monedas e impuesto</value></data>
   <data name="Settings_Staff_Title" xml:space="preserve"><value>Personal</value></data>
@@ -766,4 +766,18 @@
   <data name="Add_EditDiscard" xml:space="preserve"><value>Descartar cambios</value></data>
   <data name="Add_EditDiscardTip" xml:space="preserve"><value>Descartar estos cambios y volver a Inventario</value></data>
   <data name="Settings_StaffError_RoleChangeOwnerOnly" xml:space="preserve"><value>No puedes dar ni cambiar roles. Solo el propietario puede nombrar a alguien gerente.</value></data>
+  <data name="Settings_Preferences_Title" xml:space="preserve"><value>Preferencias</value></data>
+  <data name="Settings_Preferences_Subtitle" xml:space="preserve"><value>Idioma, tema, fechas y hora</value></data>
+  <data name="Settings_DateFormat" xml:space="preserve"><value>Formato de fecha</value></data>
+  <data name="Settings_TimeFormat" xml:space="preserve"><value>Formato de hora</value></data>
+  <data name="Settings_Time24" xml:space="preserve"><value>Reloj de 24 horas</value></data>
+  <data name="Settings_Time12" xml:space="preserve"><value>Reloj de 12 horas (AM/PM)</value></data>
+  <data name="Settings_WeekStart" xml:space="preserve"><value>Primer día de la semana</value></data>
+  <data name="Settings_WeekMonday" xml:space="preserve"><value>Lunes</value></data>
+  <data name="Settings_WeekSunday" xml:space="preserve"><value>Domingo</value></data>
+  <data name="Settings_WeekSaturday" xml:space="preserve"><value>Sábado</value></data>
+  <data name="Settings_PrefPreview" xml:space="preserve"><value>Vista previa: {0}</value></data>
+  <data name="SettingsField_DateFormat" xml:space="preserve"><value>Formato de fecha</value></data>
+  <data name="SettingsField_TimeFormat" xml:space="preserve"><value>Formato de hora</value></data>
+  <data name="SettingsField_FirstDayOfWeek" xml:space="preserve"><value>Primer día de la semana</value></data>
 </root>

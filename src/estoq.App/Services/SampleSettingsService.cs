@@ -22,6 +22,7 @@ public sealed class SampleSettingsService : ISettingsService, IStockSettings
     private int _lowStockThreshold = LowStockPolicy.DefaultThreshold;
     private AccountProfile? _account;
     private StoreProfile _store;
+    private DisplayPreferences _preferences = DisplayPreferences.Default;
 
     public SampleSettingsService(ISessionService session, ISecuritySettings security)
     {
@@ -109,6 +110,21 @@ public sealed class SampleSettingsService : ISettingsService, IStockSettings
         _audit.Add(new SettingChange(SettingsSection.Account, "Password", null, "••••••••", ActorName, DateTimeOffset.Now));
         Changed?.Invoke(this, EventArgs.Empty);
         return ValidationCode.None;
+    }
+
+    public DisplayPreferences GetPreferences() => _preferences;
+
+    public void SavePreferences(DisplayPreferences preferences)
+    {
+        var changes = SettingsDiff.Compare(SettingsSection.Preferences, _preferences.ToFields(), preferences.ToFields(), ActorName, DateTimeOffset.Now);
+        if (changes.Count == 0)
+        {
+            return;
+        }
+
+        _preferences = preferences;
+        Record(changes);
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public StoreProfile GetStore() => _store;

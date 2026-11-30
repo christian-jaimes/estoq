@@ -129,35 +129,6 @@
 
     <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
 
-    <!-- App language and theme apply when Save changes is pressed. -->
-    <Grid ColumnSpacing="16">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" MinWidth="0" />
-        <ColumnDefinition Width="*" MinWidth="0" />
-      </Grid.ColumnDefinitions>
-      <StackPanel Spacing="6">
-        <TextBlock Text="{x:Bind services:Loc.Get('Settings_AppLanguage')}" Style="{StaticResource EqLabelStyle}" />
-        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
-          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
-                    SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_AppLanguage')}">
-            <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_English')}" />
-            <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_Spanish')}" />
-          </ComboBox>
-        </Border>
-      </StackPanel>
-      <StackPanel Grid.Column="1" Spacing="6">
-        <TextBlock Text="{x:Bind services:Loc.Get('Settings_Theme')}" Style="{StaticResource EqLabelStyle}" />
-        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
-          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
-                    SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_Theme')}">
-            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_ThemeSystem')}" />
-            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_ThemeLight')}" />
-            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_ThemeDark')}" />
-          </ComboBox>
-        </Border>
-      </StackPanel>
-    </Grid>
-
     <!-- Session: same action as F12. -->
     <Border Style="{StaticResource EqCardStyle}" Padding="16" Background="{ThemeResource EqSurfaceElevatedBrush}">
       <Grid ColumnSpacing="16">

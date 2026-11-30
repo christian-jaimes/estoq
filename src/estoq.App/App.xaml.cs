@@ -80,6 +80,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<AccountSettingsViewModel>();
         services.AddSingleton<StoreSettingsViewModel>();
         services.AddSingleton<StaffSettingsViewModel>();
+        services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<ExchangeRatesViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddTransient<SignInViewModel>();

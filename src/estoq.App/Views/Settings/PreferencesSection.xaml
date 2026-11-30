@@ -1,0 +1,78 @@
+<UserControl
+    x:Class="Estoq.App.Views.Settings.PreferencesSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:services="using:Estoq.App.Services">
+
+  <!-- Preferences: how the app looks and reads for this person. Applied with Save changes. -->
+  <StackPanel Spacing="16">
+    <Grid ColumnSpacing="16" RowSpacing="16">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="0" />
+        <ColumnDefinition Width="*" MinWidth="0" />
+      </Grid.ColumnDefinitions>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_AppLanguage')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_AppLanguage')}">
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_English')}" />
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_Spanish')}" />
+          </ComboBox>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_Theme')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_Theme')}">
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_ThemeSystem')}" />
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_ThemeLight')}" />
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_ThemeDark')}" />
+          </ComboBox>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Grid.Row="1" Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_DateFormat')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    ItemsSource="{x:Bind ViewModel.DateOptions}" SelectedIndex="{x:Bind ViewModel.DateFormatIndex, Mode=TwoWay}"
+                    AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_DateFormat')}" />
+        </Border>
+      </StackPanel>
+
+      <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_TimeFormat')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    SelectedIndex="{x:Bind ViewModel.TimeFormatIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_TimeFormat')}">
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_Time24')}" />
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_Time12')}" />
+          </ComboBox>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Grid.Row="2" Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_WeekStart')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    SelectedIndex="{x:Bind ViewModel.WeekStartIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_WeekStart')}">
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_WeekMonday')}" />
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_WeekSunday')}" />
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_WeekSaturday')}" />
+          </ComboBox>
+        </Border>
+      </StackPanel>
+    </Grid>
+
+    <TextBlock Text="{x:Bind ViewModel.Preview, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

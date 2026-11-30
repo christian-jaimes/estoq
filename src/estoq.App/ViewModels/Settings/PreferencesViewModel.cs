@@ -1,0 +1,110 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using Estoq.App.Services;
+using Estoq.Core.Settings;
+
+namespace Estoq.App.ViewModels.Settings;
+
+/// <summary>
+/// The Preferences section: how the app looks and reads for the signed-in person. Language and theme come from their own
+/// services; date format, time format and first day of the week from <see cref="ISettingsService"/>. Open to every role.
+/// Edits stay local until <see cref="Apply"/> (Save changes); language and theme take effect then.
+/// </summary>
+public sealed partial class PreferencesViewModel : ObservableObject
+{
+    private static readonly DateTime Example = new(2026, 11, 30, 15, 5, 0);
+
+    private readonly ISettingsService _settings;
+    private readonly ILocalizer _localizer;
+    private readonly IThemeService _theme;
+    private DisplayPreferences _saved = DisplayPreferences.Default;
+    private int _savedLanguage;
+    private int _savedTheme;
+
+    public PreferencesViewModel(ISettingsService settings, ILocalizer localizer, IThemeService theme)
+    {
+        _settings = settings;
+        _localizer = localizer;
+        _theme = theme;
+        DateOptions = Enum.GetValues<DateFormatChoice>()
+            .Select(choice => $"{Example.ToString(DisplayPreferences.PatternOf(choice), System.Globalization.CultureInfo.InvariantCulture)}  ({DisplayPreferences.PatternOf(choice)})")
+            .ToList();
+    }
+
+    /// <summary>The date formats to choose from, each shown with an example.</summary>
+    public IReadOnlyList<string> DateOptions { get; }
+
+    /// <summary>0 English, 1 Spanish.</summary>
+    [ObservableProperty]
+    public partial int LanguageIndex { get; set; }
+
+    /// <summary>0 System, 1 Light, 2 Dark (same order as <see cref="ThemePreference"/>).</summary>
+    [ObservableProperty]
+    public partial int ThemeIndex { get; set; }
+
+    /// <summary>Index into <see cref="DateFormatChoice"/>.</summary>
+    [ObservableProperty]
+    public partial int DateFormatIndex { get; set; }
+
+    /// <summary>0 24-hour, 1 12-hour.</summary>
+    [ObservableProperty]
+    public partial int TimeFormatIndex { get; set; }
+
+    /// <summary>0 Monday, 1 Sunday, 2 Saturday.</summary>
+    [ObservableProperty]
+    public partial int WeekStartIndex { get; set; }
+
+    [ObservableProperty]
+    public partial string Preview { get; set; } = string.Empty;
+
+    public bool IsDirty =>
+        LanguageIndex != _savedLanguage || ThemeIndex != _savedTheme || Current() != _saved;
+
+    public void Reset()
+    {
+        _saved = _settings.GetPreferences();
+        _savedLanguage = _localizer.Language == AppLanguage.Spanish ? 1 : 0;
+        _savedTheme = (int)_theme.Preference;
+        LanguageIndex = _savedLanguage;
+        ThemeIndex = _savedTheme;
+        DateFormatIndex = (int)_saved.DateFormat;
+        TimeFormatIndex = (int)_saved.TimeFormat;
+        WeekStartIndex = (int)_saved.FirstDayOfWeek;
+        RefreshStrings();
+        OnPropertyChanged(nameof(IsDirty));
+    }
+
+    public void RefreshStrings() => Preview = _localizer.Format("Settings_PrefPreview", Current().FormatDateTime(DateTime.Now));
+
+    /// <summary>Saves the preferences, applies the theme and returns the language to switch to (done after the pop-up closes).</summary>
+    public AppLanguage? Apply()
+    {
+        _settings.SavePreferences(Current());
+        if (ThemeIndex != _savedTheme)
+        {
+            _theme.Apply((ThemePreference)ThemeIndex);
+        }
+
+        return LanguageIndex != _savedLanguage ? (LanguageIndex == 1 ? AppLanguage.Spanish : AppLanguage.English) : null;
+    }
+
+    private DisplayPreferences Current() => new(
+        (DateFormatChoice)Math.Clamp(DateFormatIndex, 0, 3),
+        (TimeFormatChoice)Math.Clamp(TimeFormatIndex, 0, 1),
+        (WeekStart)Math.Clamp(WeekStartIndex, 0, 2));
+
+    partial void OnLanguageIndexChanged(int value) => Changed();
+
+    partial void OnThemeIndexChanged(int value) => Changed();
+
+    partial void OnDateFormatIndexChanged(int value) => Changed();
+
+    partial void OnTimeFormatIndexChanged(int value) => Changed();
+
+    partial void OnWeekStartIndexChanged(int value) => Changed();
+
+    private void Changed()
+    {
+        OnPropertyChanged(nameof(IsDirty));
+        RefreshStrings();
+    }
+}

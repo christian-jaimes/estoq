@@ -94,6 +94,7 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,20,24,20">
           <Grid>
             <local:AccountSection Visibility="{x:Bind ViewModel.IsAccount, Mode=OneWay}" />
+            <local:PreferencesSection Visibility="{x:Bind ViewModel.IsPreferences, Mode=OneWay}" />
             <local:StoreSection Visibility="{x:Bind ViewModel.IsStore, Mode=OneWay}" />
             <local:StaffSection Visibility="{x:Bind ViewModel.IsStaff, Mode=OneWay}" />
             <local:RatesSection Visibility="{x:Bind ViewModel.IsRates, Mode=OneWay}" />

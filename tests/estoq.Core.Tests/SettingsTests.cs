@@ -8,14 +8,14 @@ namespace Estoq.Core.Tests;
 public class SettingsSectionsTests
 {
     [Fact]
-    public void CashierSeesOnlyAccountAndExchangeRates() =>
-        Assert.Equal([SettingsSection.Account, SettingsSection.ExchangeRates], SettingsSections.Available(UserRole.Cashier));
+    public void CashierSeesAccountPreferencesAndExchangeRates() =>
+        Assert.Equal([SettingsSection.Account, SettingsSection.Preferences, SettingsSection.ExchangeRates], SettingsSections.Available(UserRole.Cashier));
 
     [Theory]
     [InlineData(UserRole.Manager)]
     [InlineData(UserRole.Owner)]
     public void ManagerAndOwnerSeeEverything(UserRole role) =>
-        Assert.Equal(4, SettingsSections.Available(role).Count);
+        Assert.Equal(5, SettingsSections.Available(role).Count);
 
     [Fact]
     public void OnlyOwnerAndManagerSeeHistory()
@@ -329,4 +329,37 @@ public class LowStockPolicyTests
 
     [Fact]
     public void DefaultIsValid() => Assert.True(LowStockPolicy.IsValid(LowStockPolicy.DefaultThreshold));
+}
+
+public class DisplayPreferencesTests
+{
+    private static readonly DateTime Sample = new(2026, 11, 30, 15, 5, 9);
+
+    [Fact]
+    public void DefaultIsDayMonthYearWithDashesAnd24Hours()
+    {
+        var prefs = DisplayPreferences.Default;
+        Assert.Equal("30-11-2026", prefs.FormatDate(Sample));
+        Assert.Equal("15:05", prefs.FormatTime(Sample));
+        Assert.Equal(WeekStart.Monday, prefs.FirstDayOfWeek);
+    }
+
+    [Theory]
+    [InlineData(DateFormatChoice.DayMonthYearSlash, "30/11/2026")]
+    [InlineData(DateFormatChoice.MonthDayYearSlash, "11/30/2026")]
+    [InlineData(DateFormatChoice.YearMonthDayDash, "2026-11-30")]
+    public void DateFormatsFollowTheChoice(DateFormatChoice choice, string expected) =>
+        Assert.Equal(expected, (DisplayPreferences.Default with { DateFormat = choice }).FormatDate(Sample));
+
+    [Fact]
+    public void TwelveHourClockUsesAmPm() =>
+        Assert.Equal("03:05 PM", (DisplayPreferences.Default with { TimeFormat = TimeFormatChoice.Hours12 }).FormatTime(Sample));
+
+    [Fact]
+    public void FieldsListEachPreferenceForTheAudit()
+    {
+        var fields = (DisplayPreferences.Default with { FirstDayOfWeek = WeekStart.Sunday }).ToFields();
+        Assert.Equal("dd-MM-yyyy", fields["DateFormat"]);
+        Assert.Equal("Sunday", fields["FirstDayOfWeek"]);
+    }
 }

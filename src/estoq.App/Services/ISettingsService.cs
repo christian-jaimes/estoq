@@ -27,6 +27,11 @@ public interface ISettingsService
     /// <summary>Changes the signed-in person's password. The change is audited without the password itself.</summary>
     ValidationCode ChangePassword(string password, string confirmation);
 
+    /// <summary>The signed-in person's date format, time format and first day of the week.</summary>
+    DisplayPreferences GetPreferences();
+
+    void SavePreferences(DisplayPreferences preferences);
+
     StoreProfile GetStore();
 
     /// <summary>Saves the store details. Only managers and owners; returns the first validation problem, or None.</summary>

@@ -9,29 +9,25 @@ using Microsoft.UI.Xaml.Media;
 namespace Estoq.App.ViewModels.Settings;
 
 /// <summary>
-/// The Account section (mockup 9): photo, role, name, email, sign-in code, password, language, theme and Log out.
-/// Edits stay local until <see cref="Apply"/>; language and theme take effect then.
+/// The Account section (mockup 9): photo, role, name, email, sign-in code, password and Log out.
+/// Edits stay local until <see cref="Apply"/>.
 /// </summary>
 public sealed partial class AccountSettingsViewModel : ObservableObject
 {
     private readonly ISettingsService _settings;
     private readonly ISessionService _session;
     private readonly ILocalizer _localizer;
-    private readonly IThemeService _theme;
     private readonly ILogoPickerService _picker;
     private readonly IClipboardService _clipboard;
     private AccountProfile _saved = new(string.Empty, string.Empty, string.Empty, UserRole.Cashier, null);
-    private int _savedLanguage;
-    private int _savedTheme;
     private bool _loading;
 
-    public AccountSettingsViewModel(ISettingsService settings, ISessionService session, ILocalizer localizer, IThemeService theme,
+    public AccountSettingsViewModel(ISettingsService settings, ISessionService session, ILocalizer localizer,
         ILogoPickerService picker, IClipboardService clipboard)
     {
         _settings = settings;
         _session = session;
         _localizer = localizer;
-        _theme = theme;
         _picker = picker;
         _clipboard = clipboard;
     }
@@ -82,14 +78,6 @@ public sealed partial class AccountSettingsViewModel : ObservableObject
 
     public string CodeDisplay => IsCodeVisible ? Code : new string('•', Code.Length);
 
-    /// <summary>0 English, 1 Spanish.</summary>
-    [ObservableProperty]
-    public partial int LanguageIndex { get; set; }
-
-    /// <summary>0 System, 1 Light, 2 Dark (same order as <see cref="ThemePreference"/>).</summary>
-    [ObservableProperty]
-    public partial int ThemeIndex { get; set; }
-
     // Change password: a small inline form that applies at once and is audited.
     [ObservableProperty]
     public partial bool IsChangingPassword { get; set; }
@@ -107,24 +95,19 @@ public sealed partial class AccountSettingsViewModel : ObservableObject
     public partial string PasswordNotice { get; set; } = string.Empty;
 
     public bool IsDirty =>
-        Name.Trim() != _saved.Name || Email.Trim() != _saved.Email || PhotoPath != _saved.PhotoPath
-        || LanguageIndex != _savedLanguage || ThemeIndex != _savedTheme;
+        Name.Trim() != _saved.Name || Email.Trim() != _saved.Email || PhotoPath != _saved.PhotoPath;
 
     /// <summary>Loads the signed-in person's details and drops unsaved edits.</summary>
     public void Reset()
     {
         _loading = true;
         _saved = _settings.GetAccount();
-        _savedLanguage = _localizer.Language == AppLanguage.Spanish ? 1 : 0;
-        _savedTheme = (int)_theme.Preference;
         Name = _saved.Name;
         Email = _saved.Email;
         Code = _saved.Code;
         PhotoPath = _saved.PhotoPath;
         PhotoPreview = null;
         PhotoError = string.Empty;
-        LanguageIndex = _savedLanguage;
-        ThemeIndex = _savedTheme;
         IsCodeVisible = false;
         IsEmailRequired = _saved.Role == UserRole.Owner;
         NameError = EmailError = PasswordError = PasswordNotice = string.Empty;
@@ -152,22 +135,8 @@ public sealed partial class AccountSettingsViewModel : ObservableObject
         return name == ValidationCode.None && email == ValidationCode.None;
     }
 
-    /// <summary>Saves the profile; applies the theme and returns the language to switch to (done after the pop-up closes).</summary>
-    public AppLanguage? Apply()
-    {
-        var result = _settings.SaveAccount(_saved with { Name = Name, Email = Email, PhotoPath = PhotoPath });
-        if (result != ValidationCode.None)
-        {
-            return null;
-        }
-
-        if (ThemeIndex != _savedTheme)
-        {
-            _theme.Apply((ThemePreference)ThemeIndex);
-        }
-
-        return LanguageIndex != _savedLanguage ? (LanguageIndex == 1 ? AppLanguage.Spanish : AppLanguage.English) : null;
-    }
+    /// <summary>Saves the profile.</summary>
+    public void Apply() => _settings.SaveAccount(_saved with { Name = Name, Email = Email, PhotoPath = PhotoPath });
 
     [RelayCommand]
     private async Task ChangePhotoAsync()
@@ -258,10 +227,6 @@ public sealed partial class AccountSettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(HasNoPhoto));
         OnPropertyChanged(nameof(IsDirty));
     }
-
-    partial void OnLanguageIndexChanged(int value) => OnPropertyChanged(nameof(IsDirty));
-
-    partial void OnThemeIndexChanged(int value) => OnPropertyChanged(nameof(IsDirty));
 
     partial void OnIsCodeVisibleChanged(bool value) => OnPropertyChanged(nameof(CodeDisplay));
 
