@@ -203,6 +203,7 @@ One KPI row standard for Dashboard, Inventory and Sales (and any future page).
 - Lay the cards out in `controls:KpiRow` (`Controls/KpiRow.cs`), never a fixed-column `Grid` or `UniformGridLayout`. It gives every card the same width and always fills the row, so the cards stretch when the sidebar collapses or the window grows.
 - Cards stay on one row while each is at least `MinItemWidth` (190 px) wide; below that the row wraps into balanced, still stretched rows (5 cards become 3 + 2). Spacing is 16 px.
 - Card: `EqKpiCardStyle` (card, padding 16,14). Label: `EqKpiLabelStyle` (one line, ellipsis, no wrapping, also in Spanish; put the full text in a tooltip when the label can be cut). Value: `EqKpiValueStyle` (24 px) or `AnimatedText` with `TextFontSize="24"`.
+- Same metric, same icon on every page: Transactions `EF6E` (receipt), Items sold `E53B` (layers), Sales `E8CC` (cart), Refunds `EF63` (money), Gross profit `E8E5`, Average sale `F05B` (tag). Reuse these glyphs for any new KPI of the same metric.
 - Clickable cards (Inventory) lay a transparent `InvKpiButtonStyle` button and the selected overlay over the card, inside one child of the row.
 - Data-driven rows use an `ItemsControl` whose `ItemsPanel` is `controls:KpiRow` (Dashboard).
 

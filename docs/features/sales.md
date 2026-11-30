@@ -5,7 +5,7 @@ Visual reference: `7 - sales mockup.png`. Page. Look back at sales, returns and 
 ## Layout
 
 - Title "Sales", subtitle; actions: Print report, "New sale F1" (Export lives in the table footer).
-- KPI cards: total sales, transactions, items sold, average sale.
+- KPI cards, in this order: transactions, items sold, sales, gross profit (gross profit is hidden from cashiers; it is the amount before tax less the cost of the goods).
 - Filter bar, same as [[inventory]], in this order: sort | date filter ([[ui-implementation]] "Date filter"), payment method, staff | search in sales (receipt number, staff, product) | Clear all. Payment method and staff are multi-select dropdowns (checkboxes with a search field). There is no status filter: returned and voided sales show their status badge in the table and the status column can be sorted. The date filter is a button with the From and To pickers.
 - Table: the standard full-bleed list table in a card, same look as [[inventory]] ([[ui-implementation]]): receipt number, date and time, staff, payment method badge, status badge, items, total, tax (the tax amount of the sale), row menu (view, print receipt, return).
 - Detail pop-up (standard row detail, see [[ui-implementation]]: opens on a row click over the page at full height, slides in from the right, closes on the close button, a click outside or a click on the open row): receipt number, status, date, staff, items as a small table without a header row (product with SKU below, unit price, quantity shown as x<N> only when above 1, line total), subtotal, discount, tax, total, payments with currencies and rates, "Print receipt (F8)".

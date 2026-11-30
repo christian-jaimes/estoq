@@ -95,7 +95,7 @@ public sealed class SampleSalesService : ISalesService
                 .Select(index =>
                 {
                     var product = Products[((number * 3) + (index * 5)) % Products.Length];
-                    return new SaleLineRecord(product.Name, product.Sku, product.Variant, 1 + ((number + index) % 7 == 0 ? 1 : 0), product.Price);
+                    return new SaleLineRecord(product.Name, product.Sku, product.Variant, 1 + ((number + index) % 7 == 0 ? 1 : 0), product.Price, Money.Round(product.Price * 0.55m));
                 })
                 .ToList();
 

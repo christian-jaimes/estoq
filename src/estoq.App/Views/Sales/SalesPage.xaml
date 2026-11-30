@@ -69,21 +69,8 @@
         <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Grid Width="44" Height="44">
-              <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqSuccessBrush}" Opacity="0.18" />
-              <FontIcon Glyph="&#xEF63;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqSuccessBrush}" />
-            </Grid>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiTotal')}" Style="{StaticResource EqKpiLabelStyle}" />
-              <TextBlock Text="{x:Bind ViewModel.TotalSalesText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
-            </StackPanel>
-          </Grid>
-        </Border>
-
-        <Border Style="{StaticResource EqKpiCardStyle}">
-          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-            <Grid Width="44" Height="44">
               <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqGoldBrush}" Opacity="0.18" />
-              <FontIcon Glyph="&#xF05B;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
+              <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
             </Grid>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
               <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiTransactions')}" Style="{StaticResource EqKpiLabelStyle}" />
@@ -96,7 +83,7 @@
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Grid Width="44" Height="44">
               <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqInfoBrush}" Opacity="0.18" />
-              <FontIcon Glyph="&#xE8CC;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqInfoBrush}" />
+              <FontIcon Glyph="&#xE53B;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqInfoBrush}" />
             </Grid>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
               <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiItems')}" Style="{StaticResource EqKpiLabelStyle}" />
@@ -108,12 +95,25 @@
         <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Grid Width="44" Height="44">
-              <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqGoldBrush}" Opacity="0.18" />
-              <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
+              <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqSuccessBrush}" Opacity="0.18" />
+              <FontIcon Glyph="&#xE8CC;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqSuccessBrush}" />
             </Grid>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiAverage')}" Style="{StaticResource EqKpiLabelStyle}" />
-              <TextBlock Text="{x:Bind ViewModel.AverageSaleText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiTotal')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.TotalSalesText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Style="{StaticResource EqKpiCardStyle}" Visibility="{x:Bind local:SalesBindings.Visible(ViewModel.ShowGrossProfit), Mode=OneWay}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Grid Width="44" Height="44">
+              <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqGoldBrush}" Opacity="0.18" />
+              <FontIcon Glyph="&#xE8E5;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiProfit')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.GrossProfitText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
             </StackPanel>
           </Grid>
         </Border>

@@ -387,7 +387,7 @@
   <data name="Sales_KpiTotal" xml:space="preserve"><value>Sales</value></data>
   <data name="Sales_KpiTransactions" xml:space="preserve"><value>Transactions</value></data>
   <data name="Sales_KpiItems" xml:space="preserve"><value>Items sold</value></data>
-  <data name="Sales_KpiAverage" xml:space="preserve"><value>Average sale</value></data>
+  <data name="Sales_KpiProfit" xml:space="preserve"><value>Gross profit</value></data>
   <data name="Sales_SearchPlaceholder" xml:space="preserve"><value>Search in sales...</value></data>
   <data name="Sales_SortBy" xml:space="preserve"><value>Sort by</value></data>
   <data name="Sales_SortDate" xml:space="preserve"><value>Date &amp; time</value></data>
