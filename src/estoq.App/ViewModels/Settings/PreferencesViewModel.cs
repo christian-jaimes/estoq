@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Estoq.App.Services;
 using Estoq.Core.Settings;
+using Estoq.Core.Setup;
 
 namespace Estoq.App.ViewModels.Settings;
 

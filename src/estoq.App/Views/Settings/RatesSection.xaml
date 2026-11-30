@@ -39,11 +39,11 @@
     <Grid RowDefinitions="Auto,Auto">
       <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}">
         <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" MinWidth="140" />
-          <ColumnDefinition Width="110" />
+          <ColumnDefinition Width="200" />
+          <ColumnDefinition Width="100" />
           <ColumnDefinition Width="150" />
-          <ColumnDefinition Width="110" />
-          <ColumnDefinition Width="110" />
+          <ColumnDefinition Width="*" MinWidth="110" />
+          <ColumnDefinition Width="Auto" MinWidth="110" />
         </Grid.ColumnDefinitions>
         <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Settings_RatesCurrency')}" Style="{StaticResource EqTableHeaderTextStyle}" />
         <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Settings_RatesRate')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
@@ -58,11 +58,11 @@
               <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
               <Grid MinHeight="56" Padding="12,7,8,7" ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" MinWidth="140" />
-                  <ColumnDefinition Width="110" />
+                  <ColumnDefinition Width="200" />
+                  <ColumnDefinition Width="100" />
                   <ColumnDefinition Width="150" />
-                  <ColumnDefinition Width="110" />
-                  <ColumnDefinition Width="110" />
+                  <ColumnDefinition Width="*" MinWidth="110" />
+                  <ColumnDefinition Width="Auto" MinWidth="110" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                   <TextBlock Text="{x:Bind Code}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" />
