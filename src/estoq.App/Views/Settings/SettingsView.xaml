@@ -8,6 +8,19 @@
     xmlns:local="using:Estoq.App.Views.Settings">
 
   <UserControl.Resources>
+    <!-- The drop-down sits inside an input container that draws the field; the combo itself stays see-through in every state,
+         so no lighter box shows inside the field. -->
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="Transparent" />
     <!-- Section entry: transparent until hover; the selected one gets the gold tint behind it (mockups 9 to 11). -->
     <Style x:Key="SettingsNavButtonStyle" TargetType="Button">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
