@@ -36,7 +36,7 @@
             <controls:EqField Grid.Column="1" Label="{x:Bind services:Loc.Get('Store_Email')}" IsOptional="True" Text="{x:Bind ViewModel.FormEmail, Mode=TwoWay}" />
             <StackPanel Grid.Row="1" Spacing="6">
               <TextBlock Text="{x:Bind services:Loc.Get('Settings_Role')}" Style="{StaticResource EqLabelStyle}" />
-              <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+              <Border Style="{StaticResource EqComboFieldStyle}">
                 <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
                           ItemsSource="{x:Bind ViewModel.FormRoles}" DisplayMemberPath="Name" SelectedItem="{x:Bind ViewModel.FormRole, Mode=TwoWay}"
                           IsEnabled="{x:Bind ViewModel.CanChangeRole, Mode=OneWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_Role')}">

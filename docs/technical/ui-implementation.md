@@ -38,13 +38,29 @@ The popup corner treatment is set directly in the shared template because the Wi
 
 Every open list, whatever the control (`MenuFlyout`, `ComboBox`, the AutoSuggestBox popup, a custom flyout), uses the same colours so dropdowns look identical in light and dark themes. Never leave the stock grey WinUI list.
 
-- Background `EqSurfaceElevatedBrush`, border `EqBorderBrush` (1 px), item hover `EqHoverFillBrush`, selected item `EqGoldTintBrush`. Text uses the normal theme text brushes.
+- Background `EqDropdownBackgroundBrush` (dark theme #1D1F1F, light theme the elevated surface; used by the menu, combo and flyout presenters), border `EqBorderBrush` (1 px), item hover `EqHoverFillBrush`, selected item `EqGoldTintBrush` (`ComboBox` list in the dark theme: `EqDropdownSelectedBrush`, #181A1E, in every state, so no stock grey shows). Text uses the normal theme text brushes.
 - The app-wide dictionary in `Themes/Styles.xaml` overrides the WinUI keys (`MenuFlyoutPresenter*`, `MenuFlyoutItem*`, `ToggleMenuFlyoutItem*`, `ComboBoxDropDown*`, `ComboBoxItem*`), so a plain `ComboBox` or `MenuFlyout` is already correct. Do not add per-page overrides.
 - A `MenuFlyout` also gets `EqMenuFlyoutPresenterStyle` (rounded `EqRadiusLg`, 1 px border, 4 px padding). Set `MenuFlyoutPresenterStyle` to it, in XAML or in code: `menu.MenuFlyoutPresenterStyle = (Style)Application.Current.Resources["EqMenuFlyoutPresenterStyle"]`. The Inventory sort, category, product type and brand menus are the reference.
 - **Closed field (the part you click):** a form `ComboBox` is drawn inside an input container, so the field itself must be the only thing painted. Put the `ComboBox` in a `Border` with `EqInputContainerStyle` (`Padding="4,0"`), and set `Background="Transparent" BorderThickness="0"` on the `ComboBox`. That alone is not enough: the stock template paints its own lighter box and border on hover, press, focus and disabled, which shows as a smaller box inset in the field. Override these WinUI keys with `<SolidColorBrush Color="Transparent" />` in a `Resources` block that covers the combo: `ComboBoxBackground`, `ComboBoxBackgroundPointerOver`, `ComboBoxBackgroundPressed`, `ComboBoxBackgroundFocused`, `ComboBoxBackgroundUnfocused`, `ComboBoxBackgroundDisabled`, `ComboBoxBorderBrush`, `ComboBoxBorderBrushPointerOver`, `ComboBoxBorderBrushPressed`, `ComboBoxBorderBrushFocused` and `ComboBoxBorderBrushDisabled`. `Views/Settings/SettingsView.xaml` (all Settings sections) and `Views/Settings/StaffEditorDialog.xaml` (hosted outside `SettingsView`, so it needs its own copy) are the reference. A new view or pop-up that hosts form `ComboBox`es outside those resources must add the same block. A disabled combo should stay the same size as the field and only dim its text.
+- **Dropdown field standard (hover and width):** every form dropdown puts its `ComboBox` in a `Border` with `EqComboFieldStyle` (the input container with no inner padding; no `Padding="4,0"`). `Controls/ComboField` (set by the style) stretches the combo over the whole field, border included, so the open list is exactly as wide as the field and lines up with its left and right edges, and draws a gold `StateBorder` overlay (`EqStateBorderThickness`, same radius as the field, inside the bounds) on pointer hover, keyboard focus and while the list is open. No fill change, no layout shift, no pop; a disabled combo shows nothing. Keep the `ComboBox` resource overrides above. Text starts 17 px from the field edge, as in other inputs.
+- **Custom dropdowns (filters, sort):** the trigger is a button, so it already follows "Button and selector states". The open list must match the trigger: `FilterFlyouts.ShowMultiSelect` sizes its content to the trigger width minus the presenter chrome (padding 16 + border 2, never narrower than 220 px overall), and `FilterFlyouts.ShowOptions` sets the menu presenter `MinWidth` to the trigger width; both open `BottomEdgeAlignedLeft`. Reuse these helpers instead of building a flyout by hand.
 - Tick the current choice with a `ToggleMenuFlyoutItem`. Open and close with the 100 ms motion budget; do not add custom animations.
 - Multi-select filters follow the "Checkbox dropdown with search" component below.
 - Check every new dropdown in both themes before calling it done.
+
+**Dropdown standard (checklist for every new dropdown)**
+
+| Part | Rule | Dark | Light |
+|---|---|---|---|
+| Closed field | `Border` with `EqComboFieldStyle` around the `ComboBox` (or a button style from "Button and selector states" for a custom flyout trigger) | input container fill | input container fill |
+| Hover, focus, open | 2 px gold `StateBorder` overlay inside the bounds; no fill change, no layout shift | gold | gold |
+| Open list width | exactly the field width, left and right edges aligned (`ComboField`; `FilterFlyouts` for custom lists) | same | same |
+| Open list background | `EqDropdownBackgroundBrush` | #1D1F1F | `EqSurfaceElevatedBrush` |
+| Border and corners | `EqBorderBrush` 1 px, `EqRadiusLg` | same | same |
+| Item hover | `EqHoverFillBrush` | token | token |
+| Selected item | `EqDropdownSelectedBrush` in every state, never the stock grey | #181A1E | `EqGoldTintBrush` (soft gold) |
+
+All values live as theme resources in `Themes/Styles.xaml`; never set a dropdown colour on a page. The light column keeps the previous look, so a new light value is a one-line change there.
 
 ## Checkbox dropdown with search (multi-select filter)
 

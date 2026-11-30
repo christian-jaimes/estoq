@@ -61,7 +61,7 @@
       </Grid>
       <StackPanel Grid.Row="2" Grid.Column="0" Spacing="6">
         <TextBlock Text="{x:Bind services:Loc.Get('Store_Country')}" Style="{StaticResource EqLabelStyle}" />
-        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+        <Border Style="{StaticResource EqComboFieldStyle}">
           <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
                     ItemsSource="{x:Bind ViewModel.Countries}" DisplayMemberPath="Name" SelectedValuePath="Code"
                     SelectedValue="{x:Bind ViewModel.CountryCode, Mode=TwoWay}" PlaceholderText="{x:Bind services:Loc.Get('Store_CountryPlaceholder')}"
@@ -73,7 +73,7 @@
                         ErrorText="{x:Bind ViewModel.EmailError, Mode=OneWay}" />
       <StackPanel Grid.Row="3" Grid.Column="1" Spacing="6">
         <TextBlock Text="{x:Bind services:Loc.Get('Store_Language')}" Style="{StaticResource EqLabelStyle}" />
-        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+        <Border Style="{StaticResource EqComboFieldStyle}">
           <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
                     SelectedIndex="{x:Bind ViewModel.StoreLanguageIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Store_Language')}">
             <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_English')}" />
@@ -89,7 +89,7 @@
     <!-- Base currency, also-accepted currencies as chips, tax. Same controls as the setup wizard. -->
     <StackPanel Spacing="6">
       <TextBlock Text="{x:Bind services:Loc.Get('Prefs_BaseCurrency')}" Style="{StaticResource EqLabelStyle}" />
-      <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+      <Border Style="{StaticResource EqComboFieldStyle}">
         <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
                   ItemsSource="{x:Bind ViewModel.AllCurrencies}" DisplayMemberPath="Display" SelectedValuePath="Code"
                   SelectedValue="{x:Bind ViewModel.BaseCurrencyCode, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_BaseCurrency')}" />

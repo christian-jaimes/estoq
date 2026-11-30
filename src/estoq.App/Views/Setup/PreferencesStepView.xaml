@@ -9,7 +9,7 @@
     <!-- Base and default currency: USD until the owner picks another. -->
     <StackPanel Spacing="6">
       <TextBlock Text="{x:Bind services:Loc.Get('Prefs_BaseCurrency')}" Style="{StaticResource EqLabelStyle}" />
-      <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+      <Border Style="{StaticResource EqComboFieldStyle}">
         <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
                   ItemsSource="{x:Bind ViewModel.AllCurrencies}" DisplayMemberPath="Display" SelectedValuePath="Code"
                   SelectedValue="{x:Bind ViewModel.BaseCurrencyCode, Mode=TwoWay}"

@@ -35,7 +35,7 @@
                    PlaceholderText="{x:Bind services:Loc.Get('Settings_StaffSearch')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_StaffSearch')}" />
         </Grid>
       </Border>
-      <Border Grid.Column="1" Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+      <Border Grid.Column="1" Style="{StaticResource EqComboFieldStyle}">
         <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
                   SelectedIndex="{x:Bind ViewModel.StatusFilterIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_StaffStatusFilter')}">
           <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_StaffAllStatuses')}" />

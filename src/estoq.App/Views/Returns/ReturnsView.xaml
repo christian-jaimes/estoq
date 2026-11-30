@@ -483,7 +483,7 @@
                 <TextBlock Text="{x:Bind services:Loc.Get('Ret_ReasonTitle')}" Style="{StaticResource EqLabelStyle}" />
                 <TextBlock Text="{x:Bind services:Loc.Get('Label_Optional')}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" />
               </StackPanel>
-              <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+              <Border Style="{StaticResource EqComboFieldStyle}">
                 <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
                           SelectedIndex="{x:Bind ViewModel.ReasonIndex, Mode=TwoWay}"
                           AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_ReasonTitle')}">

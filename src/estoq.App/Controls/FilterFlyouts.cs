@@ -11,6 +11,9 @@ namespace Estoq.App.Controls;
 /// </summary>
 public static class FilterFlyouts
 {
+    /// <summary>Flyout presenter padding (8 + 8) plus border (1 + 1), subtracted from the content width so the open list is exactly as wide as its trigger.</summary>
+    private const double PresenterChrome = 18;
+
     /// <summary>Opens a multi-select dropdown right below <paramref name="anchor"/>, as wide as the anchor, with a search field and a scrolling checkbox list.</summary>
     public static void ShowMultiSelect(FrameworkElement anchor, IReadOnlyList<string> values, ISet<string> selected, Action changed)
     {
@@ -18,7 +21,7 @@ public static class FilterFlyouts
         {
             Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft,
             FlyoutPresenterStyle = (Style)Application.Current.Resources["EqDropdownFlyoutPresenterStyle"],
-            Content = new MultiSelectList(values, selected, changed) { Width = Math.Max(anchor.ActualWidth, 220) - 16 },
+            Content = new MultiSelectList(values, selected, changed) { Width = Math.Max(anchor.ActualWidth, 220) - PresenterChrome },
         };
         flyout.ShowAt(anchor);
     }
@@ -26,10 +29,16 @@ public static class FilterFlyouts
     /// <summary>Shows a menu of choices under <paramref name="anchor"/>, with the current one ticked.</summary>
     public static void ShowOptions(FrameworkElement anchor, IReadOnlyList<FilterOption> options, string? selected, Action<string?> choose)
     {
+        // The open list is at least as wide as its trigger and lines up with its left edge.
+        var presenterStyle = new Style(typeof(MenuFlyoutPresenter))
+        {
+            BasedOn = (Style)Application.Current.Resources["EqMenuFlyoutPresenterStyle"],
+        };
+        presenterStyle.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, anchor.ActualWidth));
         var menu = new MenuFlyout
         {
             Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft,
-            MenuFlyoutPresenterStyle = (Style)Application.Current.Resources["EqMenuFlyoutPresenterStyle"],
+            MenuFlyoutPresenterStyle = presenterStyle,
         };
         foreach (var option in options)
         {
