@@ -381,8 +381,13 @@
             <ItemsControl ItemsSource="{x:Bind PopupState.AddProduct.CompletedItems, Mode=OneWay}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="addvm:AddedItemViewModel">
-                  <Grid MinHeight="56" Style="{StaticResource EqTableRowStyle}">
+                  <Grid MinHeight="56" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                     <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
+                    <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                      <Border.OpacityTransition>
+                        <ScalarTransition Duration="0:0:0.1" />
+                      </Border.OpacityTransition>
+                    </Border>
                     <Grid Padding="12,8,8,8" ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="*" />
@@ -450,8 +455,13 @@
               <ItemsControl ItemsSource="{x:Bind PopupState.AddProduct.EditChanges, Mode=OneWay}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="addvm:EditChangeViewModel">
-                    <Grid MinHeight="52" Style="{StaticResource EqTableRowStyle}">
+                    <Grid MinHeight="52" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                       <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
+                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                        <Border.OpacityTransition>
+                          <ScalarTransition Duration="0:0:0.1" />
+                        </Border.OpacityTransition>
+                      </Border>
                       <Grid Padding="12,8,8,8" ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="1.3*" />
@@ -518,8 +528,13 @@
             <ItemsControl ItemsSource="{x:Bind PopupState.Adjustment.CompletedItems, Mode=OneWay}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="adjustvm:AppliedItemViewModel">
-                  <Grid MinHeight="56" Style="{StaticResource EqTableRowStyle}">
+                  <Grid MinHeight="56" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                     <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
+                    <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                      <Border.OpacityTransition>
+                        <ScalarTransition Duration="0:0:0.1" />
+                      </Border.OpacityTransition>
+                    </Border>
                     <Grid Padding="12,8,8,8" ColumnSpacing="8">
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

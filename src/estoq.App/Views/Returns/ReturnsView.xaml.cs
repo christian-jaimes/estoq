@@ -1,3 +1,4 @@
+using Estoq.App.Controls;
 using Estoq.App.Services;
 using Estoq.App.ViewModels.Returns;
 using Microsoft.Extensions.DependencyInjection;
@@ -142,4 +143,8 @@ public sealed partial class ReturnsView : UserControl
             e.Handled = true;
         }
     }
+
+    private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
+
+    private void OnRowPointerExited(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 0);
 }

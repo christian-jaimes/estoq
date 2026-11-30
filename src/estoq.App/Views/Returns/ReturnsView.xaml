@@ -286,8 +286,13 @@
               <ItemsControl ItemsSource="{x:Bind ViewModel.Lines, Mode=OneWay}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ReturnLineViewModel">
-                    <Grid MinHeight="64" Style="{StaticResource EqTableRowStyle}">
+                    <Grid MinHeight="64" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                       <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind pos:PosBindings.Visible(IsAlternateRow)}" />
+                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                        <Border.OpacityTransition>
+                          <ScalarTransition Duration="0:0:0.1" />
+                        </Border.OpacityTransition>
+                      </Border>
                       <Grid Padding="8,8,8,8" ColumnSpacing="8" Opacity="{x:Bind RowOpacity}">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="32" />
@@ -407,8 +412,13 @@
               <ItemsControl ItemsSource="{x:Bind ViewModel.ExchangeLines, Mode=OneWay}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ExchangeLineViewModel">
-                    <Grid MinHeight="56" Style="{StaticResource EqTableRowStyle}">
+                    <Grid MinHeight="56" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                       <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind pos:PosBindings.Visible(IsAlternateRow)}" />
+                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                        <Border.OpacityTransition>
+                          <ScalarTransition Duration="0:0:0.1" />
+                        </Border.OpacityTransition>
+                      </Border>
                       <Grid Padding="8" ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="*" MinWidth="120" />
@@ -436,7 +446,7 @@
                         <Button Grid.Column="3" Style="{StaticResource EqPlainIconButtonStyle}" Command="{x:Bind RemoveCommand}" VerticalAlignment="Center"
                                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Ret_Remove')}"
                                 AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_Remove')}">
-                          <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+                          <FontIcon Glyph="&#xE872;" Style="{StaticResource EqDeleteIconStyle}" />
                         </Button>
                       </Grid>
                     </Grid>

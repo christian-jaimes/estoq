@@ -1,3 +1,4 @@
+using Estoq.App.Controls;
 using Estoq.App.ViewModels.Returns;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
@@ -18,4 +19,8 @@ public sealed partial class ReturnCompletedOverlay : UserControl
 
     /// <summary>Keeps a click on the confirmation from reaching the scrim behind it, which would close the pop-up.</summary>
     private void OnTapped(object sender, TappedRoutedEventArgs e) => e.Handled = true;
+
+    private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
+
+    private void OnRowPointerExited(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 0);
 }

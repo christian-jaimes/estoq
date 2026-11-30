@@ -24,7 +24,6 @@ public sealed partial class PointOfSaleView : UserControl
     private Flyout? _activePaymentFlyout;
     private PaymentMethod? _activePaymentMethod;
     private Storyboard? _paymentInputErrorStoryboard;
-    private Storyboard? _paymentRowHoverStoryboard;
     private string _lastValidPaymentAmount = string.Empty;
     private int _lastValidPaymentCaret;
     private bool _isRestoringPaymentAmount;
@@ -218,60 +217,6 @@ public sealed partial class PointOfSaleView : UserControl
         }
     }
 
-    private void OnPaymentRowPointerEntered(object sender, PointerRoutedEventArgs e)
-    {
-        if (sender is FrameworkElement row)
-        {
-            AnimatePaymentRowHover(row, isHovered: true);
-        }
-    }
-
-    private void OnPaymentRowPointerExited(object sender, PointerRoutedEventArgs e)
-    {
-        if (sender is FrameworkElement row)
-        {
-            AnimatePaymentRowHover(row, isHovered: false);
-        }
-    }
-
-    private void AnimatePaymentRowHover(FrameworkElement row, bool isHovered)
-    {
-        var remove = FindDescendant<Button>(row);
-        if (remove is null)
-        {
-            return;
-        }
-
-        remove.IsHitTestVisible = isHovered;
-        _paymentRowHoverStoryboard?.Stop();
-
-        var transform = remove.RenderTransform as CompositeTransform ?? new CompositeTransform();
-        remove.RenderTransform = transform;
-        var duration = TimeSpan.FromMilliseconds(160);
-        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
-        var storyboard = new Storyboard();
-        var slide = new DoubleAnimation
-        {
-            To = isHovered ? 0 : 12,
-            Duration = duration,
-            EasingFunction = easing,
-        };
-        Storyboard.SetTarget(slide, transform);
-        Storyboard.SetTargetProperty(slide, "TranslateX");
-        var fade = new DoubleAnimation
-        {
-            To = isHovered ? 1 : 0,
-            Duration = duration,
-            EasingFunction = easing,
-        };
-        Storyboard.SetTarget(fade, remove);
-        Storyboard.SetTargetProperty(fade, "Opacity");
-        storyboard.Children.Add(slide);
-        storyboard.Children.Add(fade);
-        _paymentRowHoverStoryboard = storyboard;
-        storyboard.Begin();
-    }
-
     private static T? FindDescendant<T>(DependencyObject? parent) where T : DependencyObject
     {
         if (parent is null)
@@ -379,4 +324,8 @@ public sealed partial class PointOfSaleView : UserControl
 
     private void OnNewSaleClick(object sender, RoutedEventArgs e) =>
         DispatcherQueue.TryEnqueue(() => ScanInput.Focus(FocusState.Programmatic));
+
+    private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
+
+    private void OnRowPointerExited(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 0);
 }

@@ -117,8 +117,13 @@
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Rows}">
                   <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="vm:AdjustmentRowViewModel">
-                      <Grid Style="{StaticResource EqTableRowStyle}">
+                      <Grid Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                         <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow, Mode=OneWay}" />
+                        <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                          <Border.OpacityTransition>
+                            <ScalarTransition Duration="0:0:0.1" />
+                          </Border.OpacityTransition>
+                        </Border>
                         <Grid MinHeight="64" Padding="12,7,8,7" ColumnSpacing="8">
                           <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" MinWidth="120" />
@@ -177,7 +182,7 @@
                                   Command="{x:Bind RemoveCommand}" VerticalAlignment="Center"
                                   ToolTipService.ToolTip="{x:Bind services:Loc.Get('Adjust_Remove')}"
                                   AutomationProperties.Name="{x:Bind services:Loc.Get('Adjust_Remove')}">
-                            <FontIcon Glyph="&#xE872;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqDangerBrush}" />
+                            <FontIcon Glyph="&#xE872;" Style="{StaticResource EqDeleteIconStyle}" />
                           </Button>
                         </Grid>
                       </Grid>

@@ -289,7 +289,7 @@
                     <ColumnDefinition Width="24" />
                     <ColumnDefinition Width="*" MinWidth="80" />
                     <ColumnDefinition Width="72" />
-                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="140" />
                     <ColumnDefinition Width="80" />
                     <ColumnDefinition Width="36" />
                   </Grid.ColumnDefinitions>
@@ -305,15 +305,20 @@
                     <ItemsControl ItemsSource="{x:Bind ViewModel.Lines, Mode=OneWay}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:CartLineViewModel">
-                          <Grid MinHeight="72" Style="{StaticResource EqTableRowStyle}">
+                          <Grid MinHeight="72" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                             <Border Style="{StaticResource EqTableBandStyle}"
                                     Visibility="{x:Bind local:PosBindings.Visible(IsAlternateRow)}" />
+                            <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                              <Border.OpacityTransition>
+                                <ScalarTransition Duration="0:0:0.1" />
+                              </Border.OpacityTransition>
+                            </Border>
                             <Grid Padding="12,8,8,8" ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                               <ColumnDefinition Width="24" />
                               <ColumnDefinition Width="*" MinWidth="80" />
                               <ColumnDefinition Width="72" />
-                              <ColumnDefinition Width="120" />
+                              <ColumnDefinition Width="140" />
                               <ColumnDefinition Width="80" />
                               <ColumnDefinition Width="36" />
                             </Grid.ColumnDefinitions>
@@ -378,7 +383,7 @@
                                     Width="36" Height="{StaticResource EqControlHeight}" HorizontalAlignment="Right"
                                     ToolTipService.ToolTip="{x:Bind services:Loc.Get('Pos_RemoveItem')}"
                                     AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_RemoveItem')}">
-                              <FontIcon Glyph="&#xE872;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" />
+                              <FontIcon Glyph="&#xE872;" FontSize="{StaticResource EqFont2xl}" Style="{StaticResource EqDeleteIconStyle}" />
                             </Button>
                             </Grid>
                           </Grid>
@@ -643,7 +648,8 @@
                         Visibility="{x:Bind local:PosBindings.Visible(ViewModel.HasPaymentLines), Mode=OneWay}">
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="*" />
-                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="110" />
+                      <ColumnDefinition Width="36" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Pos_PaymentMethod')}" Style="{StaticResource EqTableHeaderTextStyle}" />
                     <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Pos_PaymentAmount')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
@@ -652,31 +658,29 @@
                                 Visibility="{x:Bind local:PosBindings.Visible(ViewModel.HasPaymentLines), Mode=OneWay}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:PaymentLineViewModel">
-                        <Grid MinHeight="40" Style="{StaticResource EqTableRowStyle}"
-                              PointerEntered="OnPaymentRowPointerEntered" PointerExited="OnPaymentRowPointerExited">
+                        <Grid MinHeight="48" Background="Transparent" Style="{StaticResource EqTableRowStyle}"
+                              PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                           <Border Style="{StaticResource EqTableBandStyle}"
                                   Visibility="{x:Bind local:PosBindings.Visible(IsAlternateRow)}" />
-                          <Grid Padding="12,2,8,2" ColumnSpacing="8">
+                          <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                            <Border.OpacityTransition>
+                              <ScalarTransition Duration="0:0:0.1" />
+                            </Border.OpacityTransition>
+                          </Border>
+                          <Grid Padding="12,6,8,6" ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                               <ColumnDefinition Width="*" />
-                              <ColumnDefinition Width="Auto" />
+                              <ColumnDefinition Width="110" />
+                              <ColumnDefinition Width="36" />
                             </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{x:Bind Method}" Style="{StaticResource PosRowLabelStyle}" FontSize="{StaticResource EqFontMd}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Grid.Column="1" Text="{x:Bind Amount}" Style="{StaticResource PosRowValueStyle}" FontSize="{StaticResource EqFontMd}" />
-                            <Button Grid.Column="1" Style="{StaticResource PosFlatButtonStyle}" Width="40" Height="40" Padding="0"
-                                    HorizontalAlignment="Center" VerticalAlignment="Center" Command="{x:Bind RemoveCommand}"
-                                    Tag="PaymentRemove" Opacity="0" IsHitTestVisible="False"
+                            <Button Grid.Column="2" Style="{StaticResource PosStepButtonStyle}" Command="{x:Bind RemoveCommand}"
+                                    Width="36" Height="{StaticResource EqControlHeight}" HorizontalAlignment="Right"
                                     AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_RemovePayment')}"
                                     ToolTipService.ToolTip="{x:Bind services:Loc.Get('Pos_RemovePayment')}">
-                              <Button.RenderTransform>
-                                <CompositeTransform TranslateX="12" />
-                              </Button.RenderTransform>
-                              <Border Width="36" Height="{StaticResource EqControlHeight}" Background="{ThemeResource EqDangerBrush}"
-                                      CornerRadius="{StaticResource EqRadiusMd}">
-                                <FontIcon Glyph="&#xE872;" FontFamily="{StaticResource EqIconFont}" FontSize="19"
-                                          Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                              </Border>
+                              <FontIcon Glyph="&#xE872;" FontSize="{StaticResource EqFontXl}" Style="{StaticResource EqDeleteIconStyle}" />
                             </Button>
-                            <TextBlock Grid.Column="0" Text="{x:Bind Method}" Style="{StaticResource PosRowLabelStyle}" FontSize="{StaticResource EqFontMd}" TextTrimming="CharacterEllipsis" />
                           </Grid>
                         </Grid>
                       </DataTemplate>
