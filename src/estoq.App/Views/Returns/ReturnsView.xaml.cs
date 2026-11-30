@@ -85,7 +85,39 @@ public sealed partial class ReturnsView : UserControl
         }
     }
 
-    private void OnReceiptKeyDown(object sender, KeyRoutedEventArgs e) => RunOnEnter(e, ViewModel.FindSaleCommand);
+    private void OnReceiptTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
+        {
+            return;
+        }
+
+        ViewModel.UpdateReceiptSuggestions(sender.Text);
+        sender.IsSuggestionListOpen = ViewModel.ReceiptSuggestions.Count > 0;
+    }
+
+    private void OnReceiptSuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+    {
+        if (args.SelectedItem is ReceiptSuggestion suggestion)
+        {
+            sender.IsSuggestionListOpen = false;
+            ViewModel.ChooseReceipt(suggestion.Number);
+        }
+    }
+
+    /// <summary>Enter looks the typed number up, or opens the highlighted receipt.</summary>
+    private void OnReceiptQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        sender.IsSuggestionListOpen = false;
+        if (args.ChosenSuggestion is ReceiptSuggestion suggestion)
+        {
+            ViewModel.ChooseReceipt(suggestion.Number);
+        }
+        else
+        {
+            ViewModel.FindSaleCommand.Execute(null);
+        }
+    }
 
     private void OnReturnScanKeyDown(object sender, KeyRoutedEventArgs e) => RunOnEnter(e, ViewModel.ScanReturnItemCommand);
 

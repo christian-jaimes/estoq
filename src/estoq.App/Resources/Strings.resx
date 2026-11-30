@@ -108,7 +108,7 @@
   <data name="Shell_ToLightTheme" xml:space="preserve"><value>Switch to light theme</value></data>
   <data name="Shell_ToDarkTheme" xml:space="preserve"><value>Switch to dark theme</value></data>
   <data name="Shell_SwitchTheme" xml:space="preserve"><value>Switch theme</value></data>
-  <data name="Shell_SearchPlaceholder" xml:space="preserve"><value>Search products, SKUs or barcodes</value></data>
+  <data name="Shell_SearchPlaceholder" xml:space="preserve"><value>Search receipts, products, SKUs or barcodes</value></data>
   <data name="Shell_SearchTip" xml:space="preserve"><value>Search (Ctrl+K)</value></data>
   <data name="Shell_SearchName" xml:space="preserve"><value>Global search</value></data>
   <data name="Popup_Close" xml:space="preserve"><value>Close</value></data>
@@ -789,4 +789,19 @@
   <data name="Settings_PrefPreviewLabel" xml:space="preserve"><value>Preview</value></data>
   <data name="Settings_RatesSearch" xml:space="preserve"><value>Search currencies to add</value></data>
   <data name="Settings_RatesRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Add_SizeSearch" xml:space="preserve"><value>Search sizes…</value></data>
+  <data name="Add_ColourSearch" xml:space="preserve"><value>Search colours…</value></data>
+  <data name="Search_Navigate" xml:space="preserve"><value>Navigate</value></data>
+  <data name="Search_Select" xml:space="preserve"><value>Select</value></data>
+  <data name="Search_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Search_KeyEnter" xml:space="preserve"><value>Enter</value></data>
+  <data name="Search_KeyEsc" xml:space="preserve"><value>Esc</value></data>
+  <data name="Search_Receipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="Search_Products" xml:space="preserve"><value>Products</value></data>
+  <data name="Search_Section" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Search_ReceiptLine" xml:space="preserve"><value>{0} · {1} items · {2}</value></data>
+  <data name="Search_ProductLine" xml:space="preserve"><value>SKU: {0} · Barcode: {1}</value></data>
+  <data name="Search_ChipAll" xml:space="preserve"><value>All results ({0})</value></data>
+  <data name="Search_ChipReceipts" xml:space="preserve"><value>Receipts ({0})</value></data>
+  <data name="Search_ChipProducts" xml:space="preserve"><value>Products ({0})</value></data>
 </root>

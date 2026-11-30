@@ -45,5 +45,8 @@ public interface IReturnsService
     /// <summary>The sale with this receipt number, or null when there is none.</summary>
     SettledSale? FindSale(string receiptNumber);
 
+    /// <summary>Sales whose receipt number contains the typed digits, newest first (the receipt search dropdown).</summary>
+    IReadOnlyList<SettledSale> SearchSales(string text, int max);
+
     ReturnReceipt Save(ReturnRequest request);
 }

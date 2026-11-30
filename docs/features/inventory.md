@@ -14,7 +14,7 @@ Visual reference: `6 - inventory mock up.png`. Page. See what is in stock and op
 
 ## Rules
 
-- Search (Ctrl+K) matches name, SKU, either barcode or supplier.
+- The page search matches name, SKU, either barcode or supplier and filters only this table (it is separate from the top bar search). A product chosen in the top bar search opens this page with that product selected and its panel open (filters cleared).
 - Low and out-of-stock show a badge with text, never colour alone.
 - Stock status has three values: **In stock**, **Low stock** and **No stock**. Per variant: nothing (or less) on hand is no stock, at or below the low stock threshold is low stock, anything above is in stock. The threshold is one store-wide number the owner sets in the store settings ([[settings]], owner only, audited, default 5 until set); it is not per product. A product shows No stock only when every variant has none, Low stock when any variant is low or has none, otherwise In stock. Every row shows its status badge. The KPI cards count variants by the same rule, and the detail panel's Overview shows the current threshold.
 - There is no archive. Stock that leaves the shop is booked off with a stock adjustment ([[stock-adjustments]]). The status badge appears on every table row and is not repeated in the detail panel.

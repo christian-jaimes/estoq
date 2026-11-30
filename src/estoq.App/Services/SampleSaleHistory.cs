@@ -30,6 +30,21 @@ public sealed class SampleSaleHistory : ISaleHistory
 
     public SettledSale? Find(string receiptNumber) => _sales.GetValueOrDefault(Normalize(receiptNumber));
 
+    public IReadOnlyList<SettledSale> Search(string text, int max)
+    {
+        var digits = new string((text ?? string.Empty).Where(char.IsAsciiDigit).ToArray());
+        if (digits.Length == 0)
+        {
+            return [];
+        }
+
+        return _sales.Values
+            .Where(sale => sale.Number.Contains(digits, StringComparison.Ordinal))
+            .OrderByDescending(sale => sale.Date)
+            .Take(max)
+            .ToList();
+    }
+
     public void Record(SettledSale sale) => _sales[Normalize(sale.Number)] = sale;
 
     public void AddItems(string receiptNumber, IReadOnlyList<CartLine> items)

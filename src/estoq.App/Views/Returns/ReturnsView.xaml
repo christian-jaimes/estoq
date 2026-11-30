@@ -163,31 +163,22 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <Border Grid.Column="0" Style="{StaticResource EqInputContainerStyle}">
-                <Grid ColumnSpacing="8">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                  </Grid.ColumnDefinitions>
-                  <FontIcon Grid.Column="0" Glyph="&#xEF7A;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}"
-                            Foreground="{ThemeResource EqTextSecondaryBrush}" VerticalAlignment="Center" />
-                  <TextBox x:Name="ReceiptInput" Grid.Column="1" Style="{StaticResource ReturnBareTextBoxStyle}"
-                           Text="{x:Bind ViewModel.ReceiptText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                           PlaceholderText="{x:Bind services:Loc.Get('Ret_ReceiptPlaceholder')}" KeyDown="OnReceiptKeyDown"
-                           AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_ReceiptPlaceholder')}">
-                    <TextBox.Resources>
-                      <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
-                      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
-                      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
-                      <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
-                      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
-                      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
-                      <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
-                      <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
-                    </TextBox.Resources>
-                  </TextBox>
-                </Grid>
-              </Border>
+              <AutoSuggestBox x:Name="ReceiptInput" Grid.Column="0" Style="{StaticResource EqAutoSuggestBoxStyle}" MaxSuggestionListHeight="240"
+                              Text="{x:Bind ViewModel.ReceiptText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              ItemsSource="{x:Bind ViewModel.ReceiptSuggestions}" TextMemberPath="Number" UpdateTextOnSelect="False"
+                              PlaceholderText="{x:Bind services:Loc.Get('Ret_ReceiptPlaceholder')}"
+                              TextChanged="OnReceiptTextChanged" SuggestionChosen="OnReceiptSuggestionChosen" QuerySubmitted="OnReceiptQuerySubmitted"
+                              AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_ReceiptPlaceholder')}">
+                <AutoSuggestBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ReceiptSuggestion">
+                    <StackPanel>
+                      <TextBlock Text="{x:Bind Title}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
+                                 Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DataTemplate>
+                </AutoSuggestBox.ItemTemplate>
+              </AutoSuggestBox>
               <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.FindSaleCommand}"
                       Content="{x:Bind services:Loc.Get('Ret_FindSale')}" />
               <Button Grid.Column="2" Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.StartNoReceiptCommand}"
@@ -382,14 +373,12 @@
           </StackPanel>
 
           <!-- Scan or search: Enter adds the matching item, a barcode scanner types the code and presses Enter. -->
-          <Border Grid.Row="1" Style="{StaticResource EqInputContainerStyle}" Padding="0">
-            <AutoSuggestBox x:Name="ExchangeSearchBox" Style="{StaticResource EqAutoSuggestBoxStyle}" HorizontalAlignment="Stretch"
-                            TextMemberPath="Name" ItemsSource="{x:Bind ViewModel.ExchangeSuggestions}"
-                            ItemTemplate="{StaticResource ReturnSuggestionTemplate}"
-                            PlaceholderText="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}"
-                            TextChanged="OnExchangeSearchTextChanged" QuerySubmitted="OnExchangeSearchQuerySubmitted"
-                            MaxSuggestionListHeight="240" AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}" />
-          </Border>
+          <AutoSuggestBox x:Name="ExchangeSearchBox" Style="{StaticResource EqAutoSuggestBoxStyle}" Grid.Row="1" HorizontalAlignment="Stretch"
+                          TextMemberPath="Name" ItemsSource="{x:Bind ViewModel.ExchangeSuggestions}"
+                          ItemTemplate="{StaticResource ReturnSuggestionTemplate}"
+                          PlaceholderText="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}"
+                          TextChanged="OnExchangeSearchTextChanged" QuerySubmitted="OnExchangeSearchQuerySubmitted"
+                          MaxSuggestionListHeight="240" AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}" />
 
           <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.ScanError, Mode=OneWay}" Foreground="{ThemeResource EqDangerBrush}" FontSize="{StaticResource EqFontSm}"
                      TextWrapping="Wrap" Visibility="{x:Bind pos:PosBindings.Visible(ViewModel.HasScanError), Mode=OneWay}" />

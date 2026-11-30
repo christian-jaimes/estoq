@@ -22,38 +22,16 @@
     <!-- Also accepted: search, pick, shown as removable chips. -->
     <StackPanel Spacing="8">
       <TextBlock Text="{x:Bind services:Loc.Get('Prefs_AcceptedCurrencies')}" Style="{StaticResource EqLabelStyle}" />
-      <Border Style="{StaticResource EqInputContainerStyle}">
-        <Grid ColumnSpacing="8">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-          </Grid.ColumnDefinitions>
-          <Grid.Resources>
-            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
-            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
-            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
-            <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
-            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
-            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
-            <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
-            <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
-          </Grid.Resources>
-          <FontIcon Glyph="&#xEF7A;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
-                    Foreground="{ThemeResource EqTextSecondaryBrush}" VerticalAlignment="Center" />
-          <AutoSuggestBox Grid.Column="1" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
-                          PlaceholderText="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}"
-                          ItemsSource="{x:Bind ViewModel.Suggestions}" UpdateTextOnSelect="False"
-                          TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen"
-                          QuerySubmitted="OnQuerySubmitted"
-                          AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}">
-            <AutoSuggestBox.ItemTemplate>
-              <DataTemplate x:DataType="services:CurrencyItem">
-                <TextBlock Text="{x:Bind Display}" />
-              </DataTemplate>
-            </AutoSuggestBox.ItemTemplate>
-          </AutoSuggestBox>
-        </Grid>
-      </Border>
+      <AutoSuggestBox Style="{StaticResource EqAutoSuggestBoxStyle}" MaxSuggestionListHeight="240"
+                      PlaceholderText="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}" UpdateTextOnSelect="False"
+                      TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"
+                      AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}">
+        <AutoSuggestBox.ItemTemplate>
+          <DataTemplate x:DataType="services:CurrencyItem">
+            <TextBlock Text="{x:Bind Display}" />
+          </DataTemplate>
+        </AutoSuggestBox.ItemTemplate>
+      </AutoSuggestBox>
 
       <ItemsRepeater ItemsSource="{x:Bind ViewModel.Accepted}" Visibility="{x:Bind ViewModel.HasAccepted, Mode=OneWay}">
         <ItemsRepeater.Layout>

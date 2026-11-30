@@ -27,6 +27,7 @@ public sealed partial class InventoryViewModel : ObservableObject
     private readonly IPopupService _popups;
     private readonly ICsvExportService _export;
     private readonly ShellViewModel _shell;
+    private readonly IGlobalSearchService _globalSearch;
     private readonly AddProductViewModel _addProduct;
     private readonly IStockSettings _stockSettings;
 
@@ -50,6 +51,7 @@ public sealed partial class InventoryViewModel : ObservableObject
         IPopupService popups,
         ICsvExportService export,
         ShellViewModel shell,
+        IGlobalSearchService globalSearch,
         AddProductViewModel addProduct,
         IStockSettings stockSettings)
     {
@@ -60,21 +62,16 @@ public sealed partial class InventoryViewModel : ObservableObject
         _popups = popups;
         _export = export;
         _shell = shell;
+        _globalSearch = globalSearch;
         _addProduct = addProduct;
         _stockSettings = stockSettings;
 
-        // The top bar search (Ctrl+K) filters this page while it is showing.
-        _shell.PropertyChanged += (_, e) =>
+        // A product opened from the top bar search while this page is showing is selected at once.
+        _globalSearch.TargetRequested += (_, kind) =>
         {
-            if (e.PropertyName == nameof(ShellViewModel.SearchText))
+            if (_active && kind == SearchHitKind.Product)
             {
-                OnPropertyChanged(nameof(SearchText));
-            }
-
-            if (_active && e.PropertyName == nameof(ShellViewModel.SearchText))
-            {
-                _shown = PageSize;
-                Apply();
+                ApplyPendingSearchTarget();
             }
         };
 
@@ -162,11 +159,17 @@ public sealed partial class InventoryViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasActiveFilters { get; set; }
 
-    /// <summary>The search box on this page shares its text with the top bar search.</summary>
-    public string SearchText
+    /// <summary>The search box on this page: it filters only this table (the top bar search is the one that reaches every page).</summary>
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = string.Empty;
+
+    partial void OnSearchTextChanged(string value)
     {
-        get => _shell.SearchText;
-        set => _shell.SearchText = value ?? string.Empty;
+        if (_active)
+        {
+            _shown = PageSize;
+            Apply();
+        }
     }
 
     public bool IsInStockFilter => _tab == InventoryTab.In;
@@ -221,6 +224,29 @@ public sealed partial class InventoryViewModel : ObservableObject
         // Entering the page starts with nothing selected, so no detail panel is open.
         _selectedId = null;
         Refresh();
+        ApplyPendingSearchTarget();
+    }
+
+    /// <summary>
+    /// A product chosen in the top bar search: shows every product (no tab, filter or search hides it), selects it and opens its panel.
+    /// Apply moves the table far enough to list the row.
+    /// </summary>
+    private void ApplyPendingSearchTarget()
+    {
+        if (_globalSearch.TakePending(SearchHitKind.Product) is not { } productId)
+        {
+            return;
+        }
+
+        _categories.Clear();
+        _brands.Clear();
+        _types.Clear();
+        _tab = InventoryTab.All;
+        SearchText = string.Empty;
+        RaiseTabChanged();
+        _selectedId = productId;
+        _shown = PageSize;
+        Apply();
     }
 
     public void Deactivate() => _active = false;
@@ -275,7 +301,7 @@ public sealed partial class InventoryViewModel : ObservableObject
         _brands.Clear();
         _types.Clear();
         _tab = InventoryTab.All;
-        _shell.SearchText = string.Empty;
+        SearchText = string.Empty;
         _shown = PageSize;
         RaiseTabChanged();
         Apply();
@@ -494,7 +520,7 @@ public sealed partial class InventoryViewModel : ObservableObject
     /// </summary>
     private IEnumerable<InventoryProduct> Filter(bool skipCategory, bool skipType, bool skipBrand)
     {
-        var search = _active ? ProductNaming.Key(_shell.SearchText) : string.Empty;
+        var search = _active ? ProductNaming.Key(SearchText) : string.Empty;
         IEnumerable<InventoryProduct> query = _products;
 
         if (!skipCategory && _categories.Count > 0)
@@ -542,7 +568,7 @@ public sealed partial class InventoryViewModel : ObservableObject
         LowStockText = variants.Count(s => s == StockLevel.LowStock).ToString("N0", culture);
         OutOfStockText = variants.Count(s => s == StockLevel.NoStock).ToString("N0", culture);
 
-        var search = _active ? ProductNaming.Key(_shell.SearchText) : string.Empty;
+        var search = _active ? ProductNaming.Key(SearchText) : string.Empty;
         var query = Filter(skipCategory: false, skipType: false, skipBrand: false);
 
         _filtered = Sort(query).ToList();

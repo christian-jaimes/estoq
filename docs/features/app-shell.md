@@ -17,7 +17,7 @@ Purchasing, Transactions and Analytics in the visual references are not part of 
 
 ## Top bar
 
-- Search with Ctrl+K and Ctrl+F; placeholder changes per page (products, SKU, barcode; or sales by receipt, staff, product).
+- Global search with Ctrl+K and Ctrl+F: the one search that works on every page. It lists receipts and products in sections; choosing one (or Enter) opens that record: a receipt opens [[sales]] with the sale selected, a product opens [[inventory]] with the product selected. Page searches (Inventory, Sales, pop-ups) only filter their own list. See [[ui-implementation]] "Search fields".
 - Four round gold-outline shortcut buttons with tooltips showing the key. At the first sign-in of a session each also shows its key (F1 to F4) as a hint for three seconds; the search box shows Ctrl+K.
 - Date or date-range picker on pages that filter by date.
 - Theme toggle and notifications bell.

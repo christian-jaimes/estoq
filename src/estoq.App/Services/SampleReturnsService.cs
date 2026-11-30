@@ -27,6 +27,8 @@ public sealed class SampleReturnsService : IReturnsService
 
     public SettledSale? FindSale(string receiptNumber) => _history.Find(receiptNumber);
 
+    public IReadOnlyList<SettledSale> SearchSales(string text, int max) => _history.Search(text, max);
+
     public ReturnReceipt Save(ReturnRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);

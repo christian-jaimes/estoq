@@ -425,7 +425,7 @@
                 <Button.Flyout>
                   <Flyout FlyoutPresenterStyle="{StaticResource EqNotificationFlyoutStyle}">
                     <StackPanel Spacing="0" Width="320">
-                      <TextBox Margin="12,12,12,8" Height="44" PlaceholderText="Search sizes…" Text="{x:Bind ViewModel.ProductTypeSizeSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                      <TextBox Margin="12,12,12,8" Style="{StaticResource EqSearchTextBoxStyle}" PlaceholderText="{x:Bind services:Loc.Get('Add_SizeSearch')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Add_SizeSearch')}" Text="{x:Bind ViewModel.ProductTypeSizeSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                       <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto" Margin="6,0">
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.TypeSizeOptions}">
                           <ItemsRepeater.Layout><StackLayout Spacing="4" /></ItemsRepeater.Layout>
@@ -470,7 +470,7 @@
                 <Button.Flyout>
                   <Flyout FlyoutPresenterStyle="{StaticResource EqNotificationFlyoutStyle}">
                     <StackPanel Spacing="0" Width="340">
-                      <TextBox Margin="12,12,12,8" Height="44" PlaceholderText="Search colours…" Text="{x:Bind ViewModel.ColourSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                      <TextBox Margin="12,12,12,8" Style="{StaticResource EqSearchTextBoxStyle}" PlaceholderText="{x:Bind services:Loc.Get('Add_ColourSearch')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Add_ColourSearch')}" Text="{x:Bind ViewModel.ColourSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                       <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto" Margin="6,0">
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.FilteredColours}">
                           <ItemsRepeater.Layout><StackLayout Spacing="4" /></ItemsRepeater.Layout>

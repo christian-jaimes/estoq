@@ -20,12 +20,14 @@ public sealed partial class ShellViewModel : ObservableObject
     private readonly ISessionService _session;
     private readonly ISettingsService _settings;
     private readonly ILogoPickerService _picker;
+    private readonly IGlobalSearchService _search;
 
     public ShellViewModel(INavigationService navigation, IThemeService theme, IPopupService popups, ILocalizer localizer, ISessionService session,
-        ISettingsService settings, ILogoPickerService picker)
+        ISettingsService settings, ILogoPickerService picker, IGlobalSearchService search)
     {
         _settings = settings;
         _picker = picker;
+        _search = search;
         _navigation = navigation;
         _theme = theme;
         _popups = popups;
@@ -53,8 +55,85 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public ObservableCollection<NavItemViewModel> NavItems { get; }
 
+    /// <summary>What is typed in the top bar search, the one search that reaches every page (receipts and products).</summary>
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
+
+    /// <summary>The top bar search results: receipts, then products, the first of each kind carrying its section title.</summary>
+    public ObservableCollection<SearchHit> SearchResults { get; } = [];
+
+    // Filter chips above the results: All results, Receipts, Products. null = all.
+    private SearchHitKind? _searchFilter;
+
+    [ObservableProperty]
+    public partial string SearchAllChipText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string SearchReceiptsChipText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string SearchProductsChipText { get; set; } = string.Empty;
+
+    /// <summary>A type chip is shown only when the search has matches of that type.</summary>
+    [ObservableProperty]
+    public partial bool HasSearchReceipts { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasSearchProducts { get; set; }
+
+    public bool IsSearchFilterAll => _searchFilter is null;
+
+    public bool IsSearchFilterReceipts => _searchFilter == SearchHitKind.Receipt;
+
+    public bool IsSearchFilterProducts => _searchFilter == SearchHitKind.Product;
+
+    /// <summary>Chooses what the results show: receipts, products, or everything (null). Call <see cref="UpdateSearchResults"/> afterwards.</summary>
+    public void SetSearchFilter(SearchHitKind? kind)
+    {
+        _searchFilter = kind;
+        OnPropertyChanged(nameof(IsSearchFilterAll));
+        OnPropertyChanged(nameof(IsSearchFilterReceipts));
+        OnPropertyChanged(nameof(IsSearchFilterProducts));
+    }
+
+    /// <summary>
+    /// Refreshes <see cref="SearchResults"/> and the chip counts for the typed text; returns true when anything matches at all
+    /// (so the list, with its chips, stays open even when the chosen type has no match).
+    /// </summary>
+    public bool UpdateSearchResults(string text)
+    {
+        var found = _search.Search(text, _searchFilter);
+        if (_searchFilter is { } chosen
+            && (chosen == SearchHitKind.Receipt ? found.ReceiptCount : found.ProductCount) == 0)
+        {
+            // The chosen type has nothing for this text: its chip disappears, so go back to all results.
+            SetSearchFilter(null);
+            found = _search.Search(text, null);
+        }
+
+        SearchResults.Clear();
+        foreach (var hit in found.Hits)
+        {
+            SearchResults.Add(hit);
+        }
+
+        var culture = _localizer.Culture;
+        SearchAllChipText = _localizer.Format("Search_ChipAll", found.Total.ToString("N0", culture));
+        SearchReceiptsChipText = _localizer.Format("Search_ChipReceipts", found.ReceiptCount.ToString("N0", culture));
+        SearchProductsChipText = _localizer.Format("Search_ChipProducts", found.ProductCount.ToString("N0", culture));
+        HasSearchReceipts = found.ReceiptCount > 0;
+        HasSearchProducts = found.ProductCount > 0;
+        return found.Total > 0;
+    }
+
+    /// <summary>Opens the page of the chosen result with that receipt or product selected, and empties the search.</summary>
+    public void OpenSearchResult(SearchHit hit)
+    {
+        SearchResults.Clear();
+        SearchText = string.Empty;
+        SetSearchFilter(null);
+        _search.Open(hit);
+    }
 
     [ObservableProperty]
     public partial bool IsSidebarExpanded { get; set; } = true;

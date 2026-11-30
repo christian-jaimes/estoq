@@ -197,18 +197,10 @@
           <Border Grid.Column="6" Width="1" Height="24" Background="{ThemeResource EqBorderBrush}" Margin="4,0" VerticalAlignment="Center" />
 
           <!-- Search -->
-          <Border Grid.Column="7" MinWidth="140" Height="36" Background="{ThemeResource EqBgBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
-                  CornerRadius="{StaticResource EqRadiusMd}" Padding="12,0">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-              <FontIcon Glyph="&#xEF7A;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
-                        Foreground="{ThemeResource EqTextSecondaryBrush}" VerticalAlignment="Center" />
-              <TextBox Grid.Column="1" VerticalAlignment="Center" MinHeight="0" Padding="0,6"
-                       FontFamily="{StaticResource EqUiFont}" FontSize="{StaticResource EqFontMd}"
-                       PlaceholderText="{x:Bind services:Loc.Get('Sales_SearchPlaceholder')}"
-                       Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                       AutomationProperties.Name="{x:Bind services:Loc.Get('Sales_SearchPlaceholder')}" />
-            </Grid>
-          </Border>
+          <TextBox Grid.Column="7" MinWidth="140" Style="{StaticResource EqSearchTextBoxStyle}"
+                   PlaceholderText="{x:Bind services:Loc.Get('Sales_SearchPlaceholder')}"
+                   Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="{x:Bind services:Loc.Get('Sales_SearchPlaceholder')}" />
 
           <!-- Clear all -->
           <HyperlinkButton Grid.Column="8" Content="{x:Bind services:Loc.Get('Sales_ClearAll')}" Style="{StaticResource EqLinkButtonStyle}" VerticalAlignment="Center"

@@ -25,6 +25,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     private readonly ILocalizer _localizer;
     private readonly IReceiptPrinter _printer;
     private readonly ICsvExportService _exporter;
+    private readonly IGlobalSearchService _globalSearch;
 
     private IReadOnlyList<SaleRecord> _filtered = [];
     private DateRange? _dates;
@@ -47,7 +48,8 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         ReturnsViewModel returns,
         ILocalizer localizer,
         IReceiptPrinter printer,
-        ICsvExportService exporter)
+        ICsvExportService exporter,
+        IGlobalSearchService globalSearch)
     {
         _sales = sales;
         _session = session;
@@ -56,10 +58,15 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         _localizer = localizer;
         _printer = printer;
         _exporter = exporter;
+        _globalSearch = globalSearch;
 
         CanExport = RolePermissions.IsAllowed(_session.Role, Permission.ExportCsv);
         Reload();
         _localizer.LanguageChanged += OnLanguageChanged;
+
+        // A receipt opened from the top bar search is selected when this page opens, or at once when it is already showing.
+        _globalSearch.TargetRequested += OnSearchTargetRequested;
+        ApplyPendingSearchTarget();
     }
 
     public ObservableCollection<SaleRowViewModel> Rows { get; } = [];
@@ -185,7 +192,59 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string DetailTotalText { get; set; } = string.Empty;
 
-    public void Dispose() => _localizer.LanguageChanged -= OnLanguageChanged;
+    public void Dispose()
+    {
+        _localizer.LanguageChanged -= OnLanguageChanged;
+        _globalSearch.TargetRequested -= OnSearchTargetRequested;
+    }
+
+    private void OnSearchTargetRequested(object? sender, SearchHitKind kind)
+    {
+        if (kind == SearchHitKind.Receipt)
+        {
+            ApplyPendingSearchTarget();
+        }
+    }
+
+    /// <summary>
+    /// A receipt chosen in the top bar search: clears the filters so nothing hides it, loads rows until it is listed, then selects it,
+    /// which opens its detail. A sale this user may not see (a cashier and someone else's sale) is simply not found.
+    /// </summary>
+    private void ApplyPendingSearchTarget()
+    {
+        if (_globalSearch.TakePending(SearchHitKind.Receipt) is not { } receipt)
+        {
+            return;
+        }
+
+        _building = true;
+        _methods.Clear();
+        _staff.Clear();
+        SearchText = string.Empty;
+        _building = false;
+        _dates = null;
+        _shown = BatchSize;
+        Reload();
+
+        var index = 0;
+        while (index < _filtered.Count && _filtered[index].ReceiptNumber != receipt)
+        {
+            index++;
+        }
+
+        if (index >= _filtered.Count)
+        {
+            return;
+        }
+
+        if (index >= _shown)
+        {
+            _shown = ((index / BatchSize) + 1) * BatchSize;
+            Reload();
+        }
+
+        Selected = Rows.FirstOrDefault(row => row.ReceiptNumber == receipt);
+    }
 
     partial void OnSearchTextChanged(string value) => OnFilterChanged();
 

@@ -53,6 +53,35 @@ public sealed partial class ReturnsViewModel : ObservableObject
     /// <summary>Matches shown under the exchange search box.</summary>
     public ObservableCollection<SaleVariant> ExchangeSuggestions { get; } = [];
 
+    /// <summary>The receipt search dropdown: sales whose number contains what is typed.</summary>
+    public ObservableCollection<ReceiptSuggestion> ReceiptSuggestions { get; } = [];
+
+    public void UpdateReceiptSuggestions(string text)
+    {
+        ReceiptSuggestions.Clear();
+        var culture = _localizer.Culture;
+        var currency = _settings.Rates.BaseCurrency;
+        foreach (var sale in _service.SearchSales(text, MaxSuggestions))
+        {
+            ReceiptSuggestions.Add(new ReceiptSuggestion(
+                sale.Number,
+                _localizer.Format("Sales_ReceiptTitle", sale.Number),
+                _localizer.Format(
+                    "Search_ReceiptLine",
+                    sale.Date.ToString("d", culture),
+                    sale.Lines.Sum(line => line.QuantitySold).ToString("N0", culture),
+                    CurrencyFormat.Amount(sale.Total, currency, culture))));
+        }
+    }
+
+    /// <summary>Picks a receipt from the dropdown (or a typed number): fills the box and looks the sale up.</summary>
+    public void ChooseReceipt(string number)
+    {
+        ReceiptText = number;
+        ReceiptSuggestions.Clear();
+        FindSale();
+    }
+
     public ObservableCollection<AddedItemViewModel> DoneReturned { get; } = [];
 
     public ObservableCollection<AddedItemViewModel> DoneTaken { get; } = [];
@@ -569,3 +598,6 @@ public sealed partial class ReturnsViewModel : ObservableObject
     private string FormatIn(decimal baseAmount, string currency) =>
         CurrencyFormat.Amount(_settings.Rates.FromBase(baseAmount, currency), currency, _localizer.Culture);
 }
+
+/// <summary>One row of the Returns receipt search dropdown.</summary>
+public sealed record ReceiptSuggestion(string Number, string Title, string Subtitle);

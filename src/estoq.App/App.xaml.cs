@@ -98,6 +98,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<RecoveryStepViewModel>();
         services.AddSingleton<SetupWizardViewModel>();
         services.AddSingleton<ISalesService, SampleSalesService>();
+        services.AddSingleton<IGlobalSearchService, GlobalSearchService>();
         services.AddTransient<SalesViewModel>();
         services.AddSingleton<DashboardViewModel>();
         services.AddTransient<PlaceholderViewModel>();

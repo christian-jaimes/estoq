@@ -14,27 +14,9 @@
         <ColumnDefinition Width="170" />
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
-      <Border Style="{StaticResource EqInputContainerStyle}">
-        <Grid ColumnSpacing="8">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-          </Grid.ColumnDefinitions>
-          <Grid.Resources>
-            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
-            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
-            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
-            <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
-            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
-            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
-            <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
-            <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
-          </Grid.Resources>
-          <FontIcon Glyph="&#xEF7A;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" Foreground="{ThemeResource EqTextSecondaryBrush}" VerticalAlignment="Center" />
-          <TextBox Grid.Column="1" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Text="{x:Bind ViewModel.Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                   PlaceholderText="{x:Bind services:Loc.Get('Settings_StaffSearch')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_StaffSearch')}" />
-        </Grid>
-      </Border>
+      <TextBox Grid.Column="0" Style="{StaticResource EqSearchTextBoxStyle}"
+               Text="{x:Bind ViewModel.Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+               PlaceholderText="{x:Bind services:Loc.Get('Settings_StaffSearch')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_StaffSearch')}" />
       <Border Grid.Column="1" Style="{StaticResource EqComboFieldStyle}">
         <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
                   SelectedIndex="{x:Bind ViewModel.StatusFilterIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_StaffStatusFilter')}">

@@ -21,6 +21,9 @@ public interface ISaleHistory
     /// <summary>The sale with this receipt number, written with or without leading zeros; null when there is none.</summary>
     SettledSale? Find(string receiptNumber);
 
+    /// <summary>The sales whose receipt number contains the typed digits, newest first, at most <paramref name="max"/> (the Returns receipt search).</summary>
+    IReadOnlyList<SettledSale> Search(string text, int max);
+
     void Record(SettledSale sale);
 
     /// <summary>

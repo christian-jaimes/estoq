@@ -5,6 +5,7 @@ using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -22,6 +23,11 @@ public sealed partial class ShellPage : Page
         Notifications = App.Current.Services.GetRequiredService<NotificationsViewModel>();
         var navigation = App.Current.Services.GetRequiredService<INavigationService>();
         InitializeComponent();
+
+        // The search results close on Esc, on a click outside the search box and its results, and when a result is chosen. A click on a filter
+        // chip inside the results is not "outside": it filters and the list stays open. handledEventsToo: pages and buttons handle their own clicks.
+        AddHandler(PointerPressedEvent, new PointerEventHandler(OnPagePointerPressed), true);
+        SearchBox.PreviewKeyDown += OnSearchKeyDown;
         ApplySidebarWidth(ViewModel.SidebarWidth);
         PopupFrame.RenderTransform = new CompositeTransform();
         PosView.RenderTransform = new CompositeTransform();
@@ -173,8 +179,134 @@ public sealed partial class ShellPage : Page
     private void OnFocusSearch(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         SearchBox.Focus(FocusState.Keyboard);
-        SearchBox.SelectAll();
         args.Handled = true;
+    }
+
+    private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+        {
+            sender.IsSuggestionListOpen = ViewModel.UpdateSearchResults(sender.Text);
+        }
+    }
+
+    /// <summary>
+    /// Keys of the open results (tunnelling, so they run before the box's own handling): Up/Down move the highlight, Enter opens the highlighted
+    /// result, Esc closes the list. The highlight is the results list's selection.
+    /// </summary>
+    private void OnSearchKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (!SearchBox.IsSuggestionListOpen)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Windows.System.VirtualKey.Escape:
+                SearchBox.IsSuggestionListOpen = false;
+                e.Handled = true;
+                break;
+            case Windows.System.VirtualKey.Down or Windows.System.VirtualKey.Up:
+                if (FindSuggestionsList() is { Items.Count: > 0 } list)
+                {
+                    var last = list.Items.Count - 1;
+                    list.SelectedIndex = e.Key == Windows.System.VirtualKey.Down
+                        ? Math.Min(list.SelectedIndex + 1, last)
+                        : Math.Max(list.SelectedIndex - 1, 0);
+                    list.ScrollIntoView(list.SelectedItem);
+                    e.Handled = true;
+                }
+
+                break;
+            case Windows.System.VirtualKey.Enter when FindSuggestionsList()?.SelectedItem is SearchHit hit:
+                SearchBox.IsSuggestionListOpen = false;
+                ViewModel.OpenSearchResult(hit);
+                e.Handled = true;
+                break;
+        }
+    }
+
+    /// <summary>The results list inside the search box's template (it lives in a popup, so the popup's child is searched too).</summary>
+    private ListView? FindSuggestionsList()
+    {
+        static ListView? Walk(DependencyObject node)
+        {
+            if (node is ListView { Name: "SuggestionsList" } list)
+            {
+                return list;
+            }
+
+            if (node is Popup { Child: { } child } && Walk(child) is { } inPopup)
+            {
+                return inPopup;
+            }
+
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+            {
+                if (Walk(VisualTreeHelper.GetChild(node, i)) is { } found)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
+        return Walk(SearchBox);
+    }
+
+    private void OnPagePointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (!SearchBox.IsSuggestionListOpen)
+        {
+            return;
+        }
+
+        // Inside the box or its results popup (the popup's content sits under the box in the visual tree): leave the list open.
+        for (var element = e.OriginalSource as DependencyObject; element is not null; element = VisualTreeHelper.GetParent(element))
+        {
+            if (ReferenceEquals(element, SearchBox))
+            {
+                return;
+            }
+        }
+
+        SearchBox.IsSuggestionListOpen = false;
+    }
+
+    /// <summary>A filter chip above the results: receipts, products or all. The chip never takes focus, so the list stays open.</summary>
+    private void OnSearchFilterClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.SetSearchFilter((sender as FrameworkElement)?.Tag as string switch
+        {
+            "receipts" => SearchHitKind.Receipt,
+            "products" => SearchHitKind.Product,
+            _ => null,
+        });
+        SearchBox.IsSuggestionListOpen = ViewModel.UpdateSearchResults(SearchBox.Text);
+    }
+
+    /// <summary>Choosing a result (click or Enter on the highlighted one) opens its page with that receipt or product selected.</summary>
+    private void OnSearchSuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+    {
+        if (args.SelectedItem is SearchHit hit)
+        {
+            sender.IsSuggestionListOpen = false;
+            ViewModel.OpenSearchResult(hit);
+        }
+    }
+
+    /// <summary>Enter without a highlighted result opens the first one, so a scanned barcode or a typed receipt number goes straight to its record.</summary>
+    private void OnSearchQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        var hit = args.ChosenSuggestion as SearchHit
+            ?? (ViewModel.UpdateSearchResults(args.QueryText) ? ViewModel.SearchResults[0] : null);
+        if (hit is not null)
+        {
+            sender.IsSuggestionListOpen = false;
+            ViewModel.OpenSearchResult(hit);
+        }
     }
 
     private void OnPopupPropertyChanged(object? sender, PropertyChangedEventArgs e)
