@@ -1,4 +1,5 @@
 using Estoq.App.Services;
+using Estoq.App.Controls;
 using Estoq.App.ViewModels.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -79,6 +80,10 @@ public sealed partial class RatesSection : UserControl
         box.Text = string.Empty;
         ViewModel.UpdateSuggestions(string.Empty);
     }
+
+    private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
+
+    private void OnRowPointerExited(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 0);
 
     private static RateRowViewModel? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as RateRowViewModel;
 }
