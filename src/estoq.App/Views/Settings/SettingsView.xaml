@@ -1,0 +1,121 @@
+<UserControl
+    x:Class="Estoq.App.Views.Settings.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Estoq.App.Controls"
+    xmlns:services="using:Estoq.App.Services"
+    xmlns:vm="using:Estoq.App.ViewModels.Settings"
+    xmlns:local="using:Estoq.App.Views.Settings">
+
+  <UserControl.Resources>
+    <!-- The drop-down sits inside an input container that draws the field; the combo itself stays see-through in every state,
+         so no lighter box shows inside the field. -->
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="Transparent" />
+    <!-- Section entry: transparent until hover; the selected one gets the gold tint behind it (mockups 9 to 11). -->
+    <Style x:Key="SettingsNavButtonStyle" TargetType="Button">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="{StaticResource EqRadiusMd}" />
+      <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
+      <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
+      <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+              <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                  <VisualState x:Name="Normal" />
+                  <VisualState x:Name="PointerOver">
+                    <VisualState.Setters>
+                      <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
+                    </VisualState.Setters>
+                  </VisualState>
+                  <VisualState x:Name="Pressed">
+                    <VisualState.Setters>
+                      <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
+                    </VisualState.Setters>
+                  </VisualState>
+                </VisualStateGroup>
+              </VisualStateManager.VisualStateGroups>
+              <ContentPresenter Padding="{TemplateBinding Padding}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="Center" />
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid x:Name="SettingsRoot" ColumnSpacing="16" Padding="0,0,0,2" Loaded="OnSettingsLoaded">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="300" />
+      <ColumnDefinition Width="*" MinWidth="0" />
+    </Grid.ColumnDefinitions>
+
+    <!-- Left: sections the signed-in role may open. -->
+    <Border Grid.Column="0" Style="{StaticResource EqCardStyle}" Padding="12" VerticalAlignment="Stretch">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.VisibleSections}">
+          <ItemsRepeater.Layout>
+            <StackLayout Spacing="4" />
+          </ItemsRepeater.Layout>
+          <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="vm:SettingsSectionItemViewModel">
+              <Grid>
+                <Border Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="1"
+                        CornerRadius="{StaticResource EqRadiusMd}" Visibility="{x:Bind IsSelected, Mode=OneWay}" />
+                <Button Style="{StaticResource SettingsNavButtonStyle}" Tag="{x:Bind Section}" Click="OnSectionClick"
+                        AutomationProperties.Name="{x:Bind Title, Mode=OneWay}">
+                  <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" MinWidth="0" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="{x:Bind Glyph}" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
+                              Foreground="{ThemeResource EqGoldInkBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Text="{x:Bind Title, Mode=OneWay}" FontFamily="{StaticResource EqUiFontSemiBold}"
+                                 FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{x:Bind Subtitle, Mode=OneWay}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" MaxLines="2" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+      </ScrollViewer>
+    </Border>
+
+    <!-- Right: the selected section (its name is already the selected entry on the left). -->
+    <Border Grid.Column="1" Style="{StaticResource EqCardStyle}" Padding="0">
+      <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,20,24,20">
+          <Grid>
+            <local:AccountSection Visibility="{x:Bind ViewModel.IsAccount, Mode=OneWay}" />
+            <local:PreferencesSection Visibility="{x:Bind ViewModel.IsPreferences, Mode=OneWay}" />
+            <local:StoreSection Visibility="{x:Bind ViewModel.IsStore, Mode=OneWay}" />
+            <local:StaffSection Visibility="{x:Bind ViewModel.IsStaff, Mode=OneWay}" />
+            <local:RatesSection Visibility="{x:Bind ViewModel.IsRates, Mode=OneWay}" />
+          </Grid>
+        </ScrollViewer>
+
+      </Grid>
+    </Border>
+
+  </Grid>
+</UserControl>

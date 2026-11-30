@@ -1,0 +1,135 @@
+<UserControl
+    x:Class="Estoq.App.Views.Settings.StaffSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Estoq.App.Controls"
+    xmlns:services="using:Estoq.App.Services"
+    xmlns:vm="using:Estoq.App.ViewModels.Settings">
+
+  <StackPanel Spacing="16">
+    <!-- Search, status filter and Add staff (mockup 11). -->
+    <Grid ColumnSpacing="12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="0" />
+        <ColumnDefinition Width="170" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Border Style="{StaticResource EqInputContainerStyle}">
+        <Grid ColumnSpacing="8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Grid.Resources>
+            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+            <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+            <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+          </Grid.Resources>
+          <FontIcon Glyph="&#xEF7A;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" Foreground="{ThemeResource EqTextSecondaryBrush}" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Text="{x:Bind ViewModel.Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   PlaceholderText="{x:Bind services:Loc.Get('Settings_StaffSearch')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_StaffSearch')}" />
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+        <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                  SelectedIndex="{x:Bind ViewModel.StatusFilterIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_StaffStatusFilter')}">
+          <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_StaffAllStatuses')}" />
+          <ComboBoxItem Content="{x:Bind services:Loc.Get('Status_Active')}" />
+          <ComboBoxItem Content="{x:Bind services:Loc.Get('Status_Inactive')}" />
+        </ComboBox>
+      </Border>
+      <Button Grid.Column="2" Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.AddCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <FontIcon Glyph="&#xE145;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+          <TextBlock Text="{x:Bind services:Loc.Get('Settings_StaffAdd')}" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <!-- A message after a change, for example the new sign-in code to give to the person. -->
+    <Border Style="{StaticResource EqCardStyle}" Padding="12,8" Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}"
+            Visibility="{x:Bind ViewModel.HasNotice, Mode=OneWay}">
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" MinWidth="0" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <FontIcon Glyph="&#xE88E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqGoldInkBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Notice, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="{StaticResource EqFontMd}" />
+        <Button Grid.Column="2" Style="{StaticResource EqPlainIconButtonStyle}" Width="28" Height="28" Command="{x:Bind ViewModel.DismissNoticeCommand}"
+                AutomationProperties.Name="{x:Bind services:Loc.Get('Popup_Close')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Popup_Close')}">
+          <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- Table: member, role, status, actions. -->
+    <Grid RowDefinitions="Auto,Auto">
+      <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MinWidth="160" />
+          <ColumnDefinition Width="140" />
+          <ColumnDefinition Width="130" />
+          <ColumnDefinition Width="100" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Settings_StaffMember')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+        <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Settings_Role')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+        <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Settings_StaffStatus')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+        <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Settings_StaffActions')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
+      </Grid>
+      <StackPanel Grid.Row="1">
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_StaffEmpty')}" Style="{StaticResource EqSecondaryStyle}" Margin="12,16" Visibility="{x:Bind ViewModel.HasNoRows, Mode=OneWay}" />
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Rows}">
+          <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="vm:StaffRowViewModel">
+              <Grid Background="Transparent" DataContext="{x:Bind}" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited" DoubleTapped="OnRowDoubleTapped">
+                <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
+                <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                  <Border.OpacityTransition>
+                    <ScalarTransition Duration="0:0:0.1" />
+                  </Border.OpacityTransition>
+                </Border>
+                <Grid MinHeight="64" Padding="12,7,8,7" ColumnSpacing="8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="160" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="100" />
+                  </Grid.ColumnDefinitions>
+                  <Grid Grid.Column="0" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" MinWidth="0" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Width="40" Height="40" VerticalAlignment="Center">
+                      <Ellipse Fill="{ThemeResource EqGoldBrush}" />
+                      <TextBlock Text="{x:Bind Initials}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
+                                 Foreground="{ThemeResource EqOnGoldBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                      <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{x:Bind Detail}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" Visibility="{x:Bind HasDetail}" />
+                    </StackPanel>
+                  </Grid>
+                  <!-- Role and status use the shared StatusBadge pill (same as Inventory): words first, the dot only backs them up. -->
+                  <controls:StatusBadge Grid.Column="1" Kind="neutral" Text="{x:Bind RoleText}" VerticalAlignment="Center" />
+                  <controls:StatusBadge Grid.Column="2" Kind="{x:Bind StatusKind}" Text="{x:Bind StatusText}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{x:Bind CanManage}">
+                    <Button Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Padding="12,0" Tag="{x:Bind Id}" DataContext="{x:Bind}" Click="OnEditClick"
+                            Content="{x:Bind services:Loc.Get('Settings_StaffEdit')}" />
+                  </StackPanel>
+                </Grid>
+              </Grid>
+            </DataTemplate>
+          </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</UserControl>

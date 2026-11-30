@@ -4,6 +4,7 @@ using Estoq.App.ViewModels.AddProduct;
 using Estoq.App.ViewModels.Inventory;
 using Estoq.App.ViewModels.StockAdjustments;
 using Estoq.App.ViewModels.PointOfSale;
+using Estoq.App.ViewModels.Settings;
 using Estoq.App.ViewModels.Sales;
 using Estoq.App.ViewModels.Returns;
 using Estoq.App.ViewModels.Setup;
@@ -63,7 +64,8 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IReturnsService, SampleReturnsService>();
         services.AddSingleton<PointOfSaleViewModel>();
         services.AddSingleton<ShellViewModel>();
-        services.AddSingleton<IStockSettings, SampleStockSettings>();
+        // The low stock threshold now comes from the owner's Store setting (SampleSettingsService implements IStockSettings).
+        services.AddSingleton<IStockSettings>(sp => (IStockSettings)sp.GetRequiredService<ISettingsService>());
         services.AddSingleton<IInventoryService, SampleInventoryService>();
         services.AddSingleton<ICsvExportService, CsvExportService>();
         services.AddSingleton<InventoryViewModel>();
@@ -74,6 +76,13 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IAccountService, SampleAccountService>();
         services.AddSingleton<ISecuritySettings, SecuritySettings>();
         services.AddSingleton<IInactivityMonitor, InactivityMonitor>();
+        services.AddSingleton<ISettingsService, SampleSettingsService>();
+        services.AddSingleton<AccountSettingsViewModel>();
+        services.AddSingleton<StoreSettingsViewModel>();
+        services.AddSingleton<StaffSettingsViewModel>();
+        services.AddSingleton<PreferencesViewModel>();
+        services.AddSingleton<ExchangeRatesViewModel>();
+        services.AddSingleton<SettingsViewModel>();
         services.AddTransient<SignInViewModel>();
         services.AddSingleton<ISetupService, SampleSetupService>();
         services.AddSingleton<IClipboardService, ClipboardService>();

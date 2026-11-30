@@ -7,6 +7,7 @@
     xmlns:services="using:Estoq.App.Services"
     xmlns:addproduct="using:Estoq.App.Views.AddProduct"
     xmlns:returns="using:Estoq.App.Views.Returns"
+    xmlns:settings="using:Estoq.App.Views.Settings"
     xmlns:pos="using:Estoq.App.Views.PointOfSale"
     xmlns:addvm="using:Estoq.App.ViewModels.AddProduct"
     xmlns:adjust="using:Estoq.App.Views.StockAdjustments"
@@ -96,7 +97,7 @@
                   Command="{x:Bind ViewModel.OpenSettingsCommand}"
                   PointerEntered="OnAccountPointerEntered" PointerExited="OnAccountPointerExited"
                   ToolTipService.ToolTip="{x:Bind services:Loc.Get('Shell_AccountSettings')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Shell_AccountSettings')}">
-            <Grid ColumnSpacing="12">
+            <Grid ColumnSpacing="{x:Bind ViewModel.AccountColumnSpacing, Mode=OneWay}">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -105,8 +106,15 @@
               <Grid Grid.Column="0" Width="32" Height="32">
                 <Border CornerRadius="{StaticResource EqRadiusXl}" Background="{ThemeResource EqOnGoldBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1">
                   <TextBlock Text="{x:Bind ViewModel.UserInitials}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                             FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}" Foreground="{ThemeResource EqGoldBrush}" />
+                             FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}" Foreground="{ThemeResource EqGoldBrush}"
+                             Visibility="{x:Bind ViewModel.HasNoProfilePhoto, Mode=OneWay}" />
                 </Border>
+                <!-- Profile photo from Account settings, shown instead of the initials. -->
+                <Ellipse Visibility="{x:Bind ViewModel.HasProfilePhoto, Mode=OneWay}">
+                  <Ellipse.Fill>
+                    <ImageBrush ImageSource="{x:Bind ViewModel.ProfilePhoto, Mode=OneWay}" Stretch="UniformToFill" />
+                  </Ellipse.Fill>
+                </Ellipse>
                 <Border x:Name="AccountHoverGear" CornerRadius="{StaticResource EqRadiusXl}" Background="{ThemeResource EqHoverFillBrush}" Opacity="0"
                         Visibility="{x:Bind ViewModel.IsSidebarCollapsed, Mode=OneWay}">
                   <FontIcon Glyph="&#xE8B8;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
@@ -334,29 +342,13 @@
           <!-- F3: the Stock adjustments form. -->
           <adjust:StockAdjustmentView Visibility="{x:Bind PopupState.IsStockAdjustment, Mode=OneWay}" />
 
-          <!-- Account settings: end the session. Same action as F12. -->
-          <Border Style="{StaticResource EqCardStyle}" Visibility="{x:Bind PopupState.IsSettings, Mode=OneWay}">
-            <Grid ColumnSpacing="16">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="{x:Bind services:Loc.Get('Account_SessionTitle')}" Style="{StaticResource EqLabelStyle}"
-                           Foreground="{ThemeResource EqTextBrush}" />
-                <TextBlock Text="{x:Bind services:Loc.Get('Account_LogOutHint')}" Style="{StaticResource EqSecondaryStyle}" />
-              </StackPanel>
-              <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" VerticalAlignment="Center"
-                      Command="{x:Bind PopupState.LogOutCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <FontIcon Glyph="&#xE9BA;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
-                  <TextBlock Text="{x:Bind services:Loc.Get('Account_LogOut')}" />
-                </StackPanel>
-              </Button>
-            </Grid>
-          </Border>
+          <!-- Settings: Account, Store, Staff and Exchange rates. -->
+          <settings:SettingsView Visibility="{x:Bind PopupState.IsSettings, Mode=OneWay}" />
         </StackPanel>
       </controls:PopupShell>
+
+      <!-- Settings > Staff: add or edit dialog, dimming the whole pop-up (header and footer included). -->
+      <settings:StaffEditorDialog Visibility="{x:Bind PopupState.IsSettings, Mode=OneWay}" />
 
     <!-- Product added: confirmation over the whole pop-up (header and footer included), modelled on the point of sale's Sale completed. -->
     <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"

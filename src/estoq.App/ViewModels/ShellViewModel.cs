@@ -18,9 +18,14 @@ public sealed partial class ShellViewModel : ObservableObject
     private readonly IPopupService _popups;
     private readonly ILocalizer _localizer;
     private readonly ISessionService _session;
+    private readonly ISettingsService _settings;
+    private readonly ILogoPickerService _picker;
 
-    public ShellViewModel(INavigationService navigation, IThemeService theme, IPopupService popups, ILocalizer localizer, ISessionService session)
+    public ShellViewModel(INavigationService navigation, IThemeService theme, IPopupService popups, ILocalizer localizer, ISessionService session,
+        ISettingsService settings, ILogoPickerService picker)
     {
+        _settings = settings;
+        _picker = picker;
         _navigation = navigation;
         _theme = theme;
         _popups = popups;
@@ -38,6 +43,11 @@ public sealed partial class ShellViewModel : ObservableObject
         _theme.Changed += (_, _) => RefreshThemeState();
         _localizer.LanguageChanged += (_, _) => RefreshStrings();
         _session.SignedOut += (_, _) => SearchText = string.Empty;
+
+        // The profile photo chosen in Account settings replaces the initials in the sidebar once it is saved.
+        _settings.Changed += (_, _) => _ = RefreshPhotoAsync();
+        _session.SignedIn += (_, _) => _ = RefreshPhotoAsync();
+        _ = RefreshPhotoAsync();
         RefreshThemeState();
     }
 
@@ -74,8 +84,31 @@ public sealed partial class ShellViewModel : ObservableObject
     /// <summary>Role of the signed-in user, in the app language.</summary>
     public string UserRole => _localizer[$"Role_{_session.Role}"];
 
+    /// <summary>Gap between the avatar and the name. Zero in the rail, where the 32 px avatar fills the whole button.</summary>
+    public double AccountColumnSpacing => IsSidebarExpanded ? 12 : 0;
+
     public Microsoft.UI.Xaml.HorizontalAlignment AccountAlignment =>
         IsSidebarExpanded ? Microsoft.UI.Xaml.HorizontalAlignment.Stretch : Microsoft.UI.Xaml.HorizontalAlignment.Center;
+
+    /// <summary>The signed-in person's profile photo, or null (the sidebar then shows initials).</summary>
+    [ObservableProperty]
+    public partial Microsoft.UI.Xaml.Media.ImageSource? ProfilePhoto { get; set; }
+
+    public bool HasProfilePhoto => ProfilePhoto is not null;
+
+    public bool HasNoProfilePhoto => ProfilePhoto is null;
+
+    partial void OnProfilePhotoChanged(Microsoft.UI.Xaml.Media.ImageSource? value)
+    {
+        OnPropertyChanged(nameof(HasProfilePhoto));
+        OnPropertyChanged(nameof(HasNoProfilePhoto));
+    }
+
+    private async Task RefreshPhotoAsync()
+    {
+        var path = _session.IsSignedIn ? _settings.GetAccount().PhotoPath : null;
+        ProfilePhoto = path is null ? null : await _picker.LoadPreviewAsync(path);
+    }
 
     public string UserDisplayName => _session.UserName ?? _localizer["Shell_UserName"];
 
@@ -88,6 +121,7 @@ public sealed partial class ShellViewModel : ObservableObject
     partial void OnIsSidebarExpandedChanged(bool value)
     {
         OnPropertyChanged(nameof(IsSidebarCollapsed));
+        OnPropertyChanged(nameof(AccountColumnSpacing));
         SidebarWidth = value ? ExpandedWidth : CollapsedWidth;
         OnPropertyChanged(nameof(SidebarColumnWidth));
         OnPropertyChanged(nameof(SidebarPadding));
