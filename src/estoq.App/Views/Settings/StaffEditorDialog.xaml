@@ -9,15 +9,21 @@
        The Tapped handlers stop the click from reaching the pop-up's own scrim, which would close all of Settings. -->
   <Grid Background="{ThemeResource EqScrimBrush}" CornerRadius="{StaticResource EqRadiusXl}" Padding="24"
         Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay}" Tapped="OnScrimTapped">
-    <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" MaxWidth="560"
+    <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="560" MinHeight="372"
             HorizontalAlignment="Center" VerticalAlignment="Center" Tapped="OnCardTapped" KeyboardAcceleratorPlacementMode="Hidden"
             Background="{ThemeResource EqSurfaceBrush}">
       <Border.KeyboardAccelerators>
         <KeyboardAccelerator Key="Escape" ScopeOwner="{x:Bind DialogCard}" Invoked="OnEscape" />
       </Border.KeyboardAccelerators>
-        <StackPanel Spacing="12">
+        <Grid RowSpacing="12">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
           <TextBlock Text="{x:Bind ViewModel.FormTitle, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" TextWrapping="Wrap" />
-          <Grid ColumnSpacing="16" RowSpacing="12">
+          <Grid Grid.Row="1" ColumnSpacing="16" RowSpacing="12">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
@@ -44,8 +50,8 @@
             </StackPanel>
             <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ViewModel.FormCodeHint, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
           </Grid>
-          <TextBlock Text="{x:Bind ViewModel.FormError, Mode=OneWay}" FontSize="{StaticResource EqFontSm}" TextWrapping="Wrap" Foreground="{ThemeResource EqDangerBrush}" />
-          <Grid ColumnSpacing="8">
+          <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.FormError, Mode=OneWay}" FontSize="{StaticResource EqFontSm}" TextWrapping="Wrap" Foreground="{ThemeResource EqDangerBrush}" />
+          <Grid Grid.Row="3" ColumnSpacing="8" VerticalAlignment="Bottom">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" MinWidth="0" />
               <ColumnDefinition Width="Auto" />
@@ -62,7 +68,7 @@
             <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.SaveFormCommand}" Content="{x:Bind services:Loc.Get('Settings_StaffSave')}" />
           </StackPanel>
           </Grid>
-        </StackPanel>
+        </Grid>
 
     </Border>
   </Grid>
