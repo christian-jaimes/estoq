@@ -30,7 +30,9 @@
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
 
-    <!-- Dark theme only (opacity token is 0 in light): the sign-in silk texture behind the translucent containers. -->
+    <!-- Sign-in silk texture behind the translucent containers; each image is shown by its theme's opacity token (0 in the other theme). -->
+    <Image Grid.ColumnSpan="2" Source="ms-appx:///Assets/Backgrounds/signin-silk-light.jpg" Stretch="UniformToFill"
+           Opacity="{ThemeResource EqShellLightImageOpacity}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
     <Image Grid.ColumnSpan="2" Source="ms-appx:///Assets/Backgrounds/signin-silk.jpg" Stretch="UniformToFill"
            Opacity="{ThemeResource EqShellImageOpacity}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
 

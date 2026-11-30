@@ -7,7 +7,7 @@
        the hover fill and a gold tint for the selected item, never the stock grey. See docs/technical/ui-implementation.md. -->
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Default">
-      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="#F1EFE9" />
+      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="#E6D9C2" />
       <StaticResource x:Key="EqDropdownBackgroundBrush" ResourceKey="EqSurfaceElevatedBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="EqDropdownBackgroundBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="EqBorderBrush" />
@@ -23,7 +23,7 @@
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="EqHoverFillBrush" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
-      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="#F1EFE9" />
+      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="#E6D9C2" />
       <StaticResource x:Key="EqDropdownBackgroundBrush" ResourceKey="EqSurfaceElevatedBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="EqDropdownBackgroundBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="EqBorderBrush" />
@@ -34,12 +34,12 @@
       <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="EqDropdownBackgroundBrush" />
       <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="EqBorderBrush" />
       <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="EqHoverFillBrush" />
-      <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="#F9F5EC" /> <!-- = EqGoldTintBrush; a real brush so code-behind lookups by theme find it -->
+      <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="#E6D9C2" /> <!-- = EqGoldTintBrush; a real brush so code-behind lookups by theme find it -->
       <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="EqDropdownSelectedBrush" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="EqHoverFillBrush" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
-      <StaticResource x:Key="EqPickerSelectedDayBrush" ResourceKey="EqGoldTintBrush" />
+      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="#3A3226" />
       <StaticResource x:Key="EqDropdownBackgroundBrush" ResourceKey="EqSurfaceElevatedBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="EqDropdownBackgroundBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="EqBorderBrush" />
@@ -51,7 +51,7 @@
       <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="EqBorderBrush" />
       <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="EqHoverFillBrush" />
       <!-- Selected dropdown value (dark theme): the gold tint in every state, replacing the stock grey. -->
-      <StaticResource x:Key="EqDropdownSelectedBrush" ResourceKey="EqGoldTintBrush" />
+      <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="#3A3226" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="EqDropdownSelectedBrush" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="EqDropdownSelectedBrush" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="EqDropdownSelectedBrush" />

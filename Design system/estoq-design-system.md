@@ -213,7 +213,7 @@ All components read tokens only, so both themes come for free; never hard-code a
 
 | Token | Light | Dark | Usage |
 |---|---|---|---|
-| `gold` | `#B99A5E` | `#B7985E` | Champagne Gold, the signature accent. Primary button fill, active nav indicator, selected rows, primary chart series, logo. Never a large background and never small text on light grounds (1.7:1 on ivory) — use `gold-ink` there. |
+| `gold` | `#B7985E` | `#B7985E` | Champagne Gold, the signature accent. Primary button fill, active nav indicator, selected rows, primary chart series, logo. Never a large background and never small text on light grounds (1.7:1 on ivory) — use `gold-ink` there. |
 | `gold-hover` | `#A38750` | `#C7AE7F` | Hover state of gold actions (primary button, gold toggles). |
 | `gold-pressed` | `#8C7240` | `#A78750` | Pressed/active state of gold actions. |
 | `gold-ink` | `#7D6128` | `#B7985E` | Gold for text, icons and links. Light: darker gold #7D6128 — 5.1:1 on `bg`, 5.8:1 on `surface`: meets 4.5:1 for body-size text (darkened from #9C7B40, 3.4:1, in CPT7). Dark: 9.4:1 on `bg`, 8.5:1 on `surface`. |
