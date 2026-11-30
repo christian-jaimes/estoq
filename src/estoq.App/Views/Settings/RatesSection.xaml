@@ -7,7 +7,7 @@
     xmlns:vm="using:Estoq.App.ViewModels.Settings">
 
   <StackPanel Spacing="16">
-    <!-- Update rate: appends a new rate; old rates stay in the history. -->
+    <!-- Update rate: appends a new rate; old rates are kept in the records. -->
     <Border Style="{StaticResource EqCardStyle}" Padding="16" Background="{ThemeResource EqSurfaceElevatedBrush}">
       <StackPanel Spacing="12">
         <TextBlock Text="{x:Bind services:Loc.Get('Settings_RatesUpdateTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
@@ -43,7 +43,7 @@
           <ColumnDefinition Width="110" />
           <ColumnDefinition Width="150" />
           <ColumnDefinition Width="110" />
-          <ColumnDefinition Width="190" />
+          <ColumnDefinition Width="110" />
         </Grid.ColumnDefinitions>
         <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Settings_RatesCurrency')}" Style="{StaticResource EqTableHeaderTextStyle}" />
         <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Settings_RatesRate')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
@@ -62,7 +62,7 @@
                   <ColumnDefinition Width="110" />
                   <ColumnDefinition Width="150" />
                   <ColumnDefinition Width="110" />
-                  <ColumnDefinition Width="190" />
+                  <ColumnDefinition Width="110" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                   <TextBlock Text="{x:Bind Code}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" />
@@ -74,8 +74,6 @@
                 <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{x:Bind IsNotBase}">
                   <Button Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Padding="12,0" DataContext="{x:Bind}" Click="OnUpdateClick"
                           Content="{x:Bind services:Loc.Get('Settings_RatesUpdate')}" />
-                  <Button Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Padding="12,0" DataContext="{x:Bind}" Click="OnHistoryClick"
-                          Content="{x:Bind services:Loc.Get('Settings_RatesHistory')}" />
                 </StackPanel>
               </Grid>
             </Grid>
@@ -83,49 +81,5 @@
         </ItemsRepeater.ItemTemplate>
       </ItemsRepeater>
     </Grid>
-
-    <!-- History of the chosen currency, newest first. -->
-    <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.HasHistory, Mode=OneWay}">
-      <Grid ColumnSpacing="8">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" MinWidth="0" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <TextBlock Text="{x:Bind ViewModel.HistoryTitle, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <Button Grid.Column="1" Style="{StaticResource EqPlainIconButtonStyle}" Command="{x:Bind ViewModel.CloseHistoryCommand}"
-                AutomationProperties.Name="{x:Bind services:Loc.Get('Popup_Close')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Popup_Close')}">
-          <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" />
-        </Button>
-      </Grid>
-      <Grid Style="{StaticResource EqTableHeaderStyle}">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="110" />
-          <ColumnDefinition Width="*" MinWidth="120" />
-          <ColumnDefinition Width="*" MinWidth="100" />
-        </Grid.ColumnDefinitions>
-        <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Settings_RatesRate')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Settings_RatesEffective')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-        <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Settings_RatesBy')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-      </Grid>
-      <ItemsRepeater ItemsSource="{x:Bind ViewModel.History}">
-        <ItemsRepeater.ItemTemplate>
-          <DataTemplate x:DataType="vm:RateHistoryRowViewModel">
-            <Grid Style="{StaticResource EqTableRowStyle}">
-              <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
-              <Grid MinHeight="44" Padding="12,6,8,6" ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="110" />
-                  <ColumnDefinition Width="*" MinWidth="120" />
-                  <ColumnDefinition Width="*" MinWidth="100" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Bind RateText}" Style="{StaticResource EqTableCellStrongStyle}" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="1" Text="{x:Bind EffectiveText}" Style="{StaticResource EqTableCellStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                <TextBlock Grid.Column="2" Text="{x:Bind By}" Style="{StaticResource EqTableCellStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              </Grid>
-            </Grid>
-          </DataTemplate>
-        </ItemsRepeater.ItemTemplate>
-      </ItemsRepeater>
-    </StackPanel>
   </StackPanel>
 </UserControl>

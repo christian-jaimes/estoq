@@ -18,7 +18,5 @@ public sealed partial class RatesSection : UserControl
 
     private void OnUpdateClick(object sender, RoutedEventArgs e) => ViewModel.StartUpdateCommand.Execute(RowOf(sender));
 
-    private void OnHistoryClick(object sender, RoutedEventArgs e) => ViewModel.ShowHistoryCommand.Execute(RowOf(sender));
-
     private static RateRowViewModel? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as RateRowViewModel;
 }
