@@ -196,6 +196,16 @@ F1 to F4 and [[settings]] share one frame so staff learn one pattern.
 - Recalculate viewport-bound dimensions when the popup resizes. Put scrolling on the content that can grow (such as a long list), not on fixed headers, footers, or compact sections.
 - Preserve the intended sizing of sibling sections when changing one section. A change to a card's content should not make another card overflow or acquire unnecessary blank space.
 
+## KPI row
+
+One KPI row standard for Dashboard, Inventory and Sales (and any future page).
+
+- Lay the cards out in `controls:KpiRow` (`Controls/KpiRow.cs`), never a fixed-column `Grid` or `UniformGridLayout`. It gives every card the same width and always fills the row, so the cards stretch when the sidebar collapses or the window grows.
+- Cards stay on one row while each is at least `MinItemWidth` (190 px) wide; below that the row wraps into balanced, still stretched rows (5 cards become 3 + 2). Spacing is 16 px.
+- Card: `EqKpiCardStyle` (card, padding 16,14). Label: `EqKpiLabelStyle` (one line, ellipsis, no wrapping, also in Spanish; put the full text in a tooltip when the label can be cut). Value: `EqKpiValueStyle` (24 px) or `AnimatedText` with `TextFontSize="24"`.
+- Clickable cards (Inventory) lay a transparent `InvKpiButtonStyle` button and the selected overlay over the card, inside one child of the row.
+- Data-driven rows use an `ItemsControl` whose `ItemsPanel` is `controls:KpiRow` (Dashboard).
+
 ## Filter bar
 
 The toolbar card above a list table (Inventory is the reference; Sales follows it). One order on every list page: sort | date filter (if the data has dates) and filters | search | Clear all.

@@ -65,59 +65,59 @@
       </Border>
 
       <!-- KPI cards: total sales, transactions, items sold, average sale. -->
-      <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*" ColumnSpacing="16" Margin="0,0,0,20">
-        <Border Grid.Column="0" Style="{StaticResource EqCardStyle}" Padding="16">
+      <controls:KpiRow Grid.Row="2" Margin="0,0,0,20">
+        <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Grid Width="44" Height="44">
               <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqSuccessBrush}" Opacity="0.18" />
               <FontIcon Glyph="&#xEF63;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqSuccessBrush}" />
             </Grid>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiTotal')}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{x:Bind ViewModel.TotalSalesText, Mode=OneWay}" Style="{StaticResource EqKpiStyle}" FontSize="24" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiTotal')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.TotalSalesText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
             </StackPanel>
           </Grid>
         </Border>
 
-        <Border Grid.Column="1" Style="{StaticResource EqCardStyle}" Padding="16">
+        <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Grid Width="44" Height="44">
               <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqGoldBrush}" Opacity="0.18" />
               <FontIcon Glyph="&#xF05B;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
             </Grid>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiTransactions')}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{x:Bind ViewModel.TransactionsText, Mode=OneWay}" Style="{StaticResource EqKpiStyle}" FontSize="24" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiTransactions')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.TransactionsText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
             </StackPanel>
           </Grid>
         </Border>
 
-        <Border Grid.Column="2" Style="{StaticResource EqCardStyle}" Padding="16">
+        <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Grid Width="44" Height="44">
               <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqInfoBrush}" Opacity="0.18" />
               <FontIcon Glyph="&#xE8CC;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqInfoBrush}" />
             </Grid>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiItems')}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{x:Bind ViewModel.ItemsSoldText, Mode=OneWay}" Style="{StaticResource EqKpiStyle}" FontSize="24" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiItems')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.ItemsSoldText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
             </StackPanel>
           </Grid>
         </Border>
 
-        <Border Grid.Column="3" Style="{StaticResource EqCardStyle}" Padding="16">
+        <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Grid Width="44" Height="44">
               <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqGoldBrush}" Opacity="0.18" />
               <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
             </Grid>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiAverage')}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{x:Bind ViewModel.AverageSaleText, Mode=OneWay}" Style="{StaticResource EqKpiStyle}" FontSize="24" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Sales_KpiAverage')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.AverageSaleText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
             </StackPanel>
           </Grid>
         </Border>
-      </Grid>
+      </controls:KpiRow>
 
       <!-- Toolbar (same as Inventory): sort | date filter, filters | search | clear all. -->
       <Border Grid.Row="3" Style="{StaticResource EqCardStyle}" Padding="12,10" Margin="0,0,0,16">
