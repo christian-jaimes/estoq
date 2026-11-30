@@ -21,6 +21,9 @@
   <CornerRadius x:Key="EqRadiusXl">16</CornerRadius>
   <CornerRadius x:Key="EqRadiusPill">999</CornerRadius>
 
+  <!-- Hover, pressed and selected gold border: always 2 px. A 1 px stroke on a rounded corner looks jagged; 2 px stays smooth. See docs/technical/ui-implementation.md. -->
+  <Thickness x:Key="EqStateBorderThickness">2</Thickness>
+
   <!-- Spacing (8px based). -->
   <x:Double x:Key="EqSpace4">4</x:Double>
   <x:Double x:Key="EqSpace8">8</x:Double>
@@ -67,6 +70,8 @@
       <SolidColorBrush x:Key="EqGoldInkBrush" Color="#7D6128" />
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="#17191C" />
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="#F9F5EC" />
+      <!-- Translucent selected tint for overlays drawn above content (KPI cards, active filters): the content stays visible. -->
+      <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="#26B99A5E" Opacity="1" />
       <!-- Fill for hovered buttons and tiles: a warm tint in light, a lighter golden grey in dark. Pair it with a gold border on bordered controls. -->
       <SolidColorBrush x:Key="EqHoverFillBrush" Color="#F9F5EC" />
       <!-- Stock toggle buttons (size chips, colour swatches) hover like every other control: tinted fill and gold border. -->
@@ -106,6 +111,7 @@
       <SolidColorBrush x:Key="EqGoldInkBrush" Color="#B99A5E" />
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="#17191C" />
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="#2F2F2C" />
+      <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="#2EB99A5E" Opacity="1" />
       <SolidColorBrush x:Key="EqHoverFillBrush" Color="#363530" />
       <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#363530" />
       <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="#B99A5E" />
@@ -143,6 +149,7 @@
       <SolidColorBrush x:Key="EqGoldInkBrush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.25" />
       <SolidColorBrush x:Key="EqHoverFillBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqSuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqWarningBrush" Color="{ThemeResource SystemColorWindowTextColor}" />

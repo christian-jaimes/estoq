@@ -209,6 +209,76 @@ The standard way to show the details of one table row. Used by [[inventory]] (pr
   3. Rows: `Tapped="OnRowTapped"` on the row grid, a gold tint border bound to `IsSelected`.
   4. Code-behind: create `new DetailPanelController(DetailPanel, DetailTransform)` after `InitializeComponent`, call `Set(show, animate)` when `HasDetail` changes (`animate: false` on first show), and in `OnPageTapped` close when `IsClosingTap(source, this)` is true. `Controls/DetailPanelController` owns the slide and the tap rules; never copy them.
 
+## Button and selector states
+
+**This is the default way to build every button, chip, tile, toggle, card button and selector.** Copy it; do not invent a variant or rely on a stock template (stock hover and checked looks are grey or solid accent and break the standard).
+
+### Behaviour
+
+| State | Border | Fill | Text |
+|---|---|---|---|
+| Rest | 1 px `EqBorderBrush` | its normal surface | normal |
+| Hover | 2 px `EqGoldBrush` | unchanged (border only) | normal |
+| Pressed | 2 px `EqGoldBrush` | `EqGoldTintBrush` | normal |
+| Selected | 2 px `EqGoldBrush` | `EqGoldTintBrush` (`EqSelectedOverlayBrush` when drawn over content) | normal, never a solid gold fill |
+| Disabled | rest | rest, `Opacity` 0.4 | normal |
+
+Hover is the border alone. Selected is hover plus the gold tint. Pressed looks like selected. Hover never moves, resizes, scales or changes the label or content of the control or anything around it: no pop, no growth, no neighbour shift.
+
+### How to build it
+
+1. **Thickness and brush:** the 2 px is always `{StaticResource EqStateBorderThickness}` (`Themes/Tokens.xaml`), gold is `EqGoldBrush`. Never a literal. A 1 px stroke on a rounded corner renders jagged; 2 px antialiases smoothly.
+2. **Button or toggle with a resting border** (the usual case): keep `Root` with the 1 px `EqBorderBrush` border and never change its thickness. Add a `StateBorder` after the `ContentPresenter`, and let the states only switch its opacity:
+
+```xml
+<Grid x:Name="Root" Background="{ThemeResource EqSurfaceBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
+      BorderThickness="1" CornerRadius="{StaticResource EqRadiusMd}">
+  <VisualStateManager.VisualStateGroups>
+    <VisualStateGroup x:Name="CommonStates">
+      <VisualState x:Name="Normal" />
+      <VisualState x:Name="PointerOver">
+        <VisualState.Setters>
+          <Setter Target="StateBorder.Opacity" Value="1" />
+        </VisualState.Setters>
+      </VisualState>
+      <VisualState x:Name="Pressed">
+        <VisualState.Setters>
+          <Setter Target="StateBorder.Opacity" Value="1" />
+          <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
+        </VisualState.Setters>
+      </VisualState>
+      <VisualState x:Name="Disabled">
+        <VisualState.Setters>
+          <Setter Target="Root.Opacity" Value="0.4" />
+        </VisualState.Setters>
+      </VisualState>
+    </VisualStateGroup>
+  </VisualStateManager.VisualStateGroups>
+  <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+  <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}"
+          CornerRadius="{StaticResource EqRadiusMd}" Opacity="0" IsHitTestVisible="False" />
+</Grid>
+```
+
+   It overlays the resting border inside the control's bounds, so the size and the content never change. Use the same `CornerRadius` as `Root`. Never set `Root.BorderThickness` in a state and never compensate with margins.
+3. **Toggles (checked state):** also set `StateBorder.Opacity` 1 and `Root.Background` `EqGoldTintBrush` in `Checked`, `CheckedPointerOver` and `CheckedPressed`. Do not hand-write this: inherit `EqChoiceToggleStyle` (`Themes/Styles.xaml`) with `BasedOn` and set only size, radius and font (size chips, colour swatches, Return/Exchange, adjustment types).
+4. **Border on a separate layer** (chips, tiles, KPI cards draw the border in an empty `Border` behind the content): set `BorderBrush` and `BorderThickness` of that element in the state. Nothing shifts because it holds no content.
+5. **Persistent selected border** (selected currency chip, Settings section, KPI filter, active date filter): same brush and thickness, tint behind the content (`EqGoldTintBrush`) or, when the overlay sits above the content, the translucent `EqSelectedOverlayBrush` (an opaque tint above content hides it). Selected text stays `EqTextBrush`, never `EqOnGoldBrush`.
+6. **Controls that rest without a border** (Settings section list, `SettingsNavButtonStyle`): rest at a transparent 2 px border so the state change shifts nothing.
+7. **Corner radius** never changes between states. Pills: radius = height / 2 (36 px chips: 18). Cards and tiles `EqRadiusLg`; buttons and fields `EqRadiusMd`.
+8. **Motion:** at most 100 ms, and no animation is needed for the border.
+
+### Does not apply
+
+- **Tables:** rows keep their own hover tint and selection tint (see "Tables").
+- **Borderless controls** (toolbar and theme buttons, sidebar items): plain `EqHoverFillBrush` hover, no border.
+- **Text inputs** (`EqField`) keep a 1 px gold focus border so typed text does not shift. Keyboard focus rectangles stay the platform default.
+- **Primary gold button:** its own hover fill (`EqGoldHoverBrush`).
+
+### Reference implementations
+
+`Themes/Styles.xaml`: `EqSecondaryButtonStyle`, `EqRoundIconButtonStyle`, `EqChoiceToggleStyle`. `Views/PointOfSale/PointOfSaleView.xaml`: `PosChipButtonStyle`, `PosPaymentMethodButtonStyle`, `PosStepButtonStyle`. `Views/InventoryPage.xaml`: KPI cards.
+
 ## Localisation
 
 - Text lives in `Resources/Strings.resx` (English, neutral) and `Strings.es.resx` (Spanish); keys are `Area_Name`. Every key exists in both files.

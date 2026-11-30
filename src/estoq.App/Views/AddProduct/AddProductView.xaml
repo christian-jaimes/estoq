@@ -32,7 +32,7 @@
       </Setter>
     </Style>
     <!-- Size chip and colour swatch: a toggle that is outlined when off and gold when on. -->
-    <Style x:Key="AddChoiceToggleStyle" TargetType="ToggleButton">
+    <Style x:Key="AddChoiceToggleStyle" TargetType="ToggleButton" BasedOn="{StaticResource EqChoiceToggleStyle}">
       <Setter Property="FontFamily" Value="{StaticResource EqUiFontSemiBold}" />
       <Setter Property="FontSize" Value="13" />
       <Setter Property="CornerRadius" Value="{StaticResource EqRadiusMd}" />
@@ -500,7 +500,7 @@
                 <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="36" MinItemHeight="{StaticResource EqControlHeight}" MinRowSpacing="2" MinColumnSpacing="5" ItemsStretch="None" /></ItemsRepeater.Layout>
                 <ItemsRepeater.ItemTemplate>
                   <DataTemplate x:DataType="vm:ChoiceItemViewModel">
-                    <ToggleButton Width="36" Height="{StaticResource EqControlHeight}" Padding="0" CornerRadius="18" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" Click="OnChoiceClick"
+                    <ToggleButton Style="{StaticResource AddChoiceToggleStyle}" Width="36" MinWidth="0" Height="{StaticResource EqControlHeight}" Padding="0" CornerRadius="18" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" Click="OnChoiceClick"
                                   ToolTipService.ToolTip="{x:Bind Label}" AutomationProperties.Name="{x:Bind Label}" Background="Transparent" BorderBrush="{ThemeResource EqBorderBrush}">
                       <Ellipse Width="28" Height="28" Fill="{x:Bind SwatchBrush}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1" />
                     </ToggleButton>

@@ -21,13 +21,14 @@
     <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
     <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="Transparent" />
     <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="Transparent" />
-    <!-- Section entry: transparent until hover; the selected one gets the gold tint behind it (mockups 9 to 11). -->
+    <!-- Section entry: transparent until hover (gold border only); the selected one gets border and gold tint behind it (mockups 9 to 11). -->
     <Style x:Key="SettingsNavButtonStyle" TargetType="Button">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="Padding" Value="12,10" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
       <Setter Property="CornerRadius" Value="{StaticResource EqRadiusMd}" />
       <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
       <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
@@ -35,18 +36,19 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Grid x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+            <Grid x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
               <VisualStateManager.VisualStateGroups>
                 <VisualStateGroup x:Name="CommonStates">
                   <VisualState x:Name="Normal" />
                   <VisualState x:Name="PointerOver">
                     <VisualState.Setters>
-                      <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
+                      <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
                     </VisualState.Setters>
                   </VisualState>
                   <VisualState x:Name="Pressed">
                     <VisualState.Setters>
-                      <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
+                      <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                      <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
                     </VisualState.Setters>
                   </VisualState>
                 </VisualStateGroup>
@@ -76,7 +78,7 @@
           <ItemsRepeater.ItemTemplate>
             <DataTemplate x:DataType="vm:SettingsSectionItemViewModel">
               <Grid>
-                <Border Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="1"
+                <Border Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}"
                         CornerRadius="{StaticResource EqRadiusMd}" Visibility="{x:Bind IsSelected, Mode=OneWay}" />
                 <Button Style="{StaticResource SettingsNavButtonStyle}" Tag="{x:Bind Section}" Click="OnSectionClick"
                         AutomationProperties.Name="{x:Bind Title, Mode=OneWay}">

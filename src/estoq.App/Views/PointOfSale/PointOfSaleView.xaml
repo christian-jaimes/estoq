@@ -41,14 +41,15 @@
                   <VisualState x:Name="Normal" />
                   <VisualState x:Name="PointerOver">
                     <VisualState.Setters>
-                      <Setter Target="Chip.Background" Value="{ThemeResource EqHoverFillBrush}" />
                       <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                      <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
                     </VisualState.Setters>
                   </VisualState>
                   <VisualState x:Name="Pressed">
                     <VisualState.Setters>
-                      <Setter Target="Chip.Background" Value="{ThemeResource EqHoverFillBrush}" />
+                      <Setter Target="Chip.Background" Value="{ThemeResource EqGoldTintBrush}" />
                       <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                      <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
                     </VisualState.Setters>
                   </VisualState>
                 </VisualStateGroup>
@@ -78,14 +79,15 @@
                   <VisualState x:Name="Normal" />
                   <VisualState x:Name="PointerOver">
                     <VisualState.Setters>
-                      <Setter Target="Tile.Background" Value="{ThemeResource EqHoverFillBrush}" />
                       <Setter Target="Tile.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                      <Setter Target="Tile.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
                     </VisualState.Setters>
                   </VisualState>
                   <VisualState x:Name="Pressed">
                     <VisualState.Setters>
                       <Setter Target="Tile.Background" Value="{ThemeResource EqGoldTintBrush}" />
                       <Setter Target="Tile.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                      <Setter Target="Tile.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
                     </VisualState.Setters>
                   </VisualState>
                   <VisualState x:Name="Disabled">
@@ -125,13 +127,12 @@
                   <VisualState x:Name="Normal" />
                   <VisualState x:Name="PointerOver">
                     <VisualState.Setters>
-                      <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
-                      <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                      <Setter Target="StateBorder.Opacity" Value="1" />
                     </VisualState.Setters>
                   </VisualState>
                   <VisualState x:Name="Pressed">
                     <VisualState.Setters>
-                      <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                      <Setter Target="StateBorder.Opacity" Value="1" />
                       <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
                     </VisualState.Setters>
                   </VisualState>
@@ -142,7 +143,9 @@
                   </VisualState>
                 </VisualStateGroup>
               </VisualStateManager.VisualStateGroups>
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+              <ContentPresenter x:Name="Presenter" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+              <!-- State border: drawn over the resting border, inside the bounds, so hover never changes the size or moves the content. -->
+              <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="{StaticResource EqRadiusMd}" Opacity="0" IsHitTestVisible="False" />
             </Grid>
           </ControlTemplate>
         </Setter.Value>
@@ -216,13 +219,13 @@
                 <Button Style="{StaticResource PosChipButtonStyle}" Command="{x:Bind SelectCommand}"
                         AutomationProperties.Name="{x:Bind Code}">
                   <Grid Height="{StaticResource EqControlHeight}" MinWidth="72" CornerRadius="18">
-                    <Border Background="{ThemeResource EqGoldBrush}" CornerRadius="18"
+                    <Border Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="18"
                             Visibility="{x:Bind local:PosBindings.Visible(IsSelected), Mode=OneWay}" />
                     <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqLabelStyle}" FontSize="{StaticResource EqFontMd}" Margin="16,0"
                                HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource EqTextBrush}"
                                Visibility="{x:Bind local:PosBindings.Hidden(IsSelected), Mode=OneWay}" />
                     <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqLabelStyle}" FontSize="{StaticResource EqFontMd}" Margin="16,0"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource EqOnGoldBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource EqTextBrush}"
                                Visibility="{x:Bind local:PosBindings.Visible(IsSelected), Mode=OneWay}" />
                   </Grid>
                 </Button>
@@ -254,7 +257,7 @@
 
               <!-- Scan or search -->
               <Border x:Name="ScanBox" Grid.Row="0" Height="52" Background="{ThemeResource EqSurfaceBrush}" BorderBrush="{ThemeResource EqGoldBrush}"
-                      BorderThickness="2" CornerRadius="{StaticResource EqRadiusLg}" Padding="16,0">
+                      BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="{StaticResource EqRadiusLg}" Padding="16,0">
                 <Grid ColumnSpacing="12">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />

@@ -176,7 +176,7 @@
                 <FontIcon Grid.Column="2" Glyph="&#xE313;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
               </Grid>
             </Button>
-            <Border BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="1" CornerRadius="{StaticResource EqRadiusMd}" IsHitTestVisible="False"
+            <Border Background="{ThemeResource EqSelectedOverlayBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="{StaticResource EqRadiusMd}" IsHitTestVisible="False"
                     Visibility="{x:Bind local:SalesBindings.Visible(ViewModel.HasDateFilter), Mode=OneWay}" />
           </Grid>
 

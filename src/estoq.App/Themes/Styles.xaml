@@ -243,15 +243,13 @@
                 <VisualState x:Name="Normal" />
                 <VisualState x:Name="PointerOver">
                   <VisualState.Setters>
-                    <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
-                    <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                    <Setter Target="StateBorder.Opacity" Value="1" />
                   </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Pressed">
                   <VisualState.Setters>
-                    <Setter Target="Root.Background" Value="{ThemeResource EqGoldPressedBrush}" />
-                    <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldPressedBrush}" />
-                    <Setter Target="Presenter.Foreground" Value="{ThemeResource EqOnGoldBrush}" />
+                    <Setter Target="StateBorder.Opacity" Value="1" />
+                    <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
                   </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Disabled">
@@ -262,6 +260,8 @@
               </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
             <ContentPresenter x:Name="Presenter" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+            <!-- State border: drawn over the resting border, inside the bounds, so hover never changes the size or moves the content. -->
+            <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="20" Opacity="0" IsHitTestVisible="False" />
           </Grid>
         </ControlTemplate>
       </Setter.Value>
@@ -330,8 +330,8 @@
                 <VisualState x:Name="Normal" />
                 <VisualState x:Name="PointerOver">
                   <VisualState.Setters>
+                    <Setter Target="StateBorder.Opacity" Value="1" />
                     <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
-                    <Setter Target="Root.BorderBrush" Value="{ThemeResource EqTextSecondaryBrush}" />
                     <Setter Target="Presenter.Foreground" Value="{ThemeResource EqTextBrush}" />
                   </VisualState.Setters>
                 </VisualState>
@@ -345,6 +345,8 @@
             </VisualStateManager.VisualStateGroups>
             <ContentPresenter x:Name="Presenter" HorizontalAlignment="Center" VerticalAlignment="Center"
                               Foreground="{TemplateBinding Foreground}" />
+            <!-- State border: drawn over the resting border, inside the bounds, so hover never changes the size or moves the content. -->
+            <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="12" Opacity="0" IsHitTestVisible="False" />
           </Grid>
         </ControlTemplate>
       </Setter.Value>
@@ -556,14 +558,13 @@
                 <VisualState x:Name="Normal" />
                 <VisualState x:Name="PointerOver">
                   <VisualState.Setters>
-                    <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
-                    <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                    <Setter Target="StateBorder.Opacity" Value="1" />
                   </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Pressed">
                   <VisualState.Setters>
-                    <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
-                    <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                    <Setter Target="StateBorder.Opacity" Value="1" />
+                    <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
                   </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Disabled">
@@ -573,13 +574,78 @@
                 </VisualState>
               </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
-            <ContentPresenter Padding="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"
+            <ContentPresenter x:Name="Presenter" Padding="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"
                               Foreground="{TemplateBinding Foreground}" FontFamily="{TemplateBinding FontFamily}"
                               FontSize="{TemplateBinding FontSize}" />
+            <!-- State border: drawn over the resting border, inside the bounds, so hover never changes the size or moves the content. -->
+            <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="{StaticResource EqRadiusMd}" Opacity="0" IsHitTestVisible="False" />
           </Grid>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+  </Style>
+
+  <!-- Choice toggle (size chips, colour swatches, mode and type chips): the shared hover/selected standard for ToggleButton. Pages inherit it with BasedOn and set size, radius and font. -->
+  <Style x:Key="EqChoiceToggleStyle" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
+      <Setter Property="Background" Value="{ThemeResource EqSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource EqBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
+      <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+      <!-- States follow "Button and selector states" in docs/technical/ui-implementation.md: hover = gold border, checked = border + tint, no layout shift. -->
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Grid x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+              <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                  <VisualState x:Name="Normal" />
+                  <VisualState x:Name="PointerOver">
+                    <VisualState.Setters>
+                      <Setter Target="StateBorder.Opacity" Value="1" />
+                    </VisualState.Setters>
+                  </VisualState>
+                  <VisualState x:Name="Pressed">
+                    <VisualState.Setters>
+                      <Setter Target="StateBorder.Opacity" Value="1" />
+                      <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
+                    </VisualState.Setters>
+                  </VisualState>
+                  <VisualState x:Name="Checked">
+                    <VisualState.Setters>
+                      <Setter Target="StateBorder.Opacity" Value="1" />
+                      <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
+                    </VisualState.Setters>
+                  </VisualState>
+                  <VisualState x:Name="CheckedPointerOver">
+                    <VisualState.Setters>
+                      <Setter Target="StateBorder.Opacity" Value="1" />
+                      <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
+                    </VisualState.Setters>
+                  </VisualState>
+                  <VisualState x:Name="CheckedPressed">
+                    <VisualState.Setters>
+                      <Setter Target="StateBorder.Opacity" Value="1" />
+                      <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
+                    </VisualState.Setters>
+                  </VisualState>
+                  <VisualState x:Name="Disabled">
+                    <VisualState.Setters>
+                      <Setter Target="Root.Opacity" Value="0.4" />
+                    </VisualState.Setters>
+                  </VisualState>
+                </VisualStateGroup>
+              </VisualStateManager.VisualStateGroups>
+              <ContentPresenter x:Name="Presenter" Padding="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Foreground="{TemplateBinding Foreground}" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" />
+              <!-- State border: drawn over the resting border, inside the bounds, so hover never changes the size or moves the content. -->
+              <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False" />
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
   </Style>
 
   <!-- Pill used for stock status words. -->

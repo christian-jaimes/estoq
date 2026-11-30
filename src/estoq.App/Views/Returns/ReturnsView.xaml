@@ -35,13 +35,12 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="PointerOver">
                       <VisualState.Setters>
-                        <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
-                        <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                        <Setter Target="StateBorder.Opacity" Value="1" />
                       </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Pressed">
                       <VisualState.Setters>
-                        <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                        <Setter Target="StateBorder.Opacity" Value="1" />
                         <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
                       </VisualState.Setters>
                     </VisualState>
@@ -52,7 +51,9 @@
                     </VisualState>
                   </VisualStateGroup>
                 </VisualStateManager.VisualStateGroups>
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+                <ContentPresenter x:Name="Presenter" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+                <!-- State border: drawn over the resting border, inside the bounds, so hover never changes the size or moves the content. -->
+                <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="{StaticResource EqRadiusMd}" Opacity="0" IsHitTestVisible="False" />
               </Grid>
             </ControlTemplate>
           </Setter.Value>
@@ -60,7 +61,7 @@
       </Style>
 
       <!-- Mode chip (Return, Exchange): outlined when off, gold when on; same chip as the adjustment types of Stock adjustments. -->
-      <Style x:Key="ReturnModeToggleStyle" TargetType="ToggleButton">
+      <Style x:Key="ReturnModeToggleStyle" TargetType="ToggleButton" BasedOn="{StaticResource EqChoiceToggleStyle}">
         <Setter Property="FontFamily" Value="{StaticResource EqUiFontSemiBold}" />
         <Setter Property="FontSize" Value="{StaticResource EqFontSm}" />
         <Setter Property="CornerRadius" Value="{StaticResource EqRadiusMd}" />

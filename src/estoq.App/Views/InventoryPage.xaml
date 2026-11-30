@@ -26,11 +26,13 @@
                   <VisualState x:Name="PointerOver">
                     <VisualState.Setters>
                       <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                      <Setter Target="Root.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
                     </VisualState.Setters>
                   </VisualState>
                   <VisualState x:Name="Pressed">
                     <VisualState.Setters>
                       <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldHoverBrush}" />
+                      <Setter Target="Root.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
                     </VisualState.Setters>
                   </VisualState>
                 </VisualStateGroup>
@@ -114,7 +116,7 @@
         <Button Style="{StaticResource InvKpiButtonStyle}" Command="{x:Bind ViewModel.FilterInStockCommand}"
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Inventory_KpiInStock')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_KpiFilterHint')}" />
-        <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="2" Background="Transparent" IsHitTestVisible="False"
+        <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" Background="{ThemeResource EqSelectedOverlayBrush}" IsHitTestVisible="False"
                 Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsInStockFilter), Mode=OneWay}" />
       </Grid>
       <Grid Grid.Column="3">
@@ -132,7 +134,7 @@
         <Button Style="{StaticResource InvKpiButtonStyle}" Command="{x:Bind ViewModel.FilterLowCommand}"
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Inventory_KpiLow')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_KpiFilterHint')}" />
-        <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="2" Background="Transparent" IsHitTestVisible="False"
+        <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" Background="{ThemeResource EqSelectedOverlayBrush}" IsHitTestVisible="False"
                 Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsLowFilter), Mode=OneWay}" />
       </Grid>
       <Grid Grid.Column="4">
@@ -150,7 +152,7 @@
         <Button Style="{StaticResource InvKpiButtonStyle}" Command="{x:Bind ViewModel.FilterOutCommand}"
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Inventory_KpiOut')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_KpiFilterHint')}" />
-        <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="2" Background="Transparent" IsHitTestVisible="False"
+        <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" Background="{ThemeResource EqSelectedOverlayBrush}" IsHitTestVisible="False"
                 Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsOutFilter), Mode=OneWay}" />
       </Grid>
     </Grid>

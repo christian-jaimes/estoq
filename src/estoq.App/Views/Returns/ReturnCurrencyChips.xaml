@@ -21,14 +21,15 @@
                   <VisualState x:Name="Normal" />
                   <VisualState x:Name="PointerOver">
                     <VisualState.Setters>
-                      <Setter Target="Chip.Background" Value="{ThemeResource EqHoverFillBrush}" />
                       <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                      <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
                     </VisualState.Setters>
                   </VisualState>
                   <VisualState x:Name="Pressed">
                     <VisualState.Setters>
-                      <Setter Target="Chip.Background" Value="{ThemeResource EqHoverFillBrush}" />
+                      <Setter Target="Chip.Background" Value="{ThemeResource EqGoldTintBrush}" />
                       <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                      <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
                     </VisualState.Setters>
                   </VisualState>
                 </VisualStateGroup>
@@ -54,13 +55,13 @@
         <Button Style="{StaticResource ReturnChipButtonStyle}" Command="{x:Bind SelectCommand}"
                 AutomationProperties.Name="{x:Bind Code}">
           <Grid Height="{StaticResource EqControlHeight}" MinWidth="72" CornerRadius="18">
-            <Border Background="{ThemeResource EqGoldBrush}" CornerRadius="18"
+            <Border Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="18"
                     Visibility="{x:Bind pos:PosBindings.Visible(IsSelected), Mode=OneWay}" />
             <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqLabelStyle}" FontSize="{StaticResource EqFontMd}" Margin="16,0"
                        HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource EqTextBrush}"
                        Visibility="{x:Bind pos:PosBindings.Hidden(IsSelected), Mode=OneWay}" />
             <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqLabelStyle}" FontSize="{StaticResource EqFontMd}" Margin="16,0"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource EqOnGoldBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource EqTextBrush}"
                        Visibility="{x:Bind pos:PosBindings.Visible(IsSelected), Mode=OneWay}" />
           </Grid>
         </Button>
