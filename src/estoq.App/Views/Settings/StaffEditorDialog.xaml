@@ -9,7 +9,7 @@
        The Tapped handlers stop the click from reaching the pop-up's own scrim, which would close all of Settings. -->
   <Grid Background="{ThemeResource EqScrimBrush}" CornerRadius="{StaticResource EqRadiusXl}" Padding="24"
         Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay}" Tapped="OnScrimTapped">
-    <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="560" MinHeight="372"
+    <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="560"
             HorizontalAlignment="Center" VerticalAlignment="Center" Tapped="OnCardTapped" KeyboardAcceleratorPlacementMode="Hidden"
             Background="{ThemeResource EqSurfaceBrush}">
       <Border.KeyboardAccelerators>
@@ -20,7 +20,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
           <TextBlock Text="{x:Bind ViewModel.FormTitle, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" TextWrapping="Wrap" />
           <Grid Grid.Row="1" ColumnSpacing="16" RowSpacing="12">
@@ -60,7 +60,7 @@
             <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ViewModel.FormCodeHint, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
           </Grid>
           <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.FormError, Mode=OneWay}" FontSize="{StaticResource EqFontSm}" TextWrapping="Wrap" Foreground="{ThemeResource EqDangerBrush}" />
-          <Grid Grid.Row="3" ColumnSpacing="8" VerticalAlignment="Bottom">
+          <Grid Grid.Row="3" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" MinWidth="0" />
               <ColumnDefinition Width="Auto" />
