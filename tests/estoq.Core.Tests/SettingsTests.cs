@@ -15,7 +15,14 @@ public class SettingsSectionsTests
     [InlineData(UserRole.Manager)]
     [InlineData(UserRole.Owner)]
     public void ManagerAndOwnerSeeEverything(UserRole role) =>
-        Assert.Equal(5, SettingsSections.Available(role).Count);
+        Assert.Equal(6, SettingsSections.Available(role).Count);
+
+    [Theory]
+    [InlineData(UserRole.Cashier, false)]
+    [InlineData(UserRole.Manager, true)]
+    [InlineData(UserRole.Owner, true)]
+    public void ManagersAndOwnersManageDiscounts(UserRole role, bool canOpen) =>
+        Assert.Equal(canOpen, SettingsSections.CanOpen(role, SettingsSection.Discounts));
 
     [Fact]
     public void OnlyOwnerAndManagerSeeHistory()

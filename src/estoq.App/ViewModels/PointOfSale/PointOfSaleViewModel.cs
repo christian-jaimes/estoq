@@ -92,6 +92,14 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasDiscount { get; set; }
 
+    /// <summary>False when no discount is switched on for the signed-in role in Settings: the Add discount button is disabled.</summary>
+    [ObservableProperty]
+    public partial bool DiscountsEnabled { get; set; } = true;
+
+    /// <summary>Tooltip of the Add discount button; explains why it is off, empty otherwise.</summary>
+    [ObservableProperty]
+    public partial string DiscountsOffTip { get; set; } = string.Empty;
+
     [ObservableProperty]
     public partial bool HasPaymentLines { get; set; }
 
@@ -225,15 +233,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     partial void OnDiscountTextChanged(string value)
     {
         DiscountError = string.Empty;
-        if (TryParsePercent(value, out var percent))
-        {
-            NeedsApproval = DiscountPolicy.Evaluate(_service.CurrentRole, percent, _settings.DiscountCapPercent)
-                == DiscountDecision.NeedsApproval;
-        }
-        else
-        {
-            NeedsApproval = false;
-        }
+        NeedsApproval = false;
     }
 
     /// <summary>Enter in the scan field: an exact barcode or SKU adds the item, otherwise the single or first match does.</summary>
@@ -315,13 +315,16 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
             return false;
         }
 
-        switch (DiscountPolicy.Evaluate(_service.CurrentRole, percent, _settings.DiscountCapPercent))
+        switch (DiscountPolicy.Evaluate(_service.CurrentRole, percent, _settings.Discounts))
         {
+            case DiscountDecision.Disabled:
+                DiscountError = _localizer["Pos_DiscountsOff"];
+                return false;
             case DiscountDecision.Invalid:
                 DiscountError = _localizer["Pos_DiscountInvalid"];
                 return false;
-            case DiscountDecision.NeedsApproval when !_service.ApproveAsManager(ApprovalCode.Trim()):
-                DiscountError = _localizer[ApprovalCode.Trim().Length == 0 ? "Pos_DiscountNeedsCode" : "Pos_DiscountBadCode"];
+            case DiscountDecision.NotOffered:
+                DiscountError = _localizer["Pos_DiscountNotOffered"];
                 return false;
         }
 
@@ -331,7 +334,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         return true;
     }
 
-    /// <summary>Applies one of the fixed discount presets using the same role and approval rules as manual discounts.</summary>
+    /// <summary>Applies one of the discounts offered to the signed-in role (Settings > Discounts).</summary>
     public bool TryApplyDiscountPreset(decimal percent)
     {
         DiscountText = percent.ToString("0.##", _localizer.Culture);
@@ -502,10 +505,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
 
     private void RefreshDiscountPresets()
     {
-        var presets = _service.GetDiscountPresets()
-            .Where(preset => preset.IsActive)
-            .OrderBy(preset => preset.Percent)
-            .ToList();
+        var presets = _settings.Discounts.PercentsFor(_service.CurrentRole);
         const double buttonMinWidth = 54;
         const double spacing = 8;
         const double horizontalPadding = 34; // 32 px inner padding plus the 1 px border on each side.
@@ -518,7 +518,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         DiscountPresets.Clear();
         foreach (var preset in presets)
         {
-            DiscountPresets.Add(new DiscountPresetViewModel(preset.Percent, buttonWidth, _localizer.Culture));
+            DiscountPresets.Add(new DiscountPresetViewModel(preset, buttonWidth, _localizer.Culture));
         }
     }
 
@@ -606,7 +606,9 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         TaxInfo = _localizer[_settings.TaxMode == TaxMode.Included ? "Pos_TaxIncludedInfo" : "Pos_TaxExcludedInfo"];
         TaxText = Show(totals.Tax);
         TotalText = Show(totals.Total);
-        DiscountHint = _localizer.Format("Pos_DiscountHint", _settings.DiscountCapPercent.ToString("0.##", _localizer.Culture));
+        DiscountHint = _localizer["Pos_DiscountHint"];
+        DiscountsEnabled = _settings.Discounts.PercentsFor(_service.CurrentRole).Count > 0;
+        DiscountsOffTip = DiscountsEnabled ? string.Empty : _localizer["Pos_DiscountsOff"];
 
         BalanceText = Show(settlement.Change);
         RemainingToPayText = Show(settlement.Remaining);

@@ -2,7 +2,8 @@
     x:Class="Estoq.App.Controls.PopupShell"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:services="using:Estoq.App.Services">
+    xmlns:services="using:Estoq.App.Services"
+    xmlns:local="using:Estoq.App.Controls">
 
   <!-- Pop-up shell (design system: dialog, radius-xl): header with title and close, scrolling body, footer actions.
        Every F1 to F4 flow and the product profile reuse this one shell so staff learn one pattern. -->
@@ -43,8 +44,17 @@
       <Rectangle Grid.Row="2" Height="1" VerticalAlignment="Top" Fill="{ThemeResource EqBorderBrush}" />
       <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" Padding="24,16">
         <Button Style="{StaticResource EqSecondaryButtonStyle}" Content="{x:Bind services:Loc.Get('Popup_Close')}" Click="OnCloseClick" />
-        <Button Style="{StaticResource EqPrimaryButtonStyle}" Content="{x:Bind PrimaryText, Mode=OneWay}"
-                IsEnabled="{x:Bind IsPrimaryEnabled, Mode=OneWay}" Click="OnPrimaryClick" />
+        <!-- Save feedback (ui-implementation.md, "Save feedback"): after a save that keeps the pop-up open the button shows a check and
+             "Saved", stays full strength but ignores the pointer, and goes back to its label as soon as something changes. -->
+        <Button Style="{StaticResource EqPrimaryButtonStyle}"
+                IsEnabled="{x:Bind local:PopupShell.PrimaryActive(IsPrimaryEnabled, IsPrimarySaved), Mode=OneWay}"
+                IsHitTestVisible="{x:Bind local:PopupShell.Not(IsPrimarySaved), Mode=OneWay}" Click="OnPrimaryClick">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}"
+                      Visibility="{x:Bind IsPrimarySaved, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind local:PopupShell.PrimaryLabel(PrimaryText, IsPrimarySaved), Mode=OneWay}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
       </StackPanel>
     </Grid>
   </Border>

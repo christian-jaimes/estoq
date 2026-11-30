@@ -14,6 +14,15 @@ public sealed partial class SettingsView : UserControl
     {
         ViewModel = App.Current.Services.GetRequiredService<SettingsViewModel>();
         InitializeComponent();
+        Loaded += (_, _) => ViewModel.ScrollToTopRequested += OnScrollToTopRequested;
+        Unloaded += (_, _) => ViewModel.ScrollToTopRequested -= OnScrollToTopRequested;
+    }
+
+    // A different section (or a fresh open) always starts at the top, never at the previous section's scroll position.
+    private void OnScrollToTopRequested(object? sender, EventArgs e)
+    {
+        SectionScroll.ChangeView(null, 0, null, disableAnimation: true);
+        DispatcherQueue.TryEnqueue(() => SectionScroll.ChangeView(null, 0, null, disableAnimation: true));
     }
 
     private ScrollViewer? _popupBodyScrollViewer;

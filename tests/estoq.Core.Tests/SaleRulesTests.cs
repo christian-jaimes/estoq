@@ -153,6 +153,118 @@ public class DiscountPolicyTests
     }
 }
 
+public class DiscountSettingsTests
+{
+    private static DiscountSettings Apply(DiscountListError error, DiscountSettings result)
+    {
+        Assert.Equal(DiscountListError.None, error);
+        return result;
+    }
+
+    [Fact]
+    public void DefaultListMatchesTheOldRules()
+    {
+        var defaults = DiscountSettings.Default;
+        Assert.Equal([5m, 10m], defaults.PercentsFor(UserRole.Cashier));
+        Assert.Equal([5m, 10m, 15m, 20m, 25m, 30m], defaults.PercentsFor(UserRole.Manager));
+        Assert.Equal([5m, 10m, 15m, 20m, 25m, 30m], defaults.PercentsFor(UserRole.Owner));
+    }
+
+    [Fact]
+    public void AddKeepsTheListSortedAndOnForEveryRole()
+    {
+        var error = DiscountSettings.Default.Add(12.5m, out var added);
+        Assert.Equal(DiscountListError.None, error);
+        Assert.Equal([5m, 10m, 12.5m], added.PercentsFor(UserRole.Cashier));
+        Assert.Equal(7, added.Options.Count);
+        Assert.Equal(12.5m, added.Options[2].Percent);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    [InlineData(100.01)]
+    [InlineData(5.555)]
+    public void AddRejectsBadPercentages(double percent) =>
+        Assert.Equal(DiscountListError.InvalidPercent, DiscountSettings.Default.Add((decimal)percent, out _));
+
+    [Fact]
+    public void AddRejectsDuplicates() =>
+        Assert.Equal(DiscountListError.Duplicate, DiscountSettings.Default.Add(10m, out _));
+
+    [Fact]
+    public void AllowsOneHundredPercent() =>
+        Assert.Equal(DiscountListError.None, DiscountSettings.Default.Add(100m, out _));
+
+    [Fact]
+    public void RemoveDropsThePercentage()
+    {
+        var removed = Apply(DiscountSettings.Default.Remove(30m, out var result), result);
+        Assert.DoesNotContain(30m, removed.PercentsFor(UserRole.Owner));
+        Assert.Equal(DiscountListError.NotFound, removed.Remove(30m, out _));
+    }
+
+    [Fact]
+    public void InactiveOptionsAreOfferedToNobody()
+    {
+        var off = Apply(DiscountSettings.Default.SetActive(10m, false, out var result), result);
+        Assert.Equal([5m], off.PercentsFor(UserRole.Cashier));
+        Assert.DoesNotContain(10m, off.PercentsFor(UserRole.Owner));
+        var back = Apply(off.SetActive(10m, true, out var again), again);
+        Assert.Contains(10m, back.PercentsFor(UserRole.Cashier));
+    }
+
+    [Fact]
+    public void RoleSwitchesAreIndependent()
+    {
+        var changed = Apply(DiscountSettings.Default.SetRole(20m, UserRole.Cashier, true, out var result), result);
+        Assert.Contains(20m, changed.PercentsFor(UserRole.Cashier));
+        var manager = Apply(changed.SetRole(5m, UserRole.Manager, false, out var second), second);
+        Assert.DoesNotContain(5m, manager.PercentsFor(UserRole.Manager));
+        Assert.Contains(5m, manager.PercentsFor(UserRole.Owner));
+        Assert.Contains(5m, manager.PercentsFor(UserRole.Cashier));
+    }
+
+    [Fact]
+    public void UnknownPercentageIsNotFound()
+    {
+        Assert.Equal(DiscountListError.NotFound, DiscountSettings.Default.SetActive(99m, false, out _));
+        Assert.Equal(DiscountListError.NotFound, DiscountSettings.Default.SetRole(99m, UserRole.Owner, false, out _));
+    }
+
+    [Theory]
+    [InlineData(UserRole.Cashier, 10, DiscountDecision.Allowed)]
+    [InlineData(UserRole.Cashier, 15, DiscountDecision.NotOffered)]
+    [InlineData(UserRole.Cashier, 12, DiscountDecision.NotOffered)]
+    [InlineData(UserRole.Manager, 30, DiscountDecision.Allowed)]
+    [InlineData(UserRole.Owner, 25, DiscountDecision.Allowed)]
+    [InlineData(UserRole.Cashier, 0, DiscountDecision.Allowed)]
+    [InlineData(UserRole.Owner, 101, DiscountDecision.Invalid)]
+    public void PolicyFollowsTheList(UserRole role, double percent, DiscountDecision expected) =>
+        Assert.Equal(expected, DiscountPolicy.Evaluate(role, (decimal)percent, DiscountSettings.Default));
+
+    [Fact]
+    public void RoleWithNothingSwitchedOnIsDisabled()
+    {
+        var none = new DiscountSettings([new DiscountOption(10m, true, false, true, true)]);
+        Assert.Equal(DiscountDecision.Disabled, DiscountPolicy.Evaluate(UserRole.Cashier, 10m, none));
+        Assert.Equal(DiscountDecision.Allowed, DiscountPolicy.Evaluate(UserRole.Cashier, 0m, none));
+        Assert.Equal(DiscountDecision.Allowed, DiscountPolicy.Evaluate(UserRole.Manager, 10m, none));
+    }
+
+    [Fact]
+    public void AuditFieldsChangeOnlyForTheTouchedPercentage()
+    {
+        var changed = Apply(DiscountSettings.Default.SetRole(10m, UserRole.Cashier, false, out var result), result);
+        var changes = Settings.SettingsDiff.Compare(Settings.SettingsSection.Discounts, DiscountSettings.Default.ToFields(), changed.ToFields(),
+            "Ana", DateTimeOffset.UnixEpoch);
+        var change = Assert.Single(changes);
+        Assert.Equal("Discount 10 %", change.Field);
+        Assert.Contains("cashier off", change.NewValue);
+        Assert.Contains("cashier on", change.OldValue);
+    }
+}
+
 public class ExchangeRatesTests
 {
     private static ExchangeRates Rates() => new("USD", new Dictionary<string, decimal>

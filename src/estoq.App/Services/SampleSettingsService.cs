@@ -1,4 +1,5 @@
 using Estoq.Core.Roles;
+using Estoq.Core.Sales;
 using Estoq.Core.Settings;
 using Estoq.Core.Setup;
 using Estoq.Core.SignIn;
@@ -20,6 +21,7 @@ public sealed class SampleSettingsService : ISettingsService, IStockSettings
     private readonly ExchangeRateBook _rates = new(Currencies.Default);
     private readonly StaffDirectory _staff;
     private int _lowStockThreshold = LowStockPolicy.DefaultThreshold;
+    private DiscountSettings _discounts = DiscountSettings.Default;
     private AccountProfile? _account;
     private StoreProfile _store;
     private DisplayPreferences _preferences = DisplayPreferences.Default;
@@ -187,6 +189,34 @@ public sealed class SampleSettingsService : ISettingsService, IStockSettings
             _audit.Add(new SettingChange(SettingsSection.Store, LowStockPolicy.SettingKey,
                 before.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 threshold.ToString(System.Globalization.CultureInfo.InvariantCulture), ActorName, DateTimeOffset.Now));
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        return true;
+    }
+
+    public DiscountSettings GetDiscounts() => _discounts;
+
+    public bool SaveDiscounts(DiscountSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (!SettingsSections.CanOpen(ActorRole, SettingsSection.Discounts))
+        {
+            return false;
+        }
+
+        var before = _discounts.ToFields();
+        var after = settings.ToFields();
+        var now = DateTimeOffset.Now;
+        var changes = SettingsDiff.Compare(SettingsSection.Discounts, before, after, ActorName, now).ToList();
+
+        // A removed percentage has no entry in the new list, so it is recorded here.
+        changes.AddRange(before.Where(pair => !after.ContainsKey(pair.Key))
+            .Select(pair => new SettingChange(SettingsSection.Discounts, pair.Key, pair.Value, "Removed", ActorName, now)));
+        if (changes.Count > 0)
+        {
+            Record(changes);
+            _discounts = settings;
             Changed?.Invoke(this, EventArgs.Empty);
         }
 

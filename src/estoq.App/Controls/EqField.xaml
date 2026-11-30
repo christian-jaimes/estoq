@@ -71,6 +71,14 @@
                      GotFocus="OnInputGotFocus" LostFocus="OnInputLostFocus" />
         <TextBlock x:Name="SuffixText" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource EqSecondaryStyle}"
                    Visibility="Collapsed" />
+        <!-- Standard input state: a 2 px gold (error: red) overlay on hover, focus and error, over the 1 px border. It covers the whole
+             field (negative margin cancels the 12 px padding and the 1 px border), so nothing shifts, and it shakes with the field. -->
+        <Border x:Name="StateBorder" Grid.ColumnSpan="2" Margin="-13,-1,-13,-1" CornerRadius="{StaticResource EqRadiusMd}"
+                BorderThickness="{StaticResource EqStateBorderThickness}" BorderBrush="{ThemeResource EqGoldBrush}" Opacity="0" IsHitTestVisible="False">
+          <Border.OpacityTransition>
+            <ScalarTransition Duration="0:0:0.1" />
+          </Border.OpacityTransition>
+        </Border>
       </Grid>
     </Border>
 

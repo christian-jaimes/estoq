@@ -10,6 +10,7 @@ public enum SettingsSection
     Store,
     Staff,
     ExchangeRates,
+    Discounts,
 }
 
 /// <summary>Which sections each role may open. Mirrors the Settings rows of the permission matrix.</summary>
@@ -22,6 +23,7 @@ public static class SettingsSections
         SettingsSection.Store => RolePermissions.IsAllowed(role, Permission.SettingsStore),
         SettingsSection.Staff => RolePermissions.IsAllowed(role, Permission.SettingsStaff),
         SettingsSection.ExchangeRates => RolePermissions.IsAllowed(role, Permission.UpdateExchangeRates),
+        SettingsSection.Discounts => role is UserRole.Owner or UserRole.Manager,
         _ => false,
     };
 

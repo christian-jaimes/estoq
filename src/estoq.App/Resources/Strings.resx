@@ -238,7 +238,7 @@
   <data name="Popup_Returns_Message" xml:space="preserve"><value>Customer returns is built next (see roadmap).</value></data>
   <data name="Popup_Returns_Primary" xml:space="preserve"><value>Save return</value></data>
   <data name="Popup_Settings_Title" xml:space="preserve"><value>Settings</value></data>
-  <data name="Popup_Settings_Subtitle" xml:space="preserve"><value>Account, store, staff and exchange rates</value></data>
+  <data name="Popup_Settings_Subtitle" xml:space="preserve"><value>Account, store, staff, discounts and exchange rates</value></data>
   <data name="Popup_Settings_Message" xml:space="preserve"><value>Settings are built per the roadmap.</value></data>
   <data name="Popup_Settings_Primary" xml:space="preserve"><value>Save changes</value></data>
   <data name="Notif_Title" xml:space="preserve"><value>Notifications</value></data>
@@ -317,7 +317,7 @@
   <data name="Pos_Discount" xml:space="preserve"><value>Discount</value></data>
   <data name="Pos_DiscountTitle" xml:space="preserve"><value>Discount</value></data>
   <data name="Pos_DiscountPercent" xml:space="preserve"><value>Percentage</value></data>
-  <data name="Pos_DiscountHint" xml:space="preserve"><value>Up to {0} % without approval.</value></data>
+  <data name="Pos_DiscountHint" xml:space="preserve"><value>Discounts available for your role. Managers and owners edit them in Settings.</value></data>
   <data name="Pos_DiscountApproval" xml:space="preserve"><value>Above the limit, a manager or owner must approve. Enter their six-digit code.</value></data>
   <data name="Pos_DiscountApprovalCode" xml:space="preserve"><value>Approval code</value></data>
   <data name="Pos_DiscountApply" xml:space="preserve"><value>Apply</value></data>
@@ -804,4 +804,19 @@
   <data name="Search_ChipAll" xml:space="preserve"><value>All results ({0})</value></data>
   <data name="Search_ChipReceipts" xml:space="preserve"><value>Receipts ({0})</value></data>
   <data name="Search_ChipProducts" xml:space="preserve"><value>Products ({0})</value></data>
+  <data name="Popup_Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Settings_Discounts_Title" xml:space="preserve"><value>Discounts</value></data>
+  <data name="Settings_Discounts_Subtitle" xml:space="preserve"><value>Which discounts each role can give</value></data>
+  <data name="Pos_DiscountsOff" xml:space="preserve"><value>No discounts are available for your role.</value></data>
+  <data name="Settings_DiscountsHelp" xml:space="preserve"><value>The discounts the till offers. Switch each one on or off for every role. An inactive discount is hidden for everyone. Changes apply at once.</value></data>
+  <data name="Settings_DiscountsNew" xml:space="preserve"><value>New discount</value></data>
+  <data name="Settings_DiscountsAdd" xml:space="preserve"><value>Add discount</value></data>
+  <data name="Settings_DiscountsColumn" xml:space="preserve"><value>Discount</value></data>
+  <data name="Settings_DiscountsEmpty" xml:space="preserve"><value>No discounts yet. Add one above.</value></data>
+  <data name="Settings_DiscountsRemove" xml:space="preserve"><value>Remove discount</value></data>
+  <data name="Settings_DiscountOn" xml:space="preserve"><value>On</value></data>
+  <data name="Settings_DiscountOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Error_InvalidDiscountPercent" xml:space="preserve"><value>Enter a percentage above 0 and up to 100, with up to two decimals.</value></data>
+  <data name="Error_DiscountDuplicate" xml:space="preserve"><value>That discount is already in the list.</value></data>
+  <data name="Pos_DiscountNotOffered" xml:space="preserve"><value>That discount is not available for your role.</value></data>
 </root>

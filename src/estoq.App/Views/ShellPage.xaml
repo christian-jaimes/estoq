@@ -349,6 +349,7 @@
                            Title="{x:Bind PopupState.Title, Mode=OneWay}" Subtitle="{x:Bind PopupState.Subtitle, Mode=OneWay}"
                            PrimaryText="{x:Bind PopupState.PrimaryText, Mode=OneWay}"
                            IsPrimaryEnabled="{x:Bind PopupState.IsPrimaryEnabled, Mode=OneWay}"
+                           IsPrimarySaved="{x:Bind PopupState.IsPrimarySaved, Mode=OneWay}"
                            CloseRequested="OnPopupCloseRequested" PrimaryInvoked="OnPopupPrimaryInvoked" Tapped="OnPopupTapped">
         <controls:PopupShell.HeaderContent>
           <!-- F4: the currency to hand over, as in the point of sale header. -->

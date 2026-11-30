@@ -14,9 +14,9 @@ namespace Estoq.App.Services;
 /// </summary>
 public sealed class SamplePointOfSaleService : IPointOfSaleService
 {
-    private const string ApprovalCode = "000000";
     private const string PaymentUsagePrefix = "pos_payment_usage_";
 
+    private readonly ISettingsService _settings;
     private readonly INotificationService _notifications;
     private readonly ISaleHistory _history;
     private readonly Dictionary<PaymentMethod, int> _paymentUsage = [];
@@ -24,8 +24,9 @@ public sealed class SamplePointOfSaleService : IPointOfSaleService
 
     private int _lastSaleNumber;
 
-    public SamplePointOfSaleService(INotificationService notifications, ISaleHistory history)
+    public SamplePointOfSaleService(INotificationService notifications, ISaleHistory history, ISettingsService settings)
     {
+        _settings = settings;
         _notifications = notifications;
         _history = history;
         _catalog = LoadCatalog();
@@ -42,10 +43,8 @@ public sealed class SamplePointOfSaleService : IPointOfSaleService
             ["VES"] = 36.50m,
             ["COP"] = 4100m,
         });
-        return new SaleSettings(rates, ["USD", "EUR", "VES", "COP"], SampleStoreTax.Rate, SampleStoreTax.Mode, DiscountPolicy.DefaultCapPercent);
+        return new SaleSettings(rates, ["USD", "EUR", "VES", "COP"], SampleStoreTax.Rate, SampleStoreTax.Mode, _settings.GetDiscounts());
     }
-
-    public IReadOnlyList<DiscountPreset> GetDiscountPresets() => LoadDiscountPresets();
 
     public IReadOnlyDictionary<PaymentMethod, int> GetPaymentMethodUsage() => PaymentMethods.All
         .ToDictionary(method => method, GetPaymentUsage);
@@ -83,7 +82,6 @@ public sealed class SamplePointOfSaleService : IPointOfSaleService
     }
 
     /// <summary>Stand-in until accounts exist: a fixed sample manager code, never a real credential.</summary>
-    public bool ApproveAsManager(string userCode) => string.Equals(userCode, ApprovalCode, StringComparison.Ordinal);
 
     public SaleReceipt Complete(SaleRequest request)
     {
@@ -315,89 +313,6 @@ public sealed class SamplePointOfSaleService : IPointOfSaleService
         }
 
         return result;
-    }
-
-    private static List<DiscountPreset> LoadDiscountPresets()
-    {
-        var path = ResolveDiscountCsvPath();
-        if (!File.Exists(path))
-        {
-            throw new FileNotFoundException("The sample POS discount CSV was not copied to the app's data folder.", path);
-        }
-
-        var rows = File.ReadAllLines(path);
-        if (rows.Length < 2)
-        {
-            return [];
-        }
-
-        var headers = ParseCsvRow(rows[0]);
-        var columns = headers.Select((name, index) => (name, index))
-            .ToDictionary(pair => pair.name, pair => pair.index, StringComparer.OrdinalIgnoreCase);
-        foreach (var required in new[] { "discount", "is_active" })
-        {
-            if (!columns.ContainsKey(required))
-            {
-                throw new InvalidDataException($"The sample POS discount CSV is missing the '{required}' column.");
-            }
-        }
-
-        var presets = new List<DiscountPreset>();
-        for (var rowIndex = 1; rowIndex < rows.Length; rowIndex++)
-        {
-            if (string.IsNullOrWhiteSpace(rows[rowIndex]))
-            {
-                continue;
-            }
-
-            var values = ParseCsvRow(rows[rowIndex]);
-            if (values.Length != headers.Length)
-            {
-                throw new InvalidDataException($"Sample POS discount row {rowIndex + 1} has {values.Length} fields; expected {headers.Length}.");
-            }
-
-            var rawPercent = values[columns["discount"]].Trim();
-            if (rawPercent.Length == 0)
-            {
-                continue;
-            }
-
-            if (!decimal.TryParse(rawPercent, NumberStyles.Number, CultureInfo.InvariantCulture, out var percent)
-                || percent <= 0m || percent > 100m)
-            {
-                throw new InvalidDataException($"Sample POS discount row {rowIndex + 1} has an invalid percentage.");
-            }
-
-            var rawStatus = values[columns["is_active"]].Trim();
-            if (!bool.TryParse(rawStatus, out var isActive))
-            {
-                throw new InvalidDataException($"Sample POS discount row {rowIndex + 1} has an invalid is_active value.");
-            }
-
-            presets.Add(new DiscountPreset(percent, isActive));
-        }
-
-        return presets.Where(preset => preset.IsActive)
-            .DistinctBy(preset => preset.Percent)
-            .OrderBy(preset => preset.Percent)
-            .ToList();
-    }
-
-    private static string ResolveDiscountCsvPath()
-    {
-        // In development, use the repository data file so status edits take effect on the next flyout open,
-        // without requiring a rebuild to refresh the copied output file. Packaged builds use their local copy.
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            var repositoryMarker = Path.Combine(directory.FullName, ".git");
-            var sourcePath = Path.Combine(directory.FullName, "data", "dummy_discount.csv");
-            if ((Directory.Exists(repositoryMarker) || File.Exists(repositoryMarker)) && File.Exists(sourcePath))
-            {
-                return sourcePath;
-            }
-        }
-
-        return Path.Combine(AppContext.BaseDirectory, "data", "dummy_discount.csv");
     }
 
     /// <summary>In development, reads the repository data file so products added in the app show up after a restart.</summary>

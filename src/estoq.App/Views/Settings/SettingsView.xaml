@@ -106,12 +106,13 @@
     <!-- Right: the selected section (its name is already the selected entry on the left). -->
     <Border Grid.Column="1" Style="{StaticResource EqCardStyle}" Padding="0">
       <Grid>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,20,24,20">
+        <ScrollViewer x:Name="SectionScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,20,24,20">
           <Grid>
             <local:AccountSection Visibility="{x:Bind ViewModel.IsAccount, Mode=OneWay}" />
             <local:PreferencesSection Visibility="{x:Bind ViewModel.IsPreferences, Mode=OneWay}" />
             <local:StoreSection Visibility="{x:Bind ViewModel.IsStore, Mode=OneWay}" />
             <local:StaffSection Visibility="{x:Bind ViewModel.IsStaff, Mode=OneWay}" />
+            <local:DiscountsSection Visibility="{x:Bind ViewModel.IsDiscounts, Mode=OneWay}" />
             <local:RatesSection Visibility="{x:Bind ViewModel.IsRates, Mode=OneWay}" />
           </Grid>
         </ScrollViewer>

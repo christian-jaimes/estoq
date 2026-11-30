@@ -9,5 +9,8 @@ public static class PosBindings
 
     public static bool Not(bool value) => !value;
 
+    /// <summary>Full strength when the control works, dimmed like every disabled button when it does not.</summary>
+    public static double DisabledOpacity(bool isEnabled) => isEnabled ? 1d : 0.4d;
+
     public static Visibility Hidden(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
 }

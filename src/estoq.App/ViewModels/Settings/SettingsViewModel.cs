@@ -9,8 +9,8 @@ namespace Estoq.App.ViewModels.Settings;
 
 /// <summary>
 /// The Settings pop-up (docs/features/settings.md): a list of sections on the left (only those the role may open) and the
-/// selected section on the right. Account, Preferences and Store edits are saved together by Save changes; Staff and Exchange rates
-/// apply as they are made. A singleton, like the other pop-ups; <see cref="Reset"/> runs each time it opens.
+/// selected section on the right. Account, Preferences and Store edits are saved together by Save changes (the pop-up stays
+/// open and the button shows "Saved" until something changes again); Staff, Discounts and Exchange rates apply as they are made. A singleton, like the other pop-ups; <see cref="Reset"/> runs each time it opens.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
@@ -24,6 +24,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         PreferencesViewModel preferences,
         StoreSettingsViewModel store,
         StaffSettingsViewModel staff,
+        DiscountsSettingsViewModel discounts,
         ExchangeRatesViewModel rates)
     {
         _session = session;
@@ -32,6 +33,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Preferences = preferences;
         Store = store;
         Staff = staff;
+        Discounts = discounts;
         Rates = rates;
 
         Sections =
@@ -40,17 +42,18 @@ public sealed partial class SettingsViewModel : ObservableObject
             new SettingsSectionItemViewModel(SettingsSection.Preferences, "\uE8B8"),
             new SettingsSectionItemViewModel(SettingsSection.Store, "\uE9B2"),
             new SettingsSectionItemViewModel(SettingsSection.Staff, "\uE899"),
+            new SettingsSectionItemViewModel(SettingsSection.Discounts, "\uF05B"),
             new SettingsSectionItemViewModel(SettingsSection.ExchangeRates, "\uE8D4"),
         ];
 
-        Account.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AccountSettingsViewModel.IsDirty)) { OnPropertyChanged(nameof(CanSave)); } };
-        Preferences.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PreferencesViewModel.IsDirty)) { OnPropertyChanged(nameof(CanSave)); } };
-        Store.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(StoreSettingsViewModel.IsDirty)) { OnPropertyChanged(nameof(CanSave)); } };
+        Account.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AccountSettingsViewModel.IsDirty)) { Edited(Account.IsDirty); } };
+        Preferences.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PreferencesViewModel.IsDirty)) { Edited(Preferences.IsDirty); } };
+        Store.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(StoreSettingsViewModel.IsDirty)) { Edited(Store.IsDirty); } };
         _localizer.LanguageChanged += (_, _) => RefreshStrings();
     }
 
-    /// <summary>Raised after a successful save; the pop-up closes.</summary>
-    public event EventHandler? CloseRequested;
+    /// <summary>Raised when the section area should show its top: a different section was picked, or the pop-up was opened.</summary>
+    public event EventHandler? ScrollToTopRequested;
 
     public AccountSettingsViewModel Account { get; }
 
@@ -60,7 +63,16 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public StaffSettingsViewModel Staff { get; }
 
+    public DiscountsSettingsViewModel Discounts { get; }
+
     public ExchangeRatesViewModel Rates { get; }
+
+    /// <summary>
+    /// True from a successful save until something is edited again or the pop-up is reopened. The Save changes button shows its
+    /// "Saved" state meanwhile (docs/technical/ui-implementation.md, "Save feedback").
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsSaved { get; set; }
 
     /// <summary>Every section; <see cref="VisibleSections"/> holds the ones the role may open.</summary>
     public IReadOnlyList<SettingsSectionItemViewModel> Sections { get; }
@@ -78,21 +90,30 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool IsStaff => Selected == SettingsSection.Staff;
 
+    public bool IsDiscounts => Selected == SettingsSection.Discounts;
+
     public bool IsRates => Selected == SettingsSection.ExchangeRates;
 
-    /// <summary>Save changes is on only when Account or Store has unsaved edits.</summary>
-    public bool CanSave => Account.IsDirty || Preferences.IsDirty || (SettingsSections.CanOpen(_session.Role, SettingsSection.Store) && Store.IsDirty);
+    /// <summary>Save changes is on only when Account, Preferences or Store has unsaved edits the role may save (Staff, Discounts and Exchange rates apply as they are made).</summary>
+    public bool CanSave => Account.IsDirty || Preferences.IsDirty
+        || (SettingsSections.CanOpen(_session.Role, SettingsSection.Store) && Store.IsDirty);
 
-    /// <summary>Starts a fresh visit: everything reloaded, Account selected, no unsaved edits.</summary>
+    /// <summary>Starts a fresh visit: everything reloaded, Account selected and highlighted, scrolled to the top, no unsaved edits.</summary>
     public void Reset()
     {
         Account.Reset();
         Preferences.Reset();
         Store.Reset();
         Staff.Reset();
+        Discounts.Reset();
         Rates.Reset();
+        IsSaved = false;
         RefreshStrings();
         Select(SettingsSection.Account);
+
+        // Account may already have been the selected section (no change event), so the highlight and scroll are set explicitly.
+        SyncSelection();
+        ScrollToTopRequested?.Invoke(this, EventArgs.Empty);
     }
 
     public void RefreshStrings()
@@ -114,6 +135,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Preferences.RefreshStrings();
         Store.RefreshStrings();
         Staff.RefreshStrings();
+        Discounts.RefreshStrings();
         Rates.RefreshStrings();
         RaiseSectionChanged();
     }
@@ -129,10 +151,18 @@ public sealed partial class SettingsViewModel : ObservableObject
         Selected = section;
     }
 
-    /// <summary>Validates and saves Account and Store together. Selects the section that has a problem and stays open.</summary>
+    /// <summary>
+    /// Validates and saves every edited section together. Selects the section that has a problem. The pop-up stays open and
+    /// <see cref="IsSaved"/> turns on so the button shows that everything was saved.
+    /// </summary>
     [RelayCommand]
     private void Save()
     {
+        if (!CanSave)
+        {
+            return;
+        }
+
         var storeAllowed = SettingsSections.CanOpen(_session.Role, SettingsSection.Store);
         if (Account.IsDirty && !Account.Validate())
         {
@@ -158,9 +188,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         var language = Preferences.IsDirty ? Preferences.Apply() : null;
-        CloseRequested?.Invoke(this, EventArgs.Empty);
+        IsSaved = true;
+        OnPropertyChanged(nameof(CanSave));
 
-        // The language switch rebuilds the screens, so it goes last, after the pop-up has been asked to close.
+        // The language switch rebuilds the screens (the pop-up stays open and keeps its Saved state), so it goes last.
         if (language is { } chosen)
         {
             _localizer.SetLanguage(chosen);
@@ -170,12 +201,29 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnSelectedChanged(SettingsSection value)
     {
+        SyncSelection();
+        RaiseSectionChanged();
+        ScrollToTopRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Marks the entry of the selected section in the list on the left.</summary>
+    private void SyncSelection()
+    {
         foreach (var section in Sections)
         {
-            section.IsSelected = section.Section == value;
+            section.IsSelected = section.Section == Selected;
+        }
+    }
+
+    /// <summary>An edit after a save clears the Saved state; Save changes follows the unsaved edits.</summary>
+    private void Edited(bool isDirty)
+    {
+        if (isDirty)
+        {
+            IsSaved = false;
         }
 
-        RaiseSectionChanged();
+        OnPropertyChanged(nameof(CanSave));
     }
 
     private void RaiseSectionChanged()
@@ -184,6 +232,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(IsPreferences));
         OnPropertyChanged(nameof(IsStore));
         OnPropertyChanged(nameof(IsStaff));
+        OnPropertyChanged(nameof(IsDiscounts));
         OnPropertyChanged(nameof(IsRates));
         OnPropertyChanged(nameof(CanSave));
     }
