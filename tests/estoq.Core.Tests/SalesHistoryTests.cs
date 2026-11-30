@@ -132,6 +132,15 @@ public class SalesHistoryTests
     }
 
     [Fact]
+    public void GrossProfitIsTheAmountBeforeTaxLessCost()
+    {
+        var line = new SaleLineRecord("Basic T-Shirt", "TS-001", "Beige / M", 2, 10m, 4m);
+        var totals = SaleTotals.Calculate(20m, 0m, TaxRate.TryCreate(16m, out var tax) ? tax : default, TaxMode.Excluded);
+        var sale = new SaleRecord("S-1", new DateTime(2026, 11, 27, 16, 0, 0), "Maria P.", SaleStatus.Completed, [line], 0m, 16m, totals, []);
+        Assert.Equal(12m, SalesSummary.Of([sale]).GrossProfit); // 20.00 before tax less 2 x 4.00 cost
+    }
+
+    [Fact]
     public void EmptySummaryIsZeroNotAnError()
     {
         var summary = SalesSummary.Of([]);

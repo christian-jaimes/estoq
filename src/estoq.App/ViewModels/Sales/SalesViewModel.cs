@@ -122,7 +122,11 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     public partial string ItemsSoldText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string AverageSaleText { get; set; } = string.Empty;
+    public partial string GrossProfitText { get; set; } = string.Empty;
+
+    /// <summary>Gross profit reveals cost, so cashiers never see the card.</summary>
+    [ObservableProperty]
+    public partial bool ShowGrossProfit { get; set; }
 
     // Table and pager
 
@@ -336,7 +340,8 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         TotalSalesText = CurrencyFormat.Amount(summary.TotalSales, Currency, culture);
         TransactionsText = summary.Transactions.ToString("N0", culture);
         ItemsSoldText = summary.ItemsSold.ToString("N0", culture);
-        AverageSaleText = CurrencyFormat.Amount(summary.AverageSale, Currency, culture);
+        GrossProfitText = CurrencyFormat.Amount(summary.GrossProfit, Currency, culture);
+        ShowGrossProfit = RolePermissions.IsAllowed(_session.Role, Permission.SeeCostsAndMargins);
         DateRangeText = BuildRangeText(culture);
         HasDateFilter = _dates is not null;
         DateButtonText = _dates is { } dates
@@ -494,12 +499,16 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
             _localizer["Sales_ReportTitle"],
             DateRangeText,
             string.Empty,
-            $"{_localizer["Sales_KpiTotal"]}: {TotalSalesText}",
             $"{_localizer["Sales_KpiTransactions"]}: {TransactionsText}",
             $"{_localizer["Sales_KpiItems"]}: {ItemsSoldText}",
-            $"{_localizer["Sales_KpiAverage"]}: {AverageSaleText}",
-            string.Empty,
+            $"{_localizer["Sales_KpiTotal"]}: {TotalSalesText}",
         };
+        if (ShowGrossProfit)
+        {
+            lines.Add($"{_localizer["Sales_KpiProfit"]}: {GrossProfitText}");
+        }
+
+        lines.Add(string.Empty);
         lines.AddRange(_filtered.Select(sale =>
             $"{sale.ReceiptNumber}  {SaleRowViewModel.FormatDate(sale.SoldAt, culture)}  {sale.ItemCount.ToString(culture)}  "
             + $"{CurrencyFormat.Amount(sale.Totals.Total, Currency, culture)}  {_localizer["Pos_Method_" + sale.PrimaryMethod]}  "

@@ -387,7 +387,7 @@
   <data name="Sales_KpiTotal" xml:space="preserve"><value>Ventas</value></data>
   <data name="Sales_KpiTransactions" xml:space="preserve"><value>Transacciones</value></data>
   <data name="Sales_KpiItems" xml:space="preserve"><value>Artículos vendidos</value></data>
-  <data name="Sales_KpiAverage" xml:space="preserve"><value>Venta promedio</value></data>
+  <data name="Sales_KpiProfit" xml:space="preserve"><value>Ganancia bruta</value></data>
   <data name="Sales_SearchPlaceholder" xml:space="preserve"><value>Buscar en ventas...</value></data>
   <data name="Sales_SortBy" xml:space="preserve"><value>Ordenar por</value></data>
   <data name="Sales_SortDate" xml:space="preserve"><value>Fecha y hora</value></data>

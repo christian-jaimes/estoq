@@ -8,11 +8,14 @@ public enum SaleStatus
     Voided,
 }
 
-/// <summary>One line of a saved sale. Prices are in the base currency.</summary>
+/// <summary>One line of a saved sale. Prices and costs are in the base currency.</summary>
 /// <param name="Variant">Colour and size as shown under the name, for example "Beige / M".</param>
-public sealed record SaleLineRecord(string Name, string Sku, string Variant, int Quantity, decimal UnitPrice)
+public sealed record SaleLineRecord(string Name, string Sku, string Variant, int Quantity, decimal UnitPrice, decimal UnitCost = 0m)
 {
     public decimal LineTotal => Money.Round(UnitPrice * Quantity);
+
+    /// <summary>What the goods cost the shop (unit cost times quantity); never shown to a cashier.</summary>
+    public decimal LineCost => Money.Round(UnitCost * Quantity);
 }
 
 /// <summary>One payment of a saved sale: the amount in the currency handed over and the rate snapshot of that day.</summary>

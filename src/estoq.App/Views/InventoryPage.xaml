@@ -66,16 +66,16 @@
     </Grid>
 
     <!-- KPI cards -->
-    <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="12">
-      <Grid Grid.Column="0">
-        <Border Style="{StaticResource EqCardStyle}" Padding="16,14">
+    <controls:KpiRow Grid.Row="1">
+      <Grid>
+        <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Border Width="44" Height="44" CornerRadius="{StaticResource EqRadiusLg}" Background="{ThemeResource EqSurfaceElevatedBrush}" VerticalAlignment="Center">
               <FontIcon Glyph="&#xE1A1;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" Foreground="{ThemeResource EqTextSecondaryBrush}" />
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Inventory_KpiProducts')}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{x:Bind ViewModel.TotalProductsText, Mode=OneWay}" Style="{StaticResource EqKpiStyle}" FontSize="26" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Inventory_KpiProducts')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.TotalProductsText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
             </StackPanel>
           </Grid>
         </Border>
@@ -83,15 +83,15 @@
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Inventory_KpiProducts')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_KpiFilterHint')}" />
       </Grid>
-      <Grid Grid.Column="1">
-        <Border Style="{StaticResource EqCardStyle}" Padding="16,14">
+      <Grid>
+        <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Border Width="44" Height="44" CornerRadius="{StaticResource EqRadiusLg}" Background="{ThemeResource EqSurfaceElevatedBrush}" VerticalAlignment="Center">
               <FontIcon Glyph="&#xE53B;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" Foreground="{ThemeResource EqGoldInkBrush}" />
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Inventory_KpiVariants')}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{x:Bind ViewModel.TotalVariantsText, Mode=OneWay}" Style="{StaticResource EqKpiStyle}" FontSize="26" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Inventory_KpiVariants')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.TotalVariantsText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
             </StackPanel>
           </Grid>
         </Border>
@@ -99,15 +99,15 @@
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Inventory_KpiVariants')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_KpiFilterHint')}" />
       </Grid>
-      <Grid Grid.Column="2">
-        <Border Style="{StaticResource EqCardStyle}" Padding="16,14">
+      <Grid>
+        <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Border Width="44" Height="44" CornerRadius="{StaticResource EqRadiusLg}" Background="{ThemeResource EqSurfaceElevatedBrush}" VerticalAlignment="Center">
               <FontIcon Glyph="&#xF720;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" Foreground="{ThemeResource EqSuccessBrush}" />
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Inventory_KpiInStock')}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{x:Bind ViewModel.InStockText, Mode=OneWay}" Style="{StaticResource EqKpiStyle}" FontSize="26" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Inventory_KpiInStock')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.InStockText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
             </StackPanel>
           </Grid>
         </Border>
@@ -117,15 +117,15 @@
         <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" Background="{ThemeResource EqSelectedOverlayBrush}" IsHitTestVisible="False"
                 Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsInStockFilter), Mode=OneWay}" />
       </Grid>
-      <Grid Grid.Column="3">
-        <Border Style="{StaticResource EqCardStyle}" Padding="16,14">
+      <Grid>
+        <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Border Width="44" Height="44" CornerRadius="{StaticResource EqRadiusLg}" Background="{ThemeResource EqSurfaceElevatedBrush}" VerticalAlignment="Center">
               <FontIcon Glyph="&#xF083;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" Foreground="{ThemeResource EqWarningBrush}" />
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Inventory_KpiLow')}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{x:Bind ViewModel.LowStockText, Mode=OneWay}" Style="{StaticResource EqKpiStyle}" FontSize="26" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Inventory_KpiLow')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.LowStockText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
             </StackPanel>
           </Grid>
         </Border>
@@ -135,15 +135,15 @@
         <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" Background="{ThemeResource EqSelectedOverlayBrush}" IsHitTestVisible="False"
                 Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsLowFilter), Mode=OneWay}" />
       </Grid>
-      <Grid Grid.Column="4">
-        <Border Style="{StaticResource EqCardStyle}" Padding="16,14">
+      <Grid>
+        <Border Style="{StaticResource EqKpiCardStyle}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Border Width="44" Height="44" CornerRadius="{StaticResource EqRadiusLg}" Background="{ThemeResource EqSurfaceElevatedBrush}" VerticalAlignment="Center">
               <FontIcon Glyph="&#xF8B6;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" Foreground="{ThemeResource EqDangerBrush}" />
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind services:Loc.Get('Inventory_KpiOut')}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{x:Bind ViewModel.OutOfStockText, Mode=OneWay}" Style="{StaticResource EqKpiStyle}" FontSize="26" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Inventory_KpiOut')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.OutOfStockText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
             </StackPanel>
           </Grid>
         </Border>
@@ -153,7 +153,7 @@
         <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" Background="{ThemeResource EqSelectedOverlayBrush}" IsHitTestVisible="False"
                 Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsOutFilter), Mode=OneWay}" />
       </Grid>
-    </Grid>
+    </controls:KpiRow>
 
     <!-- Table column; the detail panel floats over it -->
     <Grid Grid.Row="2">
