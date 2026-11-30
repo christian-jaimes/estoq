@@ -7,16 +7,13 @@ namespace Estoq.App.Services;
 /// <summary>A sellable variant as the till sees it. The price is in the base currency.</summary>
 public sealed record SaleVariant(string VariantId, string Name, string Sku, string Barcode, decimal UnitPrice, int OnHand);
 
-/// <summary>A store-configured percentage discount and whether the owner has activated it.</summary>
-public sealed record DiscountPreset(decimal Percent, bool IsActive);
-
-/// <summary>The store settings the till reads: currencies and rates, tax, discount cap (docs/features/point-of-sale.md).</summary>
+/// <summary>The store settings the till reads: currencies and rates, tax, discount rules (docs/features/point-of-sale.md).</summary>
 public sealed record SaleSettings(
     ExchangeRates Rates,
     IReadOnlyList<string> Currencies,
     TaxRate TaxRate,
     TaxMode TaxMode,
-    decimal DiscountCapPercent);
+    DiscountSettings Discounts);
 
 /// <summary>Everything a completed sale saves. Rates are snapshotted so the sale never changes when rates do.</summary>
 public sealed record SaleRequest(
@@ -40,9 +37,6 @@ public interface IPointOfSaleService
 
     SaleSettings GetSettings();
 
-    /// <summary>Configured discount presets; the POS offers only active presets.</summary>
-    IReadOnlyList<DiscountPreset> GetDiscountPresets();
-
     /// <summary>Completed payment counts by method, used to put the store's most common methods first.</summary>
     IReadOnlyDictionary<PaymentMethod, int> GetPaymentMethodUsage();
 
@@ -51,9 +45,6 @@ public interface IPointOfSaleService
 
     /// <summary>Variants whose name or SKU contains <paramref name="text"/>, best matches first.</summary>
     IReadOnlyList<SaleVariant> Search(string text, int maxResults);
-
-    /// <summary>True when <paramref name="userCode"/> belongs to an active manager or owner (discount approval).</summary>
-    bool ApproveAsManager(string userCode);
 
     SaleReceipt Complete(SaleRequest request);
 

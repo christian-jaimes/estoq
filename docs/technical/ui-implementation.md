@@ -184,6 +184,8 @@ Avoid animating a whole form's opacity when its primary action must remain immed
 
 ## Invalid-input feedback
 
+`Controls/EqField` (every labelled input) follows the standard input states: 1 px `EqBorderBrush` at rest; hover and focus draw a 2 px gold overlay (`StateBorder`, inside the field, 100 ms fade, no layout shift); an error draws it in `EqDangerBrush`. Numeric fields use `IsNumeric` + `NumericErrorText`. A button next to a field is aligned with the 36 px input by stacking it under a hidden copy of the label (see the Discounts add row).
+
 When a field contains invalid input, give immediate visual feedback before clearing or changing its value:
 
 - Change the field container border to `EqDangerBrush` and run a short horizontal shake using `DoubleAnimationUsingKeyFrames` on a `CompositeTransform.TranslateX`.
@@ -198,13 +200,23 @@ The sign-in implementation in `Views/SignIn/SignInPage` and `ViewModels/SignInVi
 
 F1 to F4 and [[settings]] share one frame so staff learn one pattern.
 
-- `Controls/PopupShell`: radius-xl surface; header (title above subtitle, close; no icon badge, same as the point of sale header), scrolling body, footer with secondary and one gold primary action. Properties `Title`, `Subtitle`, `PrimaryText`, `IsPrimaryEnabled`, `Body`; events `CloseRequested`, `PrimaryInvoked`. No flow logic.
+- `Controls/PopupShell`: radius-xl surface; header (title above subtitle, close; no icon badge, same as the point of sale header), scrolling body, footer with secondary and one gold primary action. Properties `Title`, `Subtitle`, `PrimaryText`, `IsPrimaryEnabled`, `IsPrimarySaved`, `Body`; events `CloseRequested`, `PrimaryInvoked`. No flow logic.
 - `Services/IPopupService` (singleton) owns which pop-up is open (`PopupKind`: PointOfSale, AddItems, StockAdjustments, Returns, Settings). One at a time.
 - `ViewModels/PopupViewModel` maps the open kind to header text and icon.
 - `Views/ShellPage` hosts the overlay: dimmed `EqScrimBrush` backdrop, shell inset 40 px sides and bottom, 56 px top. Opening moves focus inside so Esc works. Esc, close, and a backdrop click close it.
 - F2 shows `Views/AddProduct/AddProductView` (state in the singleton `AddProductViewModel`, reset each time the pop-up opens); `PopupViewModel` enables the primary button from its `CanSave` and closes the pop-up when it saves.
 - The point of sale (F1) is the exception: its mockup has its own header (wordmark, F1 badge, currency chips) and no footer, so `Views/PointOfSale/PointOfSaleView` is hosted beside the frame, chosen by `PopupViewModel.IsPointOfSale` and `IsFramed`. Esc and the close button behave the same.
 - Adding a flow: put a user control in `Body` chosen by `PopupKind`, drive `IsPrimaryEnabled`, handle `PrimaryInvoked`. Never copy the frame.
+
+### Save feedback
+
+A save that leaves the pop-up open (Settings) must say so on the button; it never closes the pop-up by itself.
+
+- `PopupShell.IsPrimarySaved` (bound from `PopupViewModel.IsPrimarySaved`): the primary button shows a check (`F0BE`) and "Saved" (`Popup_Saved`), stays gold at full strength and ignores the pointer. Any later edit clears it and the button returns to its label (disabled until there is something to save).
+- The form view model owns the flag (`SettingsViewModel.IsSaved`): set after a successful save, cleared by the next edit and on every open. After a save each section takes what was saved as its new baseline, so `IsDirty` is false and the button disables.
+- Flows that end with a completion card (sale, product added, return, stock adjustment) keep that card; dialogs that exist only to save (Staff add or edit) close on save. In-place saves inside a section (password) show their own inline notice.
+- A new pop-up with an in-place save reuses `IsPrimarySaved`; never invent another button label or colour for "saved".
+- Settings also scrolls its section area back to the top whenever the section changes or the pop-up opens (`SettingsViewModel.ScrollToTopRequested`), and highlights the selected section on open (Account).
 
 ### Container sizing inside pop-ups
 

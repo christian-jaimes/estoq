@@ -81,15 +81,24 @@ public sealed partial class PopupViewModel : ObservableObject
         };
         _adjustment.CloseRequested += (_, _) => _popups.Close();
 
-        // Settings: Save changes is on only while Account or Store has unsaved edits; a successful save closes the pop-up.
+        // Settings: Save changes is on only while there are unsaved edits. A save keeps the pop-up open and the button shows "Saved".
         _settingsForm.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(SettingsViewModel.CanSave) && _popups.Current == PopupKind.Settings)
+            if (_popups.Current != PopupKind.Settings)
+            {
+                return;
+            }
+
+            if (e.PropertyName == nameof(SettingsViewModel.CanSave))
             {
                 IsPrimaryEnabled = _settingsForm.CanSave;
             }
+
+            if (e.PropertyName == nameof(SettingsViewModel.IsSaved))
+            {
+                IsPrimarySaved = _settingsForm.IsSaved;
+            }
         };
-        _settingsForm.CloseRequested += (_, _) => _popups.Close();
     }
 
     /// <summary>The Add product form; the shell binds its "Product added" confirmation over the whole pop-up.</summary>
@@ -128,6 +137,10 @@ public sealed partial class PopupViewModel : ObservableObject
     /// <summary>The primary action stays disabled until the flow behind it is built.</summary>
     [ObservableProperty]
     public partial bool IsPrimaryEnabled { get; set; }
+
+    /// <summary>True while the primary action has just saved everything: its button shows a check and "Saved" until the next edit.</summary>
+    [ObservableProperty]
+    public partial bool IsPrimarySaved { get; set; }
 
     /// <summary>True for Settings: the body shows the Settings sections.</summary>
     [ObservableProperty]
@@ -310,6 +323,7 @@ public sealed partial class PopupViewModel : ObservableObject
             PopupKind.Settings => _settingsForm.CanSave,
             _ => false,
         };
+        IsPrimarySaved = kind == PopupKind.Settings && _settingsForm.IsSaved;
         IsPointOfSale = kind == PopupKind.PointOfSale;
         IsFramed = !IsPointOfSale;
         IsOpen = true;

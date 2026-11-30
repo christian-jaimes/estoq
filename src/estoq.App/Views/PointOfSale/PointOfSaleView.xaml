@@ -539,7 +539,10 @@
                       <TextBlock Text="{x:Bind ViewModel.ItemsText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" />
                     </StackPanel>
                     <!-- Gold tint rather than a second gold fill: one gold primary per view (design system). -->
-                    <Button x:Name="DiscountButton" Grid.Column="1" Style="{StaticResource PosFlatButtonStyle}">
+                    <Button x:Name="DiscountButton" Grid.Column="1" Style="{StaticResource PosFlatButtonStyle}"
+                            IsEnabled="{x:Bind ViewModel.DiscountsEnabled, Mode=OneWay}"
+                            Opacity="{x:Bind local:PosBindings.DisabledOpacity(ViewModel.DiscountsEnabled), Mode=OneWay}"
+                            ToolTipService.ToolTip="{x:Bind ViewModel.DiscountsOffTip, Mode=OneWay}">
                       <Border Height="40" Padding="14,0" CornerRadius="{StaticResource EqRadiusMd}"
                               Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="1">
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

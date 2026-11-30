@@ -136,7 +136,12 @@ public sealed partial class AccountSettingsViewModel : ObservableObject
     }
 
     /// <summary>Saves the profile.</summary>
-    public void Apply() => _settings.SaveAccount(_saved with { Name = Name, Email = Email, PhotoPath = PhotoPath });
+    public void Apply()
+    {
+        _settings.SaveAccount(_saved with { Name = Name, Email = Email, PhotoPath = PhotoPath });
+        _saved = _saved with { Name = Name.Trim(), Email = Email.Trim(), PhotoPath = PhotoPath };
+        OnPropertyChanged(nameof(IsDirty));
+    }
 
     [RelayCommand]
     private async Task ChangePhotoAsync()

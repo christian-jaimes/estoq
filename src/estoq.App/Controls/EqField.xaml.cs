@@ -46,11 +46,15 @@ public sealed partial class EqField : UserControl
         DependencyProperty.Register(nameof(ShowLabel), typeof(bool), typeof(EqField), new PropertyMetadata(true, OnDecorationChanged));
 
     private bool _updatingNumericText;
+    private bool _focused;
+    private bool _hovered;
     private Storyboard? _invalidInputStoryboard;
 
     public EqField()
     {
         InitializeComponent();
+        Box.PointerEntered += (_, _) => { _hovered = true; UpdateStateBorder(); };
+        Box.PointerExited += (_, _) => { _hovered = false; UpdateStateBorder(); };
         Loaded += (_, _) => ApplyDecoration();
         VisualStateManager.GoToState(this, "Unfocused", false);
         VisualStateManager.GoToState(this, "Valid", false);
@@ -141,7 +145,16 @@ public sealed partial class EqField : UserControl
             : field.Input.FocusState == FocusState.Unfocused
                 ? ThemeBrushes.Get(field, "EqBorderBrush")
                 : ThemeBrushes.Get(field, "EqGoldBrush");
+        field.UpdateStateBorder();
         field.ErrorTextChanged?.Invoke(field, EventArgs.Empty);
+    }
+
+    /// <summary>The 2 px overlay: red while the field has an error, gold on hover or focus, hidden otherwise.</summary>
+    private void UpdateStateBorder()
+    {
+        var hasError = !string.IsNullOrEmpty(ErrorText);
+        StateBorder.BorderBrush = ThemeBrushes.Get(this, hasError ? "EqDangerBrush" : "EqGoldBrush");
+        StateBorder.Opacity = hasError || (IsEnabled && (_focused || _hovered)) ? 1 : 0;
     }
 
     private static void OnErrorTextVisibilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -168,12 +181,16 @@ public sealed partial class EqField : UserControl
 
     private void OnInputGotFocus(object sender, RoutedEventArgs e)
     {
+        _focused = true;
+        UpdateStateBorder();
         VisualStateManager.GoToState(this, "Focused", true);
         if (string.IsNullOrEmpty(ErrorText)) Box.BorderBrush = ThemeBrushes.Get(this, "EqGoldBrush");
     }
 
     private void OnInputLostFocus(object sender, RoutedEventArgs e)
     {
+        _focused = false;
+        UpdateStateBorder();
         VisualStateManager.GoToState(this, "Unfocused", true);
         if (string.IsNullOrEmpty(ErrorText)) Box.BorderBrush = ThemeBrushes.Get(this, "EqBorderBrush");
     }

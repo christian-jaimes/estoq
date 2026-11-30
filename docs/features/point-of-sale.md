@@ -20,7 +20,7 @@ Right:
 - The pop-up has its own layout and does not use the shared frame ([[ui-implementation]], Pop-up pattern).
 - Scan field: Enter submits only the field value. An exact barcode or SKU match is added directly; otherwise the first search match is added. Typing two or more characters searches article names, barcodes and SKUs and lists up to six matches; suggestions show the name, SKU and barcode. Click one to add it. No match shows a message under the field. This follows the app-wide scanner and Enter behavior ([[ui-implementation]]).
 - Quantity: stepper, or type a number (1 to 9999); 0 removes the line.
-- Add discount opens a compact flyout with one horizontal row of active store discount presets, followed by a divider and the approval-limit hint. Each preset button has equal width; the flyout resizes with the active preset count. The sample POS reads the owner-managed active status from `data/dummy_discount.csv`; Settings will manage these presets later ([[settings]]). Selecting an allowed preset applies it immediately and recalculates the sale. Above the cashier cap, the flyout asks for a manager or owner six-digit code before applying.
+- Add discount opens a compact flyout with one horizontal row of the discounts offered to the signed-in role, followed by a divider and a hint. Each preset button has equal width; the flyout resizes with the active preset count. Selecting an allowed preset applies it immediately and recalculates the sale.
 - Selecting a payment tile opens a numeric amount flyout below it with the currency symbol and submit icon. Enter or the submit icon records only that amount under the selected method; it does not complete the sale. Sale completion remains Ctrl+Enter or the Complete sale button. Invalid characters follow the shared input feedback rule ([[ui-implementation]]). Selecting another method adds another payment. Payment rows show a delete icon, method and right-aligned amount.
 - Cart rows follow the shared table pattern: elevated header, aligned columns, full-width alternating row bands and thin row separators ([[ui-implementation]]).
 - The summary shows a payment log with aligned method and amount headers and full-width alternating row bands after Total's divider. Payment rows follow the table standard like the cart: method, amount and an always-visible red trash button in its own column, with the shared row hover tint. Show "Amount to return" only when change is due and "Remaining to pay" only while a nonzero balance remains after payment rows are added. Allow sale completion as soon as payments cover the total, even when cash change is due; show the overpayment reminder so the cashier knows to return the change in cash.
@@ -42,7 +42,7 @@ All in `estoq.Core/Sales`, unit-tested in `SaleRulesTests`:
 | Rates per base unit, conversion both ways, amount that covers a balance | `ExchangeRates` |
 | Cart: add or raise quantity, set, remove, subtotal | `SaleCart` |
 | Subtotal, discount, tax (added or included), total; discount before tax | `SaleTotals` |
-| Discount cap, approval above the cap by role | `DiscountPolicy` |
+| Discount list: active percentages per role | `DiscountPolicy`, `DiscountSettings` |
 | Paid, remaining, change; cashier returns change in cash | `PaymentSettlement` |
 | Enough, partial or no stock; units sold without stock | `StockCheck` |
 | Payment method tie order | `PaymentMethods` |
@@ -55,7 +55,7 @@ All in `estoq.Core/Sales`, unit-tested in `SaleRulesTests`:
 
 - A scan matches the internal or supplier barcode; scanning again raises the quantity.
 - Currency chips switch the display currency; prices are stored in base currency and converted at the current rate ([[settings]] Exchange rates).
-- Discounts are percentages only. Cashiers up to the cap (default 10 %); above needs approval.
+- Discounts are percentages only. Managers and owners keep the list in [[settings]] Discounts (percentage, active, on or off per role). The flyout shows the active percentages switched on for the signed-in role; there is no approval code. A role with none cannot discount and Add discount is dimmed. The list is read every time the POS opens.
 - Split payments: add payment lines in any method and currency; the app shows what is still owed. The sale completes once payments, converted to base currency, cover the total. If overpaid, the cashier returns the change in cash.
 - Every method except cash is recorded as paid externally; no card data is stored.
 - Tax: prices are tax-exclusive; one store rate, default 0 %, set in the [[setup-wizard]] and changed in [[settings]].

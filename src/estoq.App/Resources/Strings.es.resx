@@ -238,7 +238,7 @@
   <data name="Popup_Returns_Message" xml:space="preserve"><value>Las devoluciones de clientes se construyen a continuación (ver hoja de ruta).</value></data>
   <data name="Popup_Returns_Primary" xml:space="preserve"><value>Guardar devolución</value></data>
   <data name="Popup_Settings_Title" xml:space="preserve"><value>Ajustes</value></data>
-  <data name="Popup_Settings_Subtitle" xml:space="preserve"><value>Cuenta, tienda, personal y tipos de cambio</value></data>
+  <data name="Popup_Settings_Subtitle" xml:space="preserve"><value>Cuenta, tienda, personal, descuentos y tipos de cambio</value></data>
   <data name="Popup_Settings_Message" xml:space="preserve"><value>Los ajustes se construyen según la hoja de ruta.</value></data>
   <data name="Popup_Settings_Primary" xml:space="preserve"><value>Guardar cambios</value></data>
   <data name="Notif_Title" xml:space="preserve"><value>Notificaciones</value></data>
@@ -317,7 +317,7 @@
   <data name="Pos_Discount" xml:space="preserve"><value>Descuento</value></data>
   <data name="Pos_DiscountTitle" xml:space="preserve"><value>Descuento</value></data>
   <data name="Pos_DiscountPercent" xml:space="preserve"><value>Porcentaje</value></data>
-  <data name="Pos_DiscountHint" xml:space="preserve"><value>Hasta {0} % sin aprobación.</value></data>
+  <data name="Pos_DiscountHint" xml:space="preserve"><value>Descuentos disponibles para tu rol. Gerentes y propietarios los editan en Ajustes.</value></data>
   <data name="Pos_DiscountApproval" xml:space="preserve"><value>Por encima del límite, un gerente o el propietario debe aprobar. Ingresa su código de seis dígitos.</value></data>
   <data name="Pos_DiscountApprovalCode" xml:space="preserve"><value>Código de aprobación</value></data>
   <data name="Pos_DiscountApply" xml:space="preserve"><value>Aplicar</value></data>
@@ -804,4 +804,19 @@
   <data name="Search_ChipAll" xml:space="preserve"><value>Todos los resultados ({0})</value></data>
   <data name="Search_ChipReceipts" xml:space="preserve"><value>Recibos ({0})</value></data>
   <data name="Search_ChipProducts" xml:space="preserve"><value>Productos ({0})</value></data>
+  <data name="Popup_Saved" xml:space="preserve"><value>Guardado</value></data>
+  <data name="Settings_Discounts_Title" xml:space="preserve"><value>Descuentos</value></data>
+  <data name="Settings_Discounts_Subtitle" xml:space="preserve"><value>Qué descuentos puede dar cada rol</value></data>
+  <data name="Pos_DiscountsOff" xml:space="preserve"><value>No hay descuentos disponibles para tu rol.</value></data>
+  <data name="Settings_DiscountsHelp" xml:space="preserve"><value>Los descuentos que ofrece la caja. Activa o desactiva cada uno para cada rol. Un descuento inactivo se oculta para todos. Los cambios se aplican al instante.</value></data>
+  <data name="Settings_DiscountsNew" xml:space="preserve"><value>Nuevo descuento</value></data>
+  <data name="Settings_DiscountsAdd" xml:space="preserve"><value>Agregar descuento</value></data>
+  <data name="Settings_DiscountsColumn" xml:space="preserve"><value>Descuento</value></data>
+  <data name="Settings_DiscountsEmpty" xml:space="preserve"><value>Aún no hay descuentos. Agrega uno arriba.</value></data>
+  <data name="Settings_DiscountsRemove" xml:space="preserve"><value>Quitar descuento</value></data>
+  <data name="Settings_DiscountOn" xml:space="preserve"><value>Sí</value></data>
+  <data name="Settings_DiscountOff" xml:space="preserve"><value>No</value></data>
+  <data name="Error_InvalidDiscountPercent" xml:space="preserve"><value>Escribe un porcentaje mayor que 0 y hasta 100, con hasta dos decimales.</value></data>
+  <data name="Error_DiscountDuplicate" xml:space="preserve"><value>Ese descuento ya está en la lista.</value></data>
+  <data name="Pos_DiscountNotOffered" xml:space="preserve"><value>Ese descuento no está disponible para tu rol.</value></data>
 </root>

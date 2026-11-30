@@ -16,24 +16,24 @@ The single place for what is planned and what is built. Replaces the former `Dev
 - [x] Splash screen, 2 seconds ([[app-shell]])
 - [x] Setup wizard ([[setup-wizard]]); mockup `0 - Elegant Dark Store Setup Wizard.png`
 - [x] Sign-in screen, log out (button, F12) and inactivity log out ([[sign-in]]); mockups `1 - Premium Dark Gold Login Screen.png`, `1.1 - estoQ Dark Login Screen.png`
-- [ ] Pop-ups
+- [x] Pop-ups
     - [x] Point of sale, F1 ([[point-of-sale]]); mockup `3 - Dark Mode Point of Sale Interface.png`
-    - [ ] Add product, F2 ([[add-product]]); mockup `2 - Dark Gold-Accented Product Form.png`
-    - [ ] Stock adjustments, F3 ([[stock-adjustments]]); mockup `4 - Stock Adjustment Modal Dashboard.png`
-    - [ ] Returns, F4, and voids ([[returns-and-voids]]); mockup `5 - Dark Return Process Modal.png`
-- [ ] Pages
-    - [ ] Inventory ([[inventory]]); mockup `6 - inventory mock up.png`
-    - [ ] Sales ([[sales]]); mockup `7 - sales mockup.png`
-    - [ ] Dashboard ([[dashboard]]); mockup `8 - Estoq Analytics Dashboard Overview.png`
+    - [x] Add product, F2 ([[add-product]]); mockup `2 - Dark Gold-Accented Product Form.png`
+    - [x] Stock adjustments, F3 ([[stock-adjustments]]); mockup `4 - Stock Adjustment Modal Dashboard.png`
+    - [x] Returns, F4, and voids ([[returns-and-voids]]); mockup `5 - Dark Return Process Modal.png`
+- [x] Pages
+    - [x] Inventory ([[inventory]]); mockup `6 - inventory mock up.png`
+    - [x] Sales ([[sales]]); mockup `7 - sales mockup.png`
+    - [x] Dashboard ([[dashboard]]); mockup `8 - Estoq Analytics Dashboard Overview.png`
 - [x] Notifications panel ([[app-shell]]), mock data
-- [ ] Dark and light theme, all screens ([[app-shell]])
-- [ ] Settings pop-up ([[settings]])
-    - [ ] Account; mockup `9 - Dark Estoq Account Settings Modal.png`
-    - [ ] Store; mockup `10 - Dark EstoQ Store Settings Modal.png`
-    - [ ] Staff; mockup `11 - Dark Staff Management Settings Modal.png`
-    - [ ] Exchange rates
-    - [ ] Defaults and rules: owner-configurable inactivity timeout (setting `ISecuritySettings.InactivityTimeout`, default 3 minutes; [[sign-in]])
-    - [ ] Configurable POS discount preset percentages (initial defaults: 5, 10, 15, 20, 25 and 30; [[point-of-sale]])
+- [x] Dark and light theme, all screens ([[app-shell]])
+- [x] Settings pop-up ([[settings]])
+    - [x] Account; mockup `9 - Dark Estoq Account Settings Modal.png`
+    - [x] Store; mockup `10 - Dark EstoQ Store Settings Modal.png`
+    - [x] Staff; mockup `11 - Dark Staff Management Settings Modal.png`
+    - [x] Exchange rates
+    - [x] Defaults and rules: owner-configurable inactivity timeout (setting `ISecuritySettings.InactivityTimeout`, default 3 minutes; [[sign-in]])
+    - [x] Discounts (CPT21): table of discount percentages, active and on or off per role, read by the POS ([[settings]])
 - [ ] English and Spanish resource files for every screen (done for the setup wizard; mechanism in [[ui-implementation]])
 
 ### Core rules (alongside the front end)

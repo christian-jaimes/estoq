@@ -76,7 +76,7 @@ public sealed partial class PreferencesViewModel : ObservableObject
 
     public void RefreshStrings() => Preview = Current().FormatDateTime(DateTime.Now);
 
-    /// <summary>Saves the preferences, applies the theme and returns the language to switch to (done after the pop-up closes).</summary>
+    /// <summary>Saves the preferences, applies the theme and returns the language to switch to (done last, as it rebuilds the screens).</summary>
     public AppLanguage? Apply()
     {
         _settings.SavePreferences(Current());
@@ -85,7 +85,14 @@ public sealed partial class PreferencesViewModel : ObservableObject
             _theme.Apply((ThemePreference)ThemeIndex);
         }
 
-        return LanguageIndex != _savedLanguage ? (LanguageIndex == 1 ? AppLanguage.Spanish : AppLanguage.English) : null;
+        var language = LanguageIndex != _savedLanguage ? (LanguageIndex == 1 ? AppLanguage.Spanish : AppLanguage.English) : (AppLanguage?)null;
+
+        // What was just saved is the new baseline, so the form is clean and Save changes turns back off.
+        _saved = Current();
+        _savedLanguage = LanguageIndex;
+        _savedTheme = ThemeIndex;
+        OnPropertyChanged(nameof(IsDirty));
+        return language;
     }
 
     private DisplayPreferences Current() => new(

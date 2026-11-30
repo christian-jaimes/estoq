@@ -24,6 +24,9 @@ public sealed partial class PopupShell : UserControl
     public static readonly DependencyProperty IsPrimaryEnabledProperty =
         DependencyProperty.Register(nameof(IsPrimaryEnabled), typeof(bool), typeof(PopupShell), new PropertyMetadata(false));
 
+    public static readonly DependencyProperty IsPrimarySavedProperty =
+        DependencyProperty.Register(nameof(IsPrimarySaved), typeof(bool), typeof(PopupShell), new PropertyMetadata(false));
+
     public static readonly DependencyProperty HeaderContentProperty =
         DependencyProperty.Register(nameof(HeaderContent), typeof(object), typeof(PopupShell), new PropertyMetadata(null));
 
@@ -62,6 +65,20 @@ public sealed partial class PopupShell : UserControl
         get => (bool)GetValue(IsPrimaryEnabledProperty);
         set => SetValue(IsPrimaryEnabledProperty, value);
     }
+
+    /// <summary>True right after a save that keeps the pop-up open: the primary button shows a check and "Saved" instead of its label.</summary>
+    public bool IsPrimarySaved
+    {
+        get => (bool)GetValue(IsPrimarySavedProperty);
+        set => SetValue(IsPrimarySavedProperty, value);
+    }
+
+    /// <summary>The button stays enabled in its Saved state so it keeps full strength; the pointer is ignored meanwhile.</summary>
+    public static bool PrimaryActive(bool isEnabled, bool isSaved) => isEnabled || isSaved;
+
+    public static bool Not(bool value) => !value;
+
+    public static string PrimaryLabel(string primaryText, bool isSaved) => isSaved ? Services.Loc.Get("Popup_Saved") : primaryText;
 
     /// <summary>The flow content shown in the scrolling area.</summary>
     /// <summary>Optional controls in the header, between the title and the close button (the Returns currency chips).</summary>

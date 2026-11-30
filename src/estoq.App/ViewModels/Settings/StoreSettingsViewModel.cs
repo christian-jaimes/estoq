@@ -232,6 +232,11 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
             _settings.SaveLowStockThreshold(LowStockValue());
         }
 
+        // What was just saved is the new baseline, so the form is clean and Save changes turns back off.
+        _saved = _settings.GetStore();
+        _savedTimeout = _settings.InactivityTimeout;
+        _savedLowStock = _settings.LowStockThreshold;
+        Touch();
         return true;
     }
 

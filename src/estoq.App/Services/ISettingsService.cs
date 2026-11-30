@@ -1,4 +1,5 @@
 using Estoq.Core.Roles;
+using Estoq.Core.Sales;
 using Estoq.Core.Settings;
 using Estoq.Core.Setup;
 
@@ -46,6 +47,12 @@ public interface ISettingsService
     int LowStockThreshold { get; }
 
     bool SaveLowStockThreshold(int threshold);
+
+    /// <summary>The store's discount list: which percentages are offered, active, and for which roles. The point of sale reads it on every open.</summary>
+    DiscountSettings GetDiscounts();
+
+    /// <summary>Saves the discount list. Managers and owners; false for any other role. Every added, removed or changed percentage is audited.</summary>
+    bool SaveDiscounts(DiscountSettings settings);
 
     IReadOnlyList<StaffMember> Staff { get; }
 

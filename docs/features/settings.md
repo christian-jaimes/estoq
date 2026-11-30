@@ -10,7 +10,8 @@ Visual reference: `9 - Dark Estoq Account Settings Modal.png`, `10 - Dark EstoQ 
 | Store | No | Yes | Yes | Yes |
 | Staff | No | Yes | Yes | Yes |
 | Exchange rates | Yes | Yes | Yes | Yes |
-| Defaults and rules | No | View | Yes | Proposed ([[open-questions]] Q12) |
+| Discounts | No | Yes | Yes | Yes (CPT21) |
+| Defaults and rules (rest) | No | View | Yes | Proposed ([[open-questions]] Q12) |
 | Data | No | No | Yes | With [[backup]] |
 
 ## Change history
@@ -35,9 +36,25 @@ Rules: an inactive account cannot sign in; a manager cannot change or deactivate
 
 List of currencies (the base currency chosen in the [[setup-wizard]], USD unless changed, plus the accepted ones) with the current rate to base, last updated and by whom; "Update rate" adds a new rate with an effective time. History per currency. Rates are never overwritten. Open to all roles because border-shop rates change often.
 
+## Saving
+
+Save changes keeps the pop-up open. After a successful save the button shows a check and "Saved" until something is edited again; with nothing to save it is disabled. Account, Preferences and Store are saved together (Staff, Discounts and Exchange rates apply at once); if one has a problem, that section is selected and nothing is closed. Opening Settings always selects Account (highlighted in the list) and starts every section at the top; switching sections scrolls the section back to the top. Pattern: [[ui-implementation]] "Save feedback".
+
+## Discounts
+
+A table like Staff. Managers and owners edit it; cashiers do not see the section. No heading, as in the other sections. Changes apply at once (no Save changes) and are audited.
+
+- Add: type a percentage (above 0 up to 100, at most two decimals, no duplicates) and press Add discount or Enter. A new discount is active and on for every role.
+- Table columns: discount, status (Active, Inactive), one on/off switch each for cashier, manager and owner, then Activate or Deactivate and a red remove icon.
+- A discount is offered at the till to a role only when it is active and switched on for that role. Inactive discounts are hidden for everyone. A role with nothing switched on cannot discount (Add discount is dimmed).
+- Starting list: 5, 10, 15, 20, 25 and 30 %, all active; cashiers get 5 and 10 %, managers and owners all. There is no approval step: a role that needs a bigger discount is given the switch by a manager or owner.
+- Audit: one entry per percentage changed (`Discount 10 %`, old and new state such as "Active; cashier on, manager on, owner on"); a removed percentage is logged as "Removed". Rules: `DiscountSettings` and `DiscountPolicy.Evaluate(role, percent, settings)` in `estoq.Core/Sales` (tests `DiscountSettingsTests`).
+- The point of sale reads the saved list (`ISettingsService.GetDiscounts` through `IPointOfSaleService.GetSettings`) each time it opens, so a change applies to the next sale. See [[point-of-sale]].
+- Not built: the sample POS still acts as owner; typed approval codes are gone from the flow (the flyout code is unused).
+
 ## Defaults and rules (proposed)
 
-Low stock threshold (owner only, whole number of units, 0 or more, default 5; one value for every product, read through `IStockSettings`; changing it is audited and the Inventory statuses and counts follow it), Default currency, cashier discount cap (10 %), configurable POS discount presets (initial defaults: 5 %, 10 %, 15 %, 20 %, 25 %, 30 %), inactivity timeout (default 3 minutes, 1 to 60; owner only; see [[sign-in]]), return window (with no limit), receipt behaviour, default low-stock threshold.
+Low stock threshold (owner only, whole number of units, 0 or more, default 5; one value for every product, read through `IStockSettings`; changing it is audited and the Inventory statuses and counts follow it), Default currency, cashier discount cap (now the Discounts section), configurable POS discount presets (initial defaults: 5 %, 10 %, 15 %, 20 %, 25 %, 30 %), inactivity timeout (default 3 minutes, 1 to 60; owner only; see [[sign-in]]), return window (with no limit), receipt behaviour, default low-stock threshold.
 
 ## Data (with backup)
 
