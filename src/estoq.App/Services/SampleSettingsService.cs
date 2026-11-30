@@ -229,6 +229,36 @@ public sealed class SampleSettingsService : ISettingsService, IStockSettings
         return rows;
     }
 
+    public bool AddAcceptedCurrency(string code) =>
+        CurrencyCatalog.Find(code) is { } item && ChangeAccepted(_store.AcceptedCurrencies.Append(item.Code));
+
+    public bool RemoveAcceptedCurrency(string code) =>
+        ChangeAccepted(_store.AcceptedCurrencies.Where(c => !string.Equals(c, code, StringComparison.OrdinalIgnoreCase)));
+
+    private bool ChangeAccepted(IEnumerable<string> codes)
+    {
+        if (!RolePermissions.IsAllowed(ActorRole, Permission.SettingsStore))
+        {
+            return false;
+        }
+
+        var updated = _store with { AcceptedCurrencies = Currencies.NormalizeAccepted(_store.BaseCurrency, codes) };
+        if (StoreRules.Validate(updated) != ValidationCode.None)
+        {
+            return false;
+        }
+
+        var changes = SettingsDiff.Compare(SettingsSection.Store, _store.ToFields(), updated.ToFields(), ActorName, DateTimeOffset.Now);
+        if (changes.Count > 0)
+        {
+            Record(changes);
+            _store = updated;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        return true;
+    }
+
     public IReadOnlyList<RateEntry> RateHistory(string currency) => _rates.History(currency);
 
     public bool UpdateRate(string currency, decimal rate, DateTimeOffset effectiveAt)

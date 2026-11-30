@@ -60,6 +60,12 @@ public interface ISettingsService
     /// <summary>The base currency first, then every accepted currency, each with the rate in force now.</summary>
     IReadOnlyList<CurrentRate> CurrentRates();
 
+    /// <summary>Adds an accepted currency (it then gets a row in Exchange rates). Only managers and owners; audited.</summary>
+    bool AddAcceptedCurrency(string code);
+
+    /// <summary>Stops accepting a currency. Its recorded rates are kept. Only managers and owners; audited.</summary>
+    bool RemoveAcceptedCurrency(string code);
+
     /// <summary>Every rate ever recorded for the currency, newest first. Rates are never overwritten.</summary>
     IReadOnlyList<RateEntry> RateHistory(string currency);
 

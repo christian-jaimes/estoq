@@ -787,4 +787,6 @@
   <data name="Settings_PrefDateTime" xml:space="preserve"><value>Date and time</value></data>
   <data name="Settings_PrefDateTimeHint" xml:space="preserve"><value>How dates and times are written and how weeks start.</value></data>
   <data name="Settings_PrefPreviewLabel" xml:space="preserve"><value>Preview</value></data>
+  <data name="Settings_RatesSearch" xml:space="preserve"><value>Search currencies to add</value></data>
+  <data name="Settings_RatesRemove" xml:space="preserve"><value>Remove</value></data>
 </root>

@@ -7,79 +7,103 @@
     xmlns:vm="using:Estoq.App.ViewModels.Settings">
 
   <StackPanel Spacing="16">
-    <!-- Update rate: appends a new rate; old rates are kept in the records. -->
-    <Border Style="{StaticResource EqCardStyle}" Padding="16" Background="{ThemeResource EqSurfaceElevatedBrush}">
-      <StackPanel Spacing="12">
-        <TextBlock Text="{x:Bind services:Loc.Get('Settings_RatesUpdateTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
-        <TextBlock Text="{x:Bind services:Loc.Get('Settings_RatesNever')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
-        <Grid ColumnSpacing="12">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="170" />
-            <ColumnDefinition Width="*" MinWidth="0" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <StackPanel Spacing="6">
-            <TextBlock Text="{x:Bind services:Loc.Get('Settings_RatesCurrency')}" Style="{StaticResource EqLabelStyle}" />
-            <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
-              <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
-                        ItemsSource="{x:Bind ViewModel.Editable}" SelectedItem="{x:Bind ViewModel.SelectedCurrency, Mode=TwoWay}"
-                        AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_RatesCurrency')}" />
-            </Border>
-          </StackPanel>
-          <controls:EqField Grid.Column="1" Label="{x:Bind ViewModel.RateLabel, Mode=OneWay}" Text="{x:Bind ViewModel.NewRateText, Mode=TwoWay}"
-                            ErrorText="{x:Bind ViewModel.Error, Mode=OneWay}" />
-          <Button Grid.Column="2" Style="{StaticResource EqPrimaryButtonStyle}" VerticalAlignment="Top" Margin="0,28,0,0" Command="{x:Bind ViewModel.UpdateCommand}"
-                  Content="{x:Bind services:Loc.Get('Settings_RatesUpdate')}" />
-        </Grid>
-        <TextBlock Text="{x:Bind ViewModel.Notice, Mode=OneWay}" Foreground="{ThemeResource EqSuccessBrush}" TextWrapping="Wrap" FontSize="{StaticResource EqFontSm}" />
-      </StackPanel>
-    </Border>
-
-    <!-- Current rates: one row per currency, the base first. -->
-    <Grid RowDefinitions="Auto,Auto">
-      <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="200" />
-          <ColumnDefinition Width="100" />
-          <ColumnDefinition Width="150" />
-          <ColumnDefinition Width="*" MinWidth="110" />
-          <ColumnDefinition Width="Auto" MinWidth="110" />
-        </Grid.ColumnDefinitions>
-        <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Settings_RatesCurrency')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-        <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Settings_RatesRate')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Settings_RatesUpdated')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-        <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Settings_RatesBy')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-        <TextBlock Grid.Column="4" Text="{x:Bind services:Loc.Get('Settings_StaffActions')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
-      </Grid>
-      <ItemsRepeater Grid.Row="1" ItemsSource="{x:Bind ViewModel.Rows}">
-        <ItemsRepeater.ItemTemplate>
-          <DataTemplate x:DataType="vm:RateRowViewModel">
-            <Grid Style="{StaticResource EqTableRowStyle}">
-              <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
-              <Grid MinHeight="56" Padding="12,7,8,7" ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="200" />
-                  <ColumnDefinition Width="100" />
-                  <ColumnDefinition Width="150" />
-                  <ColumnDefinition Width="*" MinWidth="110" />
-                  <ColumnDefinition Width="Auto" MinWidth="110" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                  <TextBlock Text="{x:Bind Code}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" />
-                  <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <TextBlock Grid.Column="1" Text="{x:Bind RateText}" Style="{StaticResource EqTableCellStrongStyle}" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="2" Text="{x:Bind UpdatedText}" Style="{StaticResource EqTableCellStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                <TextBlock Grid.Column="3" Text="{x:Bind ByText}" Style="{StaticResource EqTableCellStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{x:Bind IsNotBase}">
-                  <Button Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Padding="12,0" DataContext="{x:Bind}" Click="OnUpdateClick"
-                          Content="{x:Bind services:Loc.Get('Settings_RatesUpdate')}" />
-                </StackPanel>
-              </Grid>
-            </Grid>
+  <!-- Search for a currency to start accepting (managers and owners), as the Staff section's search bar. -->
+  <Border Style="{StaticResource EqInputContainerStyle}" Visibility="{x:Bind ViewModel.CanManageCurrencies, Mode=OneWay}">
+    <Grid ColumnSpacing="8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Grid.Resources>
+        <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+        <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+        <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+        <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+      </Grid.Resources>
+      <FontIcon Glyph="&#xEF7A;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" Foreground="{ThemeResource EqTextSecondaryBrush}" VerticalAlignment="Center" />
+      <AutoSuggestBox Grid.Column="1" Style="{StaticResource EqAutoSuggestBoxStyle}" VerticalAlignment="Center" MaxSuggestionListHeight="240"
+                      PlaceholderText="{x:Bind services:Loc.Get('Settings_RatesSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}" UpdateTextOnSelect="False"
+                      TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"
+                      AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_RatesSearch')}">
+        <AutoSuggestBox.ItemTemplate>
+          <DataTemplate x:DataType="services:CurrencyItem">
+            <TextBlock Text="{x:Bind Display}" />
           </DataTemplate>
-        </ItemsRepeater.ItemTemplate>
-      </ItemsRepeater>
+        </AutoSuggestBox.ItemTemplate>
+      </AutoSuggestBox>
     </Grid>
+  </Border>
+
+  <!-- Current rates: one row per currency, the base first. The rate is edited in place: type a new value and press Enter to
+       save it (a new rate is appended, old rates are kept). Leaving the field without Enter puts the saved value back. -->
+  <Grid RowDefinitions="Auto,Auto">
+    <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="150" />
+        <ColumnDefinition Width="200" />
+        <ColumnDefinition Width="140" />
+        <ColumnDefinition Width="*" MinWidth="110" />
+        <ColumnDefinition Width="100" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Settings_RatesRate')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+      <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Settings_RatesCurrency')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+      <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Settings_RatesUpdated')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+      <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Settings_RatesBy')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+      <TextBlock Grid.Column="4" Text="{x:Bind services:Loc.Get('Settings_StaffActions')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
+    </Grid>
+    <ItemsRepeater Grid.Row="1" ItemsSource="{x:Bind ViewModel.Rows}">
+      <ItemsRepeater.ItemTemplate>
+        <DataTemplate x:DataType="vm:RateRowViewModel">
+          <Grid Style="{StaticResource EqTableRowStyle}">
+            <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
+            <Grid MinHeight="64" Padding="12,7,8,7" ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="140" />
+                <ColumnDefinition Width="*" MinWidth="110" />
+                <ColumnDefinition Width="100" />
+              </Grid.ColumnDefinitions>
+              <!-- Rate: read only for the base currency, an editable field for the others. -->
+              <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{x:Bind SavedText}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" Visibility="{x:Bind IsBase}" />
+                <Border Style="{StaticResource EqInputContainerStyle}" Padding="8,0" Height="40" Visibility="{x:Bind IsNotBase}">
+                  <Border.Resources>
+                    <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+                    <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+                    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+                  </Border.Resources>
+                  <TextBox VerticalAlignment="Center" Text="{x:Bind EditText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                           PlaceholderText="{x:Bind services:Loc.Get('Settings_RatesNotSet')}" InputScope="Number"
+                           Background="Transparent" BorderThickness="0" MinHeight="0" Padding="0,6"
+                           FontFamily="{StaticResource EqUiFont}" FontSize="{StaticResource EqFontMd}" FontWeight="SemiBold"
+                           DataContext="{x:Bind}" KeyDown="OnRateKeyDown" LostFocus="OnRateLostFocus"
+                           AutomationProperties.Name="{x:Bind Hint}" ToolTipService.ToolTip="{x:Bind Hint}" />
+                </Border>
+                <TextBlock Text="{x:Bind Error, Mode=OneWay}" Style="{StaticResource EqCaptionStyle}" Foreground="{ThemeResource EqDangerBrush}" TextWrapping="Wrap" Visibility="{x:Bind HasError, Mode=OneWay}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{x:Bind Code}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" />
+                <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Text="{x:Bind UpdatedText}" Style="{StaticResource EqTableCellStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="3" Text="{x:Bind ByText}" Style="{StaticResource EqTableCellStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="4" Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Padding="12,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                      Visibility="{x:Bind CanRemove}" DataContext="{x:Bind}" Click="OnRemoveClick" Content="{x:Bind services:Loc.Get('Settings_RatesRemove')}" />
+            </Grid>
+          </Grid>
+        </DataTemplate>
+      </ItemsRepeater.ItemTemplate>
+    </ItemsRepeater>
+  </Grid>
   </StackPanel>
 </UserControl>
