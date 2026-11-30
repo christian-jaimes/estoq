@@ -780,4 +780,10 @@
   <data name="SettingsField_DateFormat" xml:space="preserve"><value>Date format</value></data>
   <data name="SettingsField_TimeFormat" xml:space="preserve"><value>Time format</value></data>
   <data name="SettingsField_FirstDayOfWeek" xml:space="preserve"><value>First day of the week</value></data>
+  <data name="Settings_PrefAppearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Settings_PrefAppearanceHint" xml:space="preserve"><value>How the app looks.</value></data>
+  <data name="Settings_PrefLanguage" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_PrefLanguageHint" xml:space="preserve"><value>The language of menus and messages.</value></data>
+  <data name="Settings_PrefDateTime" xml:space="preserve"><value>Date and time</value></data>
+  <data name="Settings_PrefDateTimeHint" xml:space="preserve"><value>How dates and times are written and how weeks start.</value></data>
 </root>

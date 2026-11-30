@@ -4,31 +4,19 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:services="using:Estoq.App.Services">
 
-  <!-- Preferences: how the app looks and reads for this person. Applied with Save changes. -->
-  <StackPanel Spacing="16">
-    <Grid ColumnSpacing="16" RowSpacing="16">
-      <Grid.RowDefinitions>
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="Auto" />
-      </Grid.RowDefinitions>
+  <!-- Preferences: how the app looks and reads for this person, in three groups. Applied with Save changes. -->
+  <StackPanel Spacing="20">
+    <!-- Appearance -->
+    <StackPanel Spacing="2">
+      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefAppearance')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefAppearanceHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+    </StackPanel>
+    <Grid ColumnSpacing="16">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MinWidth="0" />
         <ColumnDefinition Width="*" MinWidth="0" />
       </Grid.ColumnDefinitions>
-
       <StackPanel Spacing="6">
-        <TextBlock Text="{x:Bind services:Loc.Get('Settings_AppLanguage')}" Style="{StaticResource EqLabelStyle}" />
-        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
-          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
-                    SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_AppLanguage')}">
-            <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_English')}" />
-            <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_Spanish')}" />
-          </ComboBox>
-        </Border>
-      </StackPanel>
-
-      <StackPanel Grid.Column="1" Spacing="6">
         <TextBlock Text="{x:Bind services:Loc.Get('Settings_Theme')}" Style="{StaticResource EqLabelStyle}" />
         <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
           <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
@@ -39,8 +27,49 @@
           </ComboBox>
         </Border>
       </StackPanel>
+    </Grid>
 
-      <StackPanel Grid.Row="1" Spacing="6">
+    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+    <!-- Language -->
+    <StackPanel Spacing="2">
+      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefLanguage')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefLanguageHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+    </StackPanel>
+    <Grid ColumnSpacing="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="0" />
+        <ColumnDefinition Width="*" MinWidth="0" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_AppLanguage')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_AppLanguage')}">
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_English')}" />
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_Spanish')}" />
+          </ComboBox>
+        </Border>
+      </StackPanel>
+    </Grid>
+
+    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+    <!-- Date and time -->
+    <StackPanel Spacing="2">
+      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefDateTime')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefDateTimeHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+    </StackPanel>
+    <Grid ColumnSpacing="16" RowSpacing="16">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="0" />
+        <ColumnDefinition Width="*" MinWidth="0" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="6">
         <TextBlock Text="{x:Bind services:Loc.Get('Settings_DateFormat')}" Style="{StaticResource EqLabelStyle}" />
         <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
           <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
@@ -48,8 +77,7 @@
                     AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_DateFormat')}" />
         </Border>
       </StackPanel>
-
-      <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6">
+      <StackPanel Grid.Column="1" Spacing="6">
         <TextBlock Text="{x:Bind services:Loc.Get('Settings_TimeFormat')}" Style="{StaticResource EqLabelStyle}" />
         <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
           <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
@@ -59,8 +87,7 @@
           </ComboBox>
         </Border>
       </StackPanel>
-
-      <StackPanel Grid.Row="2" Spacing="6">
+      <StackPanel Grid.Row="1" Spacing="6">
         <TextBlock Text="{x:Bind services:Loc.Get('Settings_WeekStart')}" Style="{StaticResource EqLabelStyle}" />
         <Border Style="{StaticResource EqInputContainerStyle}" Padding="4,0">
           <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
@@ -72,7 +99,6 @@
         </Border>
       </StackPanel>
     </Grid>
-
     <TextBlock Text="{x:Bind ViewModel.Preview, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
   </StackPanel>
 </UserControl>
