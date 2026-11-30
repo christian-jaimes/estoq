@@ -90,7 +90,16 @@ Every table uses the shared styles in `Themes/Styles.xaml`, so tables look and f
 - Rows: a `Grid` with `EqTableRowStyle` (1 px divider) holding an `EqTableBandStyle` border first, visible on every second row (`IsAlternateRow` on the row view model), then the cell grid with the same column widths and 12 px start and 8 px end padding as the header.
 - Header and footer bars share the same height (44 px): `EqTableHeaderStyle` and `EqTableFooterStyle` in `Themes/Styles.xaml`. Footer content (the standard 36 px Export button included) is vertically centred inside it.
 - Cell text: `EqTableCellStyle`, and `EqTableCellStrongStyle` for right-aligned values. No outer border around the table.
-- Used by: POS cart and payments, Add product variants, Product added.
+- **Row banding and hover apply to every table in the app**, whatever its size or where it sits (page, pop-up, Settings section, overlay). A table without them is unfinished. A row is a `Grid` with `Background="Transparent"` (so the pointer is caught over the whole row, empty space included) and `Style="{StaticResource EqTableRowStyle}"`, and its first children, in this order, are:
+  1. the band: `<Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />` (every second row);
+  2. the hover fill: `<Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">` with `<Border.OpacityTransition><ScalarTransition Duration="0:0:0.1" /></Border.OpacityTransition>`;
+  3. (only where rows can be selected) the `EqGoldTintBrush` selection tint;
+  4. the cell grid.
+
+  `HoverFill` must be a direct child of the row `Grid`, and the row's `PointerEntered` and `PointerExited` call the shared helper: `TableRowHover.Set(sender, 1)` and `TableRowHover.Set(sender, 0)` (`using Estoq.App.Controls;`). Hover is a tint only: no movement, no resize, no extra border, and the buttons, fields and badges inside the row keep working. Rows that are not clickable still get the tint, because it shows the user which row they are on. Hover, banding and the divider all use theme tokens, so they work in light and dark. Keep the hover fade inside the 100 ms motion budget.
+  Reference rows: `Views/Sales/SalesPage.xaml` (selectable rows) and `Views/Settings/StaffSection.xaml` and `RatesSection.xaml` (non-selectable rows with buttons or fields inside).
+- **Double-click opens the editor.** In every table whose rows are edited in a pop-up or dialog (Inventory and Settings Staff today), double-clicking a row opens the same editor as the row's Edit button: `DoubleTapped` on the row `Grid`, running the same command, only for rows the person may edit (cashiers get no Edit button, so double-click does nothing for them). In a table that cannot be edited in a pop-up, double-click does nothing: the Exchange rates table edits its rate in the row itself (type, Enter to save), so it has no editor to open. How to wire it: `DoubleTapped="OnRowDoubleTapped"` on the row `Grid`, and read the row from `((FrameworkElement)sender).DataContext`. Rows built with `x:DataType` inside an `ItemsRepeater` do not get a `DataContext` by themselves, so put `DataContext="{x:Bind}"` on the row `Grid` (this was why double-click did nothing in the first Staff version). Ignore a double-click that starts on a button inside the row (`DetailPanelController.IsInsideButton`, as Inventory does) and set `e.Handled = true` once the editor opens. Reference: `Views/InventoryPage.xaml` and `Views/Settings/StaffSection.xaml`. A single click never opens an editor, except in detail-card tables (Inventory, Sales) where it opens the card.
+- Used by: POS cart and payments, Add product variants, Product added, Settings Staff and Exchange rates.
 
 ### Full-bleed table in a card (standard for list pages)
 
@@ -213,3 +222,4 @@ The standard way to show the details of one table row. Used by [[inventory]] (pr
 - Tab focus is not trapped inside pop-ups yet.
 - Strings of the shell, pop-ups and placeholder pages are still English literals; only the setup wizard is localised.
 - Filled icon state for the active nav item not used yet.
+- Row hover is missing in tables that still predate the rule: Add product variants (`Views/AddProduct/AddProductView.xaml`), Stock adjustments (`Views/StockAdjustments/StockAdjustmentView.xaml`) and the Return completed overlay (`Views/Returns/ReturnCompletedOverlay.xaml`). Add it when those screens are next touched (see "Tables").
