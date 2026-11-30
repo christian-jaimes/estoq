@@ -10,7 +10,7 @@
   <Border Background="{ThemeResource EqScrimBrush}" CornerRadius="{StaticResource EqRadiusXl}" Tapped="OnTapped"
           Visibility="{x:Bind pos:PosBindings.Visible(ViewModel.IsCompleted), Mode=OneWay}">
     <Border Width="640" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
-            Background="{ThemeResource EqSurfaceBrush}">
+            Background="{ThemeResource EqSurfaceSolidBrush}">
       <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="12">
         <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="48" Foreground="{ThemeResource EqSuccessBrush}"
                   HorizontalAlignment="Center" Grid.Row="0" />

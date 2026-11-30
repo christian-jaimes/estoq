@@ -72,7 +72,7 @@ Both themes are warm: ivory and soft stone in light, charcoal and deep brown in 
 | Gold text and icons (our addition, for contrast) | `EqGoldInkBrush` | #7D6128 | #B7985E |
 | Success / error / warning / info | `EqSuccessBrush`, `EqDangerBrush`, `EqWarningBrush`, `EqInfoBrush` | #2E7D32 / #C14A44 / #A87532 / #3B6FB6 | #81C784 / #E57373 / #E0B66C / #64A6E7 |
 
-The shell shows the sign-in silk image behind the whole app (`signin-silk.jpg` in dark, `signin-silk-light.jpg` in light), and the translucent surface lets it through. `EqShellImageOpacity` (dark image) and `EqShellLightImageOpacity` (light image) switch them by theme. Elevated surfaces stay opaque. Red delete icons (`EqDeleteIconStyle`) use `EqDangerBrush`. Do not add another brand colour.
+The shell shows the sign-in silk image behind the whole app (`signin-silk.jpg` in dark, `signin-silk-light.jpg` in light), and the translucent surface lets it through. `EqShellImageOpacity` (dark image) and `EqShellLightImageOpacity` (light image) switch them by theme. Elevated surfaces stay opaque. Pop-ups, completion overlays, dialogs and detail cards must not be transparent: they use `EqSurfaceSolidBrush` (opaque surface, #FAF9F6 light, #292620 dark), never `EqSurfaceBrush`. Red delete icons (`EqDeleteIconStyle`) use `EqDangerBrush`. Do not add another brand colour.
 
 ## Menus and dropdown lists
 

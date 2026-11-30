@@ -60,6 +60,8 @@
       <wf:Color x:Key="EqGoldHover">#A28650</wf:Color>
       <SolidColorBrush x:Key="EqBgBrush" Color="#F1EFE9" />
       <SolidColorBrush x:Key="EqSurfaceBrush" Color="#D9FAF9F6" />
+      <!-- Opaque surface for pop-ups, detail cards and dialogs: these never show the background image. -->
+      <SolidColorBrush x:Key="EqSurfaceSolidBrush" Color="#FAF9F6" />
       <x:Double x:Key="EqShellImageOpacity">0</x:Double>
       <x:Double x:Key="EqShellLightImageOpacity">1</x:Double>
       <SolidColorBrush x:Key="EqSurfaceElevatedBrush" Color="#F6F3ED" />
@@ -110,6 +112,7 @@
       <SolidColorBrush x:Key="EqBgBrush" Color="#1F1C18" />
       <!-- Containers are translucent (about 82%) so the shell silk image shows through; the background token stays opaque underneath. -->
       <SolidColorBrush x:Key="EqSurfaceBrush" Color="#D1292620" />
+      <SolidColorBrush x:Key="EqSurfaceSolidBrush" Color="#292620" />
       <x:Double x:Key="EqShellImageOpacity">1</x:Double>
       <x:Double x:Key="EqShellLightImageOpacity">0</x:Double>
       <SolidColorBrush x:Key="EqSurfaceElevatedBrush" Color="#332E26" />
@@ -157,6 +160,7 @@
       <StaticResource x:Key="EqGoldHover" ResourceKey="SystemColorHighlightColor" />
       <SolidColorBrush x:Key="EqBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="EqSurfaceSolidBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <x:Double x:Key="EqShellImageOpacity">0</x:Double>
       <x:Double x:Key="EqShellLightImageOpacity">0</x:Double>
       <SolidColorBrush x:Key="EqSurfaceElevatedBrush" Color="{ThemeResource SystemColorWindowColor}" />
