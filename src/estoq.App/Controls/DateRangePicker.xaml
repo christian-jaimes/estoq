@@ -5,13 +5,16 @@
     xmlns:services="using:Estoq.App.Services">
 
   <UserControl.Resources>
-    <!-- Shared cell of the picker (quick-select items, day numbers, month arrows): background and foreground are set per cell in code,
-         hover is a tint laid over whatever the cell shows. -->
+    <!-- Shared cell of the picker (quick-select items, day numbers, month arrows): background and foreground are set per cell in code.
+         Hover follows the button and selector standard: a 2 px gold border laid over the cell (no fill change, no layout shift). -->
     <Style x:Key="PickerCellStyle" TargetType="Button">
       <Setter Property="Padding" Value="0" />
       <Setter Property="MinWidth" Value="0" />
       <Setter Property="MinHeight" Value="0" />
       <Setter Property="Background" Value="Transparent" />
+      <!-- The stock Button border (1 px) must not show: only the selected state sets a border, in code. -->
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
       <Setter Property="FontFamily" Value="{StaticResource EqUiFont}" />
       <Setter Property="FontSize" Value="{StaticResource EqFontMd}" />
@@ -28,22 +31,24 @@
                   <VisualState x:Name="Normal" />
                   <VisualState x:Name="PointerOver">
                     <VisualState.Setters>
-                      <Setter Target="Hover.Opacity" Value="1" />
+                      <Setter Target="StateBorder.Opacity" Value="1" />
                     </VisualState.Setters>
                   </VisualState>
                   <VisualState x:Name="Pressed">
                     <VisualState.Setters>
-                      <Setter Target="Hover.Opacity" Value="1" />
+                      <Setter Target="StateBorder.Opacity" Value="1" />
                     </VisualState.Setters>
                   </VisualState>
                   <VisualState x:Name="Disabled" />
                 </VisualStateGroup>
               </VisualStateManager.VisualStateGroups>
-              <Border x:Name="Hover" Background="{ThemeResource EqHoverFillBrush}" CornerRadius="{TemplateBinding CornerRadius}"
-                      Opacity="0" IsHitTestVisible="False" />
               <ContentPresenter Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
                                 HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+              <Border x:Name="SelectedBorder" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                      CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False" />
+              <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}"
+                      CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False" />
             </Grid>
           </ControlTemplate>
         </Setter.Value>

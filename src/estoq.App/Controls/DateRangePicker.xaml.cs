@@ -1,6 +1,7 @@
 using System.Globalization;
 using Estoq.App.Services;
 using Estoq.Core.Sales;
+using Estoq.Core.Settings;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -22,10 +23,10 @@ public sealed partial class DateRangePicker : UserControl
     private const double DayHeight = 38;
 
     private readonly CultureInfo _culture;
+    private readonly string _datePattern; // From/To display and entry format (default dd-MM-yyyy)
     private readonly DateOnly _today;
     private readonly Action<DateRange?> _apply;
     private readonly Action _close;
-    private readonly bool _compact;
 
     private DateOnly? _from;
     private DateOnly? _to;
@@ -34,15 +35,14 @@ public sealed partial class DateRangePicker : UserControl
 
     /// <param name="current">The range now applied (null = all dates).</param>
     /// <param name="apply">Called with the chosen range when Apply is pressed (null = all dates).</param>
-    /// <param name="compact">True when the window is too narrow for two months: one month with both arrows, and a narrower flyout.</param>
     /// <param name="close">Closes the flyout; called after Apply and on Cancel.</param>
-    public DateRangePicker(DateRange? current, DateOnly today, CultureInfo culture, Action<DateRange?> apply, bool compact, Action close)
+    public DateRangePicker(DateRange? current, DateOnly today, CultureInfo culture, Action<DateRange?> apply, Action close)
     {
         InitializeComponent();
-        _compact = compact;
-        Root.Width = compact ? 580 : 840;
-        RightMonth.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        Root.Width = 580; // compact picker everywhere: one month with both arrows
+        RightMonth.Visibility = Visibility.Collapsed;
         _culture = culture;
+        _datePattern = DisplayPreferences.Default.DatePattern;
         _today = today;
         _apply = apply;
         _close = close;
@@ -50,6 +50,11 @@ public sealed partial class DateRangePicker : UserControl
         _to = current?.To;
         _leftMonth = FirstOfMonth(current?.From ?? today);
         Render();
+
+        // The brushes are looked up in code from the theme the control shows. Built before the flyout is in the tree they come from the
+        // wrong theme (dark colours in the light theme), so rebuild once the real theme is known and whenever it changes.
+        Loaded += (_, _) => Render();
+        ActualThemeChanged += (_, _) => Render();
     }
 
     private static DateOnly FirstOfMonth(DateOnly day) => new(day.Year, day.Month, 1);
@@ -58,19 +63,29 @@ public sealed partial class DateRangePicker : UserControl
 
     private void Render()
     {
-        FromInput.Text = _from?.ToString("d", _culture) ?? string.Empty;
-        ToInput.Text = _to?.ToString("d", _culture) ?? string.Empty;
+        FromInput.Text = Format(_from);
+        ToInput.Text = Format(_to);
         BuildQuickList();
-        BuildMonth(LeftMonth, _leftMonth, showPrevious: true, showNext: _compact);
-        if (!_compact)
-        {
-            BuildMonth(RightMonth, _leftMonth.AddMonths(1), showPrevious: false, showNext: true);
-        }
+        BuildMonth(LeftMonth, _leftMonth, showPrevious: true, showNext: true);
     }
+
+    private string Format(DateOnly? day) => day?.ToString(_datePattern, _culture) ?? string.Empty;
+
+    private bool TryParse(string text, out DateOnly day) =>
+        DateOnly.TryParseExact(text, _datePattern, _culture, DateTimeStyles.None, out day)
+        || DateOnly.TryParse(text, _culture, DateTimeStyles.None, out day);
 
     private Brush Brush(string key) => ThemeBrushes.Get(this, key);
 
     private static CornerRadius Radius(string key) => (CornerRadius)Application.Current.Resources[key];
+
+    /// <summary>Selected state, same as every selected button or selector: 2 px gold border plus the gold tint, normal text colour.</summary>
+    private void MarkSelected(Button cell, string fill = "EqGoldTintBrush")
+    {
+        cell.Background = Brush(fill);
+        cell.BorderBrush = Brush("EqGoldBrush");
+        cell.BorderThickness = (Thickness)Application.Current.Resources["EqStateBorderThickness"];
+    }
 
     private Button NewCell() => new()
     {
@@ -110,7 +125,12 @@ public sealed partial class DateRangePicker : UserControl
             button.HorizontalAlignment = HorizontalAlignment.Stretch;
             button.HorizontalContentAlignment = HorizontalAlignment.Left;
             button.CornerRadius = Radius("EqRadiusMd");
-            button.Background = active == quick ? Brush("EqGoldTintBrush") : Brush("EqSurfaceElevatedBrush");
+            // Same colours as a dropdown list item: transparent over the list surface, the selected-item brush when active.
+            button.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            if (active == quick)
+            {
+                MarkSelected(button);
+            }
             var captured = quick;
             button.Click += (_, _) => ChooseQuick(captured);
             QuickList.Children.Add(button);
@@ -194,6 +214,7 @@ public sealed partial class DateRangePicker : UserControl
             cell.Width = DayWidth;
             cell.Height = DayHeight;
             cell.Content = day.Day.ToString(_culture);
+            cell.CornerRadius = Radius("EqRadiusMd"); // every day is rounded, so the hover border is too
 
             if (!inMonth)
             {
@@ -203,14 +224,12 @@ public sealed partial class DateRangePicker : UserControl
             }
             else if (range is { } r && (day == r.From || day == r.To))
             {
-                cell.Background = Brush("EqGoldBrush");
-                cell.Foreground = Brush("EqOnGoldBrush");
-                cell.CornerRadius = Radius("EqRadiusMd");
+                MarkSelected(cell, "EqPickerSelectedDayBrush");
                 cell.FontFamily = (FontFamily)Application.Current.Resources["EqUiFontSemiBold"];
             }
             else if (range is { } inRange && inRange.Contains(day))
             {
-                cell.Background = Brush("EqGoldTintBrush");
+                cell.Background = Brush("EqPickerSelectedDayBrush");
             }
 
             if (inMonth)
@@ -289,9 +308,9 @@ public sealed partial class DateRangePicker : UserControl
             return;
         }
 
-        if (!DateOnly.TryParse(text, _culture, DateTimeStyles.None, out var parsed))
+        if (!TryParse(text, out var parsed))
         {
-            input.Text = current?.ToString("d", _culture) ?? string.Empty;
+            input.Text = Format(current);
             Shake(isFrom ? FromBox : ToBox);
             return;
         }
