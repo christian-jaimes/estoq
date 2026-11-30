@@ -226,7 +226,7 @@
             </ItemsRepeater.ItemTemplate>
           </ItemsRepeater>
 
-          <Button x:Name="CloseButton" Grid.Column="3" Style="{StaticResource EqPlainIconButtonStyle}" VerticalAlignment="Top"
+          <Button x:Name="CloseButton" KeyboardAcceleratorPlacementMode="Hidden" Grid.Column="3" Style="{StaticResource EqPlainIconButtonStyle}" VerticalAlignment="Top"
                   Click="OnCloseClick" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Popup_CloseTip')}"
                   AutomationProperties.Name="{x:Bind services:Loc.Get('Popup_Close')}">
             <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" />
@@ -714,7 +714,7 @@
               <!-- Pinned sale actions stay visible while the payment and summary cards scroll. -->
               <Grid Grid.Row="1" ColumnSpacing="8" Margin="0,0,4,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="48" /></Grid.ColumnDefinitions>
-                <Button x:Name="CompleteButton" Grid.Column="0" Style="{StaticResource EqPrimaryButtonStyle}" Height="56" HorizontalAlignment="Stretch"
+                <Button x:Name="CompleteButton" KeyboardAcceleratorPlacementMode="Hidden" Grid.Column="0" Style="{StaticResource EqPrimaryButtonStyle}" Height="56" HorizontalAlignment="Stretch"
                       Command="{x:Bind ViewModel.CompleteCommand}" IsEnabled="{x:Bind ViewModel.CanComplete, Mode=OneWay}"
                       controls:ShortcutHint.Key="Ctrl+Enter" controls:ShortcutHint.Id="pos-complete"
                       ToolTipService.ToolTip="{x:Bind services:Loc.Get('Pos_CompleteTip')}">

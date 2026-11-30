@@ -1,5 +1,5 @@
 <Page
-    x:Class="Estoq.App.Views.DashboardPage"
+    x:Class="Estoq.App.Views.DashboardPage" KeyboardAcceleratorPlacementMode="Hidden"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Estoq.App.Controls"

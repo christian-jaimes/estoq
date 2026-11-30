@@ -321,4 +321,5 @@ Approved standard (CJ, 2026-11-30) for every keyboard-shortcut hint and the patt
 - Once per login: each hint (key plus id) shows once, tracked against the signed-in session. Page navigation, refresh or reopening a pop-up never repeats it; signing in again (including after Log out or inactivity) resets it.
 - A control inside a hidden pop-up (the point of sale) shows its hint when it first appears on screen, 300 ms after, so slide animations have settled.
 - Look: chip colours (elevated fill, 1 px border, semibold, `EqFontXs`) with squared, rounded corners (`EqRadiusSm`), 85% opacity, touching the control edge (no gap).
+- Windows also draws its own key tooltip on any control that owns a `KeyboardAccelerator` (the stray "F1" or "Esc" cards on hover or click). Set `KeyboardAcceleratorPlacementMode="Hidden"` on every such control (pages, close buttons, buttons, the search box) so the shared hint is the only one.
 - Key names are not localised. Put the key in the tooltip text where it helps; button labels carry no key.

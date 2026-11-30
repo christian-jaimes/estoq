@@ -437,7 +437,7 @@
 
         <!-- F8 prints the receipt wherever focus is on this page. -->
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
+          <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch" KeyboardAcceleratorPlacementMode="Hidden"
                   Command="{x:Bind ViewModel.PrintReceiptCommand}"
                   controls:ShortcutHint.Key="F8" controls:ShortcutHint.Id="sales-print-receipt">
             <Button.KeyboardAccelerators>
