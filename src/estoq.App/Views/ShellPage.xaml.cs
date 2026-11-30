@@ -1,3 +1,4 @@
+using Estoq.App.Controls;
 using Estoq.App.Services;
 using Estoq.App.ViewModels;
 using System.ComponentModel;
@@ -295,4 +296,8 @@ public sealed partial class ShellPage : Page
 
     /// <summary>Clicks inside the pop-up must not reach the scrim, which would close it.</summary>
     private void OnPopupTapped(object sender, TappedRoutedEventArgs e) => e.Handled = true;
+
+    private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
+
+    private void OnRowPointerExited(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 0);
 }

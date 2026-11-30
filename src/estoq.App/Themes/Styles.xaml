@@ -251,6 +251,13 @@
     <Setter Property="HorizontalAlignment" Value="Right" />
   </Style>
 
+  <!-- Delete icon of a table row (trash can): always the danger red, in both themes. Put it inside the row's delete button; set FontSize only if the button needs a different size. -->
+  <Style x:Key="EqDeleteIconStyle" TargetType="FontIcon">
+    <Setter Property="FontFamily" Value="{StaticResource EqIconFont}" />
+    <Setter Property="FontSize" Value="{StaticResource EqFontXl}" />
+    <Setter Property="Foreground" Value="{ThemeResource EqDangerBrush}" />
+  </Style>
+
   <!-- Round 40px icon button: shortcuts and quick actions (design system, IconButton round). -->
   <Style x:Key="EqRoundIconButtonStyle" TargetType="Button">
     <Setter Property="Width" Value="40" />

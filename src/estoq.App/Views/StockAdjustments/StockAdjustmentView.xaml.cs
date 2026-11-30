@@ -1,3 +1,4 @@
+using Estoq.App.Controls;
 using Estoq.App.Services;
 using Estoq.App.ViewModels.StockAdjustments;
 using Microsoft.Extensions.DependencyInjection;
@@ -146,4 +147,8 @@ public sealed partial class StockAdjustmentView : UserControl
 
     private void OnCountedBeforeTextChanging(TextBox sender, TextBoxBeforeTextChangingEventArgs args) =>
         args.Cancel = !args.NewText.All(char.IsAsciiDigit);
+
+    private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
+
+    private void OnRowPointerExited(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 0);
 }
