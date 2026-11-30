@@ -6,12 +6,12 @@
   <!-- Design tokens from Branding/estoq design system.md (v1.1). Components read tokens only; never hard-code a hex. -->
 
   <!-- Gold replaces the Windows accent colour for stock controls (focus, selection, toggles). -->
-  <wf:Color x:Key="SystemAccentColor">#B99A5E</wf:Color>
-  <wf:Color x:Key="SystemAccentColorLight1">#CBB07A</wf:Color>
-  <wf:Color x:Key="SystemAccentColorLight2">#D6BE8F</wf:Color>
-  <wf:Color x:Key="SystemAccentColorLight3">#E2C995</wf:Color>
-  <wf:Color x:Key="SystemAccentColorDark1">#A68A55</wf:Color>
-  <wf:Color x:Key="SystemAccentColorDark2">#8F7640</wf:Color>
+  <wf:Color x:Key="SystemAccentColor">#B7985E</wf:Color>
+  <wf:Color x:Key="SystemAccentColorLight1">#C7AE7F</wf:Color>
+  <wf:Color x:Key="SystemAccentColorLight2">#D3BE96</wf:Color>
+  <wf:Color x:Key="SystemAccentColorLight3">#DFCDAE</wf:Color>
+  <wf:Color x:Key="SystemAccentColorDark1">#A78750</wf:Color>
+  <wf:Color x:Key="SystemAccentColorDark2">#8F7044</wf:Color>
   <wf:Color x:Key="SystemAccentColorDark3">#7D6128</wf:Color>
 
   <!-- Radius: sm 6, md 8, lg 12, xl 16. -->
@@ -60,13 +60,19 @@
       <wf:Color x:Key="EqGoldHover">#A38750</wf:Color>
       <SolidColorBrush x:Key="EqBgBrush" Color="#F1EFE9" />
       <SolidColorBrush x:Key="EqSurfaceBrush" Color="#FFFFFF" />
+      <x:Double x:Key="EqShellImageOpacity">0</x:Double>
       <SolidColorBrush x:Key="EqSurfaceElevatedBrush" Color="#FAF9F6" />
       <SolidColorBrush x:Key="EqTextBrush" Color="#24262A" />
       <SolidColorBrush x:Key="EqTextSecondaryBrush" Color="#65686E" />
+      <SolidColorBrush x:Key="EqTextTertiaryBrush" Color="#8B8E94" />
+      <SolidColorBrush x:Key="EqTextDisabledBrush" Color="#B3B5B9" />
       <SolidColorBrush x:Key="EqBorderBrush" Color="#DFDDD6" />
+      <SolidColorBrush x:Key="EqBorderStrongBrush" Color="#C9C6BD" />
+      <SolidColorBrush x:Key="EqDividerBrush" Color="#ECEAE4" />
       <SolidColorBrush x:Key="EqGoldBrush" Color="#B99A5E" />
       <SolidColorBrush x:Key="EqGoldHoverBrush" Color="#A38750" />
       <SolidColorBrush x:Key="EqGoldPressedBrush" Color="#8C7240" />
+      <SolidColorBrush x:Key="EqGoldStrongBrush" Color="#7D6128" />
       <SolidColorBrush x:Key="EqGoldInkBrush" Color="#7D6128" />
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="#17191C" />
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="#F9F5EC" />
@@ -97,29 +103,39 @@
       <SolidColorBrush x:Key="EqScrimBrush" Color="#8C141619" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
-      <wf:Color x:Key="EqGoldInk">#B99A5E</wf:Color>
-      <wf:Color x:Key="EqGoldHover">#E2C995</wf:Color>
-      <SolidColorBrush x:Key="EqBgBrush" Color="#141619" />
-      <SolidColorBrush x:Key="EqSurfaceBrush" Color="#1C2023" />
-      <SolidColorBrush x:Key="EqSurfaceElevatedBrush" Color="#282C31" />
-      <SolidColorBrush x:Key="EqTextBrush" Color="#F1EFE9" />
-      <SolidColorBrush x:Key="EqTextSecondaryBrush" Color="#A9AAAD" />
-      <SolidColorBrush x:Key="EqBorderBrush" Color="#33373D" />
-      <SolidColorBrush x:Key="EqGoldBrush" Color="#B99A5E" />
-      <SolidColorBrush x:Key="EqGoldHoverBrush" Color="#E2C995" />
-      <SolidColorBrush x:Key="EqGoldPressedBrush" Color="#9C7B40" />
-      <SolidColorBrush x:Key="EqGoldInkBrush" Color="#B99A5E" />
-      <SolidColorBrush x:Key="EqOnGoldBrush" Color="#17191C" />
-      <SolidColorBrush x:Key="EqGoldTintBrush" Color="#2F2F2C" />
-      <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="#2EB99A5E" Opacity="1" />
-      <SolidColorBrush x:Key="EqHoverFillBrush" Color="#363530" />
-      <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#363530" />
-      <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="#B99A5E" />
-      <SolidColorBrush x:Key="ToggleButtonForegroundPointerOver" Color="#F1EFE9" />
-      <SolidColorBrush x:Key="EqSuccessBrush" Color="#43876A" />
-      <SolidColorBrush x:Key="EqWarningBrush" Color="#C18B42" />
-      <SolidColorBrush x:Key="EqDangerBrush" Color="#C45D58" />
-      <SolidColorBrush x:Key="EqInfoBrush" Color="#5C83A8" />
+      <!-- Dark palette (CPT22): warm brown-black surfaces with gold. Roles: bg, surface, elevated, highlighted; text primary/secondary/tertiary/disabled; gold light/primary/dark/strong; borders; feedback. -->
+      <wf:Color x:Key="EqGoldInk">#B7985E</wf:Color>
+      <wf:Color x:Key="EqGoldHover">#C7AE7F</wf:Color>
+      <SolidColorBrush x:Key="EqBgBrush" Color="#1E1B16" />
+      <!-- Containers are translucent (about 82%) so the shell silk image shows through; the background token stays opaque underneath. -->
+      <SolidColorBrush x:Key="EqSurfaceBrush" Color="#D125211B" />
+      <x:Double x:Key="EqShellImageOpacity">1</x:Double>
+      <SolidColorBrush x:Key="EqSurfaceElevatedBrush" Color="#2C2720" />
+      <SolidColorBrush x:Key="EqTextBrush" Color="#F6F3EE" />
+      <SolidColorBrush x:Key="EqTextSecondaryBrush" Color="#D6CFC7" />
+      <SolidColorBrush x:Key="EqTextTertiaryBrush" Color="#9C9489" />
+      <SolidColorBrush x:Key="EqTextDisabledBrush" Color="#757066" />
+      <SolidColorBrush x:Key="EqBorderBrush" Color="#3E362C" />
+      <SolidColorBrush x:Key="EqBorderStrongBrush" Color="#534838" />
+      <SolidColorBrush x:Key="EqDividerBrush" Color="#332E27" />
+      <SolidColorBrush x:Key="EqGoldBrush" Color="#B7985E" />
+      <SolidColorBrush x:Key="EqGoldHoverBrush" Color="#C7AE7F" />
+      <SolidColorBrush x:Key="EqGoldPressedBrush" Color="#A78750" />
+      <SolidColorBrush x:Key="EqGoldStrongBrush" Color="#8F7044" />
+      <SolidColorBrush x:Key="EqGoldInkBrush" Color="#B7985E" />
+      <SolidColorBrush x:Key="EqOnGoldBrush" Color="#1E1B16" />
+      <!-- Selected tint: the highlighted surface warmed by a little gold, so selected reads apart from hover (#332D24). -->
+      <SolidColorBrush x:Key="EqGoldTintBrush" Color="#3A3123" />
+      <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="#2EB7985E" Opacity="1" />
+      <!-- Highlighted surface: hover and selected rows, tiles and buttons. -->
+      <SolidColorBrush x:Key="EqHoverFillBrush" Color="#332D24" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#332D24" />
+      <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="#B7985E" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundPointerOver" Color="#F6F3EE" />
+      <SolidColorBrush x:Key="EqSuccessBrush" Color="#4CAF50" />
+      <SolidColorBrush x:Key="EqWarningBrush" Color="#D6A347" />
+      <SolidColorBrush x:Key="EqDangerBrush" Color="#E06A6A" />
+      <SolidColorBrush x:Key="EqInfoBrush" Color="#6DA8D9" />
       <SolidColorBrush x:Key="EqChart1Brush" Color="#BC8A26" />
       <SolidColorBrush x:Key="EqChart2Brush" Color="#3B82F6" />
       <SolidColorBrush x:Key="EqChart3Brush" Color="#E0509E" />
@@ -130,7 +146,7 @@
       <SolidColorBrush x:Key="EqChart8Brush" Color="#38B6E0" />
       <SolidColorBrush x:Key="EqChart9Brush" Color="#B46BDC" />
       <SolidColorBrush x:Key="EqChart10Brush" Color="#A9C23F" />
-      <SolidColorBrush x:Key="EqChartMutedBrush" Color="#4A4F57" />
+      <SolidColorBrush x:Key="EqChartMutedBrush" Color="#534838" />
       <x:Double x:Key="EqCardShadowOpacity">0.30</x:Double>
       <SolidColorBrush x:Key="EqScrimBrush" Color="#B3000000" />
     </ResourceDictionary>
@@ -139,13 +155,19 @@
       <StaticResource x:Key="EqGoldHover" ResourceKey="SystemColorHighlightColor" />
       <SolidColorBrush x:Key="EqBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <x:Double x:Key="EqShellImageOpacity">0</x:Double>
       <SolidColorBrush x:Key="EqSurfaceElevatedBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqTextSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="EqTextTertiaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="EqTextDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
       <SolidColorBrush x:Key="EqBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="EqBorderStrongBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="EqDividerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqGoldBrush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqGoldHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqGoldPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+      <SolidColorBrush x:Key="EqGoldStrongBrush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqGoldInkBrush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="{ThemeResource SystemColorWindowColor}" />

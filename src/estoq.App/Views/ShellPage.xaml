@@ -30,6 +30,10 @@
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
 
+    <!-- Dark theme only (opacity token is 0 in light): the sign-in silk texture behind the translucent containers. -->
+    <Image Grid.ColumnSpan="2" Source="ms-appx:///Assets/Backgrounds/signin-silk.jpg" Stretch="UniformToFill"
+           Opacity="{ThemeResource EqShellImageOpacity}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+
     <!-- Floating sidebar (design system, Sidebar): rounded surface card, logo, nav, divider, user + settings.
          The container is 12 px wider than the panel so the floating collapse button stays inside it. -->
     <Grid x:Name="SidebarContainer" Grid.Column="0" Canvas.ZIndex="1" HorizontalAlignment="Left" Margin="24,32,0,24">
