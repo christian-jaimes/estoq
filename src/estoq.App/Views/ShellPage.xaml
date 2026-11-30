@@ -30,6 +30,12 @@
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
 
+    <!-- Sign-in silk texture behind the translucent containers; each image is shown by its theme's opacity token (0 in the other theme). -->
+    <Image Grid.ColumnSpan="2" Source="ms-appx:///Assets/Backgrounds/signin-silk-light.jpg" Stretch="UniformToFill"
+           Opacity="{ThemeResource EqShellLightImageOpacity}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+    <Image Grid.ColumnSpan="2" Source="ms-appx:///Assets/Backgrounds/signin-silk.jpg" Stretch="UniformToFill"
+           Opacity="{ThemeResource EqShellImageOpacity}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+
     <!-- Floating sidebar (design system, Sidebar): rounded surface card, logo, nav, divider, user + settings.
          The container is 12 px wider than the panel so the floating collapse button stays inside it. -->
     <Grid x:Name="SidebarContainer" Grid.Column="0" Canvas.ZIndex="1" HorizontalAlignment="Left" Margin="24,32,0,24">
@@ -380,7 +386,7 @@
     <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.AddProduct.IsCompleted, Mode=OneWay}">
       <Border Width="640" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
-              Background="{ThemeResource EqSurfaceBrush}">
+              Background="{ThemeResource EqSurfaceSolidBrush}">
         <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="12">
           <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="48" Foreground="{ThemeResource EqSuccessBrush}"
                     HorizontalAlignment="Center" Grid.Row="0" />
@@ -454,7 +460,7 @@
     <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.AddProduct.IsConfirmingEdit, Mode=OneWay}">
       <Border Width="760" MaxHeight="600" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
-              Background="{ThemeResource EqSurfaceBrush}">
+              Background="{ThemeResource EqSurfaceSolidBrush}">
         <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
           <StackPanel Grid.Row="0" Spacing="4">
             <TextBlock Text="{x:Bind services:Loc.Get('Add_EditConfirmTitle')}" Style="{StaticResource EqCardTitleStyle}" />
@@ -527,7 +533,7 @@
     <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.Adjustment.IsCompleted, Mode=OneWay}">
       <Border Width="640" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
-              Background="{ThemeResource EqSurfaceBrush}">
+              Background="{ThemeResource EqSurfaceSolidBrush}">
         <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="12">
           <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="48" Foreground="{ThemeResource EqSuccessBrush}"
                     HorizontalAlignment="Center" Grid.Row="0" />

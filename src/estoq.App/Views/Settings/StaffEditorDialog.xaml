@@ -11,7 +11,7 @@
         Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay}" Tapped="OnScrimTapped">
     <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="560"
             HorizontalAlignment="Center" VerticalAlignment="Center" Tapped="OnCardTapped" KeyboardAcceleratorPlacementMode="Hidden"
-            Background="{ThemeResource EqSurfaceBrush}">
+            Background="{ThemeResource EqSurfaceSolidBrush}">
       <Border.KeyboardAccelerators>
         <KeyboardAccelerator Key="Escape" ScopeOwner="{x:Bind DialogCard}" Invoked="OnEscape" />
       </Border.KeyboardAccelerators>

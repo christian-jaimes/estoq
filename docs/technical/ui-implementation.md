@@ -51,11 +51,34 @@ Use the `EqAutoSuggestBoxStyle` in `Themes/Styles.xaml` as the default app dropd
 
 The popup corner treatment is set directly in the shared template because the WinUI `AutoSuggestBox` popup is a separate popup surface; a local `OverlayCornerRadius` resource did not affect it. Preserve the template part names `TextBox`, `SuggestionsPopup`, `SuggestionsContainer` and `SuggestionsList` when changing the template so WinUI's control logic can continue to connect the input and suggestions.
 
+## Colour palette (CPT22)
+
+Both themes are warm: ivory and soft stone in light, charcoal and deep brown in dark, with one muted gold (#B7985E). Every value lives in `Themes/Tokens.xaml`; components read the brush, never the hex.
+
+| Role | Token | Light | Dark |
+|---|---|---|---|
+| App background | `EqBgBrush` | #F1EFE9 | #1F1C18 |
+| Surface (cards, panels, sidebar) | `EqSurfaceBrush` | #FAF9F6, about 85% opaque | #292620, about 82% opaque |
+| Elevated surface (dropdowns, modals) | `EqSurfaceElevatedBrush` | #F6F3ED | #332E26 |
+| Border / emphasized / divider | `EqBorderBrush` / `EqBorderStrongBrush` / `EqDividerBrush` | #DED9CF / #C9C3B6 / #E8E4DB | #454036 / #5A5043 / #35302A |
+| Text: primary | `EqTextBrush` | #242321 | #F3F0E9 |
+| Text: secondary | `EqTextSecondaryBrush` | #77736C | #C0B9AD |
+| Text: tertiary and disabled | `EqTextTertiaryBrush`, `EqTextDisabledBrush` | #A19C93 | #9F998F |
+| Accent (buttons, active, highlights) | `EqGoldBrush` | #B7985E | #B7985E |
+| Accent hover and pressed | `EqGoldHoverBrush`, `EqGoldPressedBrush` | #A28650 | #A28650 |
+| Accent strong | `EqGoldStrongBrush` | #8F7044 | #8F7044 |
+| Accent subtle (selected backgrounds) | `EqGoldTintBrush` | #E6D9C2 | #3A3226 |
+| Hover fill (our addition) | `EqHoverFillBrush` | #F1ECE0 | #302B23 |
+| Gold text and icons (our addition, for contrast) | `EqGoldInkBrush` | #7D6128 | #B7985E |
+| Success / error / warning / info | `EqSuccessBrush`, `EqDangerBrush`, `EqWarningBrush`, `EqInfoBrush` | #2E7D32 / #C14A44 / #A87532 / #3B6FB6 | #81C784 / #E57373 / #E0B66C / #64A6E7 |
+
+The shell shows the sign-in silk image behind the whole app (`signin-silk.jpg` in dark, `signin-silk-light.jpg` in light), and the translucent surface lets it through. `EqShellImageOpacity` (dark image) and `EqShellLightImageOpacity` (light image) switch them by theme. Elevated surfaces stay opaque. Pop-ups, completion overlays, dialogs and detail cards must not be transparent: they use `EqSurfaceSolidBrush` (opaque surface, #FAF9F6 light, #292620 dark), never `EqSurfaceBrush`. Red delete icons (`EqDeleteIconStyle`) use `EqDangerBrush`. Do not add another brand colour.
+
 ## Menus and dropdown lists
 
 Every open list, whatever the control (`MenuFlyout`, `ComboBox`, the AutoSuggestBox popup, a custom flyout), uses the same colours so dropdowns look identical in light and dark themes. Never leave the stock grey WinUI list.
 
-- Background `EqDropdownBackgroundBrush` (dark theme #1D1F1F, light theme the elevated surface; used by the menu, combo and flyout presenters), border `EqBorderBrush` (1 px), item hover `EqHoverFillBrush`, selected item `EqGoldTintBrush` (`ComboBox` list in the dark theme: `EqDropdownSelectedBrush`, #181A1E, in every state, so no stock grey shows). Text uses the normal theme text brushes.
+- Background `EqDropdownBackgroundBrush` (both themes the elevated surface, dark #332E26; used by the menu, combo and flyout presenters), border `EqBorderBrush` (1 px), item hover `EqHoverFillBrush`, selected item `EqGoldTintBrush` (`ComboBox` list in the dark theme: `EqDropdownSelectedBrush`, which points at `EqGoldTintBrush`, #3A3123, in every state, so no stock grey shows). Text uses the normal theme text brushes.
 - The app-wide dictionary in `Themes/Styles.xaml` overrides the WinUI keys (`MenuFlyoutPresenter*`, `MenuFlyoutItem*`, `ToggleMenuFlyoutItem*`, `ComboBoxDropDown*`, `ComboBoxItem*`), so a plain `ComboBox` or `MenuFlyout` is already correct. Do not add per-page overrides.
 - A `MenuFlyout` also gets `EqMenuFlyoutPresenterStyle` (rounded `EqRadiusLg`, 1 px border, 4 px padding). Set `MenuFlyoutPresenterStyle` to it, in XAML or in code: `menu.MenuFlyoutPresenterStyle = (Style)Application.Current.Resources["EqMenuFlyoutPresenterStyle"]`. The Inventory sort, category, product type and brand menus are the reference.
 - **Closed field (the part you click):** a form `ComboBox` is drawn inside an input container, so the field itself must be the only thing painted. Put the `ComboBox` in a `Border` with `EqInputContainerStyle` (`Padding="4,0"`), and set `Background="Transparent" BorderThickness="0"` on the `ComboBox`. That alone is not enough: the stock template paints its own lighter box and border on hover, press, focus and disabled, which shows as a smaller box inset in the field. Override these WinUI keys with `<SolidColorBrush Color="Transparent" />` in a `Resources` block that covers the combo: `ComboBoxBackground`, `ComboBoxBackgroundPointerOver`, `ComboBoxBackgroundPressed`, `ComboBoxBackgroundFocused`, `ComboBoxBackgroundUnfocused`, `ComboBoxBackgroundDisabled`, `ComboBoxBorderBrush`, `ComboBoxBorderBrushPointerOver`, `ComboBoxBorderBrushPressed`, `ComboBoxBorderBrushFocused` and `ComboBoxBorderBrushDisabled`. `Views/Settings/SettingsView.xaml` (all Settings sections) and `Views/Settings/StaffEditorDialog.xaml` (hosted outside `SettingsView`, so it needs its own copy) are the reference. A new view or pop-up that hosts form `ComboBox`es outside those resources must add the same block. A disabled combo should stay the same size as the field and only dim its text.
@@ -72,10 +95,10 @@ Every open list, whatever the control (`MenuFlyout`, `ComboBox`, the AutoSuggest
 | Closed field | `Border` with `EqComboFieldStyle` around the `ComboBox` (or a button style from "Button and selector states" for a custom flyout trigger) | input container fill | input container fill |
 | Hover, focus, open | 2 px gold `StateBorder` overlay inside the bounds; no fill change, no layout shift | gold | gold |
 | Open list width | exactly the field width, left and right edges aligned (`ComboField`; `FilterFlyouts` for custom lists) | same | same |
-| Open list background | `EqDropdownBackgroundBrush` | #1D1F1F | `EqSurfaceElevatedBrush` |
+| Open list background | `EqDropdownBackgroundBrush` | `EqSurfaceElevatedBrush` (#332E26) | `EqSurfaceElevatedBrush` |
 | Border and corners | `EqBorderBrush` 1 px, `EqRadiusLg` | same | same |
 | Item hover | `EqHoverFillBrush` | token | token |
-| Selected item | `EqDropdownSelectedBrush` in every state, never the stock grey | #181A1E | `EqGoldTintBrush` (soft gold) |
+| Selected item | `EqDropdownSelectedBrush` in every state, never the stock grey | `EqGoldTintBrush` (#3A3226) | `EqGoldTintBrush` (#E6D9C2) |
 
 All values live as theme resources in `Themes/Styles.xaml`; never set a dropdown colour on a page. The light column keeps the previous look, so a new light value is a one-line change there.
 

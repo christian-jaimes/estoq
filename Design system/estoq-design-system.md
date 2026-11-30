@@ -213,31 +213,37 @@ All components read tokens only, so both themes come for free; never hard-code a
 
 | Token | Light | Dark | Usage |
 |---|---|---|---|
-| `gold` | `#B99A5E` | `#B99A5E` | Champagne Gold, the signature accent. Primary button fill, active nav indicator, selected rows, primary chart series, logo. Never a large background and never small text on light grounds (1.7:1 on ivory) — use `gold-ink` there. |
-| `gold-hover` | `#A38750` | `#E2C995` | Hover state of gold actions (primary button, gold toggles). |
-| `gold-pressed` | `#8C7240` | `#9C7B40` | Pressed/active state of gold actions. |
-| `gold-ink` | `#7D6128` | `#B99A5E` | Gold for text, icons and links. Light: darker gold #7D6128 — 5.1:1 on `bg`, 5.8:1 on `surface`: meets 4.5:1 for body-size text (darkened from #9C7B40, 3.4:1, in CPT7). Dark: 9.4:1 on `bg`, 8.5:1 on `surface`. |
-| `on-gold` | `#17191C` | `#17191C` | Text and icons on a `gold` fill (charcoal on gold, 9.2:1). Never white on gold. |
-| `gold-tint` | `#F9F5EC` | `#2F2F2C` | Selected tile/option background (Selector), behind a `gold-ink` border. Assumption: 14% gold over `surface` (light), 10% (dark). |
+| `gold` | `#B7985E` | `#B7985E` | Champagne Gold, the signature accent. Primary button fill, active nav indicator, selected rows, primary chart series, logo. Never a large background and never small text on light grounds (1.7:1 on ivory) — use `gold-ink` there. |
+| `gold-hover` | `#A38750` | `#C7AE7F` | Hover state of gold actions (primary button, gold toggles). |
+| `gold-pressed` | `#8C7240` | `#A78750` | Pressed/active state of gold actions. |
+| `gold-ink` | `#7D6128` | `#B7985E` | Gold for text, icons and links. Light: darker gold #7D6128 — 5.1:1 on `bg`, 5.8:1 on `surface`: meets 4.5:1 for body-size text (darkened from #9C7B40, 3.4:1, in CPT7). Dark: 9.4:1 on `bg`, 8.5:1 on `surface`. |
+| `on-gold` | `#17191C` | `#1E1B16` | Text and icons on a `gold` fill (charcoal on gold, 9.2:1). Never white on gold. |
+| `gold-tint` | `#F9F5EC` | `#3A3123` | Selected tile/option background (Selector), behind a `gold-ink` border. Assumption: 14% gold over `surface` (light), 10% (dark). |
 | `on-gold-tint` | `{text}` | `{gold}` | Label on `gold-tint`: charcoal text in light (14:1), gold in dark (7.0:1). |
 | `charcoal` | `#17191C` | `#17191C` | Brand Charcoal. Dark logo ground, splash screen, structure in brand moments. Same in both themes. |
 | `ivory` | `#F1EFE9` | `#F1EFE9` | Brand Warm Ivory. Light logo ground and marketing backgrounds. Same in both themes. |
-| `bg` | `#F1EFE9` | `#141619` | App background behind sidebar, top bar and content. |
-| `surface` | `#FFFFFF` | `#1C2023` | Cards, panels, tables, sidebar, top bar and inputs (containers). |
-| `surface-elevated` | `#FAF9F6` | `#282C31` | Dialogs, menus, popovers, table header rows and hover rows. |
-| `text` | `#24262A` | `#F1EFE9` | Primary text on `bg`, `surface`, `surface-elevated` (13:1+ light, 12:1+ dark). |
-| `text-secondary` | `#65686E` | `#A9AAAD` | Labels, captions, metadata. Dark: 6:1+ on every ground. Light: 4.9:1 on `bg`, 5.6:1 on `surface` (darkened from #777A80, 3.7:1, in CPT7). |
-| `border` | `#DFDDD6` | `#33373D` | Card outlines, table dividers, input borders. Light from source; dark value is an assumption (not in the guidelines). |
+| `bg` | `#F1EFE9` | `#1E1B16` | App background behind sidebar, top bar and content. |
+| `surface` | `#FFFFFF` | `#25211B` | Cards, panels, tables, sidebar, top bar and inputs (containers). |
+| `surface-elevated` | `#FAF9F6` | `#2C2720` | Dialogs, menus, popovers, table header rows and hover rows. |
+| `text` | `#24262A` | `#F6F3EE` | Primary text on `bg`, `surface`, `surface-elevated` (13:1+ light, 12:1+ dark). |
+| `text-secondary` | `#65686E` | `#D6CFC7` | Labels, captions, metadata. Dark: 6:1+ on every ground. Light: 4.9:1 on `bg`, 5.6:1 on `surface` (darkened from #777A80, 3.7:1, in CPT7). |
+| `border` | `#DFDDD6` | `#3E362C` | Card outlines, table dividers, input borders. Light from source; dark value is an assumption (not in the guidelines). |
+| `text-tertiary` | `#8B8E94` | `#9C9489` | Descriptions, timestamps (CPT22). |
+| `text-disabled` | `#B3B5B9` | `#757066` | Disabled controls (CPT22). |
+| `highlight` | `{hover-fill}` | `#332D24` | Highlighted surface: hover and selected rows, tiles and buttons (token `EqHoverFillBrush`). Light keeps its existing hover fill. |
+| `gold-strong` | `#7D6128` | `#8F7044` | Deepest gold, for strong accents (CPT22). |
+| `border-strong` | `#C9C6BD` | `#534838` | Emphasized border, e.g. focused or grouped containers (CPT22). |
+| `divider` | `#ECEAE4` | `#332E27` | Subtle divider lines (CPT22). |
 | `focus-ring` | `{gold-ink}` | `{gold-ink}` | 2px keyboard focus outline on every control, offset 2px. 3:1+ on all grounds in both themes. |
-| `success` | `#43876A` | `#43876A` | Positive status: in stock, completed, positive trend. Dot, icon, chart line or badge marker — always with a word or icon, never colour alone. As text it misses 4.5:1 in both themes. |
-| `warning` | `#C18B42` | `#C18B42` | Warnings and low-stock states. Marker colour only; pair with the word ("Low stock") and the `warning` icon. |
-| `danger` | `#C45D58` | `#C45D58` | Errors, out-of-stock, destructive actions (danger button fill with white text, 4.2:1 — bold 14px label), negative trend. |
-| `info` | `#5C83A8` | `#5C83A8` | Informational states: incoming stock, pending, notices. Marker colour only. |
+| `success` | `#43876A` | `#4CAF50` | Positive status: in stock, completed, positive trend. Dot, icon, chart line or badge marker — always with a word or icon, never colour alone. As text it misses 4.5:1 in both themes. |
+| `warning` | `#C18B42` | `#D6A347` | Warnings and low-stock states. Marker colour only; pair with the word ("Low stock") and the `warning` icon. |
+| `danger` | `#C45D58` | `#E06A6A` | Errors, out-of-stock, destructive actions (danger button fill with white text, 4.2:1 — bold 14px label), negative trend. |
+| `info` | `#5C83A8` | `#6DA8D9` | Informational states: incoming stock, pending, notices. Marker colour only. |
 | `chart-1` | `#C4912A` | `#BC8A26` | Chart series 1 — gold, the primary series (this period, the series the story is about). Deeper than `gold` so marks hold on white; 2.8:1 on light `surface`, so light-mode charts carry direct labels or a table view. |
 | `chart-2` | `#2563D9` | `#3B82F6` | Chart series 2 — blue. Assign series in fixed order 1→4; never reorder by rank. |
 | `chart-3` | `#D6338A` | `#E0509E` | Chart series 3 — magenta. Slots 1–3 are distinguishable in any combination (validated all-pairs, colour-blind safe), so line charts use at most these three. |
 | `chart-4` | `#3838B8` | `#8B7BFF` | Chart series 4 — indigo. Only for bars and donut segments, where it never touches `chart-2` (validated adjacent pairs incl. the donut's wrap-around). |
-| `chart-muted` | `#C9C7C0` | `#4A4F57` | De-emphasised data: the comparison period (last year) and the "Other" bucket. Series 5+ fold into it, never a new hue. |
+| `chart-muted` | `#C9C7C0` | `#534838` | De-emphasised data: the comparison period (last year) and the "Other" bucket. Series 5+ fold into it, never a new hue. |
 
 ## Typography
 
