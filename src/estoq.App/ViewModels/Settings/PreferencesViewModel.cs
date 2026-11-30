@@ -74,7 +74,7 @@ public sealed partial class PreferencesViewModel : ObservableObject
         OnPropertyChanged(nameof(IsDirty));
     }
 
-    public void RefreshStrings() => Preview = _localizer.Format("Settings_PrefPreview", Current().FormatDateTime(DateTime.Now));
+    public void RefreshStrings() => Preview = Current().FormatDateTime(DateTime.Now);
 
     /// <summary>Saves the preferences, applies the theme and returns the language to switch to (done after the pop-up closes).</summary>
     public AppLanguage? Apply()

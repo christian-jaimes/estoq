@@ -98,7 +98,14 @@
           </ComboBox>
         </Border>
       </StackPanel>
+      <!-- Read-only preview of the chosen date and time formats. -->
+      <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefPreviewLabel')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqInputContainerStyle}" Background="{ThemeResource EqSurfaceElevatedBrush}">
+          <TextBlock Text="{x:Bind ViewModel.Preview, Mode=OneWay}" VerticalAlignment="Center" Foreground="{ThemeResource EqTextSecondaryBrush}"
+                     FontSize="{StaticResource EqFontMd}" />
+        </Border>
+      </StackPanel>
     </Grid>
-    <TextBlock Text="{x:Bind ViewModel.Preview, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
   </StackPanel>
 </UserControl>

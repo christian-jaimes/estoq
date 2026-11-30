@@ -786,4 +786,5 @@
   <data name="Settings_PrefLanguageHint" xml:space="preserve"><value>The language of menus and messages.</value></data>
   <data name="Settings_PrefDateTime" xml:space="preserve"><value>Date and time</value></data>
   <data name="Settings_PrefDateTimeHint" xml:space="preserve"><value>How dates and times are written and how weeks start.</value></data>
+  <data name="Settings_PrefPreviewLabel" xml:space="preserve"><value>Preview</value></data>
 </root>
