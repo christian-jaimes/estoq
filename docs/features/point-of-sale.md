@@ -6,7 +6,7 @@ Entry: F1, or "New sale" on [[sales]].
 
 ## Layout
 
-Header: wordmark, "Point of Sale", temporary F1 hint (shown for four seconds on open), currency chips (USD, EUR, Bs. VES, COP; the selected one is gold), close.
+Header: wordmark, "Point of Sale", currency chips (USD, EUR, Bs. VES, COP; the selected one is gold), close.
 
 Left: scan or search field (focused on open), cart table (#, image, name, SKU, price, quantity stepper, line total, delete), "Clear sale".
 
@@ -25,7 +25,7 @@ Right:
 - Cart rows follow the shared table pattern: elevated header, aligned columns, full-width alternating row bands and thin row separators ([[ui-implementation]]).
 - The summary shows a payment log with aligned method and amount headers and full-width alternating row bands after Total's divider. Payment rows keep their method and amount fixed; hovering a row overlays a red trash button on the amount. Show "Amount to return" only when change is due and "Remaining to pay" only while a nonzero balance remains after payment rows are added. Allow sale completion as soon as payments cover the total, even when cash change is due; show the overpayment reminder so the cashier knows to return the change in cash.
 - The Complete sale and clear sale buttons stay pinned below the scrolling payment and summary cards. The cart panel has no footer divider.
-- Complete sale: Ctrl+Enter or the button. Its shortcut badge is shown for four seconds after opening the POS pop-up. Enabled when the cart has items and payments cover the total. The completion overlay shows the sale number and a receipt-style, scrollable list of line items (article name, unit price and quantity) and recorded payments (method and amount), followed by tax, sale total and amount paid. It offers Close, Print receipt (opens the system print dialog), and New sale.
+- Complete sale: Ctrl+Enter or the button. Its Ctrl+Enter hint floats under the button once per login (see [[ui-implementation]].) Enabled when the cart has items and payments cover the total. The completion overlay shows the sale number and a receipt-style, scrollable list of line items (article name, unit price and quantity) and recorded payments (method and amount), followed by tax, sale total and amount paid. It offers Close, Print receipt (opens the system print dialog), and New sale.
 - Closing the POS with its close button, the scrim, or F1 clears the in-progress cart, payments and discount. F1 toggles the POS pop-up. Clear sale (with confirmation) is also available while it is open.
 - Out-of-stock or partial-stock lines show a warning under the item name; completing raises a "sold without stock" notification ([[app-shell]]).
 - Cart rows show the product photo when available; otherwise the photo square shows the product name's first letter until [[add-product]] stores images.

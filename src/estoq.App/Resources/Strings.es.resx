@@ -429,7 +429,7 @@
   <data name="Sales_Total" xml:space="preserve"><value>Total</value></data>
   <data name="Sales_Payments" xml:space="preserve"><value>Pagos</value></data>
   <data name="Sales_PaymentRate" xml:space="preserve"><value>Tasa: 1 {0} = {1} {2}</value></data>
-  <data name="Sales_PrintReceiptF8" xml:space="preserve"><value>Imprimir recibo (F8)</value></data>
+  <data name="Sales_PrintReceipt" xml:space="preserve"><value>Imprimir recibo</value></data>
   <data name="Sales_MoreActions" xml:space="preserve"><value>Más acciones</value></data>
   <data name="Sales_ReceiptTitle" xml:space="preserve"><value>Recibo {0}</value></data>
   <data name="Sales_ReportTitle" xml:space="preserve"><value>Informe de ventas</value></data>

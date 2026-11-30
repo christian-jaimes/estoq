@@ -10,7 +10,6 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.System;
-using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 
 namespace Estoq.App.Views.PointOfSale;
 
@@ -26,7 +25,6 @@ public sealed partial class PointOfSaleView : UserControl
     private PaymentMethod? _activePaymentMethod;
     private Storyboard? _paymentInputErrorStoryboard;
     private Storyboard? _paymentRowHoverStoryboard;
-    private DispatcherQueueTimer? _shortcutHintTimer;
     private string _lastValidPaymentAmount = string.Empty;
     private int _lastValidPaymentCaret;
     private bool _isRestoringPaymentAmount;
@@ -37,56 +35,9 @@ public sealed partial class PointOfSaleView : UserControl
         _popups = App.Current.Services.GetRequiredService<IPopupService>();
         _receiptPrinter = App.Current.Services.GetRequiredService<IReceiptPrinter>();
         InitializeComponent();
-        _shortcutHintTimer = DispatcherQueue.CreateTimer();
-        _shortcutHintTimer.Interval = TimeSpan.FromSeconds(4);
-        _shortcutHintTimer.IsRepeating = false;
-        _shortcutHintTimer.Tick += OnShortcutHintTimerTick;
-        _popups.Changed += OnPopupChanged;
-        Unloaded += OnUnloaded;
-        if (_popups.Current == PopupKind.PointOfSale)
-        {
-            ShowShortcutHintsForFourSeconds();
-        }
     }
 
     public PointOfSaleViewModel ViewModel { get; }
-
-    public void ShowShortcutHintsForFourSeconds()
-    {
-        if (_shortcutHintTimer is null)
-        {
-            return;
-        }
-
-        _shortcutHintTimer.Stop();
-        ViewModel.ShowShortcutHints = true;
-        _shortcutHintTimer.Start();
-    }
-
-    private void OnShortcutHintTimerTick(DispatcherQueueTimer sender, object args) =>
-        ViewModel.ShowShortcutHints = false;
-
-    private void OnPopupChanged(object? sender, EventArgs e)
-    {
-        if (_popups.Current == PopupKind.PointOfSale)
-        {
-            ShowShortcutHintsForFourSeconds();
-            return;
-        }
-
-        _shortcutHintTimer?.Stop();
-        ViewModel.ShowShortcutHints = false;
-    }
-
-    private void OnUnloaded(object sender, RoutedEventArgs e)
-    {
-        _popups.Changed -= OnPopupChanged;
-        _shortcutHintTimer?.Stop();
-        if (_shortcutHintTimer is not null)
-        {
-            _shortcutHintTimer.Tick -= OnShortcutHintTimerTick;
-        }
-    }
 
     /// <summary>Puts the cursor in the scan field, or on the next-sale button once a sale is done.</summary>
     public bool FocusStart() =>

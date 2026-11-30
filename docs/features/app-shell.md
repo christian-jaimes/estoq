@@ -18,7 +18,7 @@ Purchasing, Transactions and Analytics in the visual references are not part of 
 ## Top bar
 
 - Search with Ctrl+K and Ctrl+F; placeholder changes per page (products, SKU, barcode; or sales by receipt, staff, product).
-- Four round gold-outline shortcut buttons with tooltips showing the key.
+- Four round gold-outline shortcut buttons with tooltips showing the key. At the first sign-in of a session each also shows its key (F1 to F4) as a hint for three seconds; the search box shows Ctrl+K.
 - Date or date-range picker on pages that filter by date.
 - Theme toggle and notifications bell.
 

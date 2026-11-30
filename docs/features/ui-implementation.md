@@ -25,7 +25,7 @@ Cross-screen interaction and layout rules shared by app features.
 
 ## Keyboard shortcut hints
 
-- When a screen or pop-up opens, show its visible keyboard shortcut badges for four seconds, then hide them automatically. Keep the shortcuts themselves active after their badges disappear.
+- Shortcut hints are one shared system: [[ui-implementation#Shortcut hints]]. A squared, rounded, 85% opaque badge touches the bottom edge of the control the key triggers (top edge when there is no room below), shows for three seconds, then fades out. Each hint shows once per login. No badge sits inside a component. The shortcuts stay active after their badges disappear.
 
 ## Pop-up pattern
 

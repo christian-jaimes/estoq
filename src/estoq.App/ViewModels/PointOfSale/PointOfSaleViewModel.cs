@@ -114,9 +114,6 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     public partial bool IsCompleted { get; set; }
 
     [ObservableProperty]
-    public partial bool ShowShortcutHints { get; set; }
-
-    [ObservableProperty]
     public partial string ItemsText { get; set; } = string.Empty;
 
     [ObservableProperty]

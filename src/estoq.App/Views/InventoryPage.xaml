@@ -55,13 +55,11 @@
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
         <!-- Import is hidden until a CSV import flow is specified (docs/open-questions.md, Q13). -->
-        <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.AddProductCommand}">
+        <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.AddProductCommand}"
+                controls:ShortcutHint.Key="F2" controls:ShortcutHint.Id="inventory-add-product">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <FontIcon Glyph="&#xE145;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
             <TextBlock Text="{x:Bind services:Loc.Get('Inventory_AddProduct')}" VerticalAlignment="Center" />
-            <Border BorderBrush="{ThemeResource EqOnGoldBrush}" BorderThickness="1" CornerRadius="{StaticResource EqRadiusSm}" Padding="6,1" Opacity="0.8">
-              <TextBlock Text="F2" FontSize="{StaticResource EqFontXs}" />
-            </Border>
           </StackPanel>
         </Button>
       </StackPanel>

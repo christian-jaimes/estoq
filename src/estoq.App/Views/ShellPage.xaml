@@ -159,7 +159,8 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Style="{StaticResource EqInputContainerStyle}" VerticalAlignment="Center">
+        <Border Grid.Column="0" Style="{StaticResource EqInputContainerStyle}" VerticalAlignment="Center"
+                controls:ShortcutHint.Key="Ctrl+K" controls:ShortcutHint.Id="shell-search">
           <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" />
@@ -197,18 +198,22 @@
 
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button Style="{StaticResource EqRoundIconButtonStyle}" Command="{x:Bind ViewModel.OpenPointOfSaleCommand}"
+                  controls:ShortcutHint.Key="F1" controls:ShortcutHint.Id="shell-sale"
                   ToolTipService.ToolTip="{x:Bind services:Loc.Get('Shell_TipSale')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Popup_Sale_Title')}">
             <FontIcon Glyph="&#xF17E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" />
           </Button>
           <Button Style="{StaticResource EqRoundIconButtonStyle}" Command="{x:Bind ViewModel.OpenAddItemsCommand}"
+                  controls:ShortcutHint.Key="F2" controls:ShortcutHint.Id="shell-items"
                   ToolTipService.ToolTip="{x:Bind services:Loc.Get('Shell_TipItems')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Popup_Items_Title')}">
             <FontIcon Glyph="&#xE146;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" />
           </Button>
           <Button Style="{StaticResource EqRoundIconButtonStyle}" Command="{x:Bind ViewModel.OpenStockAdjustmentsCommand}"
+                  controls:ShortcutHint.Key="F3" controls:ShortcutHint.Id="shell-adjust"
                   ToolTipService.ToolTip="{x:Bind services:Loc.Get('Shell_TipAdjust')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Popup_Adjust_Title')}">
             <FontIcon Glyph="&#xEF6E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" />
           </Button>
           <Button Style="{StaticResource EqRoundIconButtonStyle}" Command="{x:Bind ViewModel.OpenReturnsCommand}"
+                  controls:ShortcutHint.Key="F4" controls:ShortcutHint.Id="shell-returns"
                   ToolTipService.ToolTip="{x:Bind services:Loc.Get('Shell_TipReturns')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Popup_Returns_Title')}">
             <FontIcon Glyph="&#xE5DB;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}" />
           </Button>
@@ -320,8 +325,6 @@
       <controls:PopupShell x:Name="PopupFrame" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                            Visibility="{x:Bind PopupState.IsFramed, Mode=OneWay}"
                            Title="{x:Bind PopupState.Title, Mode=OneWay}" Subtitle="{x:Bind PopupState.Subtitle, Mode=OneWay}"
-                           ShortcutHint="{x:Bind PopupState.ShortcutHint, Mode=OneWay}"
-                           IsShortcutHintVisible="{x:Bind PopupState.IsShortcutHintVisible, Mode=OneWay}"
                            PrimaryText="{x:Bind PopupState.PrimaryText, Mode=OneWay}"
                            IsPrimaryEnabled="{x:Bind PopupState.IsPrimaryEnabled, Mode=OneWay}"
                            CloseRequested="OnPopupCloseRequested" PrimaryInvoked="OnPopupPrimaryInvoked" Tapped="OnPopupTapped">

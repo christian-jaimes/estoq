@@ -309,3 +309,16 @@ Hover is the border alone. Selected is hover plus the gold tint. Pressed looks l
 - Strings of the shell, pop-ups and placeholder pages are still English literals; only the setup wizard is localised.
 - Filled icon state for the active nav item not used yet.
 - Row hover is missing in tables that still predate the rule: Add product variants (`Views/AddProduct/AddProductView.xaml`), Stock adjustments (`Views/StockAdjustments/StockAdjustmentView.xaml`) and the Return completed overlay (`Views/Returns/ReturnCompletedOverlay.xaml`). Add it when those screens are next touched (see "Tables").
+
+## Shortcut hints
+
+Approved standard (CJ, 2026-11-30) for every keyboard-shortcut hint and the pattern for any future helper card (F1 to F4, F8, F12, Ctrl+K, Ctrl+Enter). Code: `Controls/ShortcutHint.cs`, badge `Controls/ShortcutHintBadge.xaml`.
+
+- Add `controls:ShortcutHint.Key="F2"` to the control the key triggers, an action button or the search box, plus `controls:ShortcutHint.Id="inventory-add-product"` (unique per control).
+- Never draw a key badge inside a component (button content, pop-up header, table). The old hard-coded badges were removed.
+- The badge is a `Popup` under the control, centred on it and kept inside the window; above it when there is no room below. It takes no layout space and no clicks.
+- It shows for 3 seconds, fades in and out in 100 ms (`PopMotion.Fade`; instant when Windows animations are off), then closes.
+- Once per login: each hint (key plus id) shows once, tracked against the signed-in session. Page navigation, refresh or reopening a pop-up never repeats it; signing in again (including after Log out or inactivity) resets it.
+- A control inside a hidden pop-up (the point of sale) shows its hint when it first appears on screen, 300 ms after, so slide animations have settled.
+- Look: chip colours (elevated fill, 1 px border, semibold, `EqFontXs`) with squared, rounded corners (`EqRadiusSm`), 85% opacity, touching the control edge (no gap).
+- Key names are not localised. Put the key in the tooltip text where it helps; button labels carry no key.

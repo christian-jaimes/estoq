@@ -19,14 +19,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-          <StackPanel Orientation="Horizontal" Spacing="12">
-            <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" />
-            <Border Style="{StaticResource EqBadgeStyle}" CornerRadius="{StaticResource EqRadiusSm}" Padding="8,2"
-                    Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
-                    VerticalAlignment="Center" Visibility="{x:Bind IsShortcutHintVisible, Mode=OneWay}">
-              <TextBlock Text="{x:Bind ShortcutHint, Mode=OneWay}" Style="{StaticResource EqLabelStyle}" FontSize="{StaticResource EqFontXs}" />
-            </Border>
-          </StackPanel>
+          <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" />
           <TextBlock Text="{x:Bind Subtitle, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
         <ContentPresenter Grid.Column="1" Content="{x:Bind HeaderContent, Mode=OneWay}" VerticalAlignment="Center" />

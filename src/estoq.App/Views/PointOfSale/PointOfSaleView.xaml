@@ -198,14 +198,7 @@
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
           <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <TextBlock Text="{x:Bind services:Loc.Get('Popup_Sale_Title')}" Style="{StaticResource EqCardTitleStyle}" />
-              <Border Style="{StaticResource EqBadgeStyle}" CornerRadius="{StaticResource EqRadiusSm}" Padding="8,2"
-                      Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
-                      VerticalAlignment="Center" Visibility="{x:Bind local:PosBindings.Visible(ViewModel.ShowShortcutHints), Mode=OneWay}">
-                <TextBlock Text="F1" Style="{StaticResource EqLabelStyle}" FontSize="{StaticResource EqFontXs}" />
-              </Border>
-            </StackPanel>
+            <TextBlock Text="{x:Bind services:Loc.Get('Popup_Sale_Title')}" Style="{StaticResource EqCardTitleStyle}" />
             <TextBlock Text="{x:Bind services:Loc.Get('Pos_Subtitle')}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
           </StackPanel>
 
@@ -723,15 +716,12 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="48" /></Grid.ColumnDefinitions>
                 <Button x:Name="CompleteButton" Grid.Column="0" Style="{StaticResource EqPrimaryButtonStyle}" Height="56" HorizontalAlignment="Stretch"
                       Command="{x:Bind ViewModel.CompleteCommand}" IsEnabled="{x:Bind ViewModel.CanComplete, Mode=OneWay}"
+                      controls:ShortcutHint.Key="Ctrl+Enter" controls:ShortcutHint.Id="pos-complete"
                       ToolTipService.ToolTip="{x:Bind services:Loc.Get('Pos_CompleteTip')}">
                 <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
                   <FontIcon Glyph="&#xEF6E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" />
                   <TextBlock Text="{x:Bind services:Loc.Get('Pos_Complete')}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontXl}"
                              VerticalAlignment="Center" />
-                  <Border Padding="8,3" CornerRadius="{StaticResource EqRadiusSm}" Background="{ThemeResource EqOnGoldBrush}" VerticalAlignment="Center"
-                          Visibility="{x:Bind local:PosBindings.Visible(ViewModel.ShowShortcutHints), Mode=OneWay}">
-                    <TextBlock Text="Ctrl+Enter" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontXs}" Foreground="{ThemeResource EqGoldBrush}" />
-                  </Border>
                 </StackPanel>
                 <Button.KeyboardAccelerators>
                   <KeyboardAccelerator Key="Enter" Modifiers="Control" />

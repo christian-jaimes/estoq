@@ -1,0 +1,12 @@
+<UserControl
+    x:Class="Estoq.App.Controls.ShortcutHintBadge"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- The shared shortcut hint pill, chip colours (elevated surface, 1 px border, semibold text) with squared, rounded corners. -->
+  <Border Style="{StaticResource EqBadgeStyle}" CornerRadius="{StaticResource EqRadiusSm}" Padding="8,2" Background="{ThemeResource EqSurfaceElevatedBrush}"
+          BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1" IsHitTestVisible="False">
+    <TextBlock x:Name="KeyText" Style="{StaticResource EqLabelStyle}" FontSize="{StaticResource EqFontXs}"
+               Foreground="{ThemeResource EqTextBrush}" />
+  </Border>
+</UserControl>

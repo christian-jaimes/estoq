@@ -36,7 +36,8 @@
         <TextBlock Text="{x:Bind ViewModel.PhotoError, Mode=OneWay}" FontSize="{StaticResource EqFontXs}" TextWrapping="Wrap" Foreground="{ThemeResource EqDangerBrush}" />
       </StackPanel>
       <!-- Log out (same action as F12), opposite the photo in the top right corner. -->
-      <Button Grid.Column="2" Style="{StaticResource EqSecondaryButtonStyle}" VerticalAlignment="Top" Command="{x:Bind ViewModel.LogOutCommand}">
+      <Button Grid.Column="2" Style="{StaticResource EqSecondaryButtonStyle}" VerticalAlignment="Top" Command="{x:Bind ViewModel.LogOutCommand}"
+              controls:ShortcutHint.Key="F12" controls:ShortcutHint.Id="account-log-out">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <FontIcon Glyph="&#xE9BA;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
           <TextBlock Text="{x:Bind services:Loc.Get('Account_LogOut')}" />

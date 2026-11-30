@@ -43,14 +43,11 @@
           </Button>
 
           <!-- The one gold primary of the page. F1 is handled by the shell. -->
-          <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.NewSaleCommand}">
+          <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.NewSaleCommand}"
+                  controls:ShortcutHint.Key="F1" controls:ShortcutHint.Id="sales-new-sale">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <FontIcon Glyph="&#xE145;" Style="{StaticResource EqIconStyle}" FontSize="18" />
               <TextBlock Text="{x:Bind services:Loc.Get('Sales_NewSale')}" VerticalAlignment="Center" />
-              <Border CornerRadius="{StaticResource EqRadiusSm}" Padding="6,1" VerticalAlignment="Center"
-                      Background="{ThemeResource EqSurfaceBrush}" Opacity="0.85">
-                <TextBlock Text="F1" Style="{StaticResource EqLabelStyle}" FontSize="12" Foreground="{ThemeResource EqTextBrush}" />
-              </Border>
             </StackPanel>
           </Button>
         </StackPanel>
@@ -441,13 +438,14 @@
         <!-- F8 prints the receipt wherever focus is on this page. -->
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
-                  Command="{x:Bind ViewModel.PrintReceiptCommand}">
+                  Command="{x:Bind ViewModel.PrintReceiptCommand}"
+                  controls:ShortcutHint.Key="F8" controls:ShortcutHint.Id="sales-print-receipt">
             <Button.KeyboardAccelerators>
               <KeyboardAccelerator Key="F8" />
             </Button.KeyboardAccelerators>
             <StackPanel Orientation="Horizontal" Spacing="8">
               <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
-              <TextBlock Text="{x:Bind services:Loc.Get('Sales_PrintReceiptF8')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Sales_PrintReceipt')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Button>
           <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="40" Width="40" Padding="0"
