@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Estoq.Core.Receipts;
-using Windows.Storage;
 
 namespace Estoq.App.Services;
 
@@ -18,56 +17,28 @@ public interface ISaleReceiptPrinter
 
 /// <summary>
 /// Sends the receipt to the Windows printer as raw ESC/POS, which nearly every 58 mm and 80 mm thermal printer understands
-/// whatever its driver: the Windows default printer, or the one named in the local setting <c>receipt_printer</c>. The paper
-/// width comes from the local setting <c>receipt_paper_mm</c> (58 or 80, default 80). Both settings get a screen with the
-/// back end. Virtual printers (PDF, XPS, OneNote, Fax) are skipped, since they cannot read ESC/POS.
+/// whatever its driver. The printer and paper width are the store's receipt printer settings (Settings > Store): the Windows
+/// default printer unless one is named. Virtual printers (PDF, XPS, OneNote, Fax) are skipped, since they cannot read ESC/POS.
 /// </summary>
 public sealed class WindowsReceiptPrinter : ISaleReceiptPrinter
 {
-    private const string PrinterSetting = "receipt_printer";
-    private const string PaperSetting = "receipt_paper_mm";
-    private static readonly string[] VirtualPrinters = ["pdf", "xps", "onenote", "fax", "document writer"];
-
     private readonly ISaleReceiptRenderer _renderer;
+    private readonly ISettingsService _settings;
 
-    public WindowsReceiptPrinter(ISaleReceiptRenderer renderer) => _renderer = renderer;
+    public WindowsReceiptPrinter(ISaleReceiptRenderer renderer, ISettingsService settings)
+    {
+        _renderer = renderer;
+        _settings = settings;
+    }
 
     public Task<bool> PrintAsync(ReceiptData receipt)
     {
-        var bytes = _renderer.RenderEscPos(receipt, PaperWidth());
-        var name = ConfiguredPrinter() ?? DefaultPrinter();
+        var choice = _settings.GetReceiptPrinter();
+        var bytes = _renderer.RenderEscPos(receipt, choice.Paper);
+        var name = choice.UsesDefaultPrinter ? DefaultPrinter() : choice.PrinterName.Trim();
         var title = $"estoq receipt {receipt.ReceiptNumber}";
-        return Task.Run(() => name is not null && !IsVirtual(name) && SendRaw(name, title, bytes));
+        return Task.Run(() => name is not null && !PrinterCatalog.IsVirtual(name) && SendRaw(name, title, bytes));
     }
-
-    private static ReceiptWidth PaperWidth()
-    {
-        try
-        {
-            var value = ApplicationData.Current.LocalSettings.Values[PaperSetting];
-            return value is 58 or "58" ? ReceiptWidth.Mm58 : ReceiptWidth.Mm80;
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or COMException)
-        {
-            return ReceiptWidth.Mm80;
-        }
-    }
-
-    private static string? ConfiguredPrinter()
-    {
-        try
-        {
-            var name = ApplicationData.Current.LocalSettings.Values[PrinterSetting] as string;
-            return string.IsNullOrWhiteSpace(name) ? null : name;
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or COMException)
-        {
-            return null;
-        }
-    }
-
-    private static bool IsVirtual(string name) =>
-        VirtualPrinters.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase));
 
     private static string? DefaultPrinter()
     {

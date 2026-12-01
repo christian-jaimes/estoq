@@ -32,7 +32,7 @@ No customer details are printed (none are captured in the MVP).
 - Everything is monospace columns; every character counts as one column. Two-column rows (label left, amount right) that do not fit together wrap the label and put the amount right-aligned on the last line, so nothing is ever cut.
 - Output is ESC/POS: initialise, code page 858 (Western European with the euro sign, so Spanish accents work), alignment, bold, double size, `GS v 0` raster logo (sent in 128-row strips), `GS k` Code 128 barcode, feed and partial cut. A character the code page lacks loses its accent, or prints as `?`.
 - Rules use the box characters of code pages 437/858 (thin and heavy lines, middle dot). No colour, no grey.
-- The paper width is a printer setting for the back end (default 80 mm). The layout is the same code for both.
+- The paper width is a Store setting (default 80 mm). The layout is the same code for both.
 
 ## Where it lives
 
@@ -48,7 +48,7 @@ No customer details are printed (none are captured in the MVP).
 
 ## Printing
 
-Printing is automatic and shows no dialog: Confirm sale prints at once, Reprint receipt (POS) and Print receipt (Sales page, F8) print a copy marked `* REPRINT *`. `WindowsReceiptPrinter` sends the ESC/POS bytes as a raw job to the Windows default printer (or the one named in the local setting `receipt_printer`), which works with nearly any 58 mm or 80 mm thermal printer whatever its driver (Epson, Star, Xprinter, Bixolon, generic ESC/POS, USB, Bluetooth or network, as long as Windows has it installed). Paper width is the local setting `receipt_paper_mm` (58 or 80, default 80). Virtual printers (PDF, XPS, OneNote, Fax) are skipped. If nothing prints, the Sales page shows a notice and the POS keeps the saved sale. Settings screens for printer and paper width come with the back end.
+Printing is automatic and shows no dialog: Confirm sale prints at once, Reprint receipt (POS) and Print receipt (Sales page, F8) print a copy marked `* REPRINT *`. `WindowsReceiptPrinter` sends the ESC/POS bytes as a raw job to the printer chosen in Settings > Store (owner and manager): the Windows default printer, or any installed printer picked from the list. This works with nearly any 58 mm or 80 mm thermal printer whatever its driver (Epson, Star, Xprinter, Bixolon, generic ESC/POS, USB, Bluetooth or network, as long as Windows has it installed). The paper width, 58 mm or 80 mm (default 80), is set in the same place (`ReceiptPrinterSettings`, `ISettingsService.GetReceiptPrinter` / `SaveReceiptPrinter`, audited). Virtual printers (PDF, XPS, OneNote, Fax) are skipped. If nothing prints, the Sales page shows a notice and the POS keeps the saved sale.
 
 The point of sale builds the receipt right after the sale is saved (from the saved request, the signed-in cashier and the store profile) and prints it; Reprint receipt prints the same data marked as a re-print. A print failure never undoes the sale.
 

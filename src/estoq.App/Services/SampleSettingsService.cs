@@ -1,3 +1,4 @@
+using Estoq.Core.Receipts;
 using Estoq.Core.Roles;
 using Estoq.Core.Sales;
 using Estoq.Core.Settings;
@@ -24,6 +25,7 @@ public sealed class SampleSettingsService : ISettingsService, IStockSettings
     private DiscountSettings _discounts = DiscountSettings.Default;
     private AccountProfile? _account;
     private StoreProfile _store;
+    private ReceiptPrinterSettings _receiptPrinter = ReceiptPrinterSettings.Default;
     private DisplayPreferences _preferences = DisplayPreferences.Default;
 
     public SampleSettingsService(ISessionService session, ISecuritySettings security)
@@ -153,6 +155,27 @@ public sealed class SampleSettingsService : ISettingsService, IStockSettings
         _store = normalized;
         Changed?.Invoke(this, EventArgs.Empty);
         return ValidationCode.None;
+    }
+
+    public ReceiptPrinterSettings GetReceiptPrinter() => _receiptPrinter;
+
+    public bool SaveReceiptPrinter(ReceiptPrinterSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (!RolePermissions.IsAllowed(ActorRole, Permission.SettingsStore))
+        {
+            return false;
+        }
+
+        var changes = SettingsDiff.Compare(SettingsSection.Store, _receiptPrinter.ToFields(), settings.ToFields(), ActorName, DateTimeOffset.Now).ToList();
+        if (changes.Count > 0)
+        {
+            Record(changes);
+            _receiptPrinter = settings with { PrinterName = settings.PrinterName.Trim() };
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        return true;
     }
 
     public bool SaveInactivityTimeout(TimeSpan timeout)

@@ -854,4 +854,11 @@
   <data name="Receipt_Policy" xml:space="preserve"><value>Returns and exchanges within 30 days with this receipt and the original tags.</value></data>
   <data name="Receipt_ThankYou" xml:space="preserve"><value>Thank you for your visit</value></data>
   <data name="Receipt_Reprint" xml:space="preserve"><value>Reprint</value></data>
+  <data name="Store_Printer" xml:space="preserve"><value>Receipt printer</value></data>
+  <data name="Store_PrinterDefault" xml:space="preserve"><value>Windows default printer</value></data>
+  <data name="Store_PrinterHelp" xml:space="preserve"><value>Receipts print here automatically after each sale.</value></data>
+  <data name="Store_Paper" xml:space="preserve"><value>Paper width</value></data>
+  <data name="Store_Paper58" xml:space="preserve"><value>58 mm (32 characters)</value></data>
+  <data name="Store_Paper80" xml:space="preserve"><value>80 mm (48 characters)</value></data>
+  <data name="Store_PaperHelp" xml:space="preserve"><value>Match the paper roll in the printer.</value></data>
 </root>

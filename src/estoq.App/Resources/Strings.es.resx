@@ -854,4 +854,11 @@
   <data name="Receipt_Policy" xml:space="preserve"><value>Cambios y devoluciones dentro de 30 días con este recibo y las etiquetas originales.</value></data>
   <data name="Receipt_ThankYou" xml:space="preserve"><value>Gracias por su visita</value></data>
   <data name="Receipt_Reprint" xml:space="preserve"><value>Copia</value></data>
+  <data name="Store_Printer" xml:space="preserve"><value>Impresora de recibos</value></data>
+  <data name="Store_PrinterDefault" xml:space="preserve"><value>Impresora predeterminada de Windows</value></data>
+  <data name="Store_PrinterHelp" xml:space="preserve"><value>Los recibos se imprimen aquí automáticamente tras cada venta.</value></data>
+  <data name="Store_Paper" xml:space="preserve"><value>Ancho del papel</value></data>
+  <data name="Store_Paper58" xml:space="preserve"><value>58 mm (32 caracteres)</value></data>
+  <data name="Store_Paper80" xml:space="preserve"><value>80 mm (48 caracteres)</value></data>
+  <data name="Store_PaperHelp" xml:space="preserve"><value>Debe coincidir con el rollo de la impresora.</value></data>
 </root>

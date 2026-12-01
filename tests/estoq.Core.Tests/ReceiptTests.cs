@@ -249,3 +249,21 @@ public class ReceiptTests
     private static bool Contains(byte[] haystack, byte[] needle) =>
         haystack.AsSpan().IndexOf(needle) >= 0;
 }
+
+public class ReceiptPrinterSettingsTests
+{
+    [Fact]
+    public void DefaultIsTheWindowsDefaultPrinterOn80Millimetres()
+    {
+        Assert.True(ReceiptPrinterSettings.Default.UsesDefaultPrinter);
+        Assert.Equal(ReceiptWidth.Mm80, ReceiptPrinterSettings.Default.Paper);
+    }
+
+    [Fact]
+    public void FieldsAreAuditable()
+    {
+        var fields = new ReceiptPrinterSettings(" EPSON TM-T20 ", ReceiptWidth.Mm58).ToFields();
+        Assert.Equal("EPSON TM-T20", fields[ReceiptPrinterSettings.PrinterKey]);
+        Assert.Equal("58", fields[ReceiptPrinterSettings.PaperKey]);
+    }
+}

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Estoq.App.Services;
 using Estoq.App.ViewModels.Setup;
+using Estoq.Core.Receipts;
 using Estoq.Core.Roles;
 using Estoq.Core.Settings;
 using Estoq.Core.Setup;
@@ -25,6 +26,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     private readonly ILocalizer _localizer;
     private readonly ILogoPickerService _picker;
     private StoreProfile _saved;
+    private ReceiptPrinterSettings _savedPrinter = ReceiptPrinterSettings.Default;
     private TimeSpan _savedTimeout;
     private int _savedLowStock;
     private bool _loading;
@@ -38,6 +40,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         _saved = settings.GetStore();
         _savedTimeout = settings.InactivityTimeout;
         _savedLowStock = settings.LowStockThreshold;
+        _savedPrinter = settings.GetReceiptPrinter();
         Accepted.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasAccepted));
@@ -53,6 +56,17 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     public ObservableCollection<CurrencyItem> Accepted { get; } = [];
 
     public ObservableCollection<CurrencyItem> Suggestions { get; } = [];
+
+    /// <summary>First entry is "Windows default printer", then the installed printers.</summary>
+    public ObservableCollection<string> PrinterChoices { get; } = [];
+
+    /// <summary>Index into <see cref="PrinterChoices"/>.</summary>
+    [ObservableProperty]
+    public partial int PrinterIndex { get; set; }
+
+    /// <summary>0 for 58 mm paper, 1 for 80 mm.</summary>
+    [ObservableProperty]
+    public partial int PaperIndex { get; set; } = 1;
 
     public bool HasAccepted => Accepted.Count > 0;
 
@@ -144,7 +158,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     public partial string TaxRateError { get; set; } = string.Empty;
 
     public bool IsDirty => !_loading && (!ProfileFields().SequenceEqual(_saved.ToFields()) || TimeoutMinutesOrSaved() != _savedTimeout.TotalMinutes
-        || LowStockOrSaved() != _savedLowStock);
+        || LowStockOrSaved() != _savedLowStock || !PrinterChoice().ToFields().SequenceEqual(_savedPrinter.ToFields()));
 
     /// <summary>Loads the saved store details and drops unsaved edits.</summary>
     public void Reset()
@@ -153,7 +167,10 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         _saved = _settings.GetStore();
         _savedTimeout = _settings.InactivityTimeout;
         _savedLowStock = _settings.LowStockThreshold;
+        _savedPrinter = _settings.GetReceiptPrinter();
         BuildCountries();
+        BuildPrinters(_savedPrinter.PrinterName);
+        PaperIndex = _savedPrinter.Paper == ReceiptWidth.Mm58 ? 0 : 1;
         StoreName = _saved.Name;
         TaxId = _saved.TaxId;
         Address = _saved.Address;
@@ -189,6 +206,10 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     public void RefreshStrings()
     {
         BuildCountries();
+        var keep = PrinterChoice().PrinterName;
+        _loading = true;
+        BuildPrinters(keep);
+        _loading = false;
         OnPropertyChanged(nameof(TaxModeText));
         OnPropertyChanged(nameof(NoAcceptedText));
         OnPropertyChanged(nameof(LogoButtonText));
@@ -232,10 +253,13 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
             _settings.SaveLowStockThreshold(LowStockValue());
         }
 
+        _settings.SaveReceiptPrinter(PrinterChoice());
+
         // What was just saved is the new baseline, so the form is clean and Save changes turns back off.
         _saved = _settings.GetStore();
         _savedTimeout = _settings.InactivityTimeout;
         _savedLowStock = _settings.LowStockThreshold;
+        _savedPrinter = _settings.GetReceiptPrinter();
         Touch();
         return true;
     }
@@ -329,6 +353,32 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         StoreLanguageIndex == 1 ? AppLanguage.Spanish : AppLanguage.English,
         LogoPath);
 
+    private ReceiptPrinterSettings PrinterChoice() => new(
+        PrinterIndex > 0 && PrinterIndex < PrinterChoices.Count ? PrinterChoices[PrinterIndex] : string.Empty,
+        PaperIndex == 0 ? ReceiptWidth.Mm58 : ReceiptWidth.Mm80);
+
+    /// <summary>Lists the installed printers; a saved printer that is not installed right now stays in the list so it is not lost.</summary>
+    private void BuildPrinters(string selectedName)
+    {
+        var installed = PrinterCatalog.Installed().ToList();
+        if (!string.IsNullOrWhiteSpace(selectedName) && !installed.Contains(selectedName, StringComparer.OrdinalIgnoreCase))
+        {
+            installed.Add(selectedName);
+        }
+
+        PrinterChoices.Clear();
+        PrinterChoices.Add(_localizer["Store_PrinterDefault"]);
+        foreach (var name in installed)
+        {
+            PrinterChoices.Add(name);
+        }
+
+        var index = string.IsNullOrWhiteSpace(selectedName)
+            ? 0
+            : PrinterChoices.ToList().FindIndex(name => string.Equals(name, selectedName, StringComparison.OrdinalIgnoreCase));
+        PrinterIndex = Math.Max(0, index);
+    }
+
     private IReadOnlyDictionary<string, string> ProfileFields() => BuildProfile().ToFields();
 
     private bool TryParseRate(out TaxRate rate) =>
@@ -398,6 +448,10 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     partial void OnCountryCodeChanged(string? value) => Touch();
 
     partial void OnPhoneChanged(string value) => Touch();
+
+    partial void OnPrinterIndexChanged(int value) => Touch();
+
+    partial void OnPaperIndexChanged(int value) => Touch();
 
     partial void OnStoreLanguageIndexChanged(int value) => Touch();
 
