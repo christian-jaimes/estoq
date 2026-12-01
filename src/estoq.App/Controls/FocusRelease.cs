@@ -32,7 +32,7 @@ public static class FocusRelease
         var owner = (DependencyObject)focused;
         for (var element = focused as DependencyObject; element is not null; element = VisualTreeHelper.GetParent(element))
         {
-            if (element is AutoSuggestBox)
+            if (element is AutoSuggestBox or SearchLookup)
             {
                 owner = element;
                 break;

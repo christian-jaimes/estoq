@@ -8,17 +8,17 @@
 
   <StackPanel Spacing="16">
   <!-- Search for a currency to start accepting (managers and owners), as the Staff section's search bar. -->
-  <AutoSuggestBox Style="{StaticResource EqAutoSuggestBoxStyle}" MaxSuggestionListHeight="240"
+  <controls:SearchLookup Height="36" MaxSuggestionListHeight="240"
                   Visibility="{x:Bind ViewModel.CanManageCurrencies, Mode=OneWay}"
-                  PlaceholderText="{x:Bind services:Loc.Get('Settings_RatesSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}" UpdateTextOnSelect="False"
+                  PlaceholderText="{x:Bind services:Loc.Get('Settings_RatesSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}"
                   TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"
                   AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_RatesSearch')}">
-    <AutoSuggestBox.ItemTemplate>
+                <controls:SearchLookup.ItemTemplate>
       <DataTemplate x:DataType="services:CurrencyItem">
         <TextBlock Text="{x:Bind Display}" />
       </DataTemplate>
-    </AutoSuggestBox.ItemTemplate>
-  </AutoSuggestBox>
+    </controls:SearchLookup.ItemTemplate>
+  </controls:SearchLookup>
 
   <!-- Current rates: one row per currency, the base first. The rate is edited in place: type a new value and press Enter to
        save it (a new rate is appended, old rates are kept). Leaving the field without Enter puts the saved value back. -->

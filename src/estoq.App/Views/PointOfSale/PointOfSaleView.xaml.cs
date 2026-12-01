@@ -34,26 +34,6 @@ public sealed partial class PointOfSaleView : UserControl
         _popups = App.Current.Services.GetRequiredService<IPopupService>();
         _receiptPrinter = App.Current.Services.GetRequiredService<IReceiptPrinter>();
         InitializeComponent();
-
-        // The suggestion list has its own keyboard highlight (Up/Down), which starts again whenever the list changes.
-        ViewModel.Suggestions.CollectionChanged += (_, _) => SetSuggestionIndex(-1);
-    }
-
-    // Row highlighted with Up/Down in the suggestions; -1 = none (Enter then scans the typed text).
-    private int _suggestionIndex = -1;
-
-    private void SetSuggestionIndex(int index)
-    {
-        _suggestionIndex = index;
-        for (var i = 0; i < ViewModel.Suggestions.Count; i++)
-        {
-            if (SuggestionsItems.ContainerFromIndex(i) is DependencyObject container
-                && VisualTreeHelper.GetChildrenCount(container) > 0
-                && VisualTreeHelper.GetChild(container, 0) is Button row)
-            {
-                VisualStateManager.GoToState(row, i == index ? "PointerOver" : "Normal", false);
-            }
-        }
     }
 
     public PointOfSaleViewModel ViewModel { get; }
@@ -69,41 +49,16 @@ public sealed partial class PointOfSaleView : UserControl
         await _receiptPrinter.PrintAsync(ViewModel.DoneNumberText, ViewModel.BuildReceiptText());
     }
 
-    private void OnScanKeyDown(object sender, KeyRoutedEventArgs e)
+    /// <summary>Enter on a highlighted or clicked suggestion adds it; Enter on typed text scans it.</summary>
+    private void OnScanQuerySubmitted(SearchLookup sender, SearchQuerySubmittedEventArgs args)
     {
-        var count = ViewModel.Suggestions.Count;
-        switch (e.Key)
-        {
-            case VirtualKey.Down when count > 0:
-                SetSuggestionIndex(Math.Min(_suggestionIndex + 1, count - 1));
-                e.Handled = true;
-                break;
-            case VirtualKey.Up when count > 0:
-                SetSuggestionIndex(Math.Max(_suggestionIndex - 1, 0));
-                e.Handled = true;
-                break;
-            case VirtualKey.Escape when count > 0:
-                // Closes the list (the typed text goes with it, as the list only exists while there is text).
-                ViewModel.SearchText = string.Empty;
-                e.Handled = true;
-                break;
-            case VirtualKey.Enter when _suggestionIndex >= 0 && _suggestionIndex < count:
-                ViewModel.AddVariant(ViewModel.Suggestions[_suggestionIndex]);
-                e.Handled = true;
-                break;
-            case VirtualKey.Enter:
-                ViewModel.ScanCommand.Execute(null);
-                e.Handled = true;
-                break;
-        }
-    }
-
-    private void OnSuggestionClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { Tag: SaleVariant variant })
+        if (args.ChosenSuggestion is SaleVariant variant)
         {
             ViewModel.AddVariant(variant);
-            ScanInput.Focus(FocusState.Programmatic);
+        }
+        else
+        {
+            ViewModel.ScanCommand.Execute(null);
         }
     }
 

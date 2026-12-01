@@ -100,16 +100,16 @@
 
     <StackPanel Spacing="8">
       <TextBlock Text="{x:Bind services:Loc.Get('Prefs_AcceptedCurrencies')}" Style="{StaticResource EqLabelStyle}" />
-      <AutoSuggestBox Style="{StaticResource EqAutoSuggestBoxStyle}" MaxSuggestionListHeight="240"
-                      PlaceholderText="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}" UpdateTextOnSelect="False"
+      <controls:SearchLookup Height="36" MaxSuggestionListHeight="240"
+                      PlaceholderText="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}"
                       TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"
                       AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}">
-        <AutoSuggestBox.ItemTemplate>
+                    <controls:SearchLookup.ItemTemplate>
           <DataTemplate x:DataType="services:CurrencyItem">
             <TextBlock Text="{x:Bind Display}" />
           </DataTemplate>
-        </AutoSuggestBox.ItemTemplate>
-      </AutoSuggestBox>
+        </controls:SearchLookup.ItemTemplate>
+      </controls:SearchLookup>
       <ItemsRepeater ItemsSource="{x:Bind ViewModel.Accepted}" Visibility="{x:Bind ViewModel.HasAccepted, Mode=OneWay}">
         <ItemsRepeater.Layout>
           <UniformGridLayout MinItemWidth="200" MinRowSpacing="8" MinColumnSpacing="8" ItemsStretch="Fill" />

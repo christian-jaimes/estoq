@@ -140,32 +140,26 @@
                   <TextBlock Text="{x:Bind services:Loc.Get('Add_ProductType')}" Style="{StaticResource EqLabelStyle}" />
                   <TextBlock Text="*" Style="{StaticResource EqLabelStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
                 </StackPanel>
-                <Border Style="{StaticResource EqInputContainerStyle}" Padding="0" MinWidth="0">
-                <AutoSuggestBox x:Name="TypeBox" Style="{StaticResource EqAutoSuggestBoxStyle}" HorizontalAlignment="Stretch"
-                                Text="{x:Bind ViewModel.ProductType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                TextMemberPath="Value"
-                                ItemsSource="{x:Bind ViewModel.FilteredProductTypes}" TextChanged="OnMasterDataTextChanged"
-                                ItemTemplate="{StaticResource MasterDataSuggestionTemplate}"
-                                SuggestionChosen="OnMasterDataSuggestionChosen" QuerySubmitted="OnMasterDataQuerySubmitted"
-                                GotFocus="OnMasterDataGotFocus"
-                                MaxSuggestionListHeight="200" AutomationProperties.Name="{x:Bind services:Loc.Get('Add_ProductType')}" />
-                </Border>
+                <controls:SearchLookup x:Name="TypeBox" Height="36" HorizontalAlignment="Stretch"
+                                       Text="{x:Bind ViewModel.ProductType, Mode=TwoWay}"
+                                       ItemsSource="{x:Bind ViewModel.FilteredProductTypes}" TextChanged="OnMasterDataTextChanged"
+                                       ItemTemplate="{StaticResource MasterDataSuggestionTemplate}"
+                                       SuggestionChosen="OnMasterDataSuggestionChosen" QuerySubmitted="OnMasterDataQuerySubmitted"
+                                       GotFocus="OnMasterDataGotFocus"
+                                                       MaxSuggestionListHeight="200" AutomationProperties.Name="{x:Bind services:Loc.Get('Add_ProductType')}" />
               </StackPanel>
               <StackPanel Grid.Column="1" Spacing="6" MinWidth="0">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                   <TextBlock Text="{x:Bind services:Loc.Get('Add_Category')}" Style="{StaticResource EqLabelStyle}" />
                   <TextBlock Text="*" Style="{StaticResource EqLabelStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
                 </StackPanel>
-                <Border Style="{StaticResource EqInputContainerStyle}" Padding="0" MinWidth="0">
-                <AutoSuggestBox x:Name="CategoryBox" Style="{StaticResource EqAutoSuggestBoxStyle}" HorizontalAlignment="Stretch"
-                                Text="{x:Bind ViewModel.Category, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                TextMemberPath="Value"
-                                ItemsSource="{x:Bind ViewModel.FilteredCategories}" TextChanged="OnMasterDataTextChanged"
-                                ItemTemplate="{StaticResource MasterDataSuggestionTemplate}"
-                                SuggestionChosen="OnMasterDataSuggestionChosen" QuerySubmitted="OnMasterDataQuerySubmitted"
-                                GotFocus="OnMasterDataGotFocus"
-                                MaxSuggestionListHeight="200" AutomationProperties.Name="{x:Bind services:Loc.Get('Add_Category')}" />
-                </Border>
+                <controls:SearchLookup x:Name="CategoryBox" Height="36" HorizontalAlignment="Stretch"
+                                       Text="{x:Bind ViewModel.Category, Mode=TwoWay}"
+                                       ItemsSource="{x:Bind ViewModel.FilteredCategories}" TextChanged="OnMasterDataTextChanged"
+                                       ItemTemplate="{StaticResource MasterDataSuggestionTemplate}"
+                                       SuggestionChosen="OnMasterDataSuggestionChosen" QuerySubmitted="OnMasterDataQuerySubmitted"
+                                       GotFocus="OnMasterDataGotFocus"
+                                                       MaxSuggestionListHeight="200" AutomationProperties.Name="{x:Bind services:Loc.Get('Add_Category')}" />
               </StackPanel>
             </Grid>
 
@@ -179,16 +173,13 @@
                   <TextBlock Text="{x:Bind services:Loc.Get('Add_Brand')}" Style="{StaticResource EqLabelStyle}" />
                   <TextBlock Text="*" Style="{StaticResource EqLabelStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
                 </StackPanel>
-                <Border Style="{StaticResource EqInputContainerStyle}" Padding="0" MinWidth="0">
-                <AutoSuggestBox x:Name="BrandBox" Style="{StaticResource EqAutoSuggestBoxStyle}" HorizontalAlignment="Stretch"
-                                Text="{x:Bind ViewModel.Brand, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                TextMemberPath="Value"
-                                ItemsSource="{x:Bind ViewModel.FilteredBrands}" TextChanged="OnMasterDataTextChanged"
-                                ItemTemplate="{StaticResource MasterDataSuggestionTemplate}"
-                                SuggestionChosen="OnMasterDataSuggestionChosen" QuerySubmitted="OnMasterDataQuerySubmitted"
-                                GotFocus="OnMasterDataGotFocus"
-                                MaxSuggestionListHeight="200" AutomationProperties.Name="{x:Bind services:Loc.Get('Add_Brand')}" />
-                </Border>
+                <controls:SearchLookup x:Name="BrandBox" Height="36" HorizontalAlignment="Stretch"
+                                       Text="{x:Bind ViewModel.Brand, Mode=TwoWay}"
+                                       ItemsSource="{x:Bind ViewModel.FilteredBrands}" TextChanged="OnMasterDataTextChanged"
+                                       ItemTemplate="{StaticResource MasterDataSuggestionTemplate}"
+                                       SuggestionChosen="OnMasterDataSuggestionChosen" QuerySubmitted="OnMasterDataQuerySubmitted"
+                                       GotFocus="OnMasterDataGotFocus"
+                                                       MaxSuggestionListHeight="200" AutomationProperties.Name="{x:Bind services:Loc.Get('Add_Brand')}" />
               </StackPanel>
               <controls:EqField Grid.Column="1" MinWidth="0" Label="{x:Bind services:Loc.Get('Add_ModelLabel')}" IsRequired="True"
                                 PlaceholderText="{x:Bind services:Loc.Get('Add_ModelLabelHint')}"

@@ -13,7 +13,7 @@ namespace Estoq.App.Controls;
 
 /// <summary>
 /// Accordion motion of a search results dropdown. Set <c>controls:AccordionMotion.IsEnabled="True"</c> on the popup's container <see cref="Border"/>
-/// (EqAutoSuggestBoxStyle does): when the list opens it expands from nothing to the height of its content, and whenever the number of results
+/// (Controls/SearchLookup does): when the list opens it expands from nothing to the height of its content, and whenever the number of results
 /// changes it grows or shrinks to the new content height; rows that stay slide to their new place, new rows fade in, rows that no longer match just leave. 100 ms, ease out, content clipped while it moves. The target height is the content's own
 /// natural height (capped by the container's MaxHeight), so the dropdown always fits what is inside. See "Search fields" in docs/technical/ui-implementation.md.
 /// </summary>
@@ -36,6 +36,25 @@ public static class AccordionMotion
         {
             border.Loaded += OnLoaded;
             border.Unloaded += OnUnloaded;
+
+            // A dropdown that is not a popup (the POS scan suggestions) stays in the tree and is shown or hidden with Visibility: that is its
+            // open and close.
+            border.RegisterPropertyChangedCallback(UIElement.VisibilityProperty, (_, _) =>
+            {
+                if (!border.IsLoaded)
+                {
+                    return;
+                }
+
+                if (border.Visibility == Visibility.Visible)
+                {
+                    Open(border);
+                }
+                else
+                {
+                    Close(border);
+                }
+            });
             border.SizeChanged += (_, _) =>
                 border.Clip = new RectangleGeometry { Rect = new Rect(0, 0, border.ActualWidth, border.ActualHeight) };
         }
@@ -44,6 +63,14 @@ public static class AccordionMotion
     private static void OnLoaded(object sender, RoutedEventArgs e)
     {
         var border = (Border)sender;
+        if (border.Visibility == Visibility.Visible)
+        {
+            Open(border);
+        }
+    }
+
+    private static void Open(Border border)
+    {
         var state = States.GetOrCreateValue(border);
         state.Stop();
         state.Target = -1;
@@ -55,15 +82,19 @@ public static class AccordionMotion
         {
             state.List = list;
             list.Items.VectorChanged += (_, _) => Schedule(border);
-            list.ContainerContentChanging += OnContainerContentChanging;
+            if (list is ListViewBase rows)
+            {
+                rows.ContainerContentChanging += OnContainerContentChanging;
+            }
         }
 
         Schedule(border);
     }
 
-    private static void OnUnloaded(object sender, RoutedEventArgs e)
+    private static void OnUnloaded(object sender, RoutedEventArgs e) => Close((Border)sender);
+
+    private static void Close(Border border)
     {
-        var border = (Border)sender;
         if (States.TryGetValue(border, out var state))
         {
             state.Stop();
@@ -85,6 +116,15 @@ public static class AccordionMotion
             return;
         }
 
+        AnimateRow(container);
+    }
+
+    /// <summary>Re-measures the dropdown and animates its height to the new content height (call after rows were added or removed).</summary>
+    public static void Refresh(Border border) => Schedule(border);
+
+    /// <summary>Gives one result row the slide: once it has been laid out, every later change of its position glides there in 70 ms.</summary>
+    public static void AnimateRow(FrameworkElement container)
+    {
         void Attach(object s, RoutedEventArgs e)
         {
             container.Loaded -= Attach;
@@ -110,9 +150,9 @@ public static class AccordionMotion
     }
 
     private static void Schedule(Border border) =>
-        border.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Normal, () => Recompute(border, retry: true));
+        border.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Normal, () => Recompute(border, tries: 0));
 
-    private static void Recompute(Border border, bool retry)
+    private static void Recompute(Border border, int tries)
     {
         if (!border.IsLoaded || border.Child is not FrameworkElement child || !States.TryGetValue(border, out var state))
         {
@@ -121,19 +161,23 @@ public static class AccordionMotion
 
         var padding = border.Padding;
         var edge = border.BorderThickness;
-        var width = border.ActualWidth - padding.Left - padding.Right - edge.Left - edge.Right;
+        // The width the content gets: the container's own fixed width when it has one (SearchLookup sets it), else what it was laid out at.
+        var outer = double.IsNaN(border.Width) ? border.ActualWidth : border.Width;
+        var width = outer - padding.Left - padding.Right - edge.Left - edge.Right;
         if (width <= 0)
         {
-            // Not measured yet: look again once.
-            if (retry)
+            // Not measured yet (a dropdown that was just made visible): look again after layout, a few times.
+            if (tries < 5)
             {
-                border.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Normal, () => Recompute(border, retry: false));
+                border.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => Recompute(border, tries + 1));
             }
 
             return;
         }
 
-        // The content's natural height: measured without the animated height limiting it.
+        // The content's natural height: measured without the animated height (or a height pinned by the last run) limiting it.
+        child.ClearValue(FrameworkElement.HeightProperty);
+        child.VerticalAlignment = VerticalAlignment.Top;
         child.Measure(new Size(width, double.PositiveInfinity));
         var target = child.DesiredSize.Height + padding.Top + padding.Bottom + edge.Top + edge.Bottom;
         if (!double.IsInfinity(border.MaxHeight))
@@ -147,45 +191,33 @@ public static class AccordionMotion
         }
 
         state.Target = target;
-        var from = state.Stop() ? border.ActualHeight : border.Height is var h && !double.IsNaN(h) ? h : border.ActualHeight;
+        var from = state.Stop() ? border.Height : border.Height is var h && !double.IsNaN(h) ? h : border.ActualHeight;
 
-        var animation = new DoubleAnimation
-        {
-            From = from,
-            To = target,
-            Duration = new Duration(TimeSpan.FromMilliseconds(Milliseconds)),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            EnableDependentAnimation = true,
-        };
-        Storyboard.SetTarget(animation, border);
-        Storyboard.SetTargetProperty(animation, "Height");
-        var board = new Storyboard();
-        board.Children.Add(animation);
-        board.Completed += (_, _) =>
-        {
-            if (!ReferenceEquals(state.Board, board))
-            {
-                return;
-            }
-
-            board.Stop();
-            state.Board = null;
-            border.Height = target;
-        };
-        state.Board = board;
-        board.Begin();
+        // The content always has its final (natural) size; the border clips it while it grows, and while it shrinks the rows are already in
+        // their final place with only the panel's bottom edge sliding up. (Giving the content the larger of the two heights made the keyboard
+        // footer vanish during a shrink and pop back at the end, which looked jumpy.)
+        var chrome = padding.Top + padding.Bottom + edge.Top + edge.Bottom;
+        child.Height = Math.Max(target - chrome, 0);
+        state.Animate(border, from, target, () => child.Height = Math.Max(target - chrome, 0));
     }
 
-    private static ListView? FindList(DependencyObject node)
+    /// <summary>
+    /// The results list: the ListView of an AutoSuggestBox popup (found first, so a chip row in the header is never mistaken for it), otherwise
+    /// the first plain ItemsControl (POS scan suggestions).
+    /// </summary>
+    private static ItemsControl? FindList(DependencyObject root) => Find<ListView>(root) ?? Find<ItemsControl>(root);
+
+    private static T? Find<T>(DependencyObject node)
+        where T : ItemsControl
     {
-        if (node is ListView list)
+        if (node is T match)
         {
-            return list;
+            return match;
         }
 
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
         {
-            if (FindList(VisualTreeHelper.GetChild(node, i)) is { } found)
+            if (Find<T>(VisualTreeHelper.GetChild(node, i)) is { } found)
             {
                 return found;
             }
@@ -196,21 +228,45 @@ public static class AccordionMotion
 
     private sealed class State
     {
-        public Storyboard? Board;
-        public ListView? List;
+        public ItemsControl? List;
         public double Target = -1;
+        private EventHandler<object>? _frame;
 
-        /// <summary>Stops a running animation; true when one was running.</summary>
+        /// <summary>
+        /// Moves the border's Height from one value to another in <see cref="Milliseconds"/> (ease out), one step per rendered frame. Driven by hand
+        /// instead of a Storyboard so it behaves the same inside a popup and can be interrupted at its current height.
+        /// </summary>
+        public void Animate(Border border, double from, double to, Action done)
+        {
+            Stop();
+            var start = System.Diagnostics.Stopwatch.GetTimestamp();
+            border.Height = from;
+            _frame = (_, _) =>
+            {
+                var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                var t = Math.Min(elapsed / Milliseconds, 1d);
+                var eased = 1 - Math.Pow(1 - t, 3);
+                border.Height = from + (to - from) * eased;
+                if (t >= 1)
+                {
+                    Stop();
+                    border.Height = to;
+                    done();
+                }
+            };
+            Microsoft.UI.Xaml.Media.CompositionTarget.Rendering += _frame;
+        }
+
+        /// <summary>Stops a running animation where it is; true when one was running.</summary>
         public bool Stop()
         {
-            if (Board is null)
+            if (_frame is null)
             {
                 return false;
             }
 
-            var board = Board;
-            Board = null;
-            board.Stop();
+            Microsoft.UI.Xaml.Media.CompositionTarget.Rendering -= _frame;
+            _frame = null;
             return true;
         }
     }

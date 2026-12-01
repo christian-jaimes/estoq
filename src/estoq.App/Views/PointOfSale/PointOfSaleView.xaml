@@ -26,41 +26,6 @@
       </Setter>
     </Style>
 
-    <!-- Result row of the scan field's suggestions: same look as every search dropdown row (EqSearchSuggestionItemStyle):
-         hover = EqHoverFillBrush, pressed = EqDropdownSelectedBrush, rounded EqRadiusMd. -->
-    <Style x:Key="PosSuggestionRowStyle" TargetType="Button">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
-      <Setter Property="FocusVisualPrimaryThickness" Value="2" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Grid CornerRadius="{StaticResource EqRadiusMd}">
-              <VisualStateManager.VisualStateGroups>
-                <VisualStateGroup x:Name="CommonStates">
-                  <VisualState x:Name="Normal" />
-                  <VisualState x:Name="PointerOver">
-                    <VisualState.Setters>
-                      <Setter Target="Root.Background" Value="{ThemeResource EqHoverFillBrush}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                  <VisualState x:Name="Pressed">
-                    <VisualState.Setters>
-                      <Setter Target="Root.Background" Value="{ThemeResource EqDropdownSelectedBrush}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                </VisualStateGroup>
-              </VisualStateManager.VisualStateGroups>
-              <Grid x:Name="Root" Background="Transparent" CornerRadius="{StaticResource EqRadiusMd}">
-                <ContentPresenter Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-                <!-- Divider between rows (search dropdown standard). -->
-                <Rectangle Height="1" VerticalAlignment="Bottom" Margin="8,0" Fill="{ThemeResource EqBorderBrush}" IsHitTestVisible="False" />
-              </Grid>
-            </Grid>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
 
     <!-- Currency chip: a pill that hovers like every other control; the gold selected fill sits inside it. -->
     <Style x:Key="PosChipButtonStyle" TargetType="Button">
@@ -285,12 +250,31 @@
             <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
 
               <!-- Scan or search -->
-              <TextBox x:Name="ScanInput" Grid.Row="0" Height="52" Style="{StaticResource EqSearchTextBoxStyle}"
-                       CornerRadius="{StaticResource EqRadiusLg}" FontSize="{StaticResource EqFontLg}"
-                       PlaceholderText="{x:Bind services:Loc.Get('Pos_ScanPlaceholder')}"
-                       Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                       AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_ScanPlaceholder')}"
-                       KeyDown="OnScanKeyDown" />
+              <controls:SearchLookup x:Name="ScanInput" Grid.Row="0" Height="52"
+                                     CornerRadius="{StaticResource EqRadiusLg}" FontSize="{StaticResource EqFontLg}"
+                                     PlaceholderText="{x:Bind services:Loc.Get('Pos_ScanPlaceholder')}"
+                                     Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}"
+                                     ItemsSource="{x:Bind ViewModel.Suggestions}" MaxSuggestionListHeight="320"
+                                     QuerySubmitted="OnScanQuerySubmitted"
+                                     AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_ScanPlaceholder')}">
+                <controls:SearchLookup.ItemTemplate>
+                  <DataTemplate x:DataType="services:SaleVariant">
+                    <Grid ColumnSpacing="12">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Grid.Column="0">
+                        <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
+                                   Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{x:Bind Sku}" Style="{StaticResource EqSecondaryStyle}" />
+                        <TextBlock Text="{x:Bind Barcode}" Style="{StaticResource EqSecondaryStyle}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{x:Bind OnHand}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </controls:SearchLookup.ItemTemplate>
+              </controls:SearchLookup>
 
               <!-- Message under the field when nothing matches -->
               <TextBlock Grid.Row="1" Text="{x:Bind ViewModel.ScanMessage, Mode=OneWay}" Foreground="{ThemeResource EqDangerBrush}"
@@ -415,37 +399,6 @@
               </Grid>
 
 
-            <!-- Search suggestions, drawn over the cart, 4 px below the scan field -->
-            <Border Grid.Row="1" Grid.RowSpan="2" VerticalAlignment="Top" Margin="0,-8,0,0" Canvas.ZIndex="5"
-                    Background="{ThemeResource EqDropdownBackgroundBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
-                    CornerRadius="{StaticResource EqRadiusLg}" Padding="6"
-                    Visibility="{x:Bind local:PosBindings.Visible(ViewModel.HasSuggestions), Mode=OneWay}">
-              <StackPanel>
-                <ItemsControl x:Name="SuggestionsItems" ItemsSource="{x:Bind ViewModel.Suggestions, Mode=OneWay}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="services:SaleVariant">
-                      <Button Style="{StaticResource PosSuggestionRowStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                              Click="OnSuggestionClick" Tag="{x:Bind}">
-                        <Grid Padding="12,8" ColumnSpacing="12">
-                          <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                          </Grid.ColumnDefinitions>
-                          <StackPanel Grid.Column="0">
-                            <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
-                                       Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind Sku}" Style="{StaticResource EqSecondaryStyle}" />
-                              <TextBlock Text="{x:Bind Barcode}" Style="{StaticResource EqSecondaryStyle}" />
-                          </StackPanel>
-                          <TextBlock Grid.Column="1" Text="{x:Bind OnHand}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                      </Button>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <controls:SearchResultsFooter />
-              </StackPanel>
-            </Border>
             </Grid>
           </Border>
 

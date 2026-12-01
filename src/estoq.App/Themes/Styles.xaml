@@ -476,7 +476,7 @@
        magnifier on the left, the text, and a clear (X) button on the right while the box has focus and text. Hover and keyboard/mouse focus draw the 2 px
        gold StateBorder overlay (EqStateBorderThickness, inside the bounds, so nothing shifts), switched instantly. Height 36 and EqRadiusMd by default;
        a larger field only overrides Height, FontSize and CornerRadius on the instance. The clear button is the stock "DeleteButton" part, so the box clears
-       itself. Page-filter searches use it directly; AutoSuggestBox lookups get it through EqAutoSuggestBoxStyle. No per-page brushes. -->
+       itself. Page-filter searches use it directly; lookups with a results dropdown use Controls/SearchLookup, which wraps it. No per-page brushes. -->
   <Style x:Key="EqSearchTextBoxStyle" TargetType="TextBox">
     <Setter Property="Height" Value="36" />
     <Setter Property="MinHeight" Value="0" />
@@ -555,16 +555,17 @@
     </Setter>
   </Style>
 
-  <!-- Result row of a search dropdown: hover fill, selected (keyboard or pick) = EqDropdownSelectedBrush, per the dropdown standard. -->
-  <Style x:Key="EqSearchSuggestionItemStyle" TargetType="ListViewItem">
+  <!-- Result row of the shared search dropdown (Controls/SearchLookup): hover or keyboard highlight = EqHoverFillBrush, pressed = EqDropdownSelectedBrush,
+       rounded EqRadiusMd, 1 px divider at the bottom. Same look as the POS scan suggestions. The row never takes focus, so the field keeps it. -->
+  <Style x:Key="EqSearchRowButtonStyle" TargetType="Button">
     <Setter Property="Padding" Value="12,8" />
-    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="AllowFocusOnInteraction" Value="False" />
     <Setter Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="ListViewItem">
+        <ControlTemplate TargetType="Button">
           <Grid CornerRadius="{StaticResource EqRadiusMd}">
             <VisualStateManager.VisualStateGroups>
               <VisualStateGroup x:Name="CommonStates">
@@ -579,84 +580,13 @@
                     <Setter Target="Root.Background" Value="{ThemeResource EqDropdownSelectedBrush}" />
                   </VisualState.Setters>
                 </VisualState>
-                <VisualState x:Name="Selected">
-                  <VisualState.Setters>
-                    <Setter Target="Root.Background" Value="{ThemeResource EqDropdownSelectedBrush}" />
-                  </VisualState.Setters>
-                </VisualState>
-                <VisualState x:Name="PointerOverSelected">
-                  <VisualState.Setters>
-                    <Setter Target="Root.Background" Value="{ThemeResource EqDropdownSelectedBrush}" />
-                  </VisualState.Setters>
-                </VisualState>
-                <VisualState x:Name="PressedSelected">
-                  <VisualState.Setters>
-                    <Setter Target="Root.Background" Value="{ThemeResource EqDropdownSelectedBrush}" />
-                  </VisualState.Setters>
-                </VisualState>
               </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
             <Grid x:Name="Root" Background="Transparent" CornerRadius="{StaticResource EqRadiusMd}">
-              <ContentPresenter Padding="{TemplateBinding Padding}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-              <!-- Divider between rows (search dropdown standard). -->
+              <ContentPresenter Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" Content="{TemplateBinding Content}" />
               <Rectangle Height="1" VerticalAlignment="Bottom" Margin="8,0" Fill="{ThemeResource EqBorderBrush}" IsHitTestVisible="False" />
             </Grid>
-          </Grid>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
-  <!-- Inner text box of an AutoSuggestBox: the search field above. -->
-  <Style x:Key="EqAutoSuggestTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource EqSearchTextBoxStyle}" />
-
-  <!-- Search lookup (AutoSuggestBox): the field above, and a results dropdown as wide as the field with the dropdown colours
-       (EqDropdownBackgroundBrush, 1 px border, EqRadiusLg), result rows from EqSearchSuggestionItemStyle and the keyboard footer
-       (Up/Down Navigate, Enter Select, Esc Close). Place the box directly on the page (no wrapping border or icon). -->
-  <Style x:Key="EqAutoSuggestBoxStyle" TargetType="AutoSuggestBox">
-    <Setter Property="MinWidth" Value="0" />
-    <Setter Property="Padding" Value="0" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
-    <Setter Property="TextBoxStyle" Value="{StaticResource EqAutoSuggestTextBoxStyle}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="AutoSuggestBox">
-          <Grid x:Name="LayoutRoot">
-            <TextBox x:Name="TextBox" Style="{TemplateBinding TextBoxStyle}"
-                     PlaceholderText="{TemplateBinding PlaceholderText}"
-                     Header="{TemplateBinding Header}" Width="{TemplateBinding Width}"
-                     ScrollViewer.BringIntoViewOnFocusChange="False" Canvas.ZIndex="0" Margin="0"
-                     DesiredCandidateWindowAlignment="BottomEdge" UseSystemFocusVisuals="{TemplateBinding UseSystemFocusVisuals}" />
-            <Popup x:Name="SuggestionsPopup" ShouldConstrainToRootBounds="False">
-              <Border x:Name="SuggestionsContainer" Padding="6" Margin="0,4,0,0"
-                      controls:AccordionMotion.IsEnabled="True"
-                      BorderThickness="1" BorderBrush="{ThemeResource EqBorderBrush}"
-                      Background="{ThemeResource EqDropdownBackgroundBrush}"
-                      CornerRadius="{StaticResource EqRadiusLg}">
-                <Border.RenderTransform />
-                <!-- Header and footer are pinned; only the list scrolls. WinUI caps this container at MaxSuggestionListHeight, so the list
-                     takes the leftover height (star row) and the footer can never be clipped. -->
-                <Grid>
-                  <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                  </Grid.RowDefinitions>
-                  <!-- Optional header of the results (the top bar search puts its filter chips here). -->
-                  <ContentPresenter Grid.Row="0" Content="{TemplateBinding Description}" />
-                  <ListView x:Name="SuggestionsList" Grid.Row="1" DisplayMemberPath="{TemplateBinding DisplayMemberPath}"
-                            IsItemClickEnabled="True" ItemTemplate="{TemplateBinding ItemTemplate}"
-                            ItemTemplateSelector="{TemplateBinding ItemTemplateSelector}"
-                            ItemContainerStyle="{StaticResource EqSearchSuggestionItemStyle}"
-                            MaxHeight="{TemplateBinding MaxSuggestionListHeight}">
-                    <ListView.ItemContainerTransitions />
-                  </ListView>
-                  <controls:SearchResultsFooter Grid.Row="2" />
-                </Grid>
-              </Border>
-            </Popup>
           </Grid>
         </ControlTemplate>
       </Setter.Value>

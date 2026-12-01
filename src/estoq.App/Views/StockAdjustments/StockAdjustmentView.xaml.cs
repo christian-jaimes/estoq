@@ -105,23 +105,18 @@ public sealed partial class StockAdjustmentView : UserControl
         return false;
     }
 
-    private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    private void OnSearchTextChanged(SearchLookup sender, EventArgs args)
     {
-        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
-        {
-            return;
-        }
-
         ViewModel.UpdateSuggestions(sender.Text);
         sender.IsSuggestionListOpen = ViewModel.Suggestions.Count > 0;
     }
 
-    private void OnSearchQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    private void OnSearchQuerySubmitted(SearchLookup sender, SearchQuerySubmittedEventArgs args)
     {
         sender.IsSuggestionListOpen = false;
         var added = args.ChosenSuggestion is StockItem item
             ? ViewModel.AddItem(item)
-            : ViewModel.AddByQuery(args.QueryText ?? sender.Text);
+            : ViewModel.AddByQuery(args.QueryText);
 
         // Ready for the next scan; a failed match keeps the text so it can be corrected.
         if (added)

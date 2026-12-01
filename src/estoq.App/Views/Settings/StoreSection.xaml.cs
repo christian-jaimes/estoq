@@ -1,3 +1,4 @@
+using Estoq.App.Controls;
 using Estoq.App.Services;
 using Estoq.App.ViewModels.Settings;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,15 +18,9 @@ public sealed partial class StoreSection : UserControl
 
     public StoreSettingsViewModel ViewModel { get; }
 
-    private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
-    {
-        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
-        {
-            ViewModel.UpdateSuggestions(sender.Text);
-        }
-    }
+    private void OnSearchTextChanged(SearchLookup sender, EventArgs args) => ViewModel.UpdateSuggestions(sender.Text);
 
-    private void OnSuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+    private void OnSuggestionChosen(SearchLookup sender, SearchSuggestionChosenEventArgs args)
     {
         if (args.SelectedItem is CurrencyItem item)
         {
@@ -35,7 +30,7 @@ public sealed partial class StoreSection : UserControl
         ClearSearch(sender);
     }
 
-    private void OnQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    private void OnQuerySubmitted(SearchLookup sender, SearchQuerySubmittedEventArgs args)
     {
         // A picked suggestion is handled in OnSuggestionChosen; Enter on typed text adds the best match.
         if (args.ChosenSuggestion is null)
@@ -53,7 +48,7 @@ public sealed partial class StoreSection : UserControl
         }
     }
 
-    private void ClearSearch(AutoSuggestBox box)
+    private void ClearSearch(SearchLookup box)
     {
         box.Text = string.Empty;
         ViewModel.UpdateSuggestions(string.Empty);

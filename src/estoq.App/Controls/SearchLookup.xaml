@@ -1,0 +1,31 @@
+<UserControl
+    x:Class="Estoq.App.Controls.SearchLookup"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Estoq.App.Controls">
+
+  <!-- The one search bar of the app (docs/technical/ui-implementation.md, "Search fields" and "Result dropdown standard"): the search field and its
+       results dropdown. The dropdown is the POS scan panel, 1:1: opaque dropdown surface, rows with hover and keyboard highlight, keyboard footer,
+       accordion height and sliding rows. Hosts change only the content (ItemsSource, ItemTemplate, Header) and the size. -->
+  <Grid x:Name="Host">
+    <TextBox x:Name="Input" Style="{StaticResource EqSearchTextBoxStyle}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+    <Popup x:Name="Dropdown" ShouldConstrainToRootBounds="False" IsLightDismissEnabled="False">
+      <Border x:Name="ResultsPanel" Padding="6" Margin="0,4,0,0" controls:AccordionMotion.IsEnabled="True"
+              Background="{ThemeResource EqDropdownBackgroundBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
+              CornerRadius="{StaticResource EqRadiusLg}">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <ContentPresenter x:Name="HeaderPresenter" Grid.Row="0" />
+          <ScrollViewer x:Name="RowsScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="Rows" />
+          </ScrollViewer>
+          <controls:SearchResultsFooter Grid.Row="2" />
+        </Grid>
+      </Border>
+    </Popup>
+  </Grid>
+</UserControl>

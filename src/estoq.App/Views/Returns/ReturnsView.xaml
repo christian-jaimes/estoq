@@ -2,6 +2,7 @@
     x:Class="Estoq.App.Views.Returns.ReturnsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Estoq.App.Controls"
     xmlns:services="using:Estoq.App.Services"
     xmlns:pos="using:Estoq.App.Views.PointOfSale"
     xmlns:vm="using:Estoq.App.ViewModels.Returns">
@@ -163,13 +164,13 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <AutoSuggestBox x:Name="ReceiptInput" Grid.Column="0" Style="{StaticResource EqAutoSuggestBoxStyle}" MaxSuggestionListHeight="240"
-                              Text="{x:Bind ViewModel.ReceiptText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              ItemsSource="{x:Bind ViewModel.ReceiptSuggestions}" TextMemberPath="Number" UpdateTextOnSelect="False"
-                              PlaceholderText="{x:Bind services:Loc.Get('Ret_ReceiptPlaceholder')}"
-                              TextChanged="OnReceiptTextChanged" SuggestionChosen="OnReceiptSuggestionChosen" QuerySubmitted="OnReceiptQuerySubmitted"
-                              AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_ReceiptPlaceholder')}">
-                <AutoSuggestBox.ItemTemplate>
+              <controls:SearchLookup x:Name="ReceiptInput" Grid.Column="0" Height="36" MaxSuggestionListHeight="240"
+                                     Text="{x:Bind ViewModel.ReceiptText, Mode=TwoWay}"
+                                     ItemsSource="{x:Bind ViewModel.ReceiptSuggestions}"
+                                     PlaceholderText="{x:Bind services:Loc.Get('Ret_ReceiptPlaceholder')}"
+                                     TextChanged="OnReceiptTextChanged" QuerySubmitted="OnReceiptQuerySubmitted"
+                                     AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_ReceiptPlaceholder')}">
+                <controls:SearchLookup.ItemTemplate>
                   <DataTemplate x:DataType="vm:ReceiptSuggestion">
                     <StackPanel>
                       <TextBlock Text="{x:Bind Title}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
@@ -177,8 +178,8 @@
                       <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                   </DataTemplate>
-                </AutoSuggestBox.ItemTemplate>
-              </AutoSuggestBox>
+                </controls:SearchLookup.ItemTemplate>
+              </controls:SearchLookup>
               <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.FindSaleCommand}"
                       Content="{x:Bind services:Loc.Get('Ret_FindSale')}" />
               <Button Grid.Column="2" Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.StartNoReceiptCommand}"
@@ -373,12 +374,12 @@
           </StackPanel>
 
           <!-- Scan or search: Enter adds the matching item, a barcode scanner types the code and presses Enter. -->
-          <AutoSuggestBox x:Name="ExchangeSearchBox" Style="{StaticResource EqAutoSuggestBoxStyle}" Grid.Row="1" HorizontalAlignment="Stretch"
-                          TextMemberPath="Name" ItemsSource="{x:Bind ViewModel.ExchangeSuggestions}"
-                          ItemTemplate="{StaticResource ReturnSuggestionTemplate}"
-                          PlaceholderText="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}"
-                          TextChanged="OnExchangeSearchTextChanged" QuerySubmitted="OnExchangeSearchQuerySubmitted"
-                          MaxSuggestionListHeight="240" AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}" />
+          <controls:SearchLookup x:Name="ExchangeSearchBox" Height="36" Grid.Row="1" HorizontalAlignment="Stretch"
+                                 ItemsSource="{x:Bind ViewModel.ExchangeSuggestions}"
+                                 ItemTemplate="{StaticResource ReturnSuggestionTemplate}"
+                                 PlaceholderText="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}"
+                                 TextChanged="OnExchangeSearchTextChanged" QuerySubmitted="OnExchangeSearchQuerySubmitted"
+                                 MaxSuggestionListHeight="240" AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}" />
 
           <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.ScanError, Mode=OneWay}" Foreground="{ThemeResource EqDangerBrush}" FontSize="{StaticResource EqFontSm}"
                      TextWrapping="Wrap" Visibility="{x:Bind pos:PosBindings.Visible(ViewModel.HasScanError), Mode=OneWay}" />
