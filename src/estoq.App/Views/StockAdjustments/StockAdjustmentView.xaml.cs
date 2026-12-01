@@ -31,7 +31,7 @@ public sealed partial class StockAdjustmentView : UserControl
         ViewModel.PropertyChanged += (_, e) =>
         {
             // A fresh adjustment (after "New adjustment") starts with the search box ready again.
-            if (e.PropertyName == nameof(StockAdjustmentViewModel.IsCompleted) && !ViewModel.IsCompleted && Visibility == Visibility.Visible)
+            if (e.PropertyName == nameof(StockAdjustmentViewModel.IsReviewOpen) && !ViewModel.IsReviewOpen && Visibility == Visibility.Visible)
             {
                 FocusSearch();
             }

@@ -20,6 +20,12 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
     private readonly ILocalizer _localizer;
     private readonly ISessionService _session;
 
+    // The adjustment the confirmation is showing: built when it opens, written only when Confirm is pressed.
+    private AdjustmentRequest? _pendingRequest;
+    private AdjustmentType? _pendingType;
+    private string _pendingReason = string.Empty;
+    private bool _isSaving;
+
     public StockAdjustmentViewModel(IStockAdjustmentService service, ILocalizer localizer, ISessionService session)
     {
         _service = service;
@@ -46,12 +52,30 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
     /// <summary>Matches shown under the search box while typing.</summary>
     public ObservableCollection<StockItem> Suggestions { get; } = [];
 
-    /// <summary>The items written by the last apply.</summary>
+    /// <summary>The items the confirmation lists: the pending changes first, then what was written.</summary>
     public ObservableCollection<AppliedItemViewModel> CompletedItems { get; } = [];
 
-    /// <summary>True while the "Adjustment applied" confirmation is showing.</summary>
+    /// <summary>True while the confirmation overlay is showing, before and after the save.</summary>
     [ObservableProperty]
-    public partial bool IsCompleted { get; set; }
+    public partial bool IsReviewOpen { get; set; }
+
+    /// <summary>Where the confirmation is: reviewing the summary, the saved check, or done.</summary>
+    [ObservableProperty]
+    public partial AdjustmentConfirmPhase ConfirmPhase { get; set; } = AdjustmentConfirmPhase.Review;
+
+    public bool IsReviewing => ConfirmPhase == AdjustmentConfirmPhase.Review;
+
+    public bool IsSavedCheck => ConfirmPhase == AdjustmentConfirmPhase.Saved;
+
+    public bool IsDone => ConfirmPhase == AdjustmentConfirmPhase.Done;
+
+    /// <summary>True once the adjustment is written (check or done).</summary>
+    public bool IsSaved => ConfirmPhase != AdjustmentConfirmPhase.Review;
+
+    [ObservableProperty]
+    public partial string ReviewTitle { get; set; } = string.Empty;
+
+    partial void OnConfirmPhaseChanged(AdjustmentConfirmPhase value) => UpdatePhase();
 
     [ObservableProperty]
     public partial string DoneSubtitle { get; set; } = string.Empty;
@@ -107,7 +131,10 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
     /// <summary>Starts a fresh, empty adjustment with the signed-in role's permissions.</summary>
     public void Reset()
     {
-        IsCompleted = false;
+        IsReviewOpen = false;
+        ConfirmPhase = AdjustmentConfirmPhase.Review;
+        _pendingRequest = null;
+        _pendingType = null;
         CompletedItems.Clear();
         Rows.Clear();
         Suggestions.Clear();
@@ -193,8 +220,9 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
         Recalculate();
     }
 
+    /// <summary>Step 1: opens the confirmation with the summary of what will change. Nothing is saved yet.</summary>
     [RelayCommand]
-    private void Apply()
+    private void Review()
     {
         if (!CanApply || CurrentType is not { } type)
         {
@@ -202,14 +230,77 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
         }
 
         var reason = StockAdjustmentRules.Reasons(type)[0];
-        var request = new AdjustmentRequest(
+        _pendingType = type;
+        _pendingReason = reason;
+        _pendingRequest = new AdjustmentRequest(
             type,
             reason,
             Reference.Trim(),
             Notes.Trim(),
             Rows.Select(row => new AdjustmentItem(row.Item.ArticleId, row.Counted)).ToList());
-        var receipt = _service.Apply(request);
-        ShowCompleted(receipt, type, reason);
+        ShowLines(Rows.Where(row => row.Difference != 0).Select(row => (row.Item, row.Current, row.Counted)), type, reason);
+        ConfirmPhase = AdjustmentConfirmPhase.Review;
+        UpdatePhase();
+        IsReviewOpen = true;
+    }
+
+    /// <summary>Back from the confirmation to the form; everything entered is kept.</summary>
+    [RelayCommand]
+    private void CancelReview()
+    {
+        if (ConfirmPhase == AdjustmentConfirmPhase.Review)
+        {
+            IsReviewOpen = false;
+        }
+    }
+
+    /// <summary>
+    /// Esc: steps back from the confirmation to the form (true), or does nothing and lets the pop-up close (false),
+    /// for example once the adjustment is saved.
+    /// </summary>
+    public bool TryStepBack()
+    {
+        if (IsReviewOpen && ConfirmPhase == AdjustmentConfirmPhase.Review)
+        {
+            IsReviewOpen = false;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Step 2: writes the adjustment, shows a check, then switches the buttons to "New adjustment" and Close.
+    /// </summary>
+    [RelayCommand]
+    private async Task ConfirmAsync()
+    {
+        if (!IsReviewOpen || ConfirmPhase != AdjustmentConfirmPhase.Review || _isSaving
+            || _pendingRequest is not { } request || _pendingType is not { } type)
+        {
+            return;
+        }
+
+        _isSaving = true;
+        try
+        {
+            var receipt = _service.Apply(request);
+            ShowLines(receipt.Items.Select(line => (line.Item, line.Previous, line.NewStock)), type, _pendingReason);
+            ConfirmPhase = AdjustmentConfirmPhase.Saved;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+
+        // Hold the check so the user sees the save succeeded, then morph into the next actions.
+        await Task.Delay(700);
+        if (ConfirmPhase != AdjustmentConfirmPhase.Saved)
+        {
+            return;
+        }
+
+        ConfirmPhase = AdjustmentConfirmPhase.Done;
     }
 
     /// <summary>Leaves the confirmation and starts a fresh adjustment; the pop-up stays open.</summary>
@@ -220,27 +311,38 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
     [RelayCommand]
     private void Done() => CloseRequested?.Invoke(this, EventArgs.Empty);
 
-    private void ShowCompleted(AdjustmentReceipt receipt, AdjustmentType type, string reason)
+    private void UpdatePhase()
     {
+        OnPropertyChanged(nameof(IsReviewing));
+        OnPropertyChanged(nameof(IsSavedCheck));
+        OnPropertyChanged(nameof(IsDone));
+        OnPropertyChanged(nameof(IsSaved));
+        ReviewTitle = _localizer[IsReviewing ? "Adjust_ReviewTitle" : "Adjust_DoneTitle"];
+    }
+
+    /// <summary>Fills the confirmation table and totals from the items (before the save: the pending changes; after it: what was written).</summary>
+    private void ShowLines(IEnumerable<(StockItem Item, int Previous, int NewStock)> lines, AdjustmentType type, string reason)
+    {
+        var list = lines.ToList();
         CompletedItems.Clear();
-        foreach (var line in receipt.Items)
+        foreach (var (item, previous, newStock) in list)
         {
+            var difference = newStock - previous;
             CompletedItems.Add(new AppliedItemViewModel(
-                line.Item.Name,
-                line.Item.DetailText,
-                line.Previous.ToString("N0", _localizer.Culture),
-                Signed(line.Difference),
-                line.NewStock.ToString("N0", _localizer.Culture),
-                line.Difference > 0,
+                item.Name,
+                item.DetailText,
+                previous.ToString("N0", _localizer.Culture),
+                Signed(difference),
+                newStock.ToString("N0", _localizer.Culture),
+                difference > 0,
                 CompletedItems.Count % 2 == 1));
         }
 
-        var summary = StockAdjustmentRules.Summarize(receipt.Items.Select(line => new AdjustmentLine(line.Previous, line.NewStock)));
+        var summary = StockAdjustmentRules.Summarize(list.Select(line => new AdjustmentLine(line.Previous, line.NewStock)));
         DoneSubtitle = $"{_localizer[$"Adjust_Type_{type}"]} · {_localizer[$"Adjust_Reason_{reason}"]}";
         DoneIncreasesText = Signed(summary.Increases);
         DoneDecreasesText = Signed(-summary.Decreases);
         DoneNetText = Signed(summary.Net);
-        IsCompleted = true;
     }
 
     private void RemoveRow(AdjustmentRowViewModel row)
@@ -251,6 +353,7 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
 
     private void RefreshStrings()
     {
+        UpdatePhase();
         foreach (var type in Types)
         {
             type.Name = _localizer[$"Adjust_Type_{type.Type}"];
@@ -286,4 +389,17 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
     }
 
     private string Signed(int value) => value.ToString("+#,0;−#,0;0", _localizer.Culture);
+}
+
+/// <summary>Stages of the Stock adjustments confirmation buttons.</summary>
+public enum AdjustmentConfirmPhase
+{
+    /// <summary>Summary shown; Confirm and Cancel.</summary>
+    Review,
+
+    /// <summary>Adjustment saved; the Confirm button shows a check.</summary>
+    Saved,
+
+    /// <summary>"New adjustment" and Close.</summary>
+    Done,
 }
