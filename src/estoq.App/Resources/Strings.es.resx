@@ -373,7 +373,6 @@
   <data name="Sales_Title" xml:space="preserve"><value>Ventas</value></data>
   <data name="Sales_Subtitle" xml:space="preserve"><value>Consulta, busca y gestiona tus ventas.</value></data>
   <data name="Sales_Export" xml:space="preserve"><value>Exportar</value></data>
-  <data name="Sales_PrintReport" xml:space="preserve"><value>Imprimir informe</value></data>
   <data name="Sales_NewSale" xml:space="preserve"><value>Nueva venta</value></data>
   <data name="Sales_DateRange" xml:space="preserve"><value>Rango de fechas</value></data>
   <data name="Sales_From" xml:space="preserve"><value>Desde</value></data>
@@ -434,9 +433,8 @@
   <data name="Sales_Payments" xml:space="preserve"><value>Pagos</value></data>
   <data name="Sales_PaymentRate" xml:space="preserve"><value>Tasa: 1 {0} = {1} {2}</value></data>
   <data name="Sales_PrintReceipt" xml:space="preserve"><value>Imprimir recibo</value></data>
-  <data name="Sales_MoreActions" xml:space="preserve"><value>Más acciones</value></data>
+  <data name="Sales_ReturnExchange" xml:space="preserve"><value>Devolución / cambio</value></data>
   <data name="Sales_ReceiptTitle" xml:space="preserve"><value>Recibo {0}</value></data>
-  <data name="Sales_ReportTitle" xml:space="preserve"><value>Informe de ventas</value></data>
   <data name="Sales_ExportFileName" xml:space="preserve"><value>ventas</value></data>
   <data name="Sales_Exported" xml:space="preserve"><value>Se exportaron {0} ventas a {1}.</value></data>
   <data name="Sales_PrintUnavailable" xml:space="preserve"><value>La impresión no está disponible en este equipo.</value></data>
