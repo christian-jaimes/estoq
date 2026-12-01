@@ -262,6 +262,8 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
             newValue.IsSelected = true;
         }
 
+        ReturnSelectedCommand.NotifyCanExecuteChanged();
+
         if (!_building)
         {
             ShowDetail(newValue);
@@ -548,34 +550,6 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         NoticeText = _localizer.Format("Sales_Exported", _filtered.Count.ToString("N0", _localizer.Culture), fileName);
     }
 
-    /// <summary>Prints the filtered table as a plain-text report.</summary>
-    [RelayCommand]
-    private async Task PrintReportAsync()
-    {
-        var culture = _localizer.Culture;
-        var lines = new List<string>
-        {
-            _localizer["Sales_ReportTitle"],
-            DateRangeText,
-            string.Empty,
-            $"{_localizer["Sales_KpiTransactions"]}: {TransactionsText}",
-            $"{_localizer["Sales_KpiItems"]}: {ItemsSoldText}",
-            $"{_localizer["Sales_KpiTotal"]}: {TotalSalesText}",
-        };
-        if (ShowGrossProfit)
-        {
-            lines.Add($"{_localizer["Sales_KpiProfit"]}: {GrossProfitText}");
-        }
-
-        lines.Add(string.Empty);
-        lines.AddRange(_filtered.Select(sale =>
-            $"{sale.ReceiptNumber}  {SaleRowViewModel.FormatDate(sale.SoldAt, culture)}  {sale.ItemCount.ToString(culture)}  "
-            + $"{CurrencyFormat.Amount(sale.Totals.Total, Currency, culture)}  {_localizer["Pos_Method_" + sale.PrimaryMethod]}  "
-            + $"{sale.Staff}  {_localizer["Sales_Status_" + sale.Status]}"));
-
-        await PrintAsync(_localizer["Sales_ReportTitle"], string.Join(Environment.NewLine, lines));
-    }
-
     /// <summary>Prints the receipt of the selected sale (F8).</summary>
     [RelayCommand]
     private async Task PrintReceiptAsync()
@@ -630,6 +604,18 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Whether the row menu offers a return for this sale.</summary>
+    /// <summary>The detail's Return/exchange button: opens the returns pop-up with the open sale's receipt looked up.</summary>
+    [RelayCommand(CanExecute = nameof(CanReturnSelected))]
+    private void ReturnSelected()
+    {
+        if (Selected is { } row)
+        {
+            StartReturn(row);
+        }
+    }
+
+    private bool CanReturnSelected() => Selected is { } row && CanReturn(row);
+
+    /// <summary>Whether a return is offered for this sale (row menu and detail button).</summary>
     public static bool CanReturn(SaleRowViewModel row) => SalesHistory.CanReturn(row.Sale);
 }

@@ -25,6 +25,13 @@ public sealed partial class AddProductViewModel : ObservableObject
 
     private readonly Dictionary<string, VariantRowViewModel> _rows = [];
     private readonly HashSet<string> _removed = [];
+
+    // Edit mode: the product's existing variants (never regenerated), the ones the user removed with the trash button,
+    // and the sizes and colours the product already had (only a newly ticked size or colour adds variants).
+    private readonly List<VariantRowViewModel> _existingRows = [];
+    private readonly HashSet<string> _trashed = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _editBaseSizes = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _editBaseColours = new(StringComparer.Ordinal);
     private bool _loading;
     private bool _touched;
     private string _sizesFor = string.Empty;
@@ -91,6 +98,14 @@ public sealed partial class AddProductViewModel : ObservableObject
     public partial bool IsEditing { get; set; }
 
     public bool IsNotEditing => !IsEditing;
+
+    /// <summary>Edit mode: why a variant could not be removed (it still has stock).</summary>
+    [ObservableProperty]
+    public partial string VariantNotice { get; set; } = string.Empty;
+
+    public bool HasVariantNotice => VariantNotice.Length > 0;
+
+    partial void OnVariantNoticeChanged(string value) => OnPropertyChanged(nameof(HasVariantNotice));
 
     /// <summary>Edit mode, step 2: the list of changes is showing and waits for "Confirm and save".</summary>
     [ObservableProperty]
@@ -278,7 +293,7 @@ public sealed partial class AddProductViewModel : ObservableObject
     /// <summary>Starts a fresh form with the current master data and the signed-in role's permissions.</summary>
     /// <summary>
     /// Makes the next <see cref="Reset"/> (the pop-up opening) load this product in edit mode instead of an empty form.
-    /// Only details and prices can be edited; variants and stock are shown read-only because stock changes are booked as adjustments.
+    /// Details and prices can be edited and variants added (with opening stock) or removed (only without stock); stock itself changes through stock adjustments.
     /// </summary>
     public void PrepareEdit(InventoryProduct product) => _pendingEdit = product;
 
@@ -290,6 +305,11 @@ public sealed partial class AddProductViewModel : ObservableObject
         EditChanges.Clear();
         _editOriginal = null;
         _editArticleIds.Clear();
+        _existingRows.Clear();
+        _trashed.Clear();
+        _editBaseSizes.Clear();
+        _editBaseColours.Clear();
+        VariantNotice = string.Empty;
         _touched = false;
         _rows.Clear();
         _removed.Clear();
@@ -388,6 +408,7 @@ public sealed partial class AddProductViewModel : ObservableObject
                 RemoveVariant)
             {
                 IsLocked = true,
+                OnHand = variant.OnHand,
             };
             row.SetDefaultPrices(CostText, SellingText);
             if (variant.SellingPrice != selling)
@@ -405,11 +426,46 @@ public sealed partial class AddProductViewModel : ObservableObject
             row.IsAlternateRow = index++ % 2 == 1;
             row.PropertyChanged += OnRowChanged;
             _editArticleIds[variant.Sku] = variant.ArticleId;
-            Variants.Add(row);
+            _existingRows.Add(row);
+            if (!string.IsNullOrEmpty(variant.Size)) _editBaseSizes.Add(ProductNaming.Key(variant.Size));
+            if (!string.IsNullOrEmpty(variant.Colour)) _editBaseColours.Add(ProductNaming.Key(variant.Colour));
         }
 
-        OnVariantsChanged();
+        TickExistingChoices();
+        RebuildVariants();
     }
+
+    /// <summary>Edit mode: ticks the sizes and colours the product's variants already use, adding any the lists do not offer.</summary>
+    private void TickExistingChoices()
+    {
+        var wasLoading = _loading;
+        _loading = true;
+        foreach (var row in _existingRows)
+        {
+            if (!string.IsNullOrEmpty(row.Size)) AddCustomSize(row.Size);
+            if (!string.IsNullOrEmpty(row.Colour))
+            {
+                var colour = Colours.FirstOrDefault(c => ProductNaming.Key(c.Value) == ProductNaming.Key(row.Colour));
+                if (colour is not null) colour.IsSelected = true;
+                else AddCustomColour(row.Colour);
+            }
+        }
+
+        RefreshSizeLists();
+        RefreshColourLists();
+        _loading = wasLoading;
+    }
+
+    private static string SlotKey(string? size, string? colour) => $"{ProductNaming.Key(size)}|{ProductNaming.Key(colour)}";
+
+    private static bool IsTicked(IEnumerable<ChoiceItemViewModel> items, string? value) =>
+        string.IsNullOrEmpty(value) || items.Any(i => i.IsSelected && ProductNaming.Key(i.Value) == ProductNaming.Key(value));
+
+    private string VariantInUseText(IReadOnlyList<VariantRowViewModel> rows) =>
+        string.Format(_localizer.Culture, _localizer["Add_VariantHasStock"], string.Join(", ", rows.Select(r => r.Label)), rows.Sum(r => r.OnHand).ToString("N0", _localizer.Culture));
+
+    /// <summary>Edit mode: existing variants with no stock that are no longer in the list. They are switched off on save, never deleted.</summary>
+    private List<VariantRowViewModel> RemovedExistingRows() => _existingRows.Where(r => r.OnHand == 0 && !Variants.Contains(r)).ToList();
 
     /// <summary>Edit mode, step 1: lists what changed and asks for confirmation. Nothing is saved yet.</summary>
     private void ReviewEdit()
@@ -490,6 +546,16 @@ public sealed partial class AddProductViewModel : ObservableObject
             }
         }
 
+        foreach (var row in Variants.Where(v => !v.IsLocked && v.OpeningStockUnits > 0))
+        {
+            list.Add(new EditChangeViewModel(original.Name, _localizer["Add_ChangeVariantAdded"], "—", $"{row.Label} ({row.OpeningStockUnits.ToString("N0", _localizer.Culture)})", false));
+        }
+
+        foreach (var row in RemovedExistingRows())
+        {
+            list.Add(new EditChangeViewModel(original.Name, _localizer["Add_ChangeVariantRemoved"], row.Label, "—", false));
+        }
+
         return list;
     }
 
@@ -530,6 +596,13 @@ public sealed partial class AddProductViewModel : ObservableObject
     {
         var sellingDefault = ParsePrice(SellingText, out _) ?? 0m;
         var costDefault = ShowCost ? ParsePrice(CostText, out _) : null;
+        var addedVariants = Variants
+            .Where(v => !v.IsLocked && v.OpeningStockUnits > 0)
+            .Select(v => new NewVariant(v.Size, v.Colour, v.Sku.Trim(), v.InternalBarcode, v.OpeningStockUnits,
+                ParsePrice(v.SellingPriceText, out _) ?? sellingDefault,
+                ShowCost ? ParsePrice(v.CostPriceText, out _) ?? costDefault : null))
+            .ToList();
+        var removedIds = RemovedExistingRows().Select(r => _editArticleIds[r.Sku]).ToList();
         var edit = new ProductEdit(
             _editBrand,
             _editType,
@@ -548,7 +621,9 @@ public sealed partial class AddProductViewModel : ObservableObject
                     _editArticleIds[v.Sku],
                     ParsePrice(v.SellingPriceText, out _) ?? sellingDefault,
                     ShowCost ? ParsePrice(v.CostPriceText, out _) ?? costDefault : null))
-                .ToList());
+                .ToList(),
+            addedVariants,
+            removedIds);
         await _catalog.UpdateProductAsync(edit);
         Saved?.Invoke(this, EventArgs.Empty);
         CloseRequested?.Invoke(this, EventArgs.Empty);
@@ -568,6 +643,7 @@ public sealed partial class AddProductViewModel : ObservableObject
             // A different product type has its own size set, so the SKUs built from the old type no longer apply.
             _rows.Clear();
             _removed.Clear();
+            if (IsEditing) TickExistingChoices();
             RebuildVariants();
         }
 
@@ -681,6 +757,21 @@ public sealed partial class AddProductViewModel : ObservableObject
     {
         if (row is null)
         {
+            return;
+        }
+
+        if (IsEditing && row.IsLocked)
+        {
+            // An existing variant: with stock it must be booked off first; without, it is switched off on save (the row is never deleted).
+            if (row.OnHand > 0)
+            {
+                VariantNotice = VariantInUseText([row]);
+                return;
+            }
+
+            VariantNotice = string.Empty;
+            _trashed.Add(row.Sku);
+            RebuildVariants();
             return;
         }
 
@@ -963,6 +1054,30 @@ public sealed partial class AddProductViewModel : ObservableObject
             return;
         }
 
+        if (IsEditing)
+        {
+            var isColour = item.Hex is not null;
+            var affected = _existingRows
+                .Where(r => ProductNaming.Key(isColour ? r.Colour : r.Size) == ProductNaming.Key(item.Value) && !_trashed.Contains(r.Sku))
+                .ToList();
+            var inUse = item.IsSelected ? new List<VariantRowViewModel>() : affected.Where(r => r.OnHand > 0).ToList();
+            if (inUse.Count > 0)
+            {
+                // Unticking would drop variants that still have stock: put the tick back and say why.
+                _loading = true;
+                item.IsSelected = true;
+                _loading = false;
+                VariantNotice = VariantInUseText(inUse);
+                return;
+            }
+
+            VariantNotice = string.Empty;
+            if (item.IsSelected)
+            {
+                foreach (var row in affected) _trashed.Remove(row.Sku);
+            }
+        }
+
         if (item.IsSelected)
         {
             // Ticking a size or colour again brings back variants the owner had deleted for it.
@@ -1144,7 +1259,7 @@ public sealed partial class AddProductViewModel : ObservableObject
     {
         if (IsEditing)
         {
-            // Edit mode shows the product's existing variants; they are never regenerated from sizes and colours.
+            RebuildEditVariants();
             return;
         }
 
@@ -1197,6 +1312,71 @@ public sealed partial class AddProductViewModel : ObservableObject
         {
             row.IsAlternateRow = rows.IndexOf(row) % 2 == 1;
             Variants.Add(row);
+        }
+
+        OnVariantsChanged();
+    }
+
+    /// <summary>
+    /// Edit mode: the existing variants (never regenerated) followed by new rows for newly ticked sizes and colours.
+    /// A combination the product already had is not offered again, and a size or colour it already had adds nothing new.
+    /// </summary>
+    private void RebuildEditVariants()
+    {
+        var sizes = Sizes.Where(s => s.IsSelected).ToList();
+        var colours = Colours.Where(c => c.IsSelected).ToList();
+        var rows = _existingRows
+            .Where(r => !_trashed.Contains(r.Sku) && IsTicked(Sizes, r.Size) && IsTicked(Colours, r.Colour))
+            .ToList();
+        var existingKeys = _existingRows.Select(r => SlotKey(r.Size, r.Colour)).ToHashSet(StringComparer.Ordinal);
+        var newRows = new List<VariantRowViewModel>();
+        if (sizes.Count > 0 || colours.Count > 0)
+        {
+            var taken = new HashSet<string>(_catalog.TakenSkus, StringComparer.OrdinalIgnoreCase);
+            foreach (var slot in VariantPlanner.Plan(sizes.Select(s => s.Value), colours.Select(c => c.Value)))
+            {
+                var key = $"{slot.Size}|{slot.Colour}";
+                var isNewChoice = (!string.IsNullOrEmpty(slot.Size) && !_editBaseSizes.Contains(ProductNaming.Key(slot.Size)))
+                    || (!string.IsNullOrEmpty(slot.Colour) && !_editBaseColours.Contains(ProductNaming.Key(slot.Colour)));
+                if (!isNewChoice || existingKeys.Contains(SlotKey(slot.Size, slot.Colour)) || _removed.Contains(key))
+                {
+                    continue;
+                }
+
+                if (!_rows.TryGetValue(key, out var row))
+                {
+                    var colour = colours.FirstOrDefault(c => c.Value == slot.Colour);
+                    row = new VariantRowViewModel(
+                        slot.Size,
+                        slot.Colour,
+                        VariantLabel(slot.Size, colour?.Value),
+                        colour?.Hex,
+                        SkuGenerator.Generate(ProductType, slot.Colour, slot.Size, taken),
+                        InternalBarcode.FromSequence(_nextBarcode++),
+                        CurrencyCode,
+                        ShowCost,
+                        RemoveVariant);
+                    row.SetDefaultPrices(CostText, SellingText);
+                    row.PropertyChanged += OnRowChanged;
+                    _rows[key] = row;
+                }
+
+                taken.Add(row.Sku);
+                newRows.Add(row);
+            }
+        }
+
+        foreach (var stale in _rows.Where(r => !newRows.Contains(r.Value) && !_removed.Contains(r.Key)).Select(r => r.Key).ToList())
+        {
+            _rows.Remove(stale);
+        }
+
+        rows.AddRange(newRows);
+        Variants.Clear();
+        for (var i = 0; i < rows.Count; i++)
+        {
+            rows[i].IsAlternateRow = i % 2 == 1;
+            Variants.Add(rows[i]);
         }
 
         OnVariantsChanged();

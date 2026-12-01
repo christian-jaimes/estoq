@@ -35,13 +35,6 @@
         </StackPanel>
 
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <Button Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.PrintReportCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="18" />
-              <TextBlock Text="{x:Bind services:Loc.Get('Sales_PrintReport')}" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
-
           <!-- The one gold primary of the page. F1 is handled by the shell. -->
           <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.NewSaleCommand}"
                   controls:ShortcutHint.Key="F1" controls:ShortcutHint.Id="sales-new-sale">
@@ -427,8 +420,8 @@
           </StackPanel>
         </ScrollViewer>
 
-        <!-- F8 prints the receipt wherever focus is on this page. -->
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <!-- Detail actions: Print receipt (F8 prints wherever focus is on this page) and Return/exchange (opens the returns pop-up with this receipt). -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
           <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch" KeyboardAcceleratorPlacementMode="Hidden"
                   Command="{x:Bind ViewModel.PrintReceiptCommand}"
                   controls:ShortcutHint.Key="F8" controls:ShortcutHint.Id="sales-print-receipt">
@@ -440,9 +433,12 @@
               <TextBlock Text="{x:Bind services:Loc.Get('Sales_PrintReceipt')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Button>
-          <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="40" Width="40" Padding="0"
-                  Click="OnDetailMenuClick" AutomationProperties.Name="{x:Bind services:Loc.Get('Sales_MoreActions')}">
-            <FontIcon Glyph="&#xE5D3;" Style="{StaticResource EqIconStyle}" FontSize="20" />
+          <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
+                  Command="{x:Bind ViewModel.ReturnSelectedCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE5DB;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Sales_ReturnExchange')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
           </Button>
         </Grid>
       </Grid>

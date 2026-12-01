@@ -76,14 +76,6 @@ public sealed partial class SalesPage : Page
         }
     }
 
-    private void OnDetailMenuClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement anchor && ViewModel.Selected is { } row)
-        {
-            ShowMenu(anchor, row);
-        }
-    }
-
     private void OnDateClick(object sender, RoutedEventArgs e)
     {
         var flyout = new Flyout
@@ -123,7 +115,7 @@ public sealed partial class SalesPage : Page
     /// <summary>Load on scroll: adds the next batch of sales while the end of the table is near, or the rows do not fill the view yet.</summary>
     private void LoadMoreIfNeeded() => TableLazyLoad.LoadMoreIfNeeded(TableScroll, () => ViewModel.HasMore, ViewModel.LoadMore);
 
-    /// <summary>The row menu: view, print receipt, return (docs/features/sales.md). Built here because menu items cannot bind to a row template.</summary>
+    /// <summary>The row menu (the three dots on a table row): view, print receipt, return (docs/features/sales.md). Built here because menu items cannot bind to a row template.</summary>
     private void ShowMenu(FrameworkElement anchor, SaleRowViewModel row)
     {
         var menu = new MenuFlyout();

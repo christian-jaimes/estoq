@@ -169,6 +169,9 @@
   <data name="Add_ColCostPrice" xml:space="preserve"><value>Cost price</value></data>
   <data name="Add_ColSellingPrice" xml:space="preserve"><value>Selling price</value></data>
   <data name="Add_RemoveVariant" xml:space="preserve"><value>Remove variant</value></data>
+  <data name="Add_VariantHasStock" xml:space="preserve"><value>{0} still has {1} in stock. Book it off with a stock adjustment first, then remove it.</value></data>
+  <data name="Add_ChangeVariantAdded" xml:space="preserve"><value>Variant added</value></data>
+  <data name="Add_ChangeVariantRemoved" xml:space="preserve"><value>Variant removed</value></data>
   <data name="Add_PlainVariant" xml:space="preserve"><value>Single variant</value></data>
   <data name="Add_Duplicate" xml:space="preserve"><value>A product with this brand, type and model label already exists: {0}. Add variants or stock to that product instead.</value></data>
   <data name="Add_SizeOne" xml:space="preserve"><value>size</value></data>
@@ -373,7 +376,6 @@
   <data name="Sales_Title" xml:space="preserve"><value>Sales</value></data>
   <data name="Sales_Subtitle" xml:space="preserve"><value>View, search and manage your sales transactions.</value></data>
   <data name="Sales_Export" xml:space="preserve"><value>Export</value></data>
-  <data name="Sales_PrintReport" xml:space="preserve"><value>Print report</value></data>
   <data name="Sales_NewSale" xml:space="preserve"><value>New sale</value></data>
   <data name="Sales_DateRange" xml:space="preserve"><value>Date range</value></data>
   <data name="Sales_From" xml:space="preserve"><value>From</value></data>
@@ -434,9 +436,8 @@
   <data name="Sales_Payments" xml:space="preserve"><value>Payments</value></data>
   <data name="Sales_PaymentRate" xml:space="preserve"><value>Rate: 1 {0} = {1} {2}</value></data>
   <data name="Sales_PrintReceipt" xml:space="preserve"><value>Print receipt</value></data>
-  <data name="Sales_MoreActions" xml:space="preserve"><value>More actions</value></data>
+  <data name="Sales_ReturnExchange" xml:space="preserve"><value>Return / exchange</value></data>
   <data name="Sales_ReceiptTitle" xml:space="preserve"><value>Receipt {0}</value></data>
-  <data name="Sales_ReportTitle" xml:space="preserve"><value>Sales report</value></data>
   <data name="Sales_ExportFileName" xml:space="preserve"><value>sales</value></data>
   <data name="Sales_Exported" xml:space="preserve"><value>Exported {0} sales to {1}.</value></data>
   <data name="Sales_PrintUnavailable" xml:space="preserve"><value>Printing is not available on this computer.</value></data>
@@ -479,7 +480,6 @@
   <data name="Inventory_ShowingNone" xml:space="preserve"><value>No products to show</value></data>
   <data name="Inventory_SelectProduct" xml:space="preserve"><value>Select a product to see its details.</value></data>
   <data name="Inventory_DetailOverview" xml:space="preserve"><value>Overview</value></data>
-  <data name="Inventory_DetailStock" xml:space="preserve"><value>Stock</value></data>
   <data name="Inventory_DetailVariants" xml:space="preserve"><value>Variants</value></data>
   <data name="Inventory_NoColour" xml:space="preserve"><value>No colour</value></data>
   <data name="Inventory_DetailHistory" xml:space="preserve"><value>History</value></data>

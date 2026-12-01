@@ -114,6 +114,7 @@ public sealed class SampleCatalogService : ICatalogService
             var lines = File.ReadAllLines(path);
             var headers = ParseCsvRow(lines[0]).Select(h => h.Trim()).ToArray();
             var changes = edit.Variants.ToDictionary(v => v.ArticleId, StringComparer.OrdinalIgnoreCase);
+            var removed = edit.RemovedArticleIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
             var output = new List<string> { lines[0] };
             foreach (var line in lines.Skip(1).Where(l => !string.IsNullOrWhiteSpace(l)))
             {
@@ -124,7 +125,12 @@ public sealed class SampleCatalogService : ICatalogService
                     row[headers[i]] = i < values.Length ? values[i].Trim() : string.Empty;
                 }
 
-                if (changes.TryGetValue(Get(row, "article_id"), out var change))
+                if (removed.Contains(Get(row, "article_id")))
+                {
+                    // Article rows are never deleted: a removed variant is switched off in place.
+                    row["is_active"] = "False";
+                }
+                else if (changes.TryGetValue(Get(row, "article_id"), out var change))
                 {
                     row["article_name"] = ProductNaming.Clean(edit.Name);
                     row["article_description"] = edit.Description;
@@ -144,6 +150,24 @@ public sealed class SampleCatalogService : ICatalogService
             }
 
             File.WriteAllLines(path, output, new System.Text.UTF8Encoding(false));
+        }
+
+        // Variants added in edit mode become new articles, each with its opening stock movement.
+        var newVariants = edit.NewVariants.Where(v => v.OpeningStock > 0).ToList();
+        if (newVariants.Count > 0)
+        {
+            foreach (var variant in newVariants)
+            {
+                _skus.Add(variant.Sku);
+            }
+
+            var highest = newVariants
+                .Select(v => long.Parse(v.InternalBarcode[1..12], System.Globalization.CultureInfo.InvariantCulture))
+                .Max();
+            NextBarcodeSequence = Math.Max(NextBarcodeSequence, highest + 1);
+            AppendArticlesAndMovements(new NewProduct(
+                type, category, brand, ProductNaming.Clean(edit.ModelLabel), ProductNaming.Clean(edit.Name),
+                edit.Description, edit.SupplierBarcode, null, 0m, [], newVariants));
         }
 
         // Keep the duplicate check in step with the new brand, product type and model label.
