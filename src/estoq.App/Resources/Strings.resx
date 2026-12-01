@@ -307,8 +307,6 @@
   <data name="Pos_QtyDecrease" xml:space="preserve"><value>Decrease quantity</value></data>
   <data name="Pos_QtyIncrease" xml:space="preserve"><value>Increase quantity</value></data>
   <data name="Pos_RemoveItem" xml:space="preserve"><value>Remove item</value></data>
-  <data name="Pos_ClearSale" xml:space="preserve"><value>Clear sale</value></data>
-  <data name="Pos_ClearConfirm" xml:space="preserve"><value>Remove every item from this sale?</value></data>
   <data name="Pos_Summary" xml:space="preserve"><value>Sale summary</value></data>
   <data name="Pos_ItemOne" xml:space="preserve"><value>1 item</value></data>
   <data name="Pos_Items" xml:space="preserve"><value>{0} items</value></data>
@@ -353,7 +351,6 @@
   <data name="Pos_StockPartial" xml:space="preserve"><value>Only {0} in stock. The rest is sold without stock.</value></data>
   <data name="Pos_DoneTitle" xml:space="preserve"><value>Sale completed</value></data>
   <data name="Pos_DoneNumber" xml:space="preserve"><value>Sale {0}</value></data>
-  <data name="Pos_PrintReceipt" xml:space="preserve"><value>Print receipt</value></data>
   <data name="Pos_NewSale" xml:space="preserve"><value>New sale</value></data>
   <data name="Add_DoneTitle" xml:space="preserve"><value>Product added</value></data>
   <data name="Add_DoneSubtitle" xml:space="preserve"><value>These articles are now in your catalog</value></data>
@@ -819,4 +816,8 @@
   <data name="Error_InvalidDiscountPercent" xml:space="preserve"><value>Enter a percentage above 0 and up to 100, with up to two decimals.</value></data>
   <data name="Error_DiscountDuplicate" xml:space="preserve"><value>That discount is already in the list.</value></data>
   <data name="Pos_DiscountNotOffered" xml:space="preserve"><value>That discount is not available for your role.</value></data>
+  <data name="Pos_EmptyCartTitle" xml:space="preserve"><value>Your sale is empty</value></data>
+  <data name="Pos_ConfirmTitle" xml:space="preserve"><value>Confirm sale</value></data>
+  <data name="Pos_ConfirmSale" xml:space="preserve"><value>Confirm sale</value></data>
+  <data name="Pos_ReprintReceipt" xml:space="preserve"><value>Reprint receipt</value></data>
 </root>

@@ -20,7 +20,6 @@ namespace Estoq.App.Views.PointOfSale;
 public sealed partial class PointOfSaleView : UserControl
 {
     private readonly IPopupService _popups;
-    private readonly IReceiptPrinter _receiptPrinter;
     private Flyout? _activePaymentFlyout;
     private PaymentMethod? _activePaymentMethod;
     private Storyboard? _paymentInputErrorStoryboard;
@@ -32,22 +31,70 @@ public sealed partial class PointOfSaleView : UserControl
     {
         ViewModel = App.Current.Services.GetRequiredService<PointOfSaleViewModel>();
         _popups = App.Current.Services.GetRequiredService<IPopupService>();
-        _receiptPrinter = App.Current.Services.GetRequiredService<IReceiptPrinter>();
         InitializeComponent();
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     public PointOfSaleViewModel ViewModel { get; }
 
-    /// <summary>Puts the cursor in the scan field, or on the next-sale button once a sale is done.</summary>
+    /// <summary>Puts the cursor in the scan field, or on the confirm button while the confirmation is open.</summary>
     public bool FocusStart() =>
-        ViewModel.IsCompleted ? NewSaleButton.Focus(FocusState.Programmatic) : ScanInput.Focus(FocusState.Programmatic);
+        ViewModel.IsReviewOpen ? ReviewPrimaryButton.Focus(FocusState.Programmatic) : ScanInput.Focus(FocusState.Programmatic);
+
+    /// <summary>Keeps keyboard focus on the confirmation's main button as it changes from Confirm to New sale.</summary>
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PointOfSaleViewModel.IsReviewOpen) && ViewModel.IsReviewOpen)
+        {
+            DispatcherQueue.TryEnqueue(() => ReviewPrimaryButton.Focus(FocusState.Programmatic));
+        }
+        else if (e.PropertyName == nameof(PointOfSaleViewModel.IsDone) && ViewModel.IsDone)
+        {
+            DispatcherQueue.TryEnqueue(() => ReviewPrimaryButton.Focus(FocusState.Programmatic));
+        }
+    }
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => _popups.Close();
 
-    private async void OnPrintReceiptClick(object sender, RoutedEventArgs e)
+    /// <summary>Esc steps back from the confirmation to the sale; anywhere else it closes the pop-up like the X.</summary>
+    private void OnEscapeInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        await _receiptPrinter.PrintAsync(ViewModel.DoneNumberText, ViewModel.BuildReceiptText());
+        if (ViewModel.IsReviewOpen && ViewModel.IsReviewing)
+        {
+            ViewModel.CancelReviewCommand.Execute(null);
+            args.Handled = true;
+        }
     }
+
+    /// <summary>Cancel before the sale is saved, Close after it.</summary>
+    private void OnReviewLeftClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.IsSaved)
+        {
+            _popups.Close();
+        }
+        else
+        {
+            ViewModel.CancelReviewCommand.Execute(null);
+            DispatcherQueue.TryEnqueue(() => ScanInput.Focus(FocusState.Programmatic));
+        }
+    }
+
+    /// <summary>Confirm sale before saving, nothing during the check, New sale afterwards.</summary>
+    private void OnReviewPrimaryClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.IsReviewing)
+        {
+            ViewModel.ConfirmSaleCommand.Execute(null);
+        }
+        else if (ViewModel.IsDone)
+        {
+            ViewModel.NewSaleCommand.Execute(null);
+            DispatcherQueue.TryEnqueue(() => ScanInput.Focus(FocusState.Programmatic));
+        }
+    }
+
+    private void OnReprintClick(object sender, RoutedEventArgs e) => ViewModel.ReprintReceiptCommand.Execute(null);
 
     /// <summary>Enter on a highlighted or clicked suggestion adds it; Enter on typed text scans it.</summary>
     private void OnScanQuerySubmitted(SearchLookup sender, SearchQuerySubmittedEventArgs args)
@@ -78,15 +125,6 @@ public sealed partial class PointOfSaleView : UserControl
             ScanInput.Focus(FocusState.Programmatic);
             e.Handled = true;
         }
-    }
-
-    private void OnClearCancel(object sender, RoutedEventArgs e) => ClearFlyout.Hide();
-
-    private void OnClearConfirm(object sender, RoutedEventArgs e)
-    {
-        ClearFlyout.Hide();
-        ViewModel.ClearSaleCommand.Execute(null);
-        ScanInput.Focus(FocusState.Programmatic);
     }
 
     private void OnPaymentFlyoutOpening(object? sender, object e)
@@ -316,9 +354,6 @@ public sealed partial class PointOfSaleView : UserControl
         ViewModel.RemoveDiscountCommand.Execute(null);
         DiscountFlyout.Hide();
     }
-
-    private void OnNewSaleClick(object sender, RoutedEventArgs e) =>
-        DispatcherQueue.TryEnqueue(() => ScanInput.Focus(FocusState.Programmatic));
 
     private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
 
