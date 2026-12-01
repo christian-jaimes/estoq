@@ -43,7 +43,7 @@ No customer details are printed (none are captured in the MVP).
 | Words, in the store language | `ReceiptLabels`, filled from `Receipt_*` keys in `Strings.resx` and `Strings.es.resx`; no literal text in the layout |
 | Number, date and currency format | `ReceiptOptions` (culture, `DisplayPreferences`, currency symbols) |
 | Building the data from the store profile, cashier and sale | `Services/SaleReceiptRenderer.cs` (`ISaleReceiptRenderer`) |
-| Print hook | `ISaleReceiptPrinter.PrintAsync(ReceiptData)`, stub in `Services/SaleReceiptPrinter.cs` writes the 80 mm text to the debug output |
+| Print hook | `ISaleReceiptPrinter.PrintAsync(ReceiptData)`; the stub in `Services/SaleReceiptPrinter.cs` saves the 80 mm and 58 mm text (and ESC/POS bytes) to `%TEMP%\estoq-receipts` and opens the text |
 | Tests | `ReceiptTests` in `estoq.Core.Tests` |
 
 The point of sale builds the receipt right after the sale is saved (from the saved request, the signed-in cashier and the store profile) and prints it; Reprint receipt prints the same data marked as a re-print. A print failure never undoes the sale.
