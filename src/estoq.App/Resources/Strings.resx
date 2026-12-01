@@ -553,7 +553,12 @@
   <data name="Ret_DoneSubtitleExchange" xml:space="preserve"><value>The items are back in stock and the exchange is recorded.</value></data>
   <data name="Ret_DoneReturned" xml:space="preserve"><value>Returned items</value></data>
   <data name="Ret_DoneTaken" xml:space="preserve"><value>New items</value></data>
-  <data name="Ret_DoneAnother" xml:space="preserve"><value>Process another return</value></data>
+  <data name="Ret_ReviewTitleRefund" xml:space="preserve"><value>Confirm return</value></data>
+  <data name="Ret_ReviewTitleExchange" xml:space="preserve"><value>Confirm exchange</value></data>
+  <data name="Ret_ReviewSubtitleRefund" xml:space="preserve"><value>Check the items and the refund. Nothing is saved until you confirm.</value></data>
+  <data name="Ret_ReviewSubtitleExchange" xml:space="preserve"><value>Check the items and the balance. Nothing is saved until you confirm.</value></data>
+  <data name="Ret_ReviewConfirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Ret_DoneNew" xml:space="preserve"><value>New return</value></data>
   <data name="Ret_Returned" xml:space="preserve"><value>Returned</value></data>
   <data name="Ret_ReturnedSome" xml:space="preserve"><value>{0} returned</value></data>
   <data name="Ret_ItemsTitleExchange" xml:space="preserve"><value>Items to exchange</value></data>

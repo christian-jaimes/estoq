@@ -553,7 +553,12 @@
   <data name="Ret_DoneSubtitleExchange" xml:space="preserve"><value>Los artículos volvieron al inventario y el cambio quedó registrado.</value></data>
   <data name="Ret_DoneReturned" xml:space="preserve"><value>Artículos devueltos</value></data>
   <data name="Ret_DoneTaken" xml:space="preserve"><value>Artículos nuevos</value></data>
-  <data name="Ret_DoneAnother" xml:space="preserve"><value>Procesar otra devolución</value></data>
+  <data name="Ret_ReviewTitleRefund" xml:space="preserve"><value>Confirmar devolución</value></data>
+  <data name="Ret_ReviewTitleExchange" xml:space="preserve"><value>Confirmar cambio</value></data>
+  <data name="Ret_ReviewSubtitleRefund" xml:space="preserve"><value>Revisa los artículos y el reembolso. No se guarda nada hasta que confirmes.</value></data>
+  <data name="Ret_ReviewSubtitleExchange" xml:space="preserve"><value>Revisa los artículos y el saldo. No se guarda nada hasta que confirmes.</value></data>
+  <data name="Ret_ReviewConfirm" xml:space="preserve"><value>Confirmar</value></data>
+  <data name="Ret_DoneNew" xml:space="preserve"><value>Nueva devolución</value></data>
   <data name="Ret_Returned" xml:space="preserve"><value>Devuelto</value></data>
   <data name="Ret_ReturnedSome" xml:space="preserve"><value>{0} devueltos</value></data>
   <data name="Ret_ItemsTitleExchange" xml:space="preserve"><value>Artículos a cambiar</value></data>
