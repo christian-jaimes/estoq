@@ -17,6 +17,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     private const int MaxSuggestions = 6;
 
     private readonly IPointOfSaleService _service;
+    private readonly ISaleReceiptPrinter _printer;
     private readonly ILocalizer _localizer;
     private readonly SaleCart _cart = new();
     private readonly Dictionary<string, int> _onHand = [];
@@ -27,10 +28,12 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     private decimal _discountPercent;
     private PaymentMethod _method = PaymentMethod.Cash;
     private string _currency;
+    private string _savedSaleNumber = string.Empty;
 
-    public PointOfSaleViewModel(IPointOfSaleService service, ILocalizer localizer, IPopupService popups)
+    public PointOfSaleViewModel(IPointOfSaleService service, ISaleReceiptPrinter printer, ILocalizer localizer, IPopupService popups)
     {
         _service = service;
+        _printer = printer;
         _localizer = localizer;
         _settings = service.GetSettings();
         _currency = _settings.Rates.BaseCurrency;
@@ -118,8 +121,23 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     [ObservableProperty]
     public partial bool CanComplete { get; set; }
 
+    /// <summary>True while the confirmation pop-up covers the sale (before and after the sale is saved).</summary>
     [ObservableProperty]
-    public partial bool IsCompleted { get; set; }
+    public partial bool IsReviewOpen { get; set; }
+
+    /// <summary>Where the confirmation buttons are: Confirm and Cancel, the saved check, then Reprint receipt, New sale and Close.</summary>
+    [ObservableProperty]
+    public partial SaleConfirmPhase ConfirmPhase { get; set; } = SaleConfirmPhase.Review;
+
+    /// <summary>Turns true a moment after the final buttons appear, so they fade in instead of popping.</summary>
+    [ObservableProperty]
+    public partial bool ActionsReady { get; set; }
+
+    [ObservableProperty]
+    public partial string ReviewTitle { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ReviewSubtitle { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string ItemsText { get; set; } = string.Empty;
@@ -188,19 +206,26 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
 
     public string AmountDecimalSeparator => _localizer.Culture.NumberFormat.NumberDecimalSeparator;
 
-    public bool IsSaleOpen => !IsCompleted;
+    public bool IsReviewing => ConfirmPhase == SaleConfirmPhase.Review;
+
+    public bool IsSavedCheck => ConfirmPhase == SaleConfirmPhase.Saved;
+
+    public bool IsDone => ConfirmPhase == SaleConfirmPhase.Done;
+
+    /// <summary>True once the sale is saved (check shown or final buttons shown).</summary>
+    public bool IsSaved => ConfirmPhase != SaleConfirmPhase.Review;
 
     private void OnPopupChanged(object? sender, EventArgs e)
     {
         var isPointOfSaleOpen = sender is IPopupService popups && popups.Current == PopupKind.PointOfSale;
-        if (isPointOfSaleOpen && !IsCompleted)
+        if (isPointOfSaleOpen && !IsReviewOpen)
         {
             Reload();
         }
         else if (!isPointOfSaleOpen && _wasPointOfSaleOpen)
         {
             ResetSale();
-            IsCompleted = false;
+            CloseReview();
             Recalculate();
         }
 
@@ -219,7 +244,15 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
 
     partial void OnDiscountErrorChanged(string value) => OnPropertyChanged(nameof(HasDiscountError));
 
-    partial void OnIsCompletedChanged(bool value) => OnPropertyChanged(nameof(IsSaleOpen));
+    partial void OnConfirmPhaseChanged(SaleConfirmPhase value)
+    {
+        OnPropertyChanged(nameof(IsReviewing));
+        OnPropertyChanged(nameof(IsSavedCheck));
+        OnPropertyChanged(nameof(IsDone));
+        OnPropertyChanged(nameof(IsSaved));
+        ReviewTitle = _localizer[value == SaleConfirmPhase.Review ? "Pos_ConfirmTitle" : "Pos_DoneTitle"];
+        ReviewSubtitle = value == SaleConfirmPhase.Review ? ItemsText : DoneNumberText;
+    }
 
     partial void OnAmountTextChanged(string value) => CanAddPayment = TryGetEntry(out var amount) && amount > 0m;
 
@@ -262,13 +295,6 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     public void SetQuantity(string variantId, int quantity)
     {
         _cart.SetQuantity(variantId, quantity);
-        Recalculate();
-    }
-
-    [RelayCommand]
-    private void ClearSale()
-    {
-        ResetSale();
         Recalculate();
     }
 
@@ -365,28 +391,37 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
             tile.IsSelected = tile.Method == method;
         }
 
-        _payments.Add(new PaymentLine(method, _currency, amount));
+        // Same method and currency: add to the existing row instead of listing the method twice.
+        var existing = _payments.FindIndex(payment => payment.Method == method && payment.Currency == _currency);
+        if (existing >= 0)
+        {
+            _payments[existing] = _payments[existing] with { Amount = _payments[existing].Amount + amount };
+        }
+        else
+        {
+            _payments.Add(new PaymentLine(method, _currency, amount));
+        }
+
         AmountText = string.Empty;
         Recalculate();
         return true;
     }
 
+    /// <summary>Complete sale button: opens the confirmation pop-up with the summary. Nothing is saved yet.</summary>
     [RelayCommand]
     private void Complete()
     {
-        if (!CanComplete)
+        if (!CanComplete || IsReviewOpen)
         {
             return;
         }
 
         var totals = CurrentTotals();
-        var saleLines = _cart.Lines.ToList();
         var payments = AllPayments();
-        var receipt = _service.Complete(new SaleRequest(saleLines, _discountPercent, totals, payments, _settings.Rates));
 
         CompletedSaleLines.Clear();
         var number = 0;
-        foreach (var line in saleLines)
+        foreach (var line in _cart.Lines)
         {
             number++;
             CompletedSaleLines.Add(new CartLineViewModel(
@@ -405,14 +440,84 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
                 static () => { }));
         }
 
+        var settlement = PaymentSettlement.Calculate(totals.Total, payments, _settings.Rates);
+        _savedSaleNumber = string.Empty;
+        DoneNumberText = string.Empty;
+        DoneTotalText = Show(totals.Total);
+        DonePaidText = Show(settlement.Paid);
+        DoneTaxLabel = TaxLabel;
+        DoneTaxText = Show(totals.Tax);
+        DoneHasChange = settlement.Change > 0m;
+        DoneChangeText = Show(settlement.Change);
+        ActionsReady = false;
+        ConfirmPhase = SaleConfirmPhase.Review;
+        OnConfirmPhaseChanged(ConfirmPhase);
+        IsReviewOpen = true;
+    }
+
+    /// <summary>Back from the confirmation to the sale; the cart, discount and payments are kept.</summary>
+    [RelayCommand]
+    private void CancelReview()
+    {
+        if (ConfirmPhase == SaleConfirmPhase.Review)
+        {
+            IsReviewOpen = false;
+        }
+    }
+
+    /// <summary>
+    /// Confirm: saves the sale, prints the receipt automatically, shows a check, then switches to Reprint receipt,
+    /// New sale and Close.
+    /// </summary>
+    [RelayCommand]
+    private async Task ConfirmSaleAsync()
+    {
+        if (!IsReviewOpen || ConfirmPhase != SaleConfirmPhase.Review || !CanComplete)
+        {
+            return;
+        }
+
+        var totals = CurrentTotals();
+        var request = new SaleRequest(_cart.Lines.ToList(), _discountPercent, totals, AllPayments(), _settings.Rates);
+        var receipt = _service.Complete(request);
+
+        _savedSaleNumber = receipt.SaleNumber;
         DoneNumberText = _localizer.Format("Pos_DoneNumber", receipt.SaleNumber);
         DoneTotalText = Show(receipt.Totals.Total);
-        DonePaidText = Show(PaymentSettlement.Calculate(receipt.Totals.Total, payments, _settings.Rates).Paid);
-        DoneTaxLabel = TaxLabel;
-        DoneTaxText = Show(receipt.Totals.Tax);
         DoneHasChange = receipt.Change > 0m;
         DoneChangeText = Show(receipt.Change);
-        IsCompleted = true;
+        ConfirmPhase = SaleConfirmPhase.Saved;
+        OnConfirmPhaseChanged(ConfirmPhase);
+
+        await PrintReceiptAsync();
+
+        // Hold the check so the cashier sees the save succeeded, then morph into the next actions.
+        await Task.Delay(700);
+        if (ConfirmPhase != SaleConfirmPhase.Saved)
+        {
+            return;
+        }
+
+        ConfirmPhase = SaleConfirmPhase.Done;
+        OnConfirmPhaseChanged(ConfirmPhase);
+        await Task.Delay(20);
+        ActionsReady = ConfirmPhase == SaleConfirmPhase.Done;
+    }
+
+    /// <summary>Reprint receipt, for when the first print failed. Same hook as the automatic print.</summary>
+    [RelayCommand]
+    private Task ReprintReceiptAsync() => IsSaved ? PrintReceiptAsync() : Task.CompletedTask;
+
+    private async Task PrintReceiptAsync()
+    {
+        try
+        {
+            await _printer.PrintAsync(_savedSaleNumber, BuildReceiptText());
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            // A printer fault must never undo a saved sale; the cashier can use Reprint receipt.
+        }
     }
 
     public string BuildReceiptText()
@@ -430,11 +535,6 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         lines.Add(string.Empty);
         lines.Add($"{DoneTaxLabel}: {DoneTaxText}");
         lines.Add($"{_localizer["Pos_Total"]}: {DoneTotalText}");
-        if (CompletedPaymentLines.Count > 0)
-        {
-            lines.AddRange(CompletedPaymentLines.Select(payment => $"{payment.Method}: {payment.Amount}"));
-            lines.Add($"{_localizer["Pos_AmountPaid"]}: {DonePaidText}");
-        }
 
         if (DoneHasChange)
         {
@@ -449,8 +549,17 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     private void NewSale()
     {
         ResetSale();
-        IsCompleted = false;
+        CloseReview();
         Reload();
+    }
+
+    private void CloseReview()
+    {
+        IsReviewOpen = false;
+        ActionsReady = false;
+        _savedSaleNumber = string.Empty;
+        DoneNumberText = string.Empty;
+        ConfirmPhase = SaleConfirmPhase.Review;
     }
 
     private void Reload()
@@ -616,4 +725,17 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         StockLevel.Partial => _localizer.Format("Pos_StockPartial", onHand),
         _ => null,
     };
+}
+
+/// <summary>Stages of the sale confirmation pop-up buttons.</summary>
+public enum SaleConfirmPhase
+{
+    /// <summary>Summary shown; Confirm sale and Cancel.</summary>
+    Review,
+
+    /// <summary>Sale saved; the Confirm button shows a check.</summary>
+    Saved,
+
+    /// <summary>Reprint receipt, New sale and Close.</summary>
+    Done,
 }

@@ -310,6 +310,10 @@ The standard way to show the details of one table row. Used by [[inventory]] (pr
   3. Rows: `Tapped="OnRowTapped"` on the row grid, a gold tint border bound to `IsSelected`.
   4. Code-behind: create `new DetailPanelController(DetailPanel, DetailTransform)` after `InitializeComponent`, call `Set(show, animate)` when `HasDetail` changes (`animate: false` on first show), and in `OnPageTapped` close when `IsClosingTap(source, this)` is true. `Controls/DetailPanelController` owns the slide and the tap rules; never copy them.
 
+## Confirm button morph (CPT24)
+
+Used by the F1 sale confirmation ([[point-of-sale]]); reuse it for any "confirm, then what next" overlay. One primary button holds stacked layers in a Grid, so its width never changes; each layer has an `OpacityTransition` of 100 ms and is shown with `PosBindings.Fade(phase)`: label ("Confirm sale"), check mark (shown while saved, about 0.7 s), next action ("New sale"). Cancel holds two layers the same way (Cancel, Close). A secondary button ("Reprint receipt") appears in the final phase and fades in one tick later (`ActionsReady`). The phases are a view-model enum (`SaleConfirmPhase`); the view handles the click by phase. Ordinary button states apply ([[#Button and selector states]]).
+
 ## Button and selector states
 
 **This is the default way to build every button, chip, tile, toggle, card button and selector.** Copy it; do not invent a variant or rely on a stock template (stock hover and checked looks are grey or solid accent and break the standard).
