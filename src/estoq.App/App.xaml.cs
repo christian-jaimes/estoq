@@ -90,6 +90,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<ILogoPickerService, LogoPickerService>();
         services.AddSingleton<IRecoveryKeyPrinter, RecoveryKeyPrinter>();
         services.AddSingleton<IReceiptPrinter, ReceiptPrinter>();
+        services.AddSingleton<ISaleReceiptRenderer, SaleReceiptRenderer>();
         services.AddSingleton<ISaleReceiptPrinter, StubSaleReceiptPrinter>();
         services.AddSingleton<IDashboardService, SampleDashboardService>();
         services.AddSingleton<IReportExportService, ReportExportService>();

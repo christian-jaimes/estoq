@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Estoq.App.Services;
+using Estoq.Core.Receipts;
 using Estoq.Core.Sales;
 using Estoq.Core.Setup;
 
@@ -18,6 +19,8 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
 
     private readonly IPointOfSaleService _service;
     private readonly ISaleReceiptPrinter _printer;
+    private readonly ISaleReceiptRenderer _renderer;
+    private readonly ISessionService _session;
     private readonly ILocalizer _localizer;
     private readonly SaleCart _cart = new();
     private readonly Dictionary<string, int> _onHand = [];
@@ -29,11 +32,20 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     private PaymentMethod _method = PaymentMethod.Cash;
     private string _currency;
     private string _savedSaleNumber = string.Empty;
+    private ReceiptData? _savedReceipt;
 
-    public PointOfSaleViewModel(IPointOfSaleService service, ISaleReceiptPrinter printer, ILocalizer localizer, IPopupService popups)
+    public PointOfSaleViewModel(
+        IPointOfSaleService service,
+        ISaleReceiptPrinter printer,
+        ISaleReceiptRenderer renderer,
+        ISessionService session,
+        ILocalizer localizer,
+        IPopupService popups)
     {
         _service = service;
         _printer = printer;
+        _renderer = renderer;
+        _session = session;
         _localizer = localizer;
         _settings = service.GetSettings();
         _currency = _settings.Rates.BaseCurrency;
@@ -482,6 +494,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         var receipt = _service.Complete(request);
 
         _savedSaleNumber = receipt.SaleNumber;
+        _savedReceipt = _renderer.Compose(receipt.SaleNumber, DateTime.Now, _session.UserName ?? string.Empty, request, receipt.Change, isReprint: false);
         DoneNumberText = _localizer.Format("Pos_DoneNumber", receipt.SaleNumber);
         DoneTotalText = Show(receipt.Totals.Total);
         DoneHasChange = receipt.Change > 0m;
@@ -506,13 +519,20 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
 
     /// <summary>Reprint receipt, for when the first print failed. Same hook as the automatic print.</summary>
     [RelayCommand]
-    private Task ReprintReceiptAsync() => IsSaved ? PrintReceiptAsync() : Task.CompletedTask;
+    private Task ReprintReceiptAsync() => IsSaved ? PrintReceiptAsync(reprint: true) : Task.CompletedTask;
 
-    private async Task PrintReceiptAsync()
+    private async Task PrintReceiptAsync(bool reprint = false)
     {
         try
         {
-            await _printer.PrintAsync(_savedSaleNumber, BuildReceiptText());
+            if (_savedReceipt is { } saved)
+            {
+                await _printer.PrintAsync(saved with { IsReprint = reprint });
+            }
+            else
+            {
+                await _printer.PrintAsync(_savedSaleNumber, BuildReceiptText());
+            }
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
         {

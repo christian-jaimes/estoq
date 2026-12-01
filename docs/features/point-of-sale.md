@@ -66,4 +66,4 @@ All in `estoq.Core/Sales`, unit-tested in `SaleRulesTests`:
 
 ## Receipt
 
-Printed by default, in the store language. Printing goes through `ISaleReceiptPrinter` (`Services/SaleReceiptPrinter.cs`): the point of sale calls it once after Confirm sale and again on Reprint receipt. The stub only writes the receipt to the debug output; the real printer replaces it in the back end. A print failure never undoes the saved sale. Email receipts: deferred, to be decided later ([[open-questions]] Q20). Layout and printer: R2.
+Printed by default, in the store language. Printing goes through `ISaleReceiptPrinter` (`Services/SaleReceiptPrinter.cs`): the point of sale calls it once after Confirm sale and again on Reprint receipt. The stub only writes the receipt to the debug output; the real printer replaces it in the back end. A print failure never undoes the saved sale. Email receipts: deferred, to be decided later ([[open-questions]] Q20). Layout: [[receipts]]. Printer: R2.

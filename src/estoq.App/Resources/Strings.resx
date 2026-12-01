@@ -830,4 +830,26 @@
   <data name="Pos_ConfirmTitle" xml:space="preserve"><value>Confirm sale</value></data>
   <data name="Pos_ConfirmSale" xml:space="preserve"><value>Confirm sale</value></data>
   <data name="Pos_ReprintReceipt" xml:space="preserve"><value>Reprint receipt</value></data>
+  <data name="Receipt_TaxId" xml:space="preserve"><value>Tax ID</value></data>
+  <data name="Receipt_Receipt" xml:space="preserve"><value>Receipt</value></data>
+  <data name="Receipt_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Receipt_Cashier" xml:space="preserve"><value>Cashier</value></data>
+  <data name="Receipt_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Receipt_Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Receipt_ItemCount" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Receipt_ItemCountOne" xml:space="preserve"><value>1 item</value></data>
+  <data name="Receipt_Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Receipt_Discount" xml:space="preserve"><value>Discount ({0}%)</value></data>
+  <data name="Receipt_TaxAdded" xml:space="preserve"><value>Tax ({0}%)</value></data>
+  <data name="Receipt_TaxIncluded" xml:space="preserve"><value>Tax ({0}%) included</value></data>
+  <data name="Receipt_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Receipt_Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Receipt_Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Receipt_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Receipt_ExchangeRates" xml:space="preserve"><value>Total in other currencies</value></data>
+  <data name="Receipt_RateLine" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
+  <data name="Receipt_PolicyHeading" xml:space="preserve"><value>Returns &amp; exchanges</value></data>
+  <data name="Receipt_Policy" xml:space="preserve"><value>Returns and exchanges within 30 days with this receipt and the original tags.</value></data>
+  <data name="Receipt_ThankYou" xml:space="preserve"><value>Thank you for your visit</value></data>
+  <data name="Receipt_Reprint" xml:space="preserve"><value>Reprint</value></data>
 </root>
