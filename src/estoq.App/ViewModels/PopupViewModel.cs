@@ -74,9 +74,9 @@ public sealed partial class PopupViewModel : ObservableObject
         // Same for stock adjustments: the form decides when Apply is allowed, and the confirmation hides it.
         _adjustment.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(StockAdjustmentViewModel.CanApply) or nameof(StockAdjustmentViewModel.IsCompleted) && _popups.Current == PopupKind.StockAdjustments)
+            if (e.PropertyName is nameof(StockAdjustmentViewModel.CanApply) or nameof(StockAdjustmentViewModel.IsReviewOpen) && _popups.Current == PopupKind.StockAdjustments)
             {
-                IsPrimaryEnabled = _adjustment.CanApply && !_adjustment.IsCompleted;
+                IsPrimaryEnabled = _adjustment.CanApply && !_adjustment.IsReviewOpen;
             }
         };
         _adjustment.CloseRequested += (_, _) => _popups.Close();
@@ -174,6 +174,11 @@ public sealed partial class PopupViewModel : ObservableObject
             return;
         }
 
+        if (_popups.Current == PopupKind.StockAdjustments && _adjustment.TryStepBack())
+        {
+            return;
+        }
+
         _popups.Close();
     }
 
@@ -190,7 +195,7 @@ public sealed partial class PopupViewModel : ObservableObject
         }
         else if (_popups.Current == PopupKind.StockAdjustments)
         {
-            _adjustment.ApplyCommand.Execute(null);
+            _adjustment.ReviewCommand.Execute(null);
         }
         else if (_popups.Current == PopupKind.Settings)
         {
@@ -225,7 +230,7 @@ public sealed partial class PopupViewModel : ObservableObject
                 _returns.Reset();
             }
 
-            if (_adjustment.IsCompleted)
+            if (_adjustment.IsReviewOpen)
             {
                 _adjustment.Reset();
             }
@@ -327,7 +332,7 @@ public sealed partial class PopupViewModel : ObservableObject
         IsPrimaryEnabled = kind switch
         {
             PopupKind.AddItems => _addProduct.CanSave && !_addProduct.IsReviewOpen,
-            PopupKind.StockAdjustments => _adjustment.CanApply,
+            PopupKind.StockAdjustments => _adjustment.CanApply && !_adjustment.IsReviewOpen,
             PopupKind.Returns => _returns.CanSave && !_returns.IsCompleted,
             PopupKind.Settings => _settingsForm.CanSave,
             _ => false,

@@ -233,6 +233,8 @@
   <data name="Adjust_Reason_OutOfStockSaleCorrection" xml:space="preserve"><value>Corrección tras una venta sin existencias</value></data>
   <data name="Adjust_Reason_DamagedUnsellable" xml:space="preserve"><value>Dañado, no se puede vender</value></data>
   <data name="Adjust_Reason_LostOrStolen" xml:space="preserve"><value>Perdido o robado</value></data>
+  <data name="Adjust_ReviewTitle" xml:space="preserve"><value>Confirmar ajuste</value></data>
+  <data name="Adjust_ReviewConfirm" xml:space="preserve"><value>Confirmar</value></data>
   <data name="Adjust_DoneTitle" xml:space="preserve"><value>Ajuste aplicado</value></data>
   <data name="Adjust_DoneColWas" xml:space="preserve"><value>Antes</value></data>
   <data name="Adjust_DoneColChange" xml:space="preserve"><value>Cambio</value></data>

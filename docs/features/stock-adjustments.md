@@ -21,9 +21,10 @@ An adjustment has one type and reason that apply to every item in it. Items of a
 
 2. Scan or search items to add them. Each row shows the product (image, name, colour · size), current stock, an input for the counted quantity and a +/- stepper. Typing the counted quantity sets the difference; the stepper changes it directly. New stock is shown.
 3. Optional reference (for example a count sheet number) and notes.
-4. Review the summary (increases, decreases, net change) and apply.
+4. Review the summary (increases, decreases, net change) and press Apply adjustment. This opens a confirmation with the table of changes (was, change, now) and the totals. Nothing is saved yet.
+5. Confirm saves the adjustment. The button shows a check, then becomes "New adjustment".
 
-After applying, the pop-up resets to empty and stays open for the next adjustment.
+Cancel or Esc in the confirmation goes back to the form with everything kept. After saving, New adjustment clears the pop-up and keeps it open for the next adjustment; Cancel has become Close and closes it.
 
 ## Rules
 
@@ -39,7 +40,7 @@ After applying, the pop-up resets to empty and stays open for the next adjustmen
 - Damaged and Lost can only decrease stock (counted quantity cannot be above current stock). Recount and Sold without stock may go either way. Stock never goes below zero.
 - Scanning or choosing an item that is already in the list does not add it twice.
 - Sample data: each changed item appends one row to `data/dummy_stock_movements.csv` with movement type `recount`, `correction` (sold without stock), `defect` (damaged) or `lost`, and the signed difference as `stock_quantity`. Items without a difference write nothing. Reason, reference, notes and user have no columns in the sample table; the back end keeps them in the audit log.
-- After applying, an "Adjustment applied" confirmation covers the whole pop-up; "New adjustment" returns to an empty form and "Close" closes the pop-up.
+- Confirm step (CPT26): Apply adjustment opens the "Confirm adjustment" overlay over the whole pop-up with the changed items; only Confirm writes to the sample data. Same button morph as the sale and Add product confirmations ([[point-of-sale]], [[add-product]]; "Confirm button morph" in ui-implementation.md): Confirm, check (about 0.7 s), "New adjustment"; Cancel becomes Close. Phases live in `AdjustmentConfirmPhase` on `StockAdjustmentViewModel`; Esc steps back before saving and closes after.
 - Not built yet: opening the pop-up from a "sold without stock" notification with that item already added (notifications do not carry the article yet).
 
 Sample data: each adjusted item is appended to `data/dummy_stock_movements.csv` with `movement_description` set to `<reference> - <note>` (one of them alone when the other is empty).

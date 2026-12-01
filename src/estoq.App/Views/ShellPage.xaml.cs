@@ -40,6 +40,7 @@ public sealed partial class ShellPage : Page
         Loaded += (_, _) => navigation.NavigateTo(AppRoute.Dashboard);
         PopupState.PropertyChanged += OnPopupPropertyChanged;
         PopupState.AddProduct.PropertyChanged += OnAddProductPropertyChanged;
+        PopupState.Adjustment.PropertyChanged += OnAdjustmentPropertyChanged;
         _localizer = App.Current.Services.GetRequiredService<ILocalizer>();
         Loaded += (_, _) => _localizer.LanguageChanged += OnLanguageChanged;
         Unloaded += (_, _) => _localizer.LanguageChanged -= OnLanguageChanged;
@@ -352,6 +353,47 @@ public sealed partial class ShellPage : Page
         else if (addProduct.IsDone)
         {
             DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => addProduct.AddAnotherCommand.Execute(null));
+        }
+    }
+
+    /// <summary>Stock adjustment confirmation, left button: Cancel back to the form before saving, Close after it.</summary>
+    private void OnAdjustReviewLeftClick(object sender, RoutedEventArgs e)
+    {
+        // Deferred like the Add product buttons: the tap must finish before the overlay hides, or it reaches the scrim and closes the pop-up.
+        var adjustment = PopupState.Adjustment;
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (adjustment.IsSaved)
+            {
+                PopupState.CloseCommand.Execute(null);
+            }
+            else
+            {
+                adjustment.CancelReviewCommand.Execute(null);
+            }
+        });
+    }
+
+    /// <summary>Stock adjustment confirmation, right button: Confirm before saving, nothing during the check, New adjustment afterwards.</summary>
+    private void OnAdjustReviewPrimaryClick(object sender, RoutedEventArgs e)
+    {
+        var adjustment = PopupState.Adjustment;
+        if (adjustment.IsReviewing)
+        {
+            adjustment.ConfirmCommand.Execute(null);
+        }
+        else if (adjustment.IsDone)
+        {
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => adjustment.NewAdjustmentCommand.Execute(null));
+        }
+    }
+
+    /// <summary>Moves focus to the adjustment confirmation's main button when it opens, so Enter confirms and Esc steps back.</summary>
+    private void OnAdjustmentPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ViewModels.StockAdjustments.StockAdjustmentViewModel.IsReviewOpen) && PopupState.Adjustment.IsReviewOpen)
+        {
+            DispatcherQueue.TryEnqueue(() => AdjustReviewPrimaryButton.Focus(FocusState.Programmatic));
         }
     }
 
