@@ -144,6 +144,11 @@
   <data name="Add_AddSize" xml:space="preserve"><value>Agregar talla</value></data>
   <data name="Add_NewSizeHint" xml:space="preserve"><value>Nueva talla, p. ej. 3XL</value></data>
   <data name="Add_AddSizeConfirm" xml:space="preserve"><value>Agregar</value></data>
+  <data name="Add_AddColour" xml:space="preserve"><value>Agregar color</value></data>
+  <data name="Add_NewColourHint" xml:space="preserve"><value>Nuevo color, p. ej. Turquesa</value></data>
+  <data name="Add_ReviewTitle" xml:space="preserve"><value>Confirmar nuevo producto</value></data>
+  <data name="Add_ReviewSubtitle" xml:space="preserve"><value>Revisa lo que se agregará a tu catálogo</value></data>
+  <data name="Add_ReviewConfirm" xml:space="preserve"><value>Confirmar</value></data>
   <data name="Add_MoreColours" xml:space="preserve"><value>Más colores</value></data>
   <data name="Add_SearchColours" xml:space="preserve"><value>Buscar colores</value></data>
   <data name="Add_Image" xml:space="preserve"><value>Imagen del producto</value></data>

@@ -53,9 +53,38 @@ public sealed partial class AddProductViewModel : ObservableObject
     /// <summary>Raised when the confirmation's Close button is pressed; the pop-up closes.</summary>
     public event EventHandler? CloseRequested;
 
-    /// <summary>True while the "Product added" confirmation is showing.</summary>
+    /// <summary>True while the confirmation overlay is showing (its summary, the saved check, or the "add another" step).</summary>
     [ObservableProperty]
-    public partial bool IsCompleted { get; set; }
+    public partial bool IsReviewOpen { get; set; }
+
+    /// <summary>Where the confirmation overlay is: reviewing the summary, the saved check, or done.</summary>
+    [ObservableProperty]
+    public partial ProductConfirmPhase ConfirmPhase { get; set; } = ProductConfirmPhase.Review;
+
+    public bool IsReviewing => ConfirmPhase == ProductConfirmPhase.Review;
+
+    public bool IsSavedCheck => ConfirmPhase == ProductConfirmPhase.Saved;
+
+    public bool IsDone => ConfirmPhase == ProductConfirmPhase.Done;
+
+    /// <summary>True once the product is saved (check shown or final buttons shown).</summary>
+    public bool IsSaved => ConfirmPhase != ProductConfirmPhase.Review;
+
+    [ObservableProperty]
+    public partial string ReviewTitle { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ReviewSubtitle { get; set; } = string.Empty;
+
+    partial void OnConfirmPhaseChanged(ProductConfirmPhase value)
+    {
+        OnPropertyChanged(nameof(IsReviewing));
+        OnPropertyChanged(nameof(IsSavedCheck));
+        OnPropertyChanged(nameof(IsDone));
+        OnPropertyChanged(nameof(IsSaved));
+        ReviewTitle = _localizer[value == ProductConfirmPhase.Review ? "Add_ReviewTitle" : "Add_DoneTitle"];
+        ReviewSubtitle = _localizer[value == ProductConfirmPhase.Review ? "Add_ReviewSubtitle" : "Add_DoneSubtitle"];
+    }
 
     /// <summary>True when the pop-up edits an existing product (details and prices only); see <see cref="PrepareEdit"/>.</summary>
     [ObservableProperty]
@@ -266,7 +295,10 @@ public sealed partial class AddProductViewModel : ObservableObject
         _removed.Clear();
         _sizesFor = string.Empty;
         _nextBarcode = _catalog.NextBarcodeSequence;
-        IsCompleted = false;
+        IsReviewOpen = false;
+        ConfirmPhase = ProductConfirmPhase.Review;
+        _pendingProduct = null;
+        _pendingRows = [];
         CompletedItems.Clear();
 
         Fill(ProductTypeNames, _catalog.ProductTypes.Select(t => t.Name));
@@ -755,11 +787,95 @@ public sealed partial class AddProductViewModel : ObservableObject
         Validate();
     }
 
-    /// <summary>Saves the product and its variants in one step, then raises <see cref="Saved"/>.</summary>
+    private NewProduct? _pendingProduct;
+    private IReadOnlyList<VariantRowViewModel> _pendingRows = [];
+
+    /// <summary>
+    /// The primary action. Saving is a two-step action in both modes: this opens the confirmation (the summary of what will
+    /// be added, or the list of changes) and saves nothing; <see cref="ConfirmAddAsync"/> or <see cref="ConfirmEditAsync"/> saves.
+    /// </summary>
     [RelayCommand]
-    public async Task SaveAsync()
+    public Task SaveAsync()
     {
         if (!CanSave || IsSaving)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (IsEditing)
+        {
+            ReviewEdit();
+        }
+        else
+        {
+            ReviewAdd();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Add, step 1: shows the summary of the articles that will be created. Nothing is saved yet; the form is kept.</summary>
+    private void ReviewAdd()
+    {
+        _pendingProduct = BuildNewProduct();
+        _pendingRows = Variants.ToList();
+
+        CompletedItems.Clear();
+        foreach (var variant in _pendingProduct.Variants.Where(v => v.OpeningStock > 0))
+        {
+            var row = _pendingRows.FirstOrDefault(r => string.Equals(r.Sku.Trim(), variant.Sku, StringComparison.OrdinalIgnoreCase));
+            var label = row is not null && (variant.Size is not null || variant.Colour is not null) ? row.Label : string.Empty;
+            var price = variant.SellingPrice ?? _pendingProduct.SellingPrice;
+            CompletedItems.Add(new AddedItemViewModel(
+                _pendingProduct.Name,
+                label,
+                variant.Sku,
+                Money(price),
+                variant.OpeningStock.ToString("N0", _localizer.Culture),
+                Money(price * variant.OpeningStock),
+                CompletedItems.Count % 2 == 1));
+        }
+
+        DoneArticlesText = _pendingProduct.Variants.Sum(v => v.OpeningStock).ToString("N0", _localizer.Culture);
+        DoneTotalText = Money(_pendingProduct.Variants.Sum(v => (v.SellingPrice ?? _pendingProduct.SellingPrice) * v.OpeningStock));
+        ConfirmPhase = ProductConfirmPhase.Review;
+        OnConfirmPhaseChanged(ConfirmPhase);
+        IsReviewOpen = true;
+    }
+
+    /// <summary>Back from the confirmation to the form; everything typed is kept.</summary>
+    [RelayCommand]
+    private void CancelReview()
+    {
+        if (ConfirmPhase == ProductConfirmPhase.Review)
+        {
+            IsReviewOpen = false;
+        }
+    }
+
+    /// <summary>
+    /// Esc: steps back from the add confirmation to the form (true), or does nothing and lets the pop-up close (false),
+    /// for example once the product is saved.
+    /// </summary>
+    public bool TryStepBack()
+    {
+        if (IsReviewOpen && ConfirmPhase == ProductConfirmPhase.Review)
+        {
+            IsReviewOpen = false;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Add, step 2: saves the product and its variants in one step, shows a check, then switches the buttons to
+    /// "Add another product" and Close.
+    /// </summary>
+    [RelayCommand]
+    private async Task ConfirmAddAsync()
+    {
+        if (!IsReviewOpen || ConfirmPhase != ProductConfirmPhase.Review || IsSaving || _pendingProduct is not { } product)
         {
             return;
         }
@@ -767,39 +883,47 @@ public sealed partial class AddProductViewModel : ObservableObject
         IsSaving = true;
         try
         {
-            if (IsEditing)
-            {
-                // Saving an edit is a two-step action: review the changes first, then confirm (ConfirmEditCommand).
-                ReviewEdit();
-                return;
-            }
-
-            var cost = ShowCost ? ParsePrice(CostText, out _) : null;
-            var product = new NewProduct(
-                ProductNaming.Clean(ProductType),
-                ProductNaming.Clean(Category),
-                ProductNaming.Clean(Brand),
-                ProductNaming.Clean(ModelLabel),
-                ProductNaming.Clean(Name),
-                Description.Trim(),
-                SupplierBarcode.Trim(),
-                cost,
-                ParsePrice(SellingText, out _) ?? 0m,
-                Images.Select(i => i.Path).ToList(),
-                Variants
-                    .Select(v => new NewVariant(v.Size, v.Colour, v.Sku.Trim(), v.InternalBarcode, v.OpeningStockUnits,
-                        !v.IsSellingPriceCustomized || string.IsNullOrWhiteSpace(v.SellingPriceText) ? null : decimal.Parse(v.SellingPriceText.Trim(), NumberStyles.Number, _localizer.Culture),
-                        !v.IsCostPriceCustomized || string.IsNullOrWhiteSpace(v.CostPriceText) ? null : decimal.Parse(v.CostPriceText.Trim(), NumberStyles.Number, _localizer.Culture)))
-                    .ToList());
-            var rows = Variants.ToList();
             var added = await _catalog.SaveAsync(product);
-            ShowCompleted(added, rows);
+            ShowCompleted(added, _pendingRows);
+            ConfirmPhase = ProductConfirmPhase.Saved;
+            OnConfirmPhaseChanged(ConfirmPhase);
             Saved?.Invoke(this, EventArgs.Empty);
         }
         finally
         {
             IsSaving = false;
         }
+
+        // Hold the check so the user sees the save succeeded, then morph into the next actions.
+        await Task.Delay(700);
+        if (ConfirmPhase != ProductConfirmPhase.Saved)
+        {
+            return;
+        }
+
+        ConfirmPhase = ProductConfirmPhase.Done;
+        OnConfirmPhaseChanged(ConfirmPhase);
+    }
+
+    private NewProduct BuildNewProduct()
+    {
+        var cost = ShowCost ? ParsePrice(CostText, out _) : null;
+        return new NewProduct(
+            ProductNaming.Clean(ProductType),
+            ProductNaming.Clean(Category),
+            ProductNaming.Clean(Brand),
+            ProductNaming.Clean(ModelLabel),
+            ProductNaming.Clean(Name),
+            Description.Trim(),
+            SupplierBarcode.Trim(),
+            cost,
+            ParsePrice(SellingText, out _) ?? 0m,
+            Images.Select(i => i.Path).ToList(),
+            Variants
+                .Select(v => new NewVariant(v.Size, v.Colour, v.Sku.Trim(), v.InternalBarcode, v.OpeningStockUnits,
+                    !v.IsSellingPriceCustomized || string.IsNullOrWhiteSpace(v.SellingPriceText) ? null : decimal.Parse(v.SellingPriceText.Trim(), NumberStyles.Number, _localizer.Culture),
+                    !v.IsCostPriceCustomized || string.IsNullOrWhiteSpace(v.CostPriceText) ? null : decimal.Parse(v.CostPriceText.Trim(), NumberStyles.Number, _localizer.Culture)))
+                .ToList());
     }
 
     private void ShowCompleted(IReadOnlyList<AddedArticle> added, IReadOnlyList<VariantRowViewModel> rows)
@@ -822,10 +946,9 @@ public sealed partial class AddProductViewModel : ObservableObject
         // Articles added is the units received in this movement; total price is selling price times units.
         DoneArticlesText = added.Sum(item => item.OpeningStock).ToString("N0", _localizer.Culture);
         DoneTotalText = Money(added.Sum(item => item.SellingPrice * item.OpeningStock));
-        IsCompleted = true;
     }
 
-    /// <summary>Leaves the confirmation and starts a fresh form.</summary>
+    /// <summary>Leaves the confirmation, clears the form and keeps the pop-up open for the next product.</summary>
     [RelayCommand]
     private void AddAnother() => Reset();
 
@@ -1296,4 +1419,17 @@ public sealed partial class AddProductViewModel : ObservableObject
 public sealed record MasterDataSuggestion(string Value, bool IsCreate)
 {
     public string DisplayText => IsCreate ? $"+ {Value}" : Value;
+}
+
+/// <summary>Stages of the Add product confirmation buttons.</summary>
+public enum ProductConfirmPhase
+{
+    /// <summary>Summary shown; Confirm and Cancel.</summary>
+    Review,
+
+    /// <summary>Product saved; the Confirm button shows a check.</summary>
+    Saved,
+
+    /// <summary>"Add another product" and Close.</summary>
+    Done,
 }
