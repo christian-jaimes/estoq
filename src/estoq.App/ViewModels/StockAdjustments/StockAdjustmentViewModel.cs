@@ -147,11 +147,7 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
     public void UpdateSuggestions(string text)
     {
         ScanMessage = string.Empty;
-        Suggestions.Clear();
-        foreach (var match in _service.Search(text, MaxSuggestions))
-        {
-            Suggestions.Add(match);
-        }
+        Suggestions.SyncWith(_service.Search(text, MaxSuggestions));
     }
 
     /// <summary>Adds the item a scanned code or typed text matches. Returns false when nothing matches.</summary>

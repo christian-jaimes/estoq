@@ -474,7 +474,7 @@
 
   <!-- Search field standard (CPT20, one look for every search bar). A TextBox with this style IS the whole field: input background, 1 px border,
        magnifier on the left, the text, and a clear (X) button on the right while the box has focus and text. Hover and keyboard/mouse focus draw the 2 px
-       gold StateBorder overlay (EqStateBorderThickness, inside the bounds, so nothing shifts), faded in 100 ms. Height 36 and EqRadiusMd by default;
+       gold StateBorder overlay (EqStateBorderThickness, inside the bounds, so nothing shifts), switched instantly. Height 36 and EqRadiusMd by default;
        a larger field only overrides Height, FontSize and CornerRadius on the instance. The clear button is the stock "DeleteButton" part, so the box clears
        itself. Page-filter searches use it directly; AutoSuggestBox lookups get it through EqAutoSuggestBoxStyle. No per-page brushes. -->
   <Style x:Key="EqSearchTextBoxStyle" TargetType="TextBox">
@@ -548,11 +548,7 @@
               </Button>
             </Grid>
             <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}"
-                    CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False">
-              <Border.OpacityTransition>
-                <ScalarTransition Duration="0:0:0.1" />
-              </Border.OpacityTransition>
-            </Border>
+                    CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False" />
           </Grid>
         </ControlTemplate>
       </Setter.Value>

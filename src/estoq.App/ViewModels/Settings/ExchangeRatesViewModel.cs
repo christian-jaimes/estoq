@@ -93,10 +93,10 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
 
     public void UpdateSuggestions(string? text)
     {
-        Suggestions.Clear();
         var query = text?.Trim() ?? string.Empty;
         if (query.Length == 0 || !CanManageCurrencies)
         {
+            Suggestions.SyncWith([]);
             return;
         }
 
@@ -107,10 +107,7 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
             .OrderByDescending(item => item.Code.StartsWith(query, StringComparison.OrdinalIgnoreCase))
             .ThenBy(item => item.Code, StringComparer.Ordinal)
             .Take(MaxSuggestions);
-        foreach (var match in matches)
-        {
-            Suggestions.Add(match);
-        }
+        Suggestions.SyncWith(matches);
     }
 
     /// <summary>Starts accepting the chosen currency; it appears as a new row with no rate yet.</summary>

@@ -111,11 +111,7 @@ public sealed partial class ShellViewModel : ObservableObject
             found = _search.Search(text, null);
         }
 
-        SearchResults.Clear();
-        foreach (var hit in found.Hits)
-        {
-            SearchResults.Add(hit);
-        }
+        SearchResults.SyncWith(found.Hits);
 
         var culture = _localizer.Culture;
         SearchAllChipText = _localizer.Format("Search_ChipAll", found.Total.ToString("N0", culture));

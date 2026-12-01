@@ -1,7 +1,10 @@
+using System.Numerics;
 using System.Runtime.CompilerServices;
+using Microsoft.UI.Composition;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Foundation;
@@ -11,12 +14,12 @@ namespace Estoq.App.Controls;
 /// <summary>
 /// Accordion motion of a search results dropdown. Set <c>controls:AccordionMotion.IsEnabled="True"</c> on the popup's container <see cref="Border"/>
 /// (EqAutoSuggestBoxStyle does): when the list opens it expands from nothing to the height of its content, and whenever the number of results
-/// changes it grows or shrinks to the new content height. 100 ms, ease out, content clipped while it moves. The target height is the content's own
+/// changes it grows or shrinks to the new content height; rows that stay slide to their new place, new rows fade in, rows that no longer match just leave. 100 ms, ease out, content clipped while it moves. The target height is the content's own
 /// natural height (capped by the container's MaxHeight), so the dropdown always fits what is inside. See "Search fields" in docs/technical/ui-implementation.md.
 /// </summary>
 public static class AccordionMotion
 {
-    private const int Milliseconds = 100;
+    private const int Milliseconds = 70;
 
     public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
         "IsEnabled", typeof(bool), typeof(AccordionMotion), new PropertyMetadata(false, OnIsEnabledChanged));
@@ -52,6 +55,7 @@ public static class AccordionMotion
         {
             state.List = list;
             list.Items.VectorChanged += (_, _) => Schedule(border);
+            list.ContainerContentChanging += OnContainerContentChanging;
         }
 
         Schedule(border);
@@ -69,8 +73,44 @@ public static class AccordionMotion
         border.ClearValue(FrameworkElement.HeightProperty);
     }
 
+    /// <summary>
+    /// Row motion: a row that stays while others go (or arrive) slides to its new place in 100 ms (swipe up), a new row fades in, a row that no
+    /// longer matches simply leaves. The implicit offset animation is attached only once the row has been laid out, so the first placement
+    /// (when the list opens) does not slide.
+    /// </summary>
+    private static void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (args.ItemContainer is not { } container || args.InRecycleQueue)
+        {
+            return;
+        }
+
+        void Attach(object s, RoutedEventArgs e)
+        {
+            container.Loaded -= Attach;
+            var visual = ElementCompositionPreview.GetElementVisual(container);
+            if (visual.ImplicitAnimations is null)
+            {
+                var compositor = visual.Compositor;
+                var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0f), new Vector2(0f, 1f));
+                var slide = compositor.CreateVector3KeyFrameAnimation();
+                slide.Target = "Offset";
+                slide.Duration = TimeSpan.FromMilliseconds(Milliseconds);
+                slide.InsertExpressionKeyFrame(1f, "this.FinalValue", ease);
+                var animations = compositor.CreateImplicitAnimationCollection();
+                animations["Offset"] = slide;
+                visual.ImplicitAnimations = animations;
+            }
+        }
+
+        if (!container.IsLoaded)
+        {
+            container.Loaded += Attach;
+        }
+    }
+
     private static void Schedule(Border border) =>
-        border.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => Recompute(border, retry: true));
+        border.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Normal, () => Recompute(border, retry: true));
 
     private static void Recompute(Border border, bool retry)
     {
@@ -87,7 +127,7 @@ public static class AccordionMotion
             // Not measured yet: look again once.
             if (retry)
             {
-                border.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => Recompute(border, retry: false));
+                border.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Normal, () => Recompute(border, retry: false));
             }
 
             return;

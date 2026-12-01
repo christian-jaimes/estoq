@@ -28,6 +28,7 @@ public sealed partial class ShellPage : Page
         // chip inside the results is not "outside": it filters and the list stays open. handledEventsToo: pages and buttons handle their own clicks.
         AddHandler(PointerPressedEvent, new PointerEventHandler(OnPagePointerPressed), true);
         SearchBox.PreviewKeyDown += OnSearchKeyDown;
+        FocusRelease.Attach(this);
         ApplySidebarWidth(ViewModel.SidebarWidth);
         PopupFrame.RenderTransform = new CompositeTransform();
         PosView.RenderTransform = new CompositeTransform();
@@ -278,7 +279,7 @@ public sealed partial class ShellPage : Page
     /// <summary>A filter chip above the results: receipts, products or all. The chip never takes focus, so the list stays open.</summary>
     private void OnSearchFilterClick(object sender, RoutedEventArgs e)
     {
-        ViewModel.SetSearchFilter((sender as FrameworkElement)?.Tag as string switch
+        ViewModel.SetSearchFilter(((sender as FrameworkElement)?.Tag as string) switch
         {
             "receipts" => SearchHitKind.Receipt,
             "products" => SearchHitKind.Product,
