@@ -85,28 +85,14 @@ public sealed partial class ReturnsView : UserControl
         }
     }
 
-    private void OnReceiptTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    private void OnReceiptTextChanged(SearchLookup sender, EventArgs args)
     {
-        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
-        {
-            return;
-        }
-
         ViewModel.UpdateReceiptSuggestions(sender.Text);
         sender.IsSuggestionListOpen = ViewModel.ReceiptSuggestions.Count > 0;
     }
 
-    private void OnReceiptSuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
-    {
-        if (args.SelectedItem is ReceiptSuggestion suggestion)
-        {
-            sender.IsSuggestionListOpen = false;
-            ViewModel.ChooseReceipt(suggestion.Number);
-        }
-    }
-
     /// <summary>Enter looks the typed number up, or opens the highlighted receipt.</summary>
-    private void OnReceiptQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    private void OnReceiptQuerySubmitted(SearchLookup sender, SearchQuerySubmittedEventArgs args)
     {
         sender.IsSuggestionListOpen = false;
         if (args.ChosenSuggestion is ReceiptSuggestion suggestion)
@@ -121,23 +107,18 @@ public sealed partial class ReturnsView : UserControl
 
     private void OnReturnScanKeyDown(object sender, KeyRoutedEventArgs e) => RunOnEnter(e, ViewModel.ScanReturnItemCommand);
 
-    private void OnExchangeSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    private void OnExchangeSearchTextChanged(SearchLookup sender, EventArgs args)
     {
-        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
-        {
-            return;
-        }
-
         ViewModel.UpdateExchangeSuggestions(sender.Text);
         sender.IsSuggestionListOpen = ViewModel.ExchangeSuggestions.Count > 0;
     }
 
-    private void OnExchangeSearchQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    private void OnExchangeSearchQuerySubmitted(SearchLookup sender, SearchQuerySubmittedEventArgs args)
     {
         sender.IsSuggestionListOpen = false;
         var added = args.ChosenSuggestion is SaleVariant variant
             ? ViewModel.AddExchangeItem(variant)
-            : ViewModel.AddExchangeByQuery(args.QueryText ?? sender.Text);
+            : ViewModel.AddExchangeByQuery(args.QueryText);
 
         // Ready for the next scan; a failed match keeps the text so it can be corrected.
         if (added)

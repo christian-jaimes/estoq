@@ -1,4 +1,5 @@
 using Estoq.App.Controls;
+using Estoq.App.Services;
 using Estoq.App.ViewModels.AddProduct;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -105,9 +106,8 @@ public sealed partial class AddProductView : UserControl
         PricingErrorText.Visibility = string.IsNullOrEmpty(error) ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void OnMasterDataTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    private void OnMasterDataTextChanged(SearchLookup sender, EventArgs args)
     {
-        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
         var source = ReferenceEquals(sender, TypeBox) ? ViewModel.ProductTypeNames
             : ReferenceEquals(sender, CategoryBox) ? ViewModel.CategoryNames : ViewModel.BrandNames;
         var results = source.Where(value => value.Contains(sender.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)).Take(100).ToList();
@@ -117,15 +117,15 @@ public sealed partial class AddProductView : UserControl
         {
             if (results.Count == 0) suggestions.Add(new MasterDataSuggestion(typed, true));
         }
-        if (ReferenceEquals(sender, TypeBox)) Replace(ViewModel.FilteredProductTypes, suggestions);
-        else if (ReferenceEquals(sender, CategoryBox)) Replace(ViewModel.FilteredCategories, suggestions);
-        else Replace(ViewModel.FilteredBrands, suggestions);
-        if (suggestions.Count > 0 && !sender.IsSuggestionListOpen && sender.FocusState != FocusState.Unfocused) sender.IsSuggestionListOpen = true;
+        if (ReferenceEquals(sender, TypeBox)) ViewModel.FilteredProductTypes.SyncWith(suggestions);
+        else if (ReferenceEquals(sender, CategoryBox)) ViewModel.FilteredCategories.SyncWith(suggestions);
+        else ViewModel.FilteredBrands.SyncWith(suggestions);
+        if (suggestions.Count > 0 && !sender.IsSuggestionListOpen && sender.InputBox.FocusState != FocusState.Unfocused) sender.IsSuggestionListOpen = true;
     }
 
     private void OnMasterDataGotFocus(object sender, RoutedEventArgs e)
     {
-        if (sender is AutoSuggestBox box && !ViewModel.IsEditing && string.IsNullOrWhiteSpace(box.Text) && !box.IsSuggestionListOpen) box.IsSuggestionListOpen = true;
+        if (sender is SearchLookup box && !ViewModel.IsEditing && string.IsNullOrWhiteSpace(box.Text) && !box.IsSuggestionListOpen) box.IsSuggestionListOpen = true;
     }
 
     private void OnAddProductTapped(object sender, TappedRoutedEventArgs e)
@@ -136,7 +136,7 @@ public sealed partial class AddProductView : UserControl
         CloseIfOutside(BrandBox, source);
     }
 
-    private static void CloseIfOutside(AutoSuggestBox box, DependencyObject? source)
+    private static void CloseIfOutside(SearchLookup box, DependencyObject? source)
     {
         if (box.IsSuggestionListOpen && (source is null || !IsWithin(source, box))) box.IsSuggestionListOpen = false;
     }
@@ -150,52 +150,31 @@ public sealed partial class AddProductView : UserControl
         return false;
     }
 
-    private void OnMasterDataSuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+    private void OnMasterDataSuggestionChosen(SearchLookup sender, SearchSuggestionChosenEventArgs args)
     {
         if (args.SelectedItem is not MasterDataSuggestion suggestion) return;
         ApplySuggestionValueAfterSelection(sender, suggestion.Value);
     }
 
-    private void OnMasterDataQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    private void OnMasterDataQuerySubmitted(SearchLookup sender, SearchQuerySubmittedEventArgs args)
     {
         var value = (args.ChosenSuggestion as MasterDataSuggestion)?.Value ?? sender.Text.Trim();
         sender.IsSuggestionListOpen = false;
         ApplySuggestionValueAfterSelection(sender, value);
     }
 
-    private void ApplySuggestionValueAfterSelection(AutoSuggestBox sender, string value) =>
+    private void ApplySuggestionValueAfterSelection(SearchLookup sender, string value) =>
         sender.DispatcherQueue.TryEnqueue(() =>
         {
             sender.Text = value;
             SetMasterDataValue(sender, value);
         });
 
-    private void SetMasterDataValue(AutoSuggestBox sender, string value)
+    private void SetMasterDataValue(SearchLookup sender, string value)
     {
         if (ReferenceEquals(sender, TypeBox)) ViewModel.ProductType = value;
         else if (ReferenceEquals(sender, CategoryBox)) ViewModel.Category = value;
         else if (ReferenceEquals(sender, BrandBox)) ViewModel.Brand = value;
-    }
-
-    private static void Replace(System.Collections.ObjectModel.ObservableCollection<MasterDataSuggestion> target, IEnumerable<MasterDataSuggestion> values)
-    {
-        var desired = values.ToList();
-        for (var index = target.Count - 1; index >= 0; index--)
-        {
-            if (!desired.Any(option => option == target[index])) target.RemoveAt(index);
-        }
-        for (var index = 0; index < desired.Count; index++)
-        {
-            if (index < target.Count && target[index] == desired[index]) continue;
-            var currentIndex = -1;
-            for (var scan = index + 1; scan < target.Count; scan++)
-            {
-                if (target[scan] == desired[index]) { currentIndex = scan; break; }
-            }
-            if (currentIndex >= 0) target.Move(currentIndex, index);
-            else target.Insert(index, desired[index]);
-        }
-        while (target.Count > desired.Count) target.RemoveAt(target.Count - 1);
     }
 
     private void OnAddSizeClick(object sender, RoutedEventArgs e) => CommitNewSize();

@@ -66,10 +66,10 @@ public sealed partial class PreferencesStepViewModel : WizardStepViewModel
     /// <summary>Fills <see cref="Suggestions"/> with currencies matching the text by code or name, excluding the base and those already added.</summary>
     public void UpdateSuggestions(string? text)
     {
-        Suggestions.Clear();
         var query = text?.Trim() ?? string.Empty;
         if (query.Length == 0)
         {
+            Suggestions.SyncWith([]);
             return;
         }
 
@@ -80,11 +80,7 @@ public sealed partial class PreferencesStepViewModel : WizardStepViewModel
             .OrderByDescending(item => item.Code.StartsWith(query, StringComparison.OrdinalIgnoreCase))
             .ThenBy(item => item.Code, StringComparer.Ordinal)
             .Take(MaxSuggestions);
-
-        foreach (var match in matches)
-        {
-            Suggestions.Add(match);
-        }
+        Suggestions.SyncWith(matches);
     }
 
     /// <summary>Adds a currency unless it is the base or already there.</summary>

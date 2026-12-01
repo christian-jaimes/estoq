@@ -58,20 +58,16 @@ public sealed partial class ReturnsViewModel : ObservableObject
 
     public void UpdateReceiptSuggestions(string text)
     {
-        ReceiptSuggestions.Clear();
         var culture = _localizer.Culture;
         var currency = _settings.Rates.BaseCurrency;
-        foreach (var sale in _service.SearchSales(text, MaxSuggestions))
-        {
-            ReceiptSuggestions.Add(new ReceiptSuggestion(
+        ReceiptSuggestions.SyncWith(_service.SearchSales(text, MaxSuggestions).Select(sale => new ReceiptSuggestion(
                 sale.Number,
                 _localizer.Format("Sales_ReceiptTitle", sale.Number),
                 _localizer.Format(
                     "Search_ReceiptLine",
                     sale.Date.ToString("d", culture),
                     sale.Lines.Sum(line => line.QuantitySold).ToString("N0", culture),
-                    CurrencyFormat.Amount(sale.Total, currency, culture))));
-        }
+                    CurrencyFormat.Amount(sale.Total, currency, culture)))));
     }
 
     /// <summary>Picks a receipt from the dropdown (or a typed number): fills the box and looks the sale up.</summary>
@@ -345,17 +341,8 @@ public sealed partial class ReturnsViewModel : ObservableObject
     /// <summary>Fills the suggestions for the text typed in the exchange search box.</summary>
     public void UpdateExchangeSuggestions(string text)
     {
-        ExchangeSuggestions.Clear();
         var query = text.Trim();
-        if (query.Length == 0)
-        {
-            return;
-        }
-
-        foreach (var match in _pointOfSale.Search(query, MaxSuggestions))
-        {
-            ExchangeSuggestions.Add(match);
-        }
+        ExchangeSuggestions.SyncWith(query.Length == 0 ? [] : _pointOfSale.Search(query, MaxSuggestions));
     }
 
     /// <summary>Adds an exchange item the customer takes; returns false when nothing matched.</summary>

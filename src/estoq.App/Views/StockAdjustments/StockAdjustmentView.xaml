@@ -83,12 +83,12 @@
           </Grid>
 
           <!-- Scan or search: Enter adds the matching item, a barcode scanner types the code and presses Enter. -->
-          <AutoSuggestBox x:Name="SearchBox" Style="{StaticResource EqAutoSuggestBoxStyle}" Grid.Row="1" HorizontalAlignment="Stretch"
-                          TextMemberPath="Name" ItemsSource="{x:Bind ViewModel.Suggestions}"
-                          ItemTemplate="{StaticResource StockSuggestionTemplate}"
-                          PlaceholderText="{x:Bind services:Loc.Get('Adjust_ScanPlaceholder')}"
-                          TextChanged="OnSearchTextChanged" QuerySubmitted="OnSearchQuerySubmitted"
-                          MaxSuggestionListHeight="240" AutomationProperties.Name="{x:Bind services:Loc.Get('Adjust_ScanPlaceholder')}" />
+          <controls:SearchLookup x:Name="SearchBox" Height="36" Grid.Row="1" HorizontalAlignment="Stretch"
+                                 ItemsSource="{x:Bind ViewModel.Suggestions}"
+                                 ItemTemplate="{StaticResource StockSuggestionTemplate}"
+                                 PlaceholderText="{x:Bind services:Loc.Get('Adjust_ScanPlaceholder')}"
+                                 TextChanged="OnSearchTextChanged" QuerySubmitted="OnSearchQuerySubmitted"
+                                 MaxSuggestionListHeight="240" AutomationProperties.Name="{x:Bind services:Loc.Get('Adjust_ScanPlaceholder')}" />
 
           <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.ScanMessage, Mode=OneWay}" Foreground="{ThemeResource EqDangerBrush}"
                      FontSize="{StaticResource EqFontSm}" TextWrapping="Wrap"

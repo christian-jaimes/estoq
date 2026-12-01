@@ -210,14 +210,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     partial void OnSearchTextChanged(string value)
     {
         ScanMessage = string.Empty;
-        Suggestions.Clear();
-        if (value.Trim().Length >= 2)
-        {
-            foreach (var match in _service.Search(value, MaxSuggestions))
-            {
-                Suggestions.Add(match);
-            }
-        }
+        Suggestions.SyncWith(value.Trim().Length >= 2 ? _service.Search(value, MaxSuggestions) : []);
 
         OnPropertyChanged(nameof(HasSuggestions));
     }

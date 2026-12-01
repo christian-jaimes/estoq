@@ -5,7 +5,7 @@
     xmlns:services="using:Estoq.App.Services"
     IsTabStop="False" IsHitTestVisible="False">
 
-  <!-- Keyboard footer of every search results dropdown (inside EqAutoSuggestBoxStyle): Up/Down Navigate, Enter Select, Esc Close.
+  <!-- Keyboard footer of every search results dropdown (inside Controls/SearchLookup): Up/Down Navigate, Enter Select, Esc Close.
        Key chips use the elevated surface, 1 px border and secondary text; the words come from Strings.resx (EN + ES). -->
   <UserControl.Resources>
     <Style x:Key="SearchKeyChipStyle" TargetType="Border">

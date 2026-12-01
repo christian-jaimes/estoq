@@ -166,16 +166,16 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <AutoSuggestBox x:Name="SearchBox" Grid.Column="0" Style="{StaticResource EqAutoSuggestBoxStyle}" KeyboardAcceleratorPlacementMode="Hidden"
+        <controls:SearchLookup x:Name="SearchBox" Grid.Column="0" Height="36" KeyboardAcceleratorPlacementMode="Hidden"
                         controls:ShortcutHint.Key="Ctrl+K" controls:ShortcutHint.Id="shell-search"
-                        ItemsSource="{x:Bind ViewModel.SearchResults}" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}" UpdateTextOnSelect="False"
-                        TextMemberPath="Title" MaxSuggestionListHeight="480"
+                        ItemsSource="{x:Bind ViewModel.SearchResults}" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}"
+                        MaxSuggestionListHeight="480"
                         PlaceholderText="{x:Bind services:Loc.Get('Shell_SearchPlaceholder')}"
-                        TextChanged="OnSearchTextChanged" SuggestionChosen="OnSearchSuggestionChosen" QuerySubmitted="OnSearchQuerySubmitted"
+                        TextChanged="OnSearchTextChanged" QuerySubmitted="OnSearchQuerySubmitted"
                         ToolTipService.ToolTip="{x:Bind services:Loc.Get('Shell_SearchTip')}"
                         AutomationProperties.Name="{x:Bind services:Loc.Get('Shell_SearchName')}">
-          <!-- Filter chips: the popup header (Description is the results popup header in EqAutoSuggestBoxStyle). -->
-          <AutoSuggestBox.Description>
+          <!-- Filter chips: the header of the results dropdown. -->
+          <controls:SearchLookup.ResultsHeader>
             <StackPanel Orientation="Horizontal" Spacing="8" Padding="4,4,4,8">
             <ToggleButton Style="{StaticResource EqChoiceToggleStyle}" Tag="all" Click="OnSearchFilterClick" IsTabStop="False" AllowFocusOnInteraction="False"
                           Height="32" Padding="14,0" CornerRadius="16" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
@@ -187,8 +187,8 @@
                           Height="32" Padding="14,0" CornerRadius="16" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
                           IsChecked="{x:Bind ViewModel.IsSearchFilterProducts, Mode=OneWay}" Content="{x:Bind ViewModel.SearchProductsChipText, Mode=OneWay}" />
             </StackPanel>
-          </AutoSuggestBox.Description>
-          <AutoSuggestBox.ItemTemplate>
+          </controls:SearchLookup.ResultsHeader>
+          <controls:SearchLookup.ItemTemplate>
             <DataTemplate x:DataType="services:SearchHit">
               <StackPanel Spacing="6">
                 <TextBlock Text="{x:Bind SectionTitle}" Style="{StaticResource EqLabelStyle}" Margin="0,2,0,0"
@@ -214,12 +214,12 @@
                 </Grid>
               </StackPanel>
             </DataTemplate>
-          </AutoSuggestBox.ItemTemplate>
-          <AutoSuggestBox.KeyboardAccelerators>
+          </controls:SearchLookup.ItemTemplate>
+          <controls:SearchLookup.KeyboardAccelerators>
             <KeyboardAccelerator Key="K" Modifiers="Control" Invoked="OnFocusSearch" />
             <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnFocusSearch" />
-          </AutoSuggestBox.KeyboardAccelerators>
-        </AutoSuggestBox>
+          </controls:SearchLookup.KeyboardAccelerators>
+        </controls:SearchLookup>
 
         <!-- Shortcuts: New sale then Add product, round icon buttons without text. -->
         <Rectangle Grid.Column="1" Width="1" Height="28" Fill="{ThemeResource EqBorderBrush}" VerticalAlignment="Center" />

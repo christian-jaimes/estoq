@@ -242,10 +242,10 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
 
     public void UpdateSuggestions(string? text)
     {
-        Suggestions.Clear();
         var query = text?.Trim() ?? string.Empty;
         if (query.Length == 0)
         {
+            Suggestions.SyncWith([]);
             return;
         }
 
@@ -256,10 +256,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
             .OrderByDescending(item => item.Code.StartsWith(query, StringComparison.OrdinalIgnoreCase))
             .ThenBy(item => item.Code, StringComparer.Ordinal)
             .Take(MaxSuggestions);
-        foreach (var match in matches)
-        {
-            Suggestions.Add(match);
-        }
+        Suggestions.SyncWith(matches);
     }
 
     public void AddCurrency(CurrencyItem item)
