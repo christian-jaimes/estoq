@@ -169,7 +169,7 @@
 
   <!-- Point of sale (F1): scan and cart on the left; payment methods, sale summary and completion on the right. -->
   <Grid>
-    <Border Background="{ThemeResource EqSurfaceBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
+    <Border Background="{ThemeResource EqSurfaceSolidBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
             CornerRadius="{StaticResource EqRadiusXl}">
       <Grid RowDefinitions="Auto,*">
 
@@ -432,7 +432,7 @@
                           <Button.Flyout>
                             <Flyout Opening="OnPaymentFlyoutOpening" Placement="BottomEdgeAlignedRight"
                                     FlyoutPresenterStyle="{StaticResource PosPaymentFlyoutPresenterStyle}">
-                              <Border Width="300" Padding="8" Background="{ThemeResource EqSurfaceBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
+                              <Border Width="300" Padding="8" Background="{ThemeResource EqSurfaceSolidBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
                                       BorderThickness="1" CornerRadius="{StaticResource EqRadiusMd}">
                                 <Grid ColumnSpacing="8">
                                   <Grid.ColumnDefinitions>
@@ -497,7 +497,7 @@
                       <Button.Flyout>
                         <Flyout x:Name="DiscountFlyout" Opening="OnDiscountOpening" Placement="BottomEdgeAlignedRight"
                                 FlyoutPresenterStyle="{StaticResource PosPaymentFlyoutPresenterStyle}">
-                          <Border Width="{x:Bind ViewModel.DiscountFlyoutWidth, Mode=OneWay}" Padding="16" Background="{ThemeResource EqSurfaceBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
+                          <Border Width="{x:Bind ViewModel.DiscountFlyoutWidth, Mode=OneWay}" Padding="16" Background="{ThemeResource EqSurfaceSolidBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
                                   BorderThickness="1" CornerRadius="{StaticResource EqRadiusMd}">
                             <StackPanel Spacing="12">
                               <ItemsRepeater ItemsSource="{x:Bind ViewModel.DiscountPresets, Mode=OneWay}">

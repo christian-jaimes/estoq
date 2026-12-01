@@ -25,7 +25,6 @@ public enum InventoryDetailTab
 {
     Overview,
     Variants,
-    Stock,
     History,
 }
 
@@ -104,11 +103,11 @@ public sealed partial class InventoryRowViewModel : ObservableObject
 /// <summary>A label and its value in the Overview tab.</summary>
 public sealed record DetailLine(string Label, string Value, bool ShowDivider);
 
-/// <summary>One colour circle of the Variants tab: the colour with the size written in it. No stock or product details.</summary>
-public sealed record VariantSwatchViewModel(string Hex, string SizeText, bool UseDarkText, string ToolTip);
-
-/// <summary>One variant in the Stock tab.</summary>
+/// <summary>One variant in the Variants tab: the colour circle with the size written in it, then the variant name, SKU, stock and price.</summary>
 public sealed record VariantRowViewModel(
+    string Hex,
+    string SizeText,
+    bool UseDarkText,
     string Title,
     string Sku,
     string Barcode,
@@ -127,7 +126,6 @@ public sealed class ProductDetailViewModel
         string name,
         string code,
         IReadOnlyList<DetailLine> overview,
-        IReadOnlyList<VariantSwatchViewModel> swatches,
         IReadOnlyList<VariantRowViewModel> variants,
         IReadOnlyList<MovementRowViewModel> history)
     {
@@ -135,7 +133,6 @@ public sealed class ProductDetailViewModel
         Code = code;
         Initial = name.Length > 0 ? name[..1].ToUpperInvariant() : string.Empty;
         Overview = overview;
-        Swatches = swatches;
         Variants = variants;
         History = history;
         HasHistory = history.Count > 0;
@@ -148,8 +145,6 @@ public sealed class ProductDetailViewModel
     public string Initial { get; }
 
     public IReadOnlyList<DetailLine> Overview { get; }
-
-    public IReadOnlyList<VariantSwatchViewModel> Swatches { get; }
 
     public IReadOnlyList<VariantRowViewModel> Variants { get; }
 

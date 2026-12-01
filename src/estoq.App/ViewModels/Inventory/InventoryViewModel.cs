@@ -204,12 +204,6 @@ public sealed partial class InventoryViewModel : ObservableObject
         set { if (value) SelectDetailTab(InventoryDetailTab.Variants); }
     }
 
-    public bool IsStockTab
-    {
-        get => _detailTab == InventoryDetailTab.Stock;
-        set { if (value) SelectDetailTab(InventoryDetailTab.Stock); }
-    }
-
     public bool IsHistoryTab
     {
         get => _detailTab == InventoryDetailTab.History;
@@ -494,7 +488,6 @@ public sealed partial class InventoryViewModel : ObservableObject
         _detailTab = tab;
         OnPropertyChanged(nameof(IsOverviewTab));
         OnPropertyChanged(nameof(IsVariantsTab));
-        OnPropertyChanged(nameof(IsStockTab));
         OnPropertyChanged(nameof(IsHistoryTab));
     }
 
@@ -701,12 +694,19 @@ public sealed partial class InventoryViewModel : ObservableObject
         overview.Add(new DetailLine(_localizer["Inventory_ColStock"], total.ToString("N0", culture), false));
         overview.Add(new DetailLine(_localizer["Inventory_DetailThreshold"], _stockSettings.LowStockThreshold.ToString("N0", culture), false));
 
+        // Grouped by colour, then in size order.
+        var sizeOrder = _catalog.Sizes.Select(size => size.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var variants = product.Variants
-            .OrderBy(v => v.Size, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(v => v.Colour, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(v => v.Colour ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(v => v.Size is null ? -1 : sizeOrder.FindIndex(name => string.Equals(name, v.Size, StringComparison.OrdinalIgnoreCase)) is var order and >= 0 ? order : int.MaxValue)
+            .ThenBy(v => v.Size, StringComparer.CurrentCultureIgnoreCase)
             .Select((v, index) =>
             {
+                var hex = _catalog.Colours.FirstOrDefault(c => string.Equals(c.Key, v.Colour, StringComparison.OrdinalIgnoreCase))?.Hex ?? string.Empty;
                 return new VariantRowViewModel(
+                    hex,
+                    ShortSize(v.Size),
+                    SwatchInk.UseDarkText(hex),
                     VariantTitle(v),
                     v.Sku,
                     v.Barcode,
@@ -726,7 +726,7 @@ public sealed partial class InventoryViewModel : ObservableObject
                 index % 2 == 1))
             .ToList();
 
-        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, Swatches(product), variants, history);
+        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history);
         HasDetail = true;
     }
 
@@ -772,24 +772,6 @@ public sealed partial class InventoryViewModel : ObservableObject
         };
     }
 
-
-    /// <summary>A colour circle with the size inside for every variant, grouped by colour in size order.</summary>
-    private List<VariantSwatchViewModel> Swatches(InventoryProduct product)
-    {
-        var sizeOrder = _catalog.Sizes.Select(size => size.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        return product.Variants
-            .OrderBy(v => v.Colour ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(v => v.Size is null ? -1 : sizeOrder.FindIndex(name => string.Equals(name, v.Size, StringComparison.OrdinalIgnoreCase)) is var index and >= 0 ? index : int.MaxValue)
-            .ThenBy(v => v.Size, StringComparer.CurrentCultureIgnoreCase)
-            .Select(v =>
-            {
-                var hex = _catalog.Colours.FirstOrDefault(c => string.Equals(c.Key, v.Colour, StringComparison.OrdinalIgnoreCase))?.Hex ?? string.Empty;
-                var colour = v.Colour ?? _localizer["Inventory_NoColour"];
-                var size = v.Size ?? _localizer["Inventory_OneSize"];
-                return new VariantSwatchViewModel(hex, ShortSize(v.Size), SwatchInk.UseDarkText(hex), $"{colour} · {size}");
-            })
-            .ToList();
-    }
 
     /// <summary>The size as written inside a circle: short sizes as they are, long ones such as "One Size" as initials ("OS").</summary>
     private static string ShortSize(string? size)
