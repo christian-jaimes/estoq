@@ -1,6 +1,6 @@
 # Receipts
 
-The universal receipt: one layout any store can use, printed on a standard 58 mm or 80 mm thermal printer. It is modern and calm (centered store name, thin and heavy rules, a large total) but plain text underneath, so it works on any ESC/POS printer with no colour and no special fonts. Open question R2 ([[open-questions]]) covered layout and printer; this page is the layout, the real printer stays a stub.
+The universal receipt: one layout any store can use, printed on a standard 58 mm or 80 mm thermal printer. It is modern and calm (centered store name, thin and heavy rules, a large total) but plain text underneath, so it works on any ESC/POS printer with no colour and no special fonts. Open question R2 ([[open-questions]]) covered layout and printer; this page is the layout and the Windows printing path.
 
 Used by: [[point-of-sale]] (printed after Confirm sale, again on Reprint receipt) and [[sales]] (Print receipt).
 
@@ -43,8 +43,12 @@ No customer details are printed (none are captured in the MVP).
 | Words, in the store language | `ReceiptLabels`, filled from `Receipt_*` keys in `Strings.resx` and `Strings.es.resx`; no literal text in the layout |
 | Number, date and currency format | `ReceiptOptions` (culture, `DisplayPreferences`, currency symbols) |
 | Building the data from the store profile, cashier and sale | `Services/SaleReceiptRenderer.cs` (`ISaleReceiptRenderer`) |
-| Print hook | `ISaleReceiptPrinter.PrintAsync(ReceiptData)`; the stub in `Services/SaleReceiptPrinter.cs` saves the 80 mm and 58 mm text (and ESC/POS bytes) to `%TEMP%\estoq-receipts` and opens the text |
+| Print hook | `ISaleReceiptPrinter.PrintAsync(ReceiptData)`, implemented by `WindowsReceiptPrinter` in `Services/SaleReceiptPrinter.cs` |
 | Tests | `ReceiptTests` in `estoq.Core.Tests` |
+
+## Printing
+
+Printing is automatic and shows no dialog: Confirm sale prints at once, Reprint receipt (POS) and Print receipt (Sales page, F8) print a copy marked `* REPRINT *`. `WindowsReceiptPrinter` sends the ESC/POS bytes as a raw job to the Windows default printer (or the one named in the local setting `receipt_printer`), which works with nearly any 58 mm or 80 mm thermal printer whatever its driver (Epson, Star, Xprinter, Bixolon, generic ESC/POS, USB, Bluetooth or network, as long as Windows has it installed). Paper width is the local setting `receipt_paper_mm` (58 or 80, default 80). Virtual printers (PDF, XPS, OneNote, Fax) are skipped. If nothing prints, the Sales page shows a notice and the POS keeps the saved sale. Settings screens for printer and paper width come with the back end.
 
 The point of sale builds the receipt right after the sale is saved (from the saved request, the signed-in cashier and the store profile) and prints it; Reprint receipt prints the same data marked as a re-print. A print failure never undoes the sale.
 
@@ -53,7 +57,7 @@ The point of sale builds the receipt right after the sale is saved (from the sav
 - The returns and exchange text is one default string per language (`Receipt_Policy`, "30 days"). The store has no setting for it yet; adding an editable policy to Store settings is a follow-up.
 - Reading the logo file and turning it into grey pixels needs the Windows imaging API, so it belongs with the real printer in the back end. Core takes grey pixels (`ReceiptLogo.FromGrayscale`) and does the scaling and dithering; until then `ReceiptStore.Logo` stays empty.
 - Colour/size shows on lines rebuilt from the Sales history; the point of sale cart does not carry it yet, so a fresh receipt shows the SKU only.
-- The Sales page still prints its own plain text; switching it to `ISaleReceiptRenderer.Compose(SaleRecord, ...)` is a small follow-up.
+- Receipts from the Sales page are rebuilt from the saved sale, so they show the rates on its payments only (not every accepted currency).
 - Text is Western European. Other scripts print as `?` until a printer-specific code page is added.
 
 ## Preview

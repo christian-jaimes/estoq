@@ -440,7 +440,7 @@
   <data name="Sales_ReceiptTitle" xml:space="preserve"><value>Recibo {0}</value></data>
   <data name="Sales_ExportFileName" xml:space="preserve"><value>ventas</value></data>
   <data name="Sales_Exported" xml:space="preserve"><value>Se exportaron {0} ventas a {1}.</value></data>
-  <data name="Sales_PrintUnavailable" xml:space="preserve"><value>La impresión no está disponible en este equipo.</value></data>
+  <data name="Sales_PrintUnavailable" xml:space="preserve"><value>No se pudo imprimir. Comprueba que la impresora de recibos esté encendida y sea la predeterminada.</value></data>
   <!-- Inventory page -->
   <data name="Inventory_Subtitle" xml:space="preserve"><value>Gestiona tus productos, variantes y niveles de stock.</value></data>
   <data name="Inventory_Export" xml:space="preserve"><value>Exportar</value></data>

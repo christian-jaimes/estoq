@@ -31,7 +31,6 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     private decimal _discountPercent;
     private PaymentMethod _method = PaymentMethod.Cash;
     private string _currency;
-    private string _savedSaleNumber = string.Empty;
     private ReceiptData? _savedReceipt;
 
     public PointOfSaleViewModel(
@@ -453,7 +452,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         }
 
         var settlement = PaymentSettlement.Calculate(totals.Total, payments, _settings.Rates);
-        _savedSaleNumber = string.Empty;
+        _savedReceipt = null;
         DoneNumberText = string.Empty;
         DoneTotalText = Show(totals.Total);
         DonePaidText = Show(settlement.Paid);
@@ -493,7 +492,6 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         var request = new SaleRequest(_cart.Lines.ToList(), _discountPercent, totals, AllPayments(), _settings.Rates);
         var receipt = _service.Complete(request);
 
-        _savedSaleNumber = receipt.SaleNumber;
         _savedReceipt = _renderer.Compose(receipt.SaleNumber, DateTime.Now, _session.UserName ?? string.Empty, request, receipt.Change, isReprint: false);
         DoneNumberText = _localizer.Format("Pos_DoneNumber", receipt.SaleNumber);
         DoneTotalText = Show(receipt.Totals.Total);
@@ -529,39 +527,11 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
             {
                 await _printer.PrintAsync(saved with { IsReprint = reprint });
             }
-            else
-            {
-                await _printer.PrintAsync(_savedSaleNumber, BuildReceiptText());
-            }
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             // A printer fault must never undo a saved sale; the cashier can use Reprint receipt.
         }
-    }
-
-    public string BuildReceiptText()
-    {
-        var lines = new List<string> { DoneNumberText, string.Empty };
-        lines.AddRange(CompletedSaleLines.Select(line => $"{line.Name}  {line.QuantityText} x {line.ReceiptPriceText}"));
-        if (CompletedPaymentLines.Count > 0)
-        {
-            lines.Add(string.Empty);
-            lines.Add(_localizer["Pos_PaymentMethod"]);
-            lines.AddRange(CompletedPaymentLines.Select(payment => $"{payment.Method}: {payment.Amount}"));
-            lines.Add($"{_localizer["Pos_AmountPaid"]}: {DonePaidText}");
-        }
-
-        lines.Add(string.Empty);
-        lines.Add($"{DoneTaxLabel}: {DoneTaxText}");
-        lines.Add($"{_localizer["Pos_Total"]}: {DoneTotalText}");
-
-        if (DoneHasChange)
-        {
-            lines.Add($"{_localizer["Pos_ChangeDue"]}: {DoneChangeText}");
-        }
-
-        return string.Join(Environment.NewLine, lines);
     }
 
     /// <summary>Starts the next sale: everything cleared, the selected currency and method kept.</summary>
@@ -577,7 +547,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     {
         IsReviewOpen = false;
         ActionsReady = false;
-        _savedSaleNumber = string.Empty;
+        _savedReceipt = null;
         DoneNumberText = string.Empty;
         ConfirmPhase = SaleConfirmPhase.Review;
     }
