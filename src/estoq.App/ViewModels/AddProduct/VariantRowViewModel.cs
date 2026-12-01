@@ -45,6 +45,11 @@ public sealed partial class VariantRowViewModel : ObservableObject
 
     public bool IsEditable => !IsLocked;
 
+    /// <summary>Edit mode: units on hand of an existing variant. A variant with stock cannot be removed until it is booked off.</summary>
+    public int OnHand { get; init; }
+
+    public string OnHandText => OnHand.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+
     public string InternalBarcode { get; }
 
     public string CurrencyCode { get; }

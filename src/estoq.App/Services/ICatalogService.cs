@@ -34,7 +34,8 @@ public sealed record EditedVariant(string ArticleId, decimal SellingPrice, decim
 
 /// <summary>
 /// Everything the Add product pop-up hands over when it saves an existing product in edit mode. The original identity
-/// (brand, product type, model label) says which product it is; variants, sizes, colours and stock never change here.
+/// (brand, product type, model label) says which product it is. Existing variants keep their stock (it changes only through
+/// stock adjustments); variants can be added with opening stock and removed when they have none.
 /// </summary>
 public sealed record ProductEdit(
     string OriginalBrand,
@@ -48,7 +49,9 @@ public sealed record ProductEdit(
     string Description,
     string SupplierBarcode,
     bool UpdateCost,
-    IReadOnlyList<EditedVariant> Variants);
+    IReadOnlyList<EditedVariant> Variants,
+    IReadOnlyList<NewVariant> NewVariants,
+    IReadOnlyList<string> RemovedArticleIds);
 
 /// <summary>One article (variant) created by a save: a row of the article dimension table and its opening stock.</summary>
 public sealed record AddedArticle(string ArticleId, string Name, string? Size, string? Colour, string Sku, int OpeningStock, decimal? CostPrice, decimal SellingPrice);

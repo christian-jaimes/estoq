@@ -383,19 +383,18 @@
           </Grid>
 
           <Border Grid.Row="1" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="0,0,0,1">
-            <Grid ColumnDefinitions="*,*,*,*">
+            <Grid ColumnDefinitions="*,*,*">
               <RadioButton Grid.Column="0" GroupName="InventoryDetailTabs" Style="{StaticResource EqTabStyle}" HorizontalAlignment="Stretch" Padding="10,9" FontSize="{StaticResource EqFontSm}"
                            Content="{x:Bind services:Loc.Get('Inventory_DetailOverview')}" IsChecked="{x:Bind ViewModel.IsOverviewTab, Mode=TwoWay}" />
               <RadioButton Grid.Column="1" GroupName="InventoryDetailTabs" Style="{StaticResource EqTabStyle}" HorizontalAlignment="Stretch" Padding="10,9" FontSize="{StaticResource EqFontSm}"
                            Content="{x:Bind services:Loc.Get('Inventory_DetailVariants')}" IsChecked="{x:Bind ViewModel.IsVariantsTab, Mode=TwoWay}" />
               <RadioButton Grid.Column="2" GroupName="InventoryDetailTabs" Style="{StaticResource EqTabStyle}" HorizontalAlignment="Stretch" Padding="10,9" FontSize="{StaticResource EqFontSm}"
-                           Content="{x:Bind services:Loc.Get('Inventory_DetailStock')}" IsChecked="{x:Bind ViewModel.IsStockTab, Mode=TwoWay}" />
-              <RadioButton Grid.Column="3" GroupName="InventoryDetailTabs" Style="{StaticResource EqTabStyle}" HorizontalAlignment="Stretch" Padding="10,9" FontSize="{StaticResource EqFontSm}"
                            Content="{x:Bind services:Loc.Get('Inventory_DetailHistory')}" IsChecked="{x:Bind ViewModel.IsHistoryTab, Mode=TwoWay}" />
             </Grid>
           </Border>
 
-          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <!-- The right padding is the scroll bar's own gutter: the bar sits at the right edge and never covers text. -->
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,16,0">
             <Grid>
 
               <!-- Overview -->
@@ -414,27 +413,9 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
 
-              <!-- Variants: a visual map of colour and size only. Stock and details are in the Stock and History tabs. -->
-              <ItemsRepeater ItemsSource="{x:Bind ViewModel.Detail.Swatches, Mode=OneWay}"
-                             Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsVariantsTab), Mode=OneWay}">
-                <ItemsRepeater.Layout>
-                  <UniformGridLayout MinItemWidth="52" MinItemHeight="52" MinRowSpacing="12" MinColumnSpacing="12" ItemsStretch="None" />
-                </ItemsRepeater.Layout>
-                <ItemsRepeater.ItemTemplate>
-                  <DataTemplate x:DataType="vm:VariantSwatchViewModel">
-                    <Grid Width="52" Height="52" ToolTipService.ToolTip="{x:Bind ToolTip}" AutomationProperties.Name="{x:Bind ToolTip}">
-                      <Ellipse Fill="{x:Bind local:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1" />
-                      <TextBlock Text="{x:Bind SizeText}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}"
-                                 Foreground="{x:Bind local:InventoryBindings.SwatchInk(UseDarkText)}" TextTrimming="Clip" TextWrapping="NoWrap"
-                                 HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="40" />
-                    </Grid>
-                  </DataTemplate>
-                </ItemsRepeater.ItemTemplate>
-              </ItemsRepeater>
-
-              <!-- Stock: each variant with its SKU, barcode, quantity and price -->
+              <!-- Variants: colour circle with the size inside, then the variant name, SKU, barcode, quantity and price -->
               <Grid RowDefinitions="Auto,*" RowSpacing="8"
-                    Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsStockTab), Mode=OneWay}">
+                    Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsVariantsTab), Mode=OneWay}">
                 <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}" Padding="12,0,20,0">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -456,12 +437,20 @@
                             <ColumnDefinition Width="48" />
                             <ColumnDefinition Width="76" />
                           </Grid.ColumnDefinitions>
-                          <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="1">
-                            <TextBlock Text="{x:Bind Title}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
-                                       Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind Sku}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind Barcode}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis"
-                                       Visibility="{x:Bind local:InventoryBindings.Visible(HasBarcode)}" />
+                          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Grid Width="40" Height="40" VerticalAlignment="Center">
+                              <Ellipse Fill="{x:Bind local:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1" />
+                              <TextBlock Text="{x:Bind SizeText}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontXs}"
+                                         Foreground="{x:Bind local:InventoryBindings.SwatchInk(UseDarkText)}" TextTrimming="Clip" TextWrapping="NoWrap"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="32" />
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center" Spacing="1">
+                              <TextBlock Text="{x:Bind Title}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
+                                         Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{x:Bind Sku}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{x:Bind Barcode}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis"
+                                         Visibility="{x:Bind local:InventoryBindings.Visible(HasBarcode)}" />
+                            </StackPanel>
                           </StackPanel>
                           <TextBlock Grid.Column="1" Text="{x:Bind QuantityText}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="{StaticResource EqFontMd}" />
                           <TextBlock Grid.Column="2" Text="{x:Bind PriceText}" Style="{StaticResource EqTableCellStyle}" FontSize="{StaticResource EqFontMd}"

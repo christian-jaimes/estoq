@@ -304,6 +304,7 @@ The standard way to show the details of one table row. Used by [[inventory]] (pr
 - The open row is highlighted with `EqGoldTintBrush` and the highlight clears on close.
 - Tables inside a detail pop-up have no header row: this is the only exception to the table standard (Tables). Rows still use the shared row, band and cell styles with fixed column widths.
 - Content is the page's own: header with title and close, then scrolling body, optional footer actions. Keep it read-only apart from action buttons.
+- Scrolling body: the `ScrollViewer` gets `Padding="0,0,16,0"` so the scroll bar has its own gutter at the card's right edge and never covers text or table columns.
 - Adding one to a new page:
   1. The row view model exposes `IsSelected`; the page view model exposes `HasDetail`, `ToggleRow(row)` and a `CloseDetailCommand` that clears the selection.
   2. In the page root grid (`Background="Transparent"`, `Tapped="OnPageTapped"`) add the card: `<Border x:Name="DetailPanel" Grid.Row="0" Grid.RowSpan="N" Style="{StaticResource EqDetailPanelStyle}">` with `<CompositeTransform x:Name="DetailTransform" />` as its `RenderTransform`.
