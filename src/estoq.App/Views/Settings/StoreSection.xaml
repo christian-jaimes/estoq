@@ -159,6 +159,35 @@
       </StackPanel>
     </Grid>
 
+    <!-- Receipt printer and paper width (docs/features/receipts.md). Owners and managers. -->
+    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+    <Grid ColumnSpacing="24" MinHeight="84">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="0" />
+        <ColumnDefinition Width="*" MinWidth="0" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_Printer')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqComboFieldStyle}">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    ItemsSource="{x:Bind ViewModel.PrinterChoices}" SelectedIndex="{x:Bind ViewModel.PrinterIndex, Mode=TwoWay}"
+                    AutomationProperties.Name="{x:Bind services:Loc.Get('Store_Printer')}" />
+        </Border>
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_PrinterHelp')}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_Paper')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqComboFieldStyle}">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    SelectedIndex="{x:Bind ViewModel.PaperIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Store_Paper')}">
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Store_Paper58')}" />
+            <ComboBoxItem Content="{x:Bind services:Loc.Get('Store_Paper80')}" />
+          </ComboBox>
+        </Border>
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_PaperHelp')}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+
     <!-- Owner-only settings: automatic log out (docs/features/sign-in.md) and the low stock threshold. -->
     <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.CanEditTimeout, Mode=OneWay}">
       <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />

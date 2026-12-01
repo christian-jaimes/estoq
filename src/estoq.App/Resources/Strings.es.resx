@@ -440,7 +440,7 @@
   <data name="Sales_ReceiptTitle" xml:space="preserve"><value>Recibo {0}</value></data>
   <data name="Sales_ExportFileName" xml:space="preserve"><value>ventas</value></data>
   <data name="Sales_Exported" xml:space="preserve"><value>Se exportaron {0} ventas a {1}.</value></data>
-  <data name="Sales_PrintUnavailable" xml:space="preserve"><value>La impresión no está disponible en este equipo.</value></data>
+  <data name="Sales_PrintUnavailable" xml:space="preserve"><value>No se pudo imprimir. Comprueba que la impresora de recibos esté encendida y sea la predeterminada.</value></data>
   <!-- Inventory page -->
   <data name="Inventory_Subtitle" xml:space="preserve"><value>Gestiona tus productos, variantes y niveles de stock.</value></data>
   <data name="Inventory_Export" xml:space="preserve"><value>Exportar</value></data>
@@ -832,4 +832,33 @@
   <data name="Pos_ConfirmTitle" xml:space="preserve"><value>Confirmar venta</value></data>
   <data name="Pos_ConfirmSale" xml:space="preserve"><value>Confirmar venta</value></data>
   <data name="Pos_ReprintReceipt" xml:space="preserve"><value>Reimprimir recibo</value></data>
+  <data name="Receipt_TaxId" xml:space="preserve"><value>ID fiscal</value></data>
+  <data name="Receipt_Receipt" xml:space="preserve"><value>Recibo</value></data>
+  <data name="Receipt_Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Receipt_Cashier" xml:space="preserve"><value>Cajero</value></data>
+  <data name="Receipt_Item" xml:space="preserve"><value>Artículo</value></data>
+  <data name="Receipt_Amount" xml:space="preserve"><value>Importe</value></data>
+  <data name="Receipt_ItemCount" xml:space="preserve"><value>{0} artículos</value></data>
+  <data name="Receipt_ItemCountOne" xml:space="preserve"><value>1 artículo</value></data>
+  <data name="Receipt_Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Receipt_Discount" xml:space="preserve"><value>Descuento ({0} %)</value></data>
+  <data name="Receipt_TaxAdded" xml:space="preserve"><value>Impuesto ({0} %)</value></data>
+  <data name="Receipt_TaxIncluded" xml:space="preserve"><value>Impuesto ({0} %) incluido</value></data>
+  <data name="Receipt_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Receipt_Payment" xml:space="preserve"><value>Pago</value></data>
+  <data name="Receipt_Paid" xml:space="preserve"><value>Pagado</value></data>
+  <data name="Receipt_Change" xml:space="preserve"><value>Cambio</value></data>
+  <data name="Receipt_ExchangeRates" xml:space="preserve"><value>Total en otras monedas</value></data>
+  <data name="Receipt_RateLine" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
+  <data name="Receipt_PolicyHeading" xml:space="preserve"><value>Cambios y devoluciones</value></data>
+  <data name="Receipt_Policy" xml:space="preserve"><value>Cambios y devoluciones dentro de 30 días con este recibo y las etiquetas originales.</value></data>
+  <data name="Receipt_ThankYou" xml:space="preserve"><value>Gracias por su visita</value></data>
+  <data name="Receipt_Reprint" xml:space="preserve"><value>Copia</value></data>
+  <data name="Store_Printer" xml:space="preserve"><value>Impresora de recibos</value></data>
+  <data name="Store_PrinterDefault" xml:space="preserve"><value>Impresora predeterminada de Windows</value></data>
+  <data name="Store_PrinterHelp" xml:space="preserve"><value>Los recibos se imprimen aquí automáticamente tras cada venta.</value></data>
+  <data name="Store_Paper" xml:space="preserve"><value>Ancho del papel</value></data>
+  <data name="Store_Paper58" xml:space="preserve"><value>58 mm (32 caracteres)</value></data>
+  <data name="Store_Paper80" xml:space="preserve"><value>80 mm (48 caracteres)</value></data>
+  <data name="Store_PaperHelp" xml:space="preserve"><value>Debe coincidir con el rollo de la impresora.</value></data>
 </root>

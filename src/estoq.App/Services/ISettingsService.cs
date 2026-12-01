@@ -1,3 +1,4 @@
+using Estoq.Core.Receipts;
 using Estoq.Core.Roles;
 using Estoq.Core.Sales;
 using Estoq.Core.Settings;
@@ -37,6 +38,12 @@ public interface ISettingsService
 
     /// <summary>Saves the store details. Only managers and owners; returns the first validation problem, or None.</summary>
     ValidationCode SaveStore(StoreProfile profile);
+
+    /// <summary>The printer and paper width receipts print on (docs/features/receipts.md).</summary>
+    ReceiptPrinterSettings GetReceiptPrinter();
+
+    /// <summary>Saves the receipt printer and paper width. Managers and owners; false for any other role. Audited as a Store change.</summary>
+    bool SaveReceiptPrinter(ReceiptPrinterSettings settings);
 
     /// <summary>Idle time before automatic log out. Only the owner may change it.</summary>
     TimeSpan InactivityTimeout { get; }

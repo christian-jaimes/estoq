@@ -440,7 +440,7 @@
   <data name="Sales_ReceiptTitle" xml:space="preserve"><value>Receipt {0}</value></data>
   <data name="Sales_ExportFileName" xml:space="preserve"><value>sales</value></data>
   <data name="Sales_Exported" xml:space="preserve"><value>Exported {0} sales to {1}.</value></data>
-  <data name="Sales_PrintUnavailable" xml:space="preserve"><value>Printing is not available on this computer.</value></data>
+  <data name="Sales_PrintUnavailable" xml:space="preserve"><value>Could not print. Check that the receipt printer is on and set as the default printer.</value></data>
   <!-- Inventory page -->
   <data name="Inventory_Subtitle" xml:space="preserve"><value>Manage your products, variants and stock levels.</value></data>
   <data name="Inventory_Export" xml:space="preserve"><value>Export</value></data>
@@ -832,4 +832,33 @@
   <data name="Pos_ConfirmTitle" xml:space="preserve"><value>Confirm sale</value></data>
   <data name="Pos_ConfirmSale" xml:space="preserve"><value>Confirm sale</value></data>
   <data name="Pos_ReprintReceipt" xml:space="preserve"><value>Reprint receipt</value></data>
+  <data name="Receipt_TaxId" xml:space="preserve"><value>Tax ID</value></data>
+  <data name="Receipt_Receipt" xml:space="preserve"><value>Receipt</value></data>
+  <data name="Receipt_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Receipt_Cashier" xml:space="preserve"><value>Cashier</value></data>
+  <data name="Receipt_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Receipt_Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Receipt_ItemCount" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Receipt_ItemCountOne" xml:space="preserve"><value>1 item</value></data>
+  <data name="Receipt_Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Receipt_Discount" xml:space="preserve"><value>Discount ({0}%)</value></data>
+  <data name="Receipt_TaxAdded" xml:space="preserve"><value>Tax ({0}%)</value></data>
+  <data name="Receipt_TaxIncluded" xml:space="preserve"><value>Tax ({0}%) included</value></data>
+  <data name="Receipt_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Receipt_Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Receipt_Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Receipt_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Receipt_ExchangeRates" xml:space="preserve"><value>Total in other currencies</value></data>
+  <data name="Receipt_RateLine" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
+  <data name="Receipt_PolicyHeading" xml:space="preserve"><value>Returns &amp; exchanges</value></data>
+  <data name="Receipt_Policy" xml:space="preserve"><value>Returns and exchanges within 30 days with this receipt and the original tags.</value></data>
+  <data name="Receipt_ThankYou" xml:space="preserve"><value>Thank you for your visit</value></data>
+  <data name="Receipt_Reprint" xml:space="preserve"><value>Reprint</value></data>
+  <data name="Store_Printer" xml:space="preserve"><value>Receipt printer</value></data>
+  <data name="Store_PrinterDefault" xml:space="preserve"><value>Windows default printer</value></data>
+  <data name="Store_PrinterHelp" xml:space="preserve"><value>Receipts print here automatically after each sale.</value></data>
+  <data name="Store_Paper" xml:space="preserve"><value>Paper width</value></data>
+  <data name="Store_Paper58" xml:space="preserve"><value>58 mm (32 characters)</value></data>
+  <data name="Store_Paper80" xml:space="preserve"><value>80 mm (48 characters)</value></data>
+  <data name="Store_PaperHelp" xml:space="preserve"><value>Match the paper roll in the printer.</value></data>
 </root>

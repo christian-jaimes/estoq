@@ -23,7 +23,8 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     private readonly IPopupService _popups;
     private readonly ReturnsViewModel _returns;
     private readonly ILocalizer _localizer;
-    private readonly IReceiptPrinter _printer;
+    private readonly ISaleReceiptPrinter _printer;
+    private readonly ISaleReceiptRenderer _renderer;
     private readonly ICsvExportService _exporter;
     private readonly IGlobalSearchService _globalSearch;
 
@@ -47,7 +48,8 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         IPopupService popups,
         ReturnsViewModel returns,
         ILocalizer localizer,
-        IReceiptPrinter printer,
+        ISaleReceiptPrinter printer,
+        ISaleReceiptRenderer renderer,
         ICsvExportService exporter,
         IGlobalSearchService globalSearch)
     {
@@ -57,6 +59,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         _returns = returns;
         _localizer = localizer;
         _printer = printer;
+        _renderer = renderer;
         _exporter = exporter;
         _globalSearch = globalSearch;
 
@@ -560,28 +563,11 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Prints the receipt of a saved sale from the history. It is a copy, so it is marked as a reprint.</summary>
     public async Task PrintReceiptOfAsync(SaleRowViewModel row)
     {
-        var sale = row.Sale;
-        var culture = _localizer.Culture;
-        var lines = new List<string> { sale.ReceiptNumber, row.DateText, _localizer.Format("Sales_StaffLine", sale.Staff), string.Empty };
-        lines.AddRange(sale.Lines.Select(line =>
-            $"{line.Name}  {line.Quantity.ToString(culture)} x {CurrencyFormat.Amount(line.UnitPrice, Currency, culture)}"));
-        lines.Add(string.Empty);
-        lines.Add($"{_localizer["Sales_Subtotal"]}: {CurrencyFormat.Amount(sale.Totals.Subtotal, Currency, culture)}");
-        lines.Add($"{_localizer["Sales_Discount"]}: -{CurrencyFormat.Amount(sale.Totals.Discount, Currency, culture)}");
-        lines.Add($"{_localizer.Format("Sales_TaxLabel", sale.TaxPercent.ToString("0.##", culture))}: {CurrencyFormat.Amount(sale.Totals.Tax, Currency, culture)}");
-        lines.Add($"{_localizer["Sales_Total"]}: {CurrencyFormat.Amount(sale.Totals.Total, Currency, culture)}");
-        lines.Add(string.Empty);
-        lines.AddRange(sale.Payments.Select(payment =>
-            $"{_localizer["Pos_Method_" + payment.Method]}: {CurrencyFormat.Amount(payment.Amount, payment.Currency, culture)}"));
-
-        await PrintAsync(_localizer.Format("Sales_ReceiptTitle", sale.ReceiptNumber), string.Join(Environment.NewLine, lines));
-    }
-
-    private async Task PrintAsync(string title, string text)
-    {
-        NoticeText = await _printer.PrintAsync(title, text) ? string.Empty : _localizer["Sales_PrintUnavailable"];
+        var receipt = _renderer.Compose(row.Sale, Currency, isReprint: true);
+        NoticeText = await _printer.PrintAsync(receipt) ? string.Empty : _localizer["Sales_PrintUnavailable"];
     }
 
     /// <summary>Opens the detail of a row (the row menu's View).</summary>
