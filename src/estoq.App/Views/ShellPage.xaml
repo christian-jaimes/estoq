@@ -574,8 +574,8 @@
         </Grid>
       </Border>
     </Border>
-    <!-- Return completed: same placement as Product added. -->
-    <returns:ReturnCompletedOverlay />
+    <!-- Return confirmation: summary first (nothing saved), then check and "New return"; same placement as the Stock adjustment confirmation. -->
+    <returns:ReturnConfirmOverlay />
     <!-- Stock adjustment confirmation over the whole pop-up (header and footer included): the summary first (nothing saved yet),
          then, after Confirm, a check and "New adjustment". Same button morph as Add product ("Confirm button morph" in ui-implementation.md). -->
     <Border x:Name="AdjustReviewOverlay" Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"

@@ -63,10 +63,10 @@ public sealed partial class PopupViewModel : ObservableObject
                 PrimaryText = _returns.PrimaryText;
             }
 
-            if (e.PropertyName is nameof(ReturnsViewModel.CanSave) or nameof(ReturnsViewModel.IsCompleted))
+            if (e.PropertyName is nameof(ReturnsViewModel.CanSave) or nameof(ReturnsViewModel.IsReviewOpen))
             {
-                // Save stays off while the "Return completed" confirmation is showing.
-                IsPrimaryEnabled = _returns.CanSave && !_returns.IsCompleted;
+                // The form's primary action stays off while the confirmation is showing.
+                IsPrimaryEnabled = _returns.CanSave && !_returns.IsReviewOpen;
             }
         };
         _returns.CloseRequested += (_, _) => _popups.Close();
@@ -104,7 +104,7 @@ public sealed partial class PopupViewModel : ObservableObject
     /// <summary>The Add product form; the shell binds its "Product added" confirmation over the whole pop-up.</summary>
     public AddProductViewModel AddProduct => _addProduct;
 
-    /// <summary>The Returns form; the shell binds its "Return completed" confirmation over the whole pop-up.</summary>
+    /// <summary>The Returns form; the shell binds its confirmation over the whole pop-up.</summary>
     public ReturnsViewModel Returns => _returns;
 
     [ObservableProperty]
@@ -165,7 +165,7 @@ public sealed partial class PopupViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowMessage { get; set; } = true;
 
-    /// <summary>Esc, the X and the scrim. In the Add product confirmation Esc first steps back to the form.</summary>
+    /// <summary>Esc, the X and the scrim. In the Add product, Stock adjustments and Returns confirmations Esc first steps back to the form.</summary>
     [RelayCommand]
     private void Close()
     {
@@ -175,6 +175,11 @@ public sealed partial class PopupViewModel : ObservableObject
         }
 
         if (_popups.Current == PopupKind.StockAdjustments && _adjustment.TryStepBack())
+        {
+            return;
+        }
+
+        if (_popups.Current == PopupKind.Returns && _returns.TryStepBack())
         {
             return;
         }
@@ -191,7 +196,7 @@ public sealed partial class PopupViewModel : ObservableObject
         }
         else if (_popups.Current == PopupKind.Returns)
         {
-            _returns.SaveCommand.Execute(null);
+            _returns.ReviewCommand.Execute(null);
         }
         else if (_popups.Current == PopupKind.StockAdjustments)
         {
@@ -224,8 +229,8 @@ public sealed partial class PopupViewModel : ObservableObject
                 _addProduct.Reset();
             }
 
-            // Same for a "Return completed" confirmation.
-            if (_returns.IsCompleted)
+            // Same for a Returns confirmation.
+            if (_returns.IsReviewOpen)
             {
                 _returns.Reset();
             }
@@ -333,7 +338,7 @@ public sealed partial class PopupViewModel : ObservableObject
         {
             PopupKind.AddItems => _addProduct.CanSave && !_addProduct.IsReviewOpen,
             PopupKind.StockAdjustments => _adjustment.CanApply && !_adjustment.IsReviewOpen,
-            PopupKind.Returns => _returns.CanSave && !_returns.IsCompleted,
+            PopupKind.Returns => _returns.CanSave && !_returns.IsReviewOpen,
             PopupKind.Settings => _settingsForm.CanSave,
             _ => false,
         };

@@ -25,6 +25,13 @@ public sealed partial class ReturnsViewModel : ObservableObject
     private SaleSettings _settings;
     private SettledSale? _sale;
     private bool _isResetting;
+    private bool _isSaving;
+
+    // The return the confirmation is showing: built when it opens, written only when Confirm is pressed.
+    private ReturnRequest? _pendingRequest;
+    private bool _pendingExchange;
+    private decimal _pendingBalance;
+    private decimal _pendingRefund;
 
     public ReturnsViewModel(IReturnsService service, IPointOfSaleService pointOfSale, ILocalizer localizer)
     {
@@ -38,9 +45,9 @@ public sealed partial class ReturnsViewModel : ObservableObject
         Recalculate();
     }
 
-    /// <summary>Raised when the confirmation is dismissed; the pop-up closes.</summary>
     private string? _pendingReceipt;
 
+    /// <summary>Raised when the confirmation's Close button is pressed; the pop-up closes.</summary>
     public event EventHandler? CloseRequested;
 
     public ObservableCollection<ReturnLineViewModel> Lines { get; } = [];
@@ -157,9 +164,27 @@ public sealed partial class ReturnsViewModel : ObservableObject
     [ObservableProperty]
     public partial string PrimaryText { get; set; } = string.Empty;
 
+    /// <summary>True while the confirmation overlay is showing, before and after the save.</summary>
     [ObservableProperty]
-    public partial bool IsCompleted { get; set; }
+    public partial bool IsReviewOpen { get; set; }
 
+    /// <summary>Where the confirmation is: reviewing the summary, the saved check, or done.</summary>
+    [ObservableProperty]
+    public partial ReturnConfirmPhase ConfirmPhase { get; set; } = ReturnConfirmPhase.Review;
+
+    public bool IsReviewing => ConfirmPhase == ReturnConfirmPhase.Review;
+
+    public bool IsSavedCheck => ConfirmPhase == ReturnConfirmPhase.Saved;
+
+    public bool IsDone => ConfirmPhase == ReturnConfirmPhase.Done;
+
+    /// <summary>True once the return is written (check or done).</summary>
+    public bool IsSaved => ConfirmPhase != ReturnConfirmPhase.Review;
+
+    [ObservableProperty]
+    public partial string ReviewTitle { get; set; } = string.Empty;
+
+    /// <summary>The return number; empty until the return is saved.</summary>
     [ObservableProperty]
     public partial string DoneNumberText { get; set; } = string.Empty;
 
@@ -176,6 +201,8 @@ public sealed partial class ReturnsViewModel : ObservableObject
     public bool HasItemsSource => HasSale || IsNoReceipt;
 
     public bool IsRefund => !IsExchange;
+
+    public bool HasDoneNumber => DoneNumberText.Length > 0;
 
     public bool HasLookupError => LookupError.Length > 0;
 
@@ -220,7 +247,10 @@ public sealed partial class ReturnsViewModel : ObservableObject
         IsExchange = false;
         ReasonIndex = 0;
         Note = string.Empty;
-        IsCompleted = false;
+        IsReviewOpen = false;
+        ConfirmPhase = ReturnConfirmPhase.Review;
+        DoneNumberText = string.Empty;
+        _pendingRequest = null;
         _isResetting = false;
         Recalculate();
 
@@ -368,8 +398,9 @@ public sealed partial class ReturnsViewModel : ObservableObject
         return AddExchangeItem(variant);
     }
 
+    /// <summary>Step 1: opens the confirmation with the summary. Nothing is saved yet.</summary>
     [RelayCommand]
-    private void Save()
+    private void Review()
     {
         if (!CanSave)
         {
@@ -383,7 +414,10 @@ public sealed partial class ReturnsViewModel : ObservableObject
         var currency = SelectedCurrency ?? _settings.Rates.BaseCurrency;
         var settleBase = IsExchange ? Math.Abs(balance) : amounts.Refund;
         var rate = _settings.Rates.RateOf(currency);
-        var request = new ReturnRequest(
+        _pendingExchange = IsExchange;
+        _pendingBalance = balance;
+        _pendingRefund = amounts.Refund;
+        _pendingRequest = new ReturnRequest(
             IsNoReceipt ? null : _sale?.Number,
             IsExchange ? ReturnType.Exchange : ReturnType.Refund,
             ReasonIndex > 0 ? (ReturnReason)(ReasonIndex - 1) : null,
@@ -395,33 +429,80 @@ public sealed partial class ReturnsViewModel : ObservableObject
             currency,
             _settings.Rates.FromBase(settleBase, currency),
             rate);
-        var receipt = _service.Save(request);
-
-        DoneReturned.Clear();
-        foreach (var line in returned)
-        {
-            DoneReturned.Add(DoneRow(line.Name, line.Sku, line.UnitPrice, line.Quantity, DoneReturned.Count));
-        }
-
-        DoneTaken.Clear();
-        foreach (var line in request.NewItems)
-        {
-            DoneTaken.Add(DoneRow(line.Name, line.Sku, line.UnitPrice, line.Quantity, DoneTaken.Count));
-        }
-
-        DoneNumberText = _localizer.Format("Ret_DoneNumber", receipt.ReturnNumber);
-        DoneSubtitle = _localizer[IsExchange ? "Ret_DoneSubtitleExchange" : "Ret_DoneSubtitleRefund"];
-        (DoneAmountLabel, DoneAmountText) = AmountParts(IsExchange, balance, amounts.Refund, currency);
-        OnPropertyChanged(nameof(ShowDoneTaken));
-        IsCompleted = true;
+        DoneNumberText = string.Empty;
+        ShowPending();
+        ConfirmPhase = ReturnConfirmPhase.Review;
+        UpdatePhase();
+        IsReviewOpen = true;
     }
+
+    /// <summary>Back from the confirmation to the form; everything entered is kept.</summary>
+    [RelayCommand]
+    private void CancelReview()
+    {
+        if (ConfirmPhase == ReturnConfirmPhase.Review)
+        {
+            IsReviewOpen = false;
+        }
+    }
+
+    /// <summary>
+    /// Esc: steps back from the confirmation to the form (true), or does nothing and lets the pop-up close (false),
+    /// for example once the return is saved.
+    /// </summary>
+    public bool TryStepBack()
+    {
+        if (IsReviewOpen && ConfirmPhase == ReturnConfirmPhase.Review)
+        {
+            IsReviewOpen = false;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Step 2: writes the return or exchange, shows a check, then switches the buttons to "New return" and Close.</summary>
+    [RelayCommand]
+    private async Task ConfirmAsync()
+    {
+        if (!IsReviewOpen || ConfirmPhase != ReturnConfirmPhase.Review || _isSaving || _pendingRequest is not { } request)
+        {
+            return;
+        }
+
+        _isSaving = true;
+        try
+        {
+            var receipt = _service.Save(request);
+            DoneNumberText = _localizer.Format("Ret_DoneNumber", receipt.ReturnNumber);
+            ConfirmPhase = ReturnConfirmPhase.Saved;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+
+        // Hold the check so the user sees the save succeeded, then morph into the next actions.
+        await Task.Delay(700);
+        if (ConfirmPhase != ReturnConfirmPhase.Saved)
+        {
+            return;
+        }
+
+        ConfirmPhase = ReturnConfirmPhase.Done;
+    }
+
+    /// <summary>Leaves the confirmation and starts a fresh return; the pop-up stays open.</summary>
+    [RelayCommand]
+    private void NewReturn() => Reset();
 
     /// <summary>Closes the confirmation and the pop-up.</summary>
     [RelayCommand]
     private void Done() => CloseRequested?.Invoke(this, EventArgs.Empty);
 
-    [RelayCommand]
-    private void ProcessAnother() => Reset();
+    partial void OnConfirmPhaseChanged(ReturnConfirmPhase value) => UpdatePhase();
+
+    partial void OnDoneNumberTextChanged(string value) => OnPropertyChanged(nameof(HasDoneNumber));
 
     partial void OnHasSaleChanged(bool value) => OnPropertyChanged(nameof(HasItemsSource));
 
@@ -529,7 +610,7 @@ public sealed partial class ReturnsViewModel : ObservableObject
         SettleText = isBase || settleBase == 0m ? string.Empty : FormatIn(settleBase, currency);
 
         PrimaryText = _localizer[IsExchange ? "Ret_PrimaryExchange" : "Ret_PrimaryRefund"];
-        CanSave = !IsCompleted && count > 0 && (!IsExchange || !_newItems.IsEmpty);
+        CanSave = count > 0 && (!IsExchange || !_newItems.IsEmpty);
 
         RefreshExchangeLines();
         OnPropertyChanged(nameof(HasLines));
@@ -574,10 +655,52 @@ public sealed partial class ReturnsViewModel : ObservableObject
 
         RefreshLineStatus();
 
-        if (!IsCompleted)
+        Recalculate();
+        UpdatePhase();
+        if (IsReviewOpen && ConfirmPhase == ReturnConfirmPhase.Review)
         {
-            Recalculate();
+            ShowPending();
         }
+    }
+
+    private void UpdatePhase()
+    {
+        OnPropertyChanged(nameof(IsReviewing));
+        OnPropertyChanged(nameof(IsSavedCheck));
+        OnPropertyChanged(nameof(IsDone));
+        OnPropertyChanged(nameof(IsSaved));
+        var exchange = _pendingExchange;
+        ReviewTitle = _localizer[IsReviewing
+            ? exchange ? "Ret_ReviewTitleExchange" : "Ret_ReviewTitleRefund"
+            : "Ret_DoneTitle"];
+        DoneSubtitle = _localizer[IsReviewing
+            ? exchange ? "Ret_ReviewSubtitleExchange" : "Ret_ReviewSubtitleRefund"
+            : exchange ? "Ret_DoneSubtitleExchange" : "Ret_DoneSubtitleRefund"];
+    }
+
+    /// <summary>Fills the confirmation tables and the amount from the pending return (the same figures that are written on Confirm).</summary>
+    private void ShowPending()
+    {
+        if (_pendingRequest is not { } request)
+        {
+            return;
+        }
+
+        DoneReturned.Clear();
+        foreach (var line in request.Returned)
+        {
+            DoneReturned.Add(DoneRow(line.Name, line.Sku, line.UnitPrice, line.Quantity, DoneReturned.Count));
+        }
+
+        DoneTaken.Clear();
+        foreach (var line in request.NewItems)
+        {
+            DoneTaken.Add(DoneRow(line.Name, line.Sku, line.UnitPrice, line.Quantity, DoneTaken.Count));
+        }
+
+        (DoneAmountLabel, DoneAmountText) = AmountParts(_pendingExchange, _pendingBalance, _pendingRefund, request.SettleCurrency);
+        OnPropertyChanged(nameof(ShowDoneTaken));
+        UpdatePhase();
     }
 
     private string FormatBase(decimal amount) => CurrencyFormat.Amount(amount, _settings.Rates.BaseCurrency, _localizer.Culture);
@@ -588,3 +711,16 @@ public sealed partial class ReturnsViewModel : ObservableObject
 
 /// <summary>One row of the Returns receipt search dropdown.</summary>
 public sealed record ReceiptSuggestion(string Number, string Title, string Subtitle);
+
+/// <summary>Stages of the Returns confirmation buttons.</summary>
+public enum ReturnConfirmPhase
+{
+    /// <summary>Summary shown; Confirm and Cancel.</summary>
+    Review,
+
+    /// <summary>Return saved; the Confirm button shows a check.</summary>
+    Saved,
+
+    /// <summary>"New return" and Close.</summary>
+    Done,
+}
