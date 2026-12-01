@@ -39,6 +39,7 @@ public sealed partial class ShellPage : Page
         navigation.Initialize(ContentFrame);
         Loaded += (_, _) => navigation.NavigateTo(AppRoute.Dashboard);
         PopupState.PropertyChanged += OnPopupPropertyChanged;
+        PopupState.AddProduct.PropertyChanged += OnAddProductPropertyChanged;
         _localizer = App.Current.Services.GetRequiredService<ILocalizer>();
         Loaded += (_, _) => _localizer.LanguageChanged += OnLanguageChanged;
         Unloaded += (_, _) => _localizer.LanguageChanged -= OnLanguageChanged;
@@ -321,6 +322,47 @@ public sealed partial class ShellPage : Page
     /// </summary>
     private void OnKeepEditingClick(object sender, RoutedEventArgs e) =>
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.AddProduct.CancelConfirmCommand.Execute(null));
+
+    /// <summary>Add product confirmation, left button: Cancel back to the form before saving, Close after it.</summary>
+    private void OnAddReviewLeftClick(object sender, RoutedEventArgs e)
+    {
+        // Deferred like Keep editing: the tap must finish before the overlay hides, or it reaches the scrim and closes the pop-up.
+        var addProduct = PopupState.AddProduct;
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (addProduct.IsSaved)
+            {
+                PopupState.CloseCommand.Execute(null);
+            }
+            else
+            {
+                addProduct.CancelReviewCommand.Execute(null);
+            }
+        });
+    }
+
+    /// <summary>Add product confirmation, right button: Confirm before saving, nothing during the check, Add another product afterwards.</summary>
+    private void OnAddReviewPrimaryClick(object sender, RoutedEventArgs e)
+    {
+        var addProduct = PopupState.AddProduct;
+        if (addProduct.IsReviewing)
+        {
+            addProduct.ConfirmAddCommand.Execute(null);
+        }
+        else if (addProduct.IsDone)
+        {
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => addProduct.AddAnotherCommand.Execute(null));
+        }
+    }
+
+    /// <summary>Moves focus to the confirmation's main button when it opens, so Enter confirms and Esc steps back.</summary>
+    private void OnAddProductPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ViewModels.AddProduct.AddProductViewModel.IsReviewOpen) && PopupState.AddProduct.IsReviewOpen)
+        {
+            DispatcherQueue.TryEnqueue(() => AddReviewPrimaryButton.Focus(FocusState.Programmatic));
+        }
+    }
 
     /// <summary>Clicks inside the pop-up must not reach the scrim, which would close it.</summary>
     private void OnPopupTapped(object sender, TappedRoutedEventArgs e) => e.Handled = true;

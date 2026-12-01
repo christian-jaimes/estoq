@@ -42,10 +42,10 @@ public sealed partial class PopupViewModel : ObservableObject
             {
                 Title = AddProductTitle();
             }
-            if (e.PropertyName is nameof(AddProductViewModel.CanSave) or nameof(AddProductViewModel.IsCompleted) && _popups.Current == PopupKind.AddItems)
+            if (e.PropertyName is nameof(AddProductViewModel.CanSave) or nameof(AddProductViewModel.IsReviewOpen) && _popups.Current == PopupKind.AddItems)
             {
-                // Save stays off while the "Product added" confirmation is showing.
-                IsPrimaryEnabled = _addProduct.CanSave && !_addProduct.IsCompleted;
+                // The form's primary action stays off while the confirmation is showing.
+                IsPrimaryEnabled = _addProduct.CanSave && !_addProduct.IsReviewOpen;
             }
         };
         _addProduct.CloseRequested += (_, _) => _popups.Close();
@@ -165,8 +165,17 @@ public sealed partial class PopupViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowMessage { get; set; } = true;
 
+    /// <summary>Esc, the X and the scrim. In the Add product confirmation Esc first steps back to the form.</summary>
     [RelayCommand]
-    private void Close() => _popups.Close();
+    private void Close()
+    {
+        if (_popups.Current == PopupKind.AddItems && _addProduct.TryStepBack())
+        {
+            return;
+        }
+
+        _popups.Close();
+    }
 
     [RelayCommand]
     private async Task PrimaryAsync()
@@ -204,8 +213,8 @@ public sealed partial class PopupViewModel : ObservableObject
     {
         if (_popups.Current is not { } kind)
         {
-            // Closing the pop-up also dismisses a "Product added" confirmation so it never shows over another pop-up.
-            if (_addProduct.IsCompleted)
+            // Closing the pop-up also dismisses the Add product confirmation so it never shows over another pop-up.
+            if (_addProduct.IsReviewOpen)
             {
                 _addProduct.Reset();
             }
@@ -317,7 +326,7 @@ public sealed partial class PopupViewModel : ObservableObject
         _shown = kind;
         IsPrimaryEnabled = kind switch
         {
-            PopupKind.AddItems => _addProduct.CanSave,
+            PopupKind.AddItems => _addProduct.CanSave && !_addProduct.IsReviewOpen,
             PopupKind.StockAdjustments => _adjustment.CanApply,
             PopupKind.Returns => _returns.CanSave && !_returns.IsCompleted,
             PopupKind.Settings => _settingsForm.CanSave,

@@ -190,15 +190,29 @@ public sealed partial class AddProductView : UserControl
 
     private void CommitNewSize()
     {
-        ViewModel.AddCustomSize(NewSizeBox.Text);
+        ViewModel.AddCustomSize(Limit(NewSizeBox.Text, 12));
         NewSizeBox.Text = string.Empty;
     }
 
-    private void OnAddColourClick(object sender, RoutedEventArgs e)
+    private void OnAddColourClick(object sender, RoutedEventArgs e) => CommitNewColour();
+
+    private void OnNewColourKeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
     {
-        ViewModel.AddCustomColour(NewColourBox.Text);
+        if (e.Key == VirtualKey.Enter)
+        {
+            e.Handled = true;
+            CommitNewColour();
+        }
+    }
+
+    private void CommitNewColour()
+    {
+        ViewModel.AddCustomColour(Limit(NewColourBox.Text, 32));
         NewColourBox.Text = string.Empty;
     }
+
+    /// <summary>The custom size and colour fields used to cap their length with MaxLength; EqField has none.</summary>
+    private static string Limit(string value, int length) => value.Length > length ? value[..length] : value;
 
     private void OnRemoveSizeClick(object sender, RoutedEventArgs e)
     {

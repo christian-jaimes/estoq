@@ -312,7 +312,7 @@ The standard way to show the details of one table row. Used by [[inventory]] (pr
 
 ## Confirm button morph (CPT24)
 
-Used by the F1 sale confirmation ([[point-of-sale]]); reuse it for any "confirm, then what next" overlay. One primary button holds stacked layers in a Grid, so its width never changes; each layer has an `OpacityTransition` of 100 ms and is shown with `PosBindings.Fade(phase)`: label ("Confirm sale"), check mark (shown while saved, about 0.7 s), next action ("New sale"). Cancel holds two layers the same way (Cancel, Close). A secondary button ("Reprint receipt") appears in the final phase and fades in one tick later (`ActionsReady`). The phases are a view-model enum (`SaleConfirmPhase`); the view handles the click by phase. Ordinary button states apply ([[#Button and selector states]]).
+Used by the F1 sale confirmation ([[point-of-sale]]) and the F2 Add product confirmation ([[add-product]], phases in `ProductConfirmPhase`, wired in `ShellPage.xaml`: Confirm, check, "Add another product"; Cancel becomes Close; Esc steps back via `PopupViewModel.Close`); reuse it for any "confirm, then what next" overlay. One primary button holds stacked layers in a Grid, so its width never changes; each layer has an `OpacityTransition` of 100 ms and is shown with `PosBindings.Fade(phase)`: label ("Confirm sale"), check mark (shown while saved, about 0.7 s), next action ("New sale"). Cancel holds two layers the same way (Cancel, Close). A secondary button ("Reprint receipt") appears in the final phase and fades in one tick later (`ActionsReady`). The phases are a view-model enum (`SaleConfirmPhase`); the view handles the click by phase. Ordinary button states apply ([[#Button and selector states]]).
 
 ## Button and selector states
 

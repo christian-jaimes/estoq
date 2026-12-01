@@ -144,6 +144,11 @@
   <data name="Add_AddSize" xml:space="preserve"><value>Add size</value></data>
   <data name="Add_NewSizeHint" xml:space="preserve"><value>New size, e.g. 3XL</value></data>
   <data name="Add_AddSizeConfirm" xml:space="preserve"><value>Add</value></data>
+  <data name="Add_AddColour" xml:space="preserve"><value>Add colour</value></data>
+  <data name="Add_NewColourHint" xml:space="preserve"><value>New colour, e.g. Teal</value></data>
+  <data name="Add_ReviewTitle" xml:space="preserve"><value>Confirm new product</value></data>
+  <data name="Add_ReviewSubtitle" xml:space="preserve"><value>Review what will be added to your catalog</value></data>
+  <data name="Add_ReviewConfirm" xml:space="preserve"><value>Confirm</value></data>
   <data name="Add_MoreColours" xml:space="preserve"><value>More colours</value></data>
   <data name="Add_SearchColours" xml:space="preserve"><value>Search colours</value></data>
   <data name="Add_Image" xml:space="preserve"><value>Product image</value></data>
