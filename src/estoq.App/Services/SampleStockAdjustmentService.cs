@@ -91,8 +91,9 @@ public sealed class SampleStockAdjustmentService : IStockAdjustmentService
             }
 
             var article = articles[item.ArticleId];
+            var movementId = $"MOV-{nextMovement++}";
             lines.Add(string.Join(',',
-                $"MOV-{nextMovement++}",
+                movementId,
                 item.ArticleId,
                 movementType,
                 SampleCsv.Get(article, "standard_cost_price"),
@@ -102,7 +103,7 @@ public sealed class SampleStockAdjustmentService : IStockAdjustmentService
                 Location,
                 string.Empty,
                 description));
-            applied.Add(new AppliedAdjustmentItem(item, item.OnHand, difference, counted));
+            applied.Add(new AppliedAdjustmentItem(item, item.OnHand, difference, counted, movementId));
         }
 
         // All items are written together, so an adjustment is never half applied.

@@ -17,7 +17,7 @@ public interface IMovementNavigator
     event EventHandler? TargetRequested;
 }
 
-public sealed class MovementNavigator : IMovementNavigator
+public sealed class MovementNavigator : IMovementNavigator, IScreenReset
 {
     private readonly INavigationService _navigation;
     private string? _pending;
@@ -44,6 +44,9 @@ public sealed class MovementNavigator : IMovementNavigator
             _navigation.NavigateTo(AppRoute.Movements);
         }
     }
+
+    /// <summary>A movement still waiting for the page must not open for the next user.</summary>
+    public void ResetForSignOut() => _pending = null;
 
     public string? TakePending()
     {

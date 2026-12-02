@@ -31,7 +31,8 @@ public sealed record ReturnRequest(
 }
 
 /// <summary>What the pop-up shows after a return is saved.</summary>
-public sealed record ReturnReceipt(string ReturnNumber);
+/// <param name="FirstMovementId">The id of the first stock movement the return wrote, which the toast and notification open on the Movements page; empty when none.</param>
+public sealed record ReturnReceipt(string ReturnNumber, string FirstMovementId = "");
 
 /// <summary>
 /// Finds sales and saves returns. The sample implementation appends the stock movements to the sample CSV and updates the

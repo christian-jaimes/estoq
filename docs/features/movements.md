@@ -35,7 +35,7 @@ A row with a code this version does not know is not listed.
 
 ## Opening a movement from elsewhere
 
-`IMovementNavigator.Open(movementId)` opens this page with that movement selected and its detail card open (filters cleared, rows loaded until it is listed). Notifications about a stock adjustment or a return use it ([[app-shell]]). An id that is not listed is ignored.
+`IMovementNavigator.Open(movementId)` opens this page with that movement selected and its detail card open (filters cleared, rows loaded until it is listed). Notifications about a stock adjustment or a return use it ([[app-shell]]). A pending id is dropped at sign-out (`IScreenReset`); the page itself is rebuilt on every visit, so its filters and open card never survive a sign-out. An id that is not listed is ignored.
 
 ## Not built yet
 

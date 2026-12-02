@@ -112,7 +112,9 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IGlobalSearchService, GlobalSearchService>();
         services.AddTransient<SalesViewModel>();
         services.AddSingleton<IMovementsService, SampleMovementsService>();
-        services.AddSingleton<IMovementNavigator, MovementNavigator>();
+        services.AddSingleton<MovementNavigator>();
+        services.AddSingleton<IMovementNavigator>(sp => sp.GetRequiredService<MovementNavigator>());
+        services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<MovementNavigator>());
         services.AddTransient<MovementsViewModel>();
         services.AddSingleton<DashboardViewModel>();
         services.AddTransient<PlaceholderViewModel>();

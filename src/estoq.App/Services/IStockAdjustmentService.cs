@@ -19,7 +19,7 @@ public sealed record AdjustmentItem(string ArticleId, int Counted);
 public sealed record AdjustmentRequest(AdjustmentType Type, string Reason, string Reference, string Notes, IReadOnlyList<AdjustmentItem> Items);
 
 /// <summary>One item as written: stock before, the signed difference and stock after.</summary>
-public sealed record AppliedAdjustmentItem(StockItem Item, int Previous, int Difference, int NewStock);
+public sealed record AppliedAdjustmentItem(StockItem Item, int Previous, int Difference, int NewStock, string MovementId = "");
 
 /// <summary>What the pop-up shows after an adjustment is applied.</summary>
 public sealed record AdjustmentReceipt(IReadOnlyList<AppliedAdjustmentItem> Items);

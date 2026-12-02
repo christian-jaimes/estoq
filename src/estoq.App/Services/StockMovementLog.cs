@@ -29,11 +29,12 @@ internal static class StockMovementLog
         return head.Length > 0 && tail.Length > 0 ? $"{head} - {tail}" : head.Length > 0 ? head : tail;
     }
 
-    public static void Append(IReadOnlyList<MovementEntry> entries)
+    /// <summary>Writes the movements and returns the ids they were given, in the order of <paramref name="entries"/>.</summary>
+    public static IReadOnlyList<string> Append(IReadOnlyList<MovementEntry> entries)
     {
         if (entries.Count == 0)
         {
-            return;
+            return [];
         }
 
         var costs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -49,8 +50,9 @@ internal static class StockMovementLog
             .DefaultIfEmpty(0).Max() + 1;
         var now = DateTime.Now.ToString("dd-MM-yy HH:mm", CultureInfo.InvariantCulture);
 
-        var lines = entries.Select(entry => string.Join(',',
-            $"MOV-{next++}",
+        var ids = entries.Select(_ => $"MOV-{next++}").ToList();
+        var lines = entries.Select((entry, index) => string.Join(',',
+            ids[index],
             entry.ArticleId,
             entry.Type,
             costs.GetValueOrDefault(entry.ArticleId, "0"),
@@ -61,5 +63,6 @@ internal static class StockMovementLog
             entry.ReceiptNumber,
             SampleCsv.Escape(entry.Description))).ToList();
         SampleCsv.Append(MovementFile, lines);
+        return ids;
     }
 }
