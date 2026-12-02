@@ -1,10 +1,16 @@
+using System.Globalization;
 using System.Text;
 
 namespace Estoq.App.Services;
 
-/// <summary>Reads and appends the development CSV fixtures in <c>data/</c> (the source copy when run from a checkout).</summary>
-internal static class SampleCsv
+/// <summary>
+/// Reads, appends and rewrites the development CSV tables in <c>data/</c> (the checkout's copy when run from a checkout). Every table is read fresh
+/// on each call, so a hand edit of a file shows up without restarting; writes are serialised and a rewrite replaces the file in one step.
+/// </summary>
+internal static class CsvFile
 {
+    private static readonly object Gate = new();
+
     public static IReadOnlyList<Dictionary<string, string>> Read(string fileName)
     {
         var path = ResolvePath(fileName);
@@ -54,22 +60,62 @@ internal static class SampleCsv
             return;
         }
 
-        var text = File.ReadAllText(path);
-        var prefix = text.Length == 0 || text.EndsWith('\n') ? string.Empty : Environment.NewLine;
-        File.AppendAllText(path, prefix + string.Join(Environment.NewLine, lines) + Environment.NewLine);
+        lock (Gate)
+        {
+            var text = File.ReadAllText(path);
+            var prefix = text.Length == 0 || text.EndsWith('\n') ? string.Empty : Environment.NewLine;
+            File.AppendAllText(path, prefix + string.Join(Environment.NewLine, lines) + Environment.NewLine);
+        }
     }
+
+    /// <summary>True when the table's file exists.</summary>
+    public static bool Exists(string fileName) => File.Exists(ResolvePath(fileName));
 
     /// <summary>Replaces the whole file: the header, then the lines. Creates the file when it is missing.</summary>
     public static void Write(string fileName, string header, IEnumerable<string> lines)
     {
         var path = ResolvePath(fileName);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllLines(path, new[] { header }.Concat(lines));
+        lock (Gate)
+        {
+            // Written beside the table and swapped in, so a crash never leaves half a file.
+            var temporary = path + ".tmp";
+            File.WriteAllLines(temporary, new[] { header }.Concat(lines));
+            File.Move(temporary, path, overwrite: true);
+        }
     }
 
-    public static string Escape(string value) => value.Contains(',') || value.Contains('"') || value.Contains('\n')
-        ? $"\"{value.Replace("\"", "\"\"")}\""
-        : value;
+    /// <summary>The timestamp format of every table except the older movement, discount and notification files: local time, sortable.</summary>
+    public const string StampFormat = "yyyy-MM-dd HH:mm:ss";
+
+    public static string Stamp(DateTime value) => value.ToString(StampFormat, CultureInfo.InvariantCulture);
+
+    public static string Stamp(DateTimeOffset value) => Stamp(value.LocalDateTime);
+
+    public static bool TryParseStamp(string text, out DateTime value) =>
+        DateTime.TryParseExact(text, StampFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
+
+    /// <summary>A number with a dot and no trailing zeros, whatever the Windows region.</summary>
+    public static string Number(decimal value) => value.ToString("0.####", CultureInfo.InvariantCulture);
+
+    public static decimal Decimal(string text) =>
+        decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var value) ? value : 0m;
+
+    public static int Integer(string text) =>
+        int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : 0;
+
+    public static bool Flag(string text, bool fallback = false) =>
+        bool.TryParse(text, out var value) ? value : fallback;
+
+    /// <summary>One CSV line from the cells, each escaped.</summary>
+    public static string Line(params string[] cells) => string.Join(',', cells.Select(Escape));
+
+    /// <summary>Quotes a cell that needs it. Line breaks become spaces, because tables are read line by line.</summary>
+    public static string Escape(string value)
+    {
+        var text = value.ReplaceLineEndings(" ");
+        return text.Contains(',') || text.Contains('"') ? $"\"{text.Replace("\"", "\"\"")}\"" : text;
+    }
 
     private static string ResolvePath(string fileName)
     {

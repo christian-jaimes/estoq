@@ -20,17 +20,52 @@ Planned for the back-end phase. Nothing is implemented yet. Draw and review the 
 
 ## Development master-data CSVs
 
-The current sample product editor loads the dropdown lists from `data/dummy_brands.csv`, `data/dummy_categories.csv` and `data/dummy_product_types.csv`. It reads display names and includes rows whose `is_active` value parses as true; inactive rows are omitted. These are development fixtures, not the future database implementation. CSVs are copied to the app output and, in a repository checkout, the sample service resolves the repository copy so edits are visible without rebuilding.
+The current sample product editor loads the dropdown lists from `data/dummy_brands.csv`, `data/dummy_categories.csv` and `data/dummy_product_types.csv`. It reads display names and includes rows whose `is_active` value parses as true; inactive rows are omitted. These are development fixtures, not the future database implementation. CSVs are copied to the app output and, in a repository checkout, the CSV service resolves the repository copy so edits are visible without rebuilding.
 
-When the add-product autocomplete has no matches, it offers `+ <typed value>`. Choosing that row only stages the value in the form. `SampleCatalogService` writes it to its master-data CSV only when the product is saved; canceling or closing the popup does not alter the files. It generates the next unused `BRD-##`, `CAT-##` or `TYP-##` identifier. New brands and types also receive unique short `sku_code` values (initials for up to three words, or the first three alphanumeric characters for one word, with a numeric suffix on collisions). Other master-data columns remain blank; a later owner/manager master-data flow will manage them. Names are matched case-insensitively.
+When the add-product autocomplete has no matches, it offers `+ <typed value>`. Choosing that row only stages the value in the form. `CsvCatalogService` writes it to its master-data CSV only when the product is saved; canceling or closing the popup does not alter the files. It generates the next unused `BRD-##`, `CAT-##` or `TYP-##` identifier. New brands and types also receive unique short `sku_code` values (initials for up to three words, or the first three alphanumeric characters for one word, with a numeric suffix on collisions). Other master-data columns remain blank; a later owner/manager master-data flow will manage them. Names are matched case-insensitively.
 
-Product-type CSV rows currently provide names and `requires_size`; sample size choices are mapped in code until proper size-set records are managed through master data. Product type/category fixture metadata not consumed by the add-product form remains untouched.
+Product-type CSV rows currently provide names and `requires_size`; size choices come from `dummy_sizes.csv` (by `type_id`) until proper size-set records are managed through master data. Product type/category fixture metadata not consumed by the add-product form remains untouched.
+
+## Development data files (`data/dummy_*.csv`)
+
+Until the back end exists the app reads and writes plain CSV files, so every screen can be tested end to end with data that survives a restart. No screen holds sample data in code any more; every service reads the file fresh on each call (a hand edit shows without restarting) and writes back in one step (a temporary file is swapped in). In a repository checkout the app uses the files in `data/`; otherwise the copy beside the app. The services keep the shape of the future tables, so the SQLite/EF implementation replaces them without changing the screens.
+
+| File | One row is | Read and written by |
+|---|---|---|
+| `dummy_staff.csv` | a person: `staff_id`, name, email, 6-digit `user_code`, `password_hash` (PBKDF2, only for people who sign in with email), role, status, photo | sign-in, Settings > Account and Staff, every "who" column |
+| `dummy_store_settings.csv` | one store setting: `setting_key`, `setting_value`, `updated_at`, `staff_id` (store profile, base and accepted currencies, tax percent and mode, store language, low-stock threshold, inactivity minutes, return window days, receipt printer and paper, default location) | Settings > Store, setup wizard, till, returns, inactivity monitor |
+| `dummy_exchange_rates.csv` | a recorded rate, append-only: currency, `rate_to_base`, `effective_at`, `staff_id` | Settings > Exchange rates, till, receipts |
+| `dummy_discount.csv` | a discount percentage with `is_active` and one on/off column per role | Settings > Discounts, till |
+| `dummy_user_preferences.csv` | one person's language, theme, date format, time format, first day of week, glass frost and transparency (keyed by `staff_id`) | Settings > Preferences, applied at sign-in |
+| `dummy_sales.csv`, `dummy_sale_lines.csv`, `dummy_sale_payments.csv` | a sale (receipt number, time, `staff_id`, status, discount, tax snapshot, subtotal, tax, total, refunded), its lines (article, quantity, returned quantity, price and cost at the time) and its payments (method, currency, amount, rate at the time) | till (writes), Returns (updates), Sales page, receipts |
+| `dummy_returns.csv` | a return or exchange: number `R-######`, receipt, `staff_id`, type, reason, note, refund | Returns |
+| `dummy_stock_movements.csv` | a stock movement, append-only; now with `staff_id` (who made it) next to `receipt_number` | till, Returns, Stock adjustments, Add product, Inventory, Movements, Dashboard |
+| `dummy_article.csv` and the master data (`dummy_brands`, `dummy_categories`, `dummy_product_types`, `dummy_sizes`, `dummy_colors`) | the article dimension and its choices | Add product, Inventory, till |
+| `dummy_notifications.csv` | a notification or toast | notification bell |
+| `dummy_audit_log.csv` | one audited setting or staff change: section, field, old value, new value, who, when. Kept, not shown in the app | Settings |
+| `dummy_locations.csv` | a stock location (reference list of the codes used in the movements) | not read yet |
+
+Rules that hold across the files (checked by `DummyDataTests` in `estoq.Core.Tests`): every sale has lines and payments; a sale line's quantity is the sale movements of that receipt and article, and its returned quantity the return movements; every `staff_id` and `article_id` that is referred to exists; there is exactly one owner and codes are unique; each person has at most one preferences row. Stock on hand is still the sum of an article's movements. New tables use `yyyy-MM-dd HH:mm:ss` local time; the older movement (`dd-MM-yy HH:mm`), discount (`dd-MM-yy`) and notification files keep their formats.
+
+**Development sign-ins.** Owner code `100200` (or `carlos@estoq.example` with the dummy password `Estoq#Dev26`), manager code `482913` (`marta@estoq.example`, same dummy password), cashier code `570146`, inactive cashier `315208` (never signs in). The password column holds salted hashes, never the password. These are public development credentials: never reuse them. The setup wizard runs when `dummy_staff.csv` has no owner or `dummy_store_settings.csv` has no `store_name` (empty a file down to its header line to see the wizard again).
+
+## User preferences (several people on one laptop)
+
+Recommended 2026-12-02 and built that way in the dummy files. Preferences belong to the person, not to the laptop, so they live in a `user_preferences` table with one row per user (`user_id` as primary key and foreign key, `app_language`, `theme`, `date_format`, `time_format`, `first_day_of_week`, `glass_frost_percent`, `glass_transparency_percent`, `updated_at`), not in the `users` table and not in a settings file on the device.
+
+- **Typed columns, not key/value.** The set is small and fixed, so each value gets a column with a default and a check constraint; adding a preference is a migration. The same is true of the dummy file.
+- **No row means defaults.** A new user has no row until they save something. Their language then falls back to the store language (`store_settings`), theme to the system theme, formats to dd-MM-yyyy, 24-hour, Monday.
+- **Applied at sign-in.** Sign-in applies the person's theme, language and glass look before the shell opens; changing theme or language while signed in saves to their row. Signing out leaves the last look on screen, so the sign-in page stays calm.
+- **Store-wide values stay in `store_settings`** (store language, tax, currencies, timeouts), because they apply to everyone and only owners and managers change them.
+- **Device-only values stay on the device** (window size and position, last-used sign-in language and theme for the sign-in screen, printer chosen on this PC). Windows `LocalSettings` or a small config file next to the database; they are not user data and are not backed up with it.
+- **Audit.** Preference changes are low-risk and per person; the date and time formats are logged to the audit trail as before, language and theme are not.
 
 ## Tables
 
 | Area | Table | Key columns |
 |---|---|---|
-| People | `users` | user_id, full_name, email (unique; required for the owner), user_code (6 digits, unique), password_hash, role_id, app_language, theme, is_active |
+| People | `users` | user_id, full_name, email (unique; required for the owner), user_code (6 digits, unique), password_hash, role_id, photo, is_active |
+| | `user_preferences` | user_id (one row per user), app_language, theme, date_format, time_format, first_day_of_week, glass frost and transparency; see "User preferences" above |
 | | `roles`, `permissions`, `role_permissions` | Owner, Manager, Cashier |
 | Store | `store_settings` (one row) | store name, logo, registration number, address, store language, base and default currency, tax rate (default 0 %), discount cap, inactivity timeout, return window, low-stock default, receipt behaviour, backup schedule, is_pin_enabled |
 | Catalogue | `categories`, `brands`, `product_types`, `sizes`, `size_sets`, `colors` | seeded, editable; `is_default`, sort order, colour hex; a product type has an optional size set |

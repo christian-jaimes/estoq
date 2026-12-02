@@ -15,14 +15,16 @@ public sealed partial class SignInViewModel : ObservableObject
     private readonly IAccountService _accounts;
     private readonly ISessionService _session;
     private readonly ILocalizer _localizer;
+    private readonly IUserPreferenceSync _preferences;
     private DispatcherQueueTimer? _lockTimer;
     private bool _isNormalizing;
 
-    public SignInViewModel(IAccountService accounts, ISessionService session, ILocalizer localizer)
+    public SignInViewModel(IAccountService accounts, ISessionService session, ILocalizer localizer, IUserPreferenceSync preferences)
     {
         _accounts = accounts;
         _session = session;
         _localizer = localizer;
+        _preferences = preferences;
 
         if (_session.LastSignOutReason == SignOutReason.Inactivity)
         {
@@ -142,6 +144,9 @@ public sealed partial class SignInViewModel : ObservableObject
             case SignInOutcome.Success when result.User is { } user:
                 ClearMessage();
                 Password = string.Empty;
+
+                // This person's own theme, language and glass look come back before the shell opens.
+                _preferences.Apply(user.StaffId);
                 _session.SignIn(user);
                 SignedIn?.Invoke(this, EventArgs.Empty);
                 break;

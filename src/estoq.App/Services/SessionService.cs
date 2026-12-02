@@ -2,8 +2,8 @@ using Estoq.Core.Roles;
 
 namespace Estoq.App.Services;
 
-/// <summary>The signed-in person: full name and role.</summary>
-public sealed record SessionUser(string Name, UserRole Role);
+/// <summary>The signed-in person: full name, role and the id of their row in the staff table.</summary>
+public sealed record SessionUser(string Name, UserRole Role, Guid StaffId = default);
 
 public enum SignOutReason
 {
@@ -14,7 +14,7 @@ public enum SignOutReason
     Inactivity,
 }
 
-/// <summary>The signed-in user. Sample implementation until the back end exists (docs/features/sign-in.md).</summary>
+/// <summary>The signed-in user, held in memory for the session; the person is a row of the staff table (docs/features/sign-in.md).</summary>
 public interface ISessionService
 {
     /// <summary>The signed-in user, or null when nobody is signed in.</summary>

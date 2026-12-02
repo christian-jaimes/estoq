@@ -5,21 +5,41 @@ using Microsoft.UI.Xaml.Input;
 
 namespace Estoq.App.Services;
 
-/// <summary>Security settings the owner will change in Settings. In memory until the back end stores them.</summary>
+/// <summary>Security settings the owner changes in Settings > Store.</summary>
 public interface ISecuritySettings
 {
     /// <summary>Idle time after which the user is logged out. Always within the allowed range.</summary>
-    TimeSpan InactivityTimeout { get; set; }
+    TimeSpan InactivityTimeout { get; }
 }
 
+/// <summary>
+/// Reads the inactivity timeout from the store settings. The monitor asks every second, so the value is kept for a few seconds before the file is read again;
+/// a change in Settings therefore takes effect within moments.
+/// </summary>
 public sealed class SecuritySettings : ISecuritySettings
 {
+    private static readonly TimeSpan CacheFor = TimeSpan.FromSeconds(5);
+
+    private readonly IStoreSettingsTable _table;
     private TimeSpan _timeout = InactivityPolicy.DefaultTimeout;
+    private DateTimeOffset _readAt = DateTimeOffset.MinValue;
+
+    public SecuritySettings(IStoreSettingsTable table) => _table = table;
 
     public TimeSpan InactivityTimeout
     {
-        get => _timeout;
-        set => _timeout = InactivityPolicy.Clamp(value);
+        get
+        {
+            if (DateTimeOffset.UtcNow - _readAt >= CacheFor)
+            {
+                _timeout = double.TryParse(_table.Value(StoreKeys.InactivityMinutes), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var minutes)
+                    ? InactivityPolicy.Clamp(TimeSpan.FromMinutes(minutes))
+                    : InactivityPolicy.DefaultTimeout;
+                _readAt = DateTimeOffset.UtcNow;
+            }
+
+            return _timeout;
+        }
     }
 }
 

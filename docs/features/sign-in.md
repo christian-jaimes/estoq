@@ -24,9 +24,9 @@ Full window, dark textured background, gold wordmark, "PRECISION IN EVERY MOVE",
 
 - Page `Views/SignIn/SignInPage`, view model `SignInViewModel`. Always dark, silk background `Assets/Backgrounds/signin-silk.jpg`.
 - Input rules in `estoq.Core/SignIn/SignInRules`: digits only is a code (capped at six), any other character is an email. A complete code signs in on its own; the button and Enter also submit. A wrong code is cleared so it can be retyped.
-- Services: `IAccountService` checks credentials (sample accounts in memory, the owner is added by the [[setup-wizard]]); `ISessionService` holds the signed-in user; both are replaced by the back end later.
+- Services: `IAccountService` checks credentials against `data/dummy_staff.csv` (passwords are salted PBKDF2 hashes; the owner is added by the [[setup-wizard]]); `ISessionService` holds the signed-in user; both are replaced by the back end later.
 - After setup the owner is signed in. Launch with setup done opens this screen.
-- Sample staff for testing: manager code `482913`, cashier `570146`, inactive cashier `315208` (always fails).
+- Staff for testing (`data/dummy_staff.csv`): owner `100200`, manager `482913`, cashier `570146`, inactive cashier `315208` (always fails). Email sign-in: `carlos@estoq.example` or `marta@estoq.example` with the dummy password in [[data-model]]. On sign-in the person's own theme, language and glass look are applied.
 - All text is in the resource files, English and Spanish.
 
 ## Log out

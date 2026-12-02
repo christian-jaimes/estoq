@@ -57,7 +57,7 @@ public sealed record ProductEdit(
 public sealed record AddedArticle(string ArticleId, string Name, string? Size, string? Colour, string Sku, int OpeningStock, decimal? CostPrice, decimal SellingPrice);
 
 /// <summary>
-/// Master data and products for the Add product flow. The sample implementation keeps everything in memory;
+/// Master data and products for the Add product flow. The CSV implementation keeps master data and articles in the dummy data files;
 /// the back end replaces it, and Save then creates the product and its variants in one transaction.
 /// </summary>
 public interface ICatalogService

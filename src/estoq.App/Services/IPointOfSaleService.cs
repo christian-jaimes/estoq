@@ -27,12 +27,12 @@ public sealed record SaleRequest(
 public sealed record SaleReceipt(string SaleNumber, SaleTotals Totals, decimal Change);
 
 /// <summary>
-/// Catalog, settings and saving for the point of sale. The sample implementation keeps everything in memory;
+/// Catalog, settings and saving for the point of sale. The CSV implementation reads the dummy data files;
 /// the back end replaces it with one that saves the sale, items, payments and stock movements in one transaction.
 /// </summary>
 public interface IPointOfSaleService
 {
-    /// <summary>The signed-in user's role. Sample value (owner) until sign-in is merged.</summary>
+    /// <summary>The signed-in user's role.</summary>
     UserRole CurrentRole { get; }
 
     SaleSettings GetSettings();
@@ -47,7 +47,4 @@ public interface IPointOfSaleService
     IReadOnlyList<SaleVariant> Search(string text, int maxResults);
 
     SaleReceipt Complete(SaleRequest request);
-
-    /// <summary>Moves a variant's on-hand count by <paramref name="delta"/> after stock movements are written elsewhere (Returns).</summary>
-    void ApplyStockChange(string variantId, int delta);
 }

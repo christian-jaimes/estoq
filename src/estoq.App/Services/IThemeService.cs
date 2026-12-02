@@ -15,6 +15,9 @@ public interface IThemeService
 
     event EventHandler? Changed;
 
+    /// <summary>Raised when the person picks a theme (not when Windows changes its own).</summary>
+    event EventHandler? PreferenceChanged;
+
     /// <summary>Binds the service to the root element whose RequestedTheme it controls.</summary>
     void Attach(FrameworkElement root);
 

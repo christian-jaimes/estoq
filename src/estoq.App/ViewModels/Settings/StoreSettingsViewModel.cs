@@ -132,13 +132,17 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool CanEditTimeout { get; set; }
 
+    /// <summary>Owners and managers set the low stock threshold.</summary>
+    [ObservableProperty]
+    public partial bool CanEditLowStock { get; set; }
+
     [ObservableProperty]
     public partial string TimeoutText { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string TimeoutError { get; set; } = string.Empty;
 
-    // Low stock threshold: owner only (shares CanEditTimeout, which means "is the owner").
+    // Low stock threshold: owners and managers (CanEditLowStock).
     [ObservableProperty]
     public partial string LowStockText { get; set; } = string.Empty;
 
@@ -193,6 +197,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         LogoPreview = null;
         LogoError = string.Empty;
         CanEditTimeout = _session.Role == UserRole.Owner;
+        CanEditLowStock = _session.Role is UserRole.Owner or UserRole.Manager;
         TimeoutText = _savedTimeout.TotalMinutes.ToString("0.##", _localizer.Culture);
         LowStockText = _savedLowStock.ToString(_localizer.Culture);
         StoreNameError = EmailError = BaseCurrencyError = TaxRateError = TimeoutError = LowStockError = string.Empty;
@@ -229,7 +234,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         var timeoutOk = !CanEditTimeout || TimeoutIsValid();
         TimeoutError = timeoutOk ? string.Empty : _localizer.Format("Settings_TimeoutInvalid",
             (int)InactivityPolicy.MinTimeout.TotalMinutes, (int)InactivityPolicy.MaxTimeout.TotalMinutes);
-        var lowStockOk = !CanEditTimeout || LowStockIsValid();
+        var lowStockOk = !CanEditLowStock || LowStockIsValid();
         LowStockError = lowStockOk ? string.Empty : _localizer.Format("Settings_LowStockInvalid", LowStockPolicy.MinThreshold, LowStockPolicy.MaxThreshold);
         return name == ValidationCode.None && email == ValidationCode.None && currency == ValidationCode.None
             && tax == ValidationCode.None && timeoutOk && lowStockOk;
@@ -248,7 +253,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
             _settings.SaveInactivityTimeout(TimeSpan.FromMinutes(TimeoutMinutes()));
         }
 
-        if (CanEditTimeout && LowStockIsValid())
+        if (CanEditLowStock && LowStockIsValid())
         {
             _settings.SaveLowStockThreshold(LowStockValue());
         }
@@ -397,7 +402,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     private int LowStockValue() =>
         int.TryParse(LowStockText, NumberStyles.None, _localizer.Culture, out var value) ? value : _savedLowStock;
 
-    private int LowStockOrSaved() => CanEditTimeout ? LowStockValue() : _savedLowStock;
+    private int LowStockOrSaved() => CanEditLowStock ? LowStockValue() : _savedLowStock;
 
     private double TimeoutMinutesOrSaved() => CanEditTimeout ? TimeoutMinutes() : _savedTimeout.TotalMinutes;
 

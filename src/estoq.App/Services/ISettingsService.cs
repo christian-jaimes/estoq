@@ -14,7 +14,7 @@ public sealed record CurrentRate(string Currency, bool IsBase, RateEntry? Entry)
 
 /// <summary>
 /// What the Settings pop-up reads and writes (docs/features/settings.md). Every change is audited with old value, new
-/// value, who and when. The sample implementation keeps everything in memory; the back end replaces it with the
+/// value, who and when. The CSV implementation keeps everything in the dummy data files (store settings, staff, rates, discounts, preferences, audit log); the back end replaces it with the
 /// encrypted database and enforces the permission matrix again (hiding a control is never enough).
 /// </summary>
 public interface ISettingsService

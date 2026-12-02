@@ -1,25 +1,36 @@
 using System.Security.Cryptography;
 using System.Text;
+using Estoq.Core.Settings;
 using Estoq.Core.Setup;
 
 namespace Estoq.App.Services;
 
 /// <summary>
-/// Front-end implementation: validates with the Core rules and stores nothing, so the wizard shows again on the next launch.
+/// First-run setup on the dummy data files: validates with the Core rules, adds the owner to the staff table and writes the store profile to the
+/// store settings table, so the wizard is skipped on the next launch (to see it again, empty <c>dummy_staff.csv</c> down to its header line).
 /// The recovery key format is a placeholder until the encryption spike decides the real one (docs/technical/encryption.md).
 /// </summary>
-public sealed class SampleSetupService : ISetupService
+public sealed class CsvSetupService : ISetupService
 {
     private readonly IAccountService _accounts;
+    private readonly IStaffRepository _staff;
+    private readonly IStoreSettingsTable _table;
 
-    public SampleSetupService(IAccountService accounts) => _accounts = accounts;
+    public CsvSetupService(IAccountService accounts, IStaffRepository staff, IStoreSettingsTable table)
+    {
+        _accounts = accounts;
+        _staff = staff;
+        _table = table;
+    }
 
     // No 0, 1, I, O: easy to read from paper.
     private const string KeyAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private const int KeyGroups = 6;
     private const int KeyGroupLength = 4;
 
-    public bool IsSetupComplete { get; private set; }
+    public bool IsSetupComplete => _staff.HasOwner && _table.HasStore;
+
+    public Guid OwnerId { get; private set; }
 
     public string GenerateUserCode() => UserCode.Generate();
 
@@ -60,8 +71,12 @@ public sealed class SampleSetupService : ISetupService
         var error = checks.FirstOrDefault(code => code != ValidationCode.None);
         if (error == ValidationCode.None)
         {
-            _accounts.RegisterOwner(request.OwnerName, request.UserCode, request.OwnerEmail, ownerPassword);
-            IsSetupComplete = true;
+            OwnerId = _accounts.RegisterOwner(request.OwnerName, request.UserCode, request.OwnerEmail, ownerPassword);
+            var profile = new StoreProfile(
+                request.StoreName.Trim(), request.TaxId.Trim(), request.Address.Trim(), request.City.Trim(), request.PostalCode.Trim(), request.CountryCode,
+                request.Phone.Trim(), request.StoreEmail.Trim(), request.BaseCurrency, Currencies.NormalizeAccepted(request.BaseCurrency, request.AcceptedCurrencies),
+                request.TaxRate, request.TaxMode, request.StoreLanguage, request.LogoPath);
+            _table.Save(StoreProfileMapper.ToValues(profile), OwnerId);
         }
 
         return Task.FromResult(error);

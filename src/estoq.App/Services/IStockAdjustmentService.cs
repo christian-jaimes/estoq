@@ -25,7 +25,7 @@ public sealed record AppliedAdjustmentItem(StockItem Item, int Previous, int Dif
 public sealed record AdjustmentReceipt(IReadOnlyList<AppliedAdjustmentItem> Items);
 
 /// <summary>
-/// Catalog and saving for the Stock adjustments pop-up. The sample implementation appends movements to the sample
+/// Catalog and saving for the Stock adjustments pop-up. The CSV implementation appends movements to the dummy
 /// stock-movements data; the back end replaces it and saves all items in one transaction with the audit entry.
 /// </summary>
 public interface IStockAdjustmentService

@@ -30,7 +30,7 @@ public sealed record InventoryProduct(
 public sealed record InventoryMovement(string MovementId, string ArticleId, string Type, int Quantity, string Location, DateTime CreatedAt);
 
 /// <summary>
-/// Products, variants and stock history for the Inventory page. The sample implementation reads the development CSV
+/// Products, variants and stock history for the Inventory page. The CSV implementation reads the dummy data
 /// fixtures (the article dimension and the stock movement facts); the back end replaces it with the database.
 /// </summary>
 public interface IInventoryService

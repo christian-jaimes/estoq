@@ -167,9 +167,10 @@ public sealed partial class DashboardViewModel : ObservableObject, IScreenReset
         }
 
         var culture = _localizer.Culture;
-        var currency = _currency = _pointOfSale.GetSettings().Rates.BaseCurrency;
-        var rate = SampleStoreTax.Rate;
-        var mode = SampleStoreTax.Mode;
+        var till = _pointOfSale.GetSettings();
+        var currency = _currency = till.Rates.BaseCurrency;
+        var rate = till.TaxRate;
+        var mode = till.TaxMode;
         var allLines = _data.LoadLines();
         if (_access.OwnFiguresOnly)
         {

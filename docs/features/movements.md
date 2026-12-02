@@ -22,7 +22,7 @@ Page. See every stock movement in one friendly history: what moved, how many, wh
 | Correction | `correction` | in or out | [[stock-adjustments]] (sold without stock) |
 | Damaged | `defect` | out | [[stock-adjustments]] |
 | Lost | `lost` | out | [[stock-adjustments]] |
-| Stock found | `found` | in | existing sample data |
+| Stock found | `found` | in | existing dummy data |
 
 A row with a code this version does not know is not listed.
 
@@ -30,7 +30,7 @@ A row with a code this version does not know is not listed.
 
 - All roles may browse movements, like [[inventory]]. Unit cost is hidden from cashiers ([[roles-and-permissions]], "See costs and margins").
 - Prices on a movement are the price and cost at the time of the event, so the page stays correct after a price change.
-- The staff column shows the sale's staff for sale movements. Other movements show "—" until the stock movements table records who made each one (back end: a user id on the movement, [[data-model]]).
+- The staff column shows the person on the movement (`staff_id` in `data/dummy_stock_movements.csv`, looked up in the staff table); a movement without one shows "—" (back end: a user id on the movement, [[data-model]]).
 - Sorting: date and time (default, newest first), type, product, quantity, staff, with an ascending/descending toggle; ties fall back to newest first.
 - Clear all shows only while a filter, the search or a date range is active, and keeps the sort. Changing the language clears the type ticks.
 
