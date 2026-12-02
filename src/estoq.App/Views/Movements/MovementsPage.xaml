@@ -1,0 +1,393 @@
+<Page
+    x:Class="Estoq.App.Views.Movements.MovementsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Estoq.App.Views.Movements"
+    xmlns:views="using:Estoq.App.Views"
+    xmlns:vm="using:Estoq.App.ViewModels.Movements"
+    xmlns:services="using:Estoq.App.Services"
+    xmlns:controls="using:Estoq.App.Controls"
+    Foreground="{ThemeResource EqTextBrush}">
+
+  <Page.Resources>
+    <ResourceDictionary>
+    <!-- Borderless text box inside the search container (same overrides as EqField). -->
+    <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+    <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+
+    </ResourceDictionary>
+  </Page.Resources>
+
+  <!-- Header, KPIs, filters, table; the movement detail floats over them. A click outside the detail closes it. -->
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Background="Transparent" Tapped="OnPageTapped">
+
+      <!-- Title. -->
+      <StackPanel Grid.Row="0" VerticalAlignment="Center" Spacing="2" Margin="0,0,0,20">
+        <TextBlock Text="{x:Bind services:Loc.Get('Movements_Title')}" Style="{StaticResource EqPageTitleStyle}" />
+        <TextBlock Text="{x:Bind services:Loc.Get('Movements_Subtitle')}" Style="{StaticResource EqSecondaryStyle}"
+                   TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+
+      <!-- KPI cards: movements, units in, units out, net change. -->
+      <controls:KpiRow Grid.Row="1" Margin="0,0,0,20">
+
+        <Border Style="{StaticResource EqKpiCardStyle}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Grid Width="44" Height="44">
+              <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqGoldBrush}" Opacity="0.18" />
+              <FontIcon Glyph="&#xE8D4;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqGoldInkBrush}" />
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind services:Loc.Get('Movements_KpiMovements')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.MovementsText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Style="{StaticResource EqKpiCardStyle}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Grid Width="44" Height="44">
+              <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqSuccessBrush}" Opacity="0.18" />
+              <FontIcon Glyph="&#xE5DB;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqSuccessBrush}" />
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind services:Loc.Get('Movements_KpiIn')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.UnitsInText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Style="{StaticResource EqKpiCardStyle}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Grid Width="44" Height="44">
+              <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqDangerBrush}" Opacity="0.18" />
+              <FontIcon Glyph="&#xE5D8;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqDangerBrush}" />
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind services:Loc.Get('Movements_KpiOut')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.UnitsOutText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Style="{StaticResource EqKpiCardStyle}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Grid Width="44" Height="44">
+              <Border CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqInfoBrush}" Opacity="0.18" />
+              <FontIcon Glyph="&#xE53B;" Style="{StaticResource EqIconStyle}" Foreground="{ThemeResource EqInfoBrush}" />
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind services:Loc.Get('Movements_KpiNet')}" Style="{StaticResource EqKpiLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.NetText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+      </controls:KpiRow>
+
+      <!-- Toolbar (same as Inventory and Sales): sort | date filter, filters | search | clear all. -->
+      <Border Grid.Row="2" Style="{StaticResource EqGlassCardStyle}" Padding="12,10" Margin="0,0,0,16">
+        <Grid ColumnSpacing="8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <!-- Sort -->
+          <Button Grid.Column="0" Style="{StaticResource EqFilterButtonStyle}" Width="172"
+                  Click="OnSortClick" AutomationProperties.Name="{x:Bind services:Loc.Get('Movements_SortBy')}"
+                  ToolTipService.ToolTip="{x:Bind services:Loc.Get('Movements_SortBy')}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+              <FontIcon Glyph="&#xE152;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SortLabel, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <FontIcon Grid.Column="2" Glyph="&#xE313;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
+            </Grid>
+          </Button>
+          <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" Width="40" MinWidth="0" Padding="0"
+                  Command="{x:Bind ViewModel.ToggleSortDirectionCommand}"
+                  ToolTipService.ToolTip="{x:Bind ViewModel.SortDirectionToolTip, Mode=OneWay}"
+                  AutomationProperties.Name="{x:Bind ViewModel.SortDirectionToolTip, Mode=OneWay}">
+            <FontIcon Glyph="{x:Bind ViewModel.SortDirectionGlyph, Mode=OneWay}" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+          </Button>
+
+          <Border Grid.Column="2" Width="1" Height="24" Background="{ThemeResource EqBorderBrush}" Margin="4,0" VerticalAlignment="Center" />
+
+
+          <!-- Date filter: opens the date range picker. Gold outline and gold text while a range is active. -->
+          <Grid Grid.Column="3" Width="226">
+            <Button Style="{StaticResource EqFilterButtonStyle}" Click="OnDateClick"
+                    AutomationProperties.Name="{x:Bind services:Loc.Get('Movements_DateRange')}"
+                    ToolTipService.ToolTip="{x:Bind services:Loc.Get('Movements_DateRange')}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <FontIcon Glyph="&#xE935;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center"
+                          Foreground="{ThemeResource EqTextSecondaryBrush}"
+                          Visibility="{x:Bind local:MovementsBindings.Hidden(ViewModel.HasDateFilter), Mode=OneWay}" />
+                <FontIcon Glyph="&#xE935;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center"
+                          Foreground="{ThemeResource EqGoldInkBrush}"
+                          Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.HasDateFilter), Mode=OneWay}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DateButtonText, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                           Visibility="{x:Bind local:MovementsBindings.Hidden(ViewModel.HasDateFilter), Mode=OneWay}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DateButtonText, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                           Foreground="{ThemeResource EqGoldInkBrush}"
+                           Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.HasDateFilter), Mode=OneWay}" />
+                <FontIcon Grid.Column="2" Glyph="&#xE313;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Border Background="{ThemeResource EqSelectedOverlayBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="{StaticResource EqRadiusMd}" IsHitTestVisible="False"
+                    Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.HasDateFilter), Mode=OneWay}" />
+          </Grid>
+
+          <!-- Filters -->
+          <Button Grid.Column="4" Style="{StaticResource EqFilterButtonStyle}" Width="176"
+                  Click="OnKindClick" AutomationProperties.Name="{x:Bind services:Loc.Get('Movements_ColType')}"
+                  ToolTipService.ToolTip="{x:Bind services:Loc.Get('Movements_ColType')}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{x:Bind ViewModel.KindLabel, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <FontIcon Grid.Column="1" Glyph="&#xE313;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
+            </Grid>
+          </Button>
+          <Button Grid.Column="5" Style="{StaticResource EqFilterButtonStyle}" Width="176"
+                  Click="OnStaffClick" AutomationProperties.Name="{x:Bind services:Loc.Get('Movements_ColStaff')}"
+                  ToolTipService.ToolTip="{x:Bind services:Loc.Get('Movements_ColStaff')}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{x:Bind ViewModel.StaffLabel, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <FontIcon Grid.Column="1" Glyph="&#xE313;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
+            </Grid>
+          </Button>
+          <Border Grid.Column="6" Width="1" Height="24" Background="{ThemeResource EqBorderBrush}" Margin="4,0" VerticalAlignment="Center" />
+
+          <!-- Search -->
+          <TextBox Grid.Column="7" MinWidth="140" Style="{StaticResource EqSearchTextBoxStyle}"
+                   PlaceholderText="{x:Bind services:Loc.Get('Movements_SearchPlaceholder')}"
+                   Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="{x:Bind services:Loc.Get('Movements_SearchPlaceholder')}" />
+
+          <!-- Clear all -->
+          <HyperlinkButton Grid.Column="8" Content="{x:Bind services:Loc.Get('Movements_ClearAll')}" Style="{StaticResource EqLinkButtonStyle}" VerticalAlignment="Center"
+                           Command="{x:Bind ViewModel.ClearFiltersCommand}"
+                           Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.HasActiveFilters), Mode=OneWay}" />
+        </Grid>
+      </Border>
+
+
+      <!-- Table card (docs/technical/ui-implementation.md, "Full-bleed table in a card"): header, scrolling rows loaded on scroll, footer. -->
+      <Border Grid.Row="3" Style="{StaticResource EqGlassCardStyle}" Padding="0">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="0">
+
+          <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}" Padding="20,0,20,0" CornerRadius="12,12,0,0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="150" />
+              <ColumnDefinition Width="150" />
+              <ColumnDefinition Width="*" MinWidth="220" />
+              <ColumnDefinition Width="130" />
+              <ColumnDefinition Width="80" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Movements_ColDate')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+            <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Movements_ColType')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+            <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Movements_ColProduct')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+            <TextBlock Grid.Column="4" Text="{x:Bind services:Loc.Get('Movements_ColQuantity')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Movements_ColStaff')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+          </Grid>
+
+          <ScrollViewer x:Name="TableScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                        ViewChanged="OnTableViewChanged" SizeChanged="OnTableSizeChanged">
+            <Grid>
+              <ItemsControl ItemsSource="{x:Bind ViewModel.Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MovementRowViewModel">
+                    <Grid MinHeight="64" Background="Transparent" Style="{StaticResource EqTableRowStyle}" Tapped="OnRowTapped" DoubleTapped="OnRowDoubleTapped"
+                          PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
+                      <Border Style="{StaticResource EqTableBandStyle}"
+                              Visibility="{x:Bind local:MovementsBindings.Visible(IsAlternateRow)}" />
+                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                        <Border.OpacityTransition>
+                          <ScalarTransition Duration="0:0:0.1" />
+                        </Border.OpacityTransition>
+                      </Border>
+                      <Border Background="{ThemeResource EqGoldTintBrush}" IsHitTestVisible="False"
+                              Visibility="{x:Bind local:MovementsBindings.Visible(IsSelected), Mode=OneWay}" />
+                      <Grid Padding="20,8,20,8" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="150" />
+              <ColumnDefinition Width="150" />
+              <ColumnDefinition Width="*" MinWidth="220" />
+              <ColumnDefinition Width="130" />
+              <ColumnDefinition Width="80" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="{x:Bind DateText}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" />
+
+                        <!-- Type: the shared StatusBadge (dot plus words). -->
+                        <controls:StatusBadge Grid.Column="1" Kind="{x:Bind KindBadge}" Text="{x:Bind KindText}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+
+                        <!-- Product: colour swatch, name, and size / colour below. -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                          <Ellipse Width="28" Height="28" VerticalAlignment="Center"
+                                   Fill="{x:Bind views:InventoryBindings.SwatchFill(ColourHex)}"
+                                   Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                                   Visibility="{x:Bind local:MovementsBindings.Visible(HasSwatch)}" />
+                          <StackPanel VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Text="{x:Bind ProductName}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind VariantText}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis"
+                                       Visibility="{x:Bind local:MovementsBindings.Visible(HasVariant)}" />
+                          </StackPanel>
+                        </StackPanel>
+
+                        <!-- Quantity: green when stock went up, red when it went down. -->
+                        <TextBlock Grid.Column="4" Text="{x:Bind QuantityText}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Right"
+                                   Foreground="{ThemeResource EqSuccessBrush}"
+                                   Visibility="{x:Bind local:MovementsBindings.Visible(IsIncoming)}" />
+                        <TextBlock Grid.Column="4" Text="{x:Bind QuantityText}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Right"
+                                   Foreground="{ThemeResource EqDangerBrush}"
+                                   Visibility="{x:Bind local:MovementsBindings.Hidden(IsIncoming)}" />
+
+                        <TextBlock Grid.Column="3" Text="{x:Bind StaffText}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- Nothing to list -->
+              <controls:EmptyState Margin="0,40" Glyph="&#xE8D4;"
+                                   Title="{x:Bind services:Loc.Get('Movements_EmptyTitle')}" Hint="{x:Bind services:Loc.Get('Movements_Empty')}"
+                                   Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.IsEmpty), Mode=OneWay}" />
+            </Grid>
+          </ScrollViewer>
+
+          <!-- Footer: count of loaded rows. -->
+          <Grid Grid.Row="2" Style="{StaticResource EqTableFooterStyle}">
+            <TextBlock Text="{x:Bind ViewModel.FooterText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center"
+                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </Grid>
+      </Border>
+
+
+    <!-- Movement detail: only after a row is clicked, floating over the table (same behaviour as the Inventory and Sales details). A click on another row updates it; a click outside closes it. -->
+    <Border x:Name="DetailPanel" Grid.Row="0" Grid.RowSpan="4" Style="{StaticResource EqDetailPanelStyle}">
+      <Border.RenderTransform>
+        <CompositeTransform x:Name="DetailTransform" />
+      </Border.RenderTransform>
+      <Grid RowDefinitions="*,Auto" RowSpacing="16">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="16" Padding="0,0,4,0">
+
+            <!-- Movement id, type badge, close. -->
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+              <TextBlock Text="{x:Bind ViewModel.DetailId, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="22"
+                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <controls:StatusBadge Grid.Column="1" Kind="{x:Bind ViewModel.DetailKindBadge, Mode=OneWay}"
+                                    Text="{x:Bind ViewModel.DetailKindText, Mode=OneWay}" VerticalAlignment="Center" />
+              <Button Grid.Column="2" Style="{StaticResource EqPlainIconButtonStyle}" VerticalAlignment="Top"
+                      Command="{x:Bind ViewModel.CloseDetailCommand}"
+                      AutomationProperties.Name="{x:Bind services:Loc.Get('Popup_Close')}"
+                      ToolTipService.ToolTip="{x:Bind services:Loc.Get('Popup_Close')}">
+                <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" />
+              </Button>
+            </Grid>
+
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <FontIcon Glyph="&#xE935;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqTextSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.DetailDateText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <FontIcon Glyph="&#xF0D3;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqTextSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.DetailStaffText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <FontIcon Glyph="&#xE558;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqTextSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.DetailLocationText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
+              </StackPanel>
+            </StackPanel>
+
+            <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+            <!-- Product: swatch, name, size / colour, SKU. -->
+            <TextBlock Text="{x:Bind services:Loc.Get('Movements_Product')}" Style="{StaticResource EqCardTitleStyle}" FontSize="16" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Ellipse Width="40" Height="40" VerticalAlignment="Center"
+                       Fill="{x:Bind views:InventoryBindings.SwatchFill(ViewModel.DetailColourHex), Mode=OneWay}"
+                       Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                       Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.DetailHasSwatch), Mode=OneWay}" />
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Text="{x:Bind ViewModel.DetailProductName, Mode=OneWay}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" TextWrapping="Wrap" />
+                <TextBlock Text="{x:Bind ViewModel.DetailVariantText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.DetailSkuText, Mode=OneWay}" Style="{StaticResource EqCaptionStyle}" />
+              </StackPanel>
+            </StackPanel>
+
+            <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+            <!-- What changed: the signed quantity, then price, cost (hidden from cashiers) and value. -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Text="{x:Bind services:Loc.Get('Movements_Quantity')}" Style="{StaticResource EqCardTitleStyle}" FontSize="20" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DetailQuantityText, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="20"
+                         Foreground="{ThemeResource EqSuccessBrush}"
+                         Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.DetailIsIncoming), Mode=OneWay}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DetailQuantityText, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="20"
+                         Foreground="{ThemeResource EqDangerBrush}"
+                         Visibility="{x:Bind local:MovementsBindings.Hidden(ViewModel.DetailIsIncoming), Mode=OneWay}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+              <TextBlock Grid.Row="0" Text="{x:Bind services:Loc.Get('Movements_UnitPrice')}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Bind ViewModel.DetailPriceText, Mode=OneWay}" HorizontalAlignment="Right" />
+              <TextBlock Grid.Row="1" Text="{x:Bind services:Loc.Get('Movements_UnitCost')}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}"
+                         Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.ShowCost), Mode=OneWay}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ViewModel.DetailCostText, Mode=OneWay}" HorizontalAlignment="Right"
+                         Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.ShowCost), Mode=OneWay}" />
+              <TextBlock Grid.Row="2" Text="{x:Bind services:Loc.Get('Movements_Value')}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Text="{x:Bind ViewModel.DetailValueText, Mode=OneWay}" FontFamily="{StaticResource EqUiFontSemiBold}" HorizontalAlignment="Right" />
+            </Grid>
+
+            <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+            <!-- Receipt or reference, and the note the person wrote. -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Text="{x:Bind services:Loc.Get('Movements_Reference')}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DetailReferenceText, Mode=OneWay}" FontFamily="{StaticResource EqUiFontSemiBold}" HorizontalAlignment="Right" />
+            </Grid>
+            <StackPanel Spacing="4" Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.DetailHasNote), Mode=OneWay}">
+              <TextBlock Text="{x:Bind services:Loc.Get('Movements_Note')}" Style="{StaticResource EqCaptionStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.DetailNoteText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Detail actions: View sale (sales and returns) and View product (every type except a sale). -->
+        <StackPanel Grid.Row="1" Spacing="8">
+          <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
+                  Command="{x:Bind ViewModel.ViewSaleCommand}"
+                  Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.DetailHasReceipt), Mode=OneWay}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Movements_ViewSale')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
+                  Command="{x:Bind ViewModel.ViewProductCommand}"
+                  Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.DetailHasProduct), Mode=OneWay}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE1A1;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Movements_ViewProduct')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Page>

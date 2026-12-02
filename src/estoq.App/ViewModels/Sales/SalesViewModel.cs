@@ -206,7 +206,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// A receipt chosen in the top bar search: clears the filters so nothing hides it, loads rows until it is listed, then selects it,
+    /// A receipt chosen in the top bar search, a notification or the Movements page: clears the filters and searches for the receipt number so just that sale is listed, loads rows until it is listed, then selects it,
     /// which opens its detail. A sale this user may not see (a cashier and someone else's sale) is simply not found.
     /// </summary>
     private void ApplyPendingSearchTarget()
@@ -219,7 +219,8 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         _building = true;
         _methods.Clear();
         _staff.Clear();
-        SearchText = string.Empty;
+        // The search narrows the table to this one receipt; "Clear all" brings the full list back.
+        SearchText = receipt;
         _building = false;
         _dates = null;
         _shown = BatchSize;

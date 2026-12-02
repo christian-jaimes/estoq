@@ -10,7 +10,7 @@ At launch, before the wizard or the shell: always dark background, gold logo and
 
 Floating, collapsible (240 px, 64 px collapsed). Wordmark (Q mark when collapsed).
 
-- Top: Dashboard, Inventory, Sales. Active item has a gold fill.
+- Top: Dashboard, Inventory, Sales, Movements. Active item has a gold fill.
 - Bottom: divider, then Account settings (user avatar, name and role; opens [[settings]]). Expanded: gear icon on the right. Collapsed: only the avatar; the gear appears over it on hover.
 
 Purchasing, Transactions and Analytics in the visual references are not part of the MVP.
@@ -55,7 +55,7 @@ Each item: icon, text with the figure, detail, relative time, read state (gold d
 - Read items show a clear button; "Clear read" removes all read items. Unread items cannot be cleared.
 - Empty state: "No notifications".
 
-Toast log (CPT33): every toast is also written as an `Activity` notification, so the bell keeps what happened after the toast is gone (sale completed, product added or updated, adjustment applied, return saved, Settings, staff, discounts, rates, exports, errors). A toast about a record carries a target; clicking its notification marks it read, closes the panel and opens the record: a sale or return opens Sales with that receipt's detail card, a product add or adjustment opens Inventory with the product's detail card. Returns without a receipt have no target. Adjustments and returns will open the Movements page once it exists ([[roadmap]], CPT34).
+Toast log (CPT33): every toast is also written as an `Activity` notification, so the bell keeps what happened after the toast is gone (sale completed, product added or updated, adjustment applied, return saved, Settings, staff, discounts, rates, exports, errors). A toast about a record carries a target; clicking its notification marks it read, closes the panel and opens the record: a sale opens Sales with that receipt's detail card, a product add opens Inventory with the product's detail card, and an adjustment or a return opens [[movements]] with its first stock movement selected (target kind `Movement`; a return that wrote no movement falls back to its sale). Returns without a receipt and without movements have no target.
 
 Front end first: `Services/INotificationService` is the source; `CsvNotificationService` keeps the log in `data/dummy_notifications.csv` (no placeholder data; the file starts empty) until the back end exists. View models: `NotificationsViewModel`, `NotificationItemViewModel`. Not built yet: All/Unread filter chips, "View all" and "Settings" footer, grouping by Today and Earlier.
 

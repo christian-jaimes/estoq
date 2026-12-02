@@ -1,4 +1,5 @@
 using Estoq.App.Views;
+using Estoq.App.Views.Movements;
 using Estoq.App.Views.Sales;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -34,6 +35,7 @@ public sealed class NavigationService : INavigationService
             AppRoute.Dashboard => typeof(DashboardPage),
             AppRoute.Sales => typeof(SalesPage),
             AppRoute.Inventory => typeof(InventoryPage),
+            AppRoute.Movements => typeof(MovementsPage),
             _ => typeof(PlaceholderPage),
         };
 

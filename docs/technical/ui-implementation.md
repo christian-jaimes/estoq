@@ -354,7 +354,7 @@ The toolbar card above a list table (Inventory is the reference; Sales follows i
 
 ## Detail pop-up pattern
 
-The standard way to show the details of one table row. Used by [[inventory]] (product) and [[sales]] (sale). Not the F1 to F4 pop-ups: those are framed, dimmed and modal (see Pop-up pattern above).
+The standard way to show the details of one table row. Used by [[inventory]] (product), [[sales]] (sale) and [[movements]] (stock movement). Not the F1 to F4 pop-ups: those are framed, dimmed and modal (see Pop-up pattern above).
 
 - Use it when a list page needs a read-only look at one row without leaving the page. Use a framed pop-up when the user has to fill in or complete something.
 - Card: `EqDetailPanelStyle` (a Border on `EqCardStyle`), 460 px wide, 20 px padding, right-aligned, above the page (`Canvas.ZIndex` 2), collapsed until used. It spans the full height of the page content area, from the title row to the bottom: place it in the page's root grid with `Grid.Row="0"` and `Grid.RowSpan` over every row. No scrim, no dimming; the table stays visible and usable beside it.

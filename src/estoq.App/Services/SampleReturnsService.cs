@@ -36,7 +36,7 @@ public sealed class SampleReturnsService : IReturnsService
         _lastReturnNumber++;
         var number = ReturnRules.FormatReturnNumber(_lastReturnNumber);
 
-        WriteMovements(request);
+        var movementIds = WriteMovements(request);
         foreach (var line in request.Returned)
         {
             _pointOfSale.ApplyStockChange(line.VariantId, line.Quantity);
@@ -64,7 +64,7 @@ public sealed class SampleReturnsService : IReturnsService
                 false));
         }
 
-        return new ReturnReceipt(number);
+        return new ReturnReceipt(number, movementIds.FirstOrDefault() ?? string.Empty);
     }
 
     /// <summary>The return's reason and note as "&lt;reason&gt; - &lt;note&gt;"; just one of them when the other is empty. The reason is stored in English.</summary>
@@ -83,13 +83,13 @@ public sealed class SampleReturnsService : IReturnsService
     }
 
     /// <summary>Logs the returned units as "return" rows carrying the original receipt number, and exchange items as "sale" rows with the same receipt number.</summary>
-    private static void WriteMovements(ReturnRequest request)
+    private static IReadOnlyList<string> WriteMovements(ReturnRequest request)
     {
         var receipt = request.SaleNumber ?? string.Empty;
         var description = Describe(request.Reason, request.Note);
         var entries = request.Returned.Select(line => new MovementEntry(line.VariantId, "return", line.UnitPrice, line.Quantity, receipt, description)).ToList();
         // Exchange items inherit the receipt number, so they can be returned or exchanged later like any item of that sale.
         entries.AddRange(request.NewItems.Select(line => new MovementEntry(line.VariantId, "sale", line.UnitPrice, -line.Quantity, receipt)));
-        StockMovementLog.Append(entries);
+        return StockMovementLog.Append(entries);
     }
 }

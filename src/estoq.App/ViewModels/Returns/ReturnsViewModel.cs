@@ -467,6 +467,12 @@ public sealed partial class ReturnsViewModel : ObservableObject
         return false;
     }
 
+    /// <summary>What clicking the return's notification opens: its first stock movement, else the sale it came from, else nothing.</summary>
+    private static NotificationTarget? ReturnTarget(ReturnRequest request, ReturnReceipt receipt) =>
+        receipt.FirstMovementId.Length > 0 ? new NotificationTarget(NotificationTargetKind.Movement, receipt.FirstMovementId)
+        : request.SaleNumber is { } sale ? new NotificationTarget(NotificationTargetKind.Receipt, sale)
+        : null;
+
     /// <summary>Step 2: writes the return or exchange, shows a check, then switches the buttons to "New return" and Close.</summary>
     [RelayCommand]
     private async Task ConfirmAsync()
@@ -482,7 +488,7 @@ public sealed partial class ReturnsViewModel : ObservableObject
             var receipt = _service.Save(request);
             DoneNumberText = _localizer.Format("Ret_DoneNumber", receipt.ReturnNumber);
             ConfirmPhase = ReturnConfirmPhase.Saved;
-            UserFeedback.Success("Toast_ReturnSaved", request.SaleNumber is { } sale ? new NotificationTarget(NotificationTargetKind.Receipt, sale) : null, DoneNumberText);
+            UserFeedback.Success("Toast_ReturnSaved", ReturnTarget(request, receipt), DoneNumberText);
         }
         finally
         {

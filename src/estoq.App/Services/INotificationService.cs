@@ -24,9 +24,12 @@ public enum NotificationTargetKind
 
     /// <summary>An article (variant): opens Inventory with the detail card of its product.</summary>
     Article,
+
+    /// <summary>A stock movement: opens the Movements page with that movement's detail card.</summary>
+    Movement,
 }
 
-/// <summary>The record a notification points to: <see cref="Id"/> is the receipt number or the article id.</summary>
+/// <summary>The record a notification points to: <see cref="Id"/> is the receipt number, the article id or the movement id.</summary>
 public sealed record NotificationTarget(NotificationTargetKind Kind, string Id);
 
 /// <summary>
