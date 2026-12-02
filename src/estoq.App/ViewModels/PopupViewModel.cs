@@ -5,6 +5,7 @@ using Estoq.App.ViewModels.AddProduct;
 using Estoq.App.ViewModels.Returns;
 using Estoq.App.ViewModels.Settings;
 using Estoq.App.ViewModels.StockAdjustments;
+using Estoq.Core.Feedback;
 
 namespace Estoq.App.ViewModels;
 
@@ -12,7 +13,7 @@ namespace Estoq.App.ViewModels;
 /// Drives the shared pop-up shown by F1 to F4. The text for each flow lives here until the flow is built;
 /// each roadmap step replaces the placeholder message with the real flow content.
 /// </summary>
-public sealed partial class PopupViewModel : ObservableObject
+public sealed partial class PopupViewModel : ObservableObject, IScreenReset
 {
     private readonly IPopupService _popups;
     private readonly ILocalizer _localizer;
@@ -21,9 +22,10 @@ public sealed partial class PopupViewModel : ObservableObject
     private readonly ReturnsViewModel _returns;
     private readonly StockAdjustmentViewModel _adjustment;
     private readonly SettingsViewModel _settingsForm;
+    private readonly LoadingGate _primaryGate;
     private PopupKind? _shown;
 
-    public PopupViewModel(IPopupService popups, ILocalizer localizer, ISessionService session, AddProductViewModel addProduct, ReturnsViewModel returns, StockAdjustmentViewModel adjustment, SettingsViewModel settings)
+    public PopupViewModel(IPopupService popups, ILocalizer localizer, ISessionService session, AddProductViewModel addProduct, ReturnsViewModel returns, StockAdjustmentViewModel adjustment, SettingsViewModel settings, IFeedbackService feedback)
     {
         _popups = popups;
         _localizer = localizer;
@@ -32,6 +34,10 @@ public sealed partial class PopupViewModel : ObservableObject
         _returns = returns;
         _adjustment = adjustment;
         _settingsForm = settings;
+
+        // The primary button shows its own spinner and "Saving..." when its action runs longer than the loading delay (ui-implementation.md, "Loading states").
+        _primaryGate = feedback.CreateGate();
+        _primaryGate.Changed += (_, _) => IsPrimaryBusy = _primaryGate.IsVisible;
         _popups.Changed += (_, _) => Refresh();
         _localizer.LanguageChanged += (_, _) => Refresh();
 
@@ -142,6 +148,10 @@ public sealed partial class PopupViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsPrimarySaved { get; set; }
 
+    /// <summary>True while the primary action has run longer than the loading delay: its button shows a spinner and "Saving..." and ignores the pointer.</summary>
+    [ObservableProperty]
+    public partial bool IsPrimaryBusy { get; set; }
+
     /// <summary>True for Settings: the body shows the Settings sections.</summary>
     [ObservableProperty]
     public partial bool IsSettings { get; set; }
@@ -190,6 +200,7 @@ public sealed partial class PopupViewModel : ObservableObject
     [RelayCommand]
     private async Task PrimaryAsync()
     {
+        using var busy = _primaryGate.Begin();
         if (_popups.Current == PopupKind.AddItems)
         {
             await _addProduct.SaveCommand.ExecuteAsync(null);
@@ -210,6 +221,22 @@ public sealed partial class PopupViewModel : ObservableObject
 
     [RelayCommand]
     private void LogOut() => _session.SignOut(SignOutReason.UserRequested);
+
+    /// <summary>
+    /// Sign-out: the pop-up is closed and every form behind it emptied (nothing half-typed, no confirmation left open, no saved or busy button),
+    /// so the next person never sees the last one's work. Settings reloads on its next open; here only what is sensitive goes.
+    /// </summary>
+    public void ResetForSignOut()
+    {
+        _popups.Close();
+        _addProduct.Reset();
+        _returns.Reset();
+        _adjustment.Reset();
+        _settingsForm.ResetForSignOut();
+        _primaryGate.Reset();
+        IsPrimarySaved = false;
+        IsPrimaryBusy = false;
+    }
 
     private string AddProductTitle()
     {

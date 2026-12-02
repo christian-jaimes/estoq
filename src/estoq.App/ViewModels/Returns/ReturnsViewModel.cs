@@ -482,6 +482,7 @@ public sealed partial class ReturnsViewModel : ObservableObject
             var receipt = _service.Save(request);
             DoneNumberText = _localizer.Format("Ret_DoneNumber", receipt.ReturnNumber);
             ConfirmPhase = ReturnConfirmPhase.Saved;
+            UserFeedback.Success("Toast_ReturnSaved");
         }
         finally
         {

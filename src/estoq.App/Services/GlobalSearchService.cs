@@ -44,6 +44,9 @@ public interface IGlobalSearchService
     /// <summary>The id waiting for a page of this kind to select, once; null when none is waiting.</summary>
     string? TakePending(SearchHitKind kind);
 
+    /// <summary>Forgets a chosen result no page has taken yet (sign-out).</summary>
+    void ClearPending();
+
     /// <summary>Raised when a hit is opened while its page is already showing, so that page selects the record at once.</summary>
     event EventHandler<SearchHitKind>? TargetRequested;
 }
@@ -145,6 +148,8 @@ public sealed class GlobalSearchService : IGlobalSearchService
             _navigation.NavigateTo(route);
         }
     }
+
+    public void ClearPending() => _pending = null;
 
     public string? TakePending(SearchHitKind kind)
     {

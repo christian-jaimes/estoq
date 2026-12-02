@@ -879,4 +879,19 @@
   <data name="Settings_GlassFrost" xml:space="preserve"><value>Frosted</value></data>
   <data name="Settings_GlassTransparency" xml:space="preserve"><value>Transparency</value></data>
   <data name="Settings_GlassHint" xml:space="preserve"><value>Frosted sets how much the background is blurred. Transparency sets how much of it shows through.</value></data>
+  <data name="Toast_Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Toast_SettingsSaved" xml:space="preserve"><value>Settings saved</value></data>
+  <data name="Toast_StaffAdded" xml:space="preserve"><value>Staff member added</value></data>
+  <data name="Toast_StaffSaved" xml:space="preserve"><value>Staff member saved</value></data>
+  <data name="Toast_StaffStatus" xml:space="preserve"><value>Staff status updated</value></data>
+  <data name="Toast_DiscountsSaved" xml:space="preserve"><value>Discounts saved</value></data>
+  <data name="Toast_RateSaved" xml:space="preserve"><value>Exchange rate saved</value></data>
+  <data name="Toast_ProductUpdated" xml:space="preserve"><value>Product updated</value></data>
+  <data name="Toast_ExportSaved" xml:space="preserve"><value>Export saved</value></data>
+  <data name="Busy_Saving" xml:space="preserve"><value>Saving...</value></data>
+  <data name="Popup_Saving" xml:space="preserve"><value>Saving...</value></data>
+  <data name="Toast_AdjustmentApplied" xml:space="preserve"><value>Stock adjustment applied</value></data>
+  <data name="Toast_ReturnSaved" xml:space="preserve"><value>Return saved</value></data>
+  <data name="Toast_SaleCompleted" xml:space="preserve"><value>Sale completed</value></data>
+  <data name="Toast_ProductAdded" xml:space="preserve"><value>Product added</value></data>
 </root>

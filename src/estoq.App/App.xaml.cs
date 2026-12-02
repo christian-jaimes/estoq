@@ -49,6 +49,13 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Information).AddDebug());
 
         services.AddSingleton<INavigationService, NavigationService>();
+        // Loading pill and toasts, and the reset of every screen on sign-out (docs/technical/ui-implementation.md).
+        services.AddSingleton<IFeedbackService, FeedbackService>();
+        services.AddSingleton<ISignOutReset, SignOutResetService>();
+        services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<ShellViewModel>());
+        services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<InventoryViewModel>());
+        services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<DashboardViewModel>());
+        services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<PopupViewModel>());
         services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<IPopupService, PopupService>();
         services.AddSingleton<INotificationService, MockNotificationService>();

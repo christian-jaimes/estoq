@@ -27,6 +27,9 @@ public sealed partial class PopupShell : UserControl
     public static readonly DependencyProperty IsPrimarySavedProperty =
         DependencyProperty.Register(nameof(IsPrimarySaved), typeof(bool), typeof(PopupShell), new PropertyMetadata(false));
 
+    public static readonly DependencyProperty IsPrimaryBusyProperty =
+        DependencyProperty.Register(nameof(IsPrimaryBusy), typeof(bool), typeof(PopupShell), new PropertyMetadata(false));
+
     public static readonly DependencyProperty HeaderContentProperty =
         DependencyProperty.Register(nameof(HeaderContent), typeof(object), typeof(PopupShell), new PropertyMetadata(null));
 
@@ -73,12 +76,21 @@ public sealed partial class PopupShell : UserControl
         set => SetValue(IsPrimarySavedProperty, value);
     }
 
-    /// <summary>The button stays enabled in its Saved state so it keeps full strength; the pointer is ignored meanwhile.</summary>
-    public static bool PrimaryActive(bool isEnabled, bool isSaved) => isEnabled || isSaved;
+    /// <summary>True while the primary action runs longer than the loading delay: the button shows a spinner and "Saving..." instead of its label.</summary>
+    public bool IsPrimaryBusy
+    {
+        get => (bool)GetValue(IsPrimaryBusyProperty);
+        set => SetValue(IsPrimaryBusyProperty, value);
+    }
 
-    public static bool Not(bool value) => !value;
+    /// <summary>The button stays enabled in its Saved and Saving states so it keeps full strength; the pointer is ignored meanwhile.</summary>
+    public static bool PrimaryActive(bool isEnabled, bool isSaved, bool isBusy) => isEnabled || isSaved || isBusy;
 
-    public static string PrimaryLabel(string primaryText, bool isSaved) => isSaved ? Services.Loc.Get("Popup_Saved") : primaryText;
+    /// <summary>The pointer works only when the button is idle: not while it shows Saved or Saving.</summary>
+    public static bool PrimaryClickable(bool isSaved, bool isBusy) => !isSaved && !isBusy;
+
+    public static string PrimaryLabel(string primaryText, bool isSaved, bool isBusy) =>
+        isBusy ? Services.Loc.Get("Popup_Saving") : isSaved ? Services.Loc.Get("Popup_Saved") : primaryText;
 
     /// <summary>The flow content shown in the scrolling area.</summary>
     /// <summary>Optional controls in the header, between the title and the close button (the Returns currency chips).</summary>

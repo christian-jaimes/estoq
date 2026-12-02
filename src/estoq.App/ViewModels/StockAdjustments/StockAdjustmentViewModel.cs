@@ -287,6 +287,7 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
             var receipt = _service.Apply(request);
             ShowLines(receipt.Items.Select(line => (line.Item, line.Previous, line.NewStock)), type, _pendingReason);
             ConfirmPhase = AdjustmentConfirmPhase.Saved;
+            UserFeedback.Success("Toast_AdjustmentApplied");
         }
         finally
         {

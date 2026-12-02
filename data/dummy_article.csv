@@ -25,7 +25,7 @@ ART-1023,Coat Hugo Boss Grey Ultra Light Down,Packable ultra-light down coat wit
 ART-1024,Dress COS Black Wrap Linen,Breathable linen-blend wrap dress with tie waist and flutter sleeves.,COS,Womenswear,Dress,Wrap Linen,S,Black,5411338258951,COS-DRS-BLA-S-024,28.00,79.00,True
 ART-1025,Cap New Balance Navy 6-Panel Twill,Brushed cotton twill dad cap with curved brim and strapback closure.,New Balance,Headwear,Cap,6-Panel Twill,One Size,Navy,5418128575500,NWB-CAP-NAV-ONES-025,12.00,35.00,True
 ART-1026,Coat Uniqlo Burgundy Double-Breasted Wool,Tailored mid-calf wool-blend overcoat with wide peak lapels.,Uniqlo,Outerwear,Coat,Double-Breasted Wool,XL,Burgundy,5416633778586,UNQ-COT-BUR-XL-026,93.50,237.15,True
-ART-1027,"Carhartt WIP Backpack, Commuter 20L",Water-resistant ballistic nylon backpack with padded 16-inch laptop sleeve.,Carhartt WIP,Bags & Luggage,Backpack,Commuter 20L,One Size,Tan,5412064746525,CWP-BPK-TAN-ONES-027,42.00,110.00,True
+ART-1027,"Carhartt WIP Backpack, Commuter 20LLLL",Water-resistant ballistic nylon backpack with padded 16-inch laptop sleeve.,Carhartt WIP,Bags & Luggage,Backpack,Commuter 20LLLL,One Size,Tan,5412064746525,CWP-BPK-TAN-ONES-027,42.00,110.00,True
 ART-1028,Sneakers Dr. Martens Core Black Air Cushion,Low-top leather sneakers equipped with visible heel air cushioning.,Dr. Martens,Footwear,Sneakers,Air Cushion,45,Core Black,5413527331058,DRM-SNK-COR-45-028,55.00,139.99,True
 ART-1029,T-Shirt Hugo Boss Black Graphic Back Print,Relaxed fit jersey tee with seasonal archive graphic on the back.,Hugo Boss,Menswear,T-Shirt,Graphic Back Print,XXL,Black,5411983297492,BOSS-TSH-BLA-XXL-029,23.12,61.25,True
 ART-1030,Jeans Tommy Hilfiger Black Slim Tapered,Stretch denim slim tapered jeans with classic five-pocket styling.,Tommy Hilfiger,Denim,Jeans,Slim Tapered,34/32,Black,5413084839399,TMH-JNS-BLA-3432-030,45.00,119.00,True
@@ -147,3 +147,7 @@ ART-1145,"Levi's T-Shirt, hoho",,Levi's,Kidswear,T-Shirt,hoho,XS,Navy,,TS-NVY-XS
 ART-1146,"Levi's T-Shirt, hoho",,Levi's,Kidswear,T-Shirt,hoho,M,Navy,,TS-NVY-M-2,12.00,15.00,True
 ART-1147,"Levi's T-Shirt, hoho",,Levi's,Kidswear,T-Shirt,hoho,XS,Emerald Green,,TS-EG-XS,12.00,15.00,True
 ART-1148,"Levi's T-Shirt, hoho",,Levi's,Kidswear,T-Shirt,hoho,M,Emerald Green,,TS-EG-M,12.00,15.00,True
+ART-1149,"Hugo Boss Jeans, dada",,Hugo Boss,Menswear,Jeans,dada,28/30,Black,,JNS-BLC-2830-2,15.00,20.00,True
+ART-1150,"Hugo Boss Jeans, dada",,Hugo Boss,Menswear,Jeans,dada,30/30,Black,,JNS-BLC-3030,15.00,20.00,True
+ART-1151,"Hugo Boss Jeans, dada",,Hugo Boss,Menswear,Jeans,dada,28/30,Navy,,JNS-NVY-2830,15.00,20.00,True
+ART-1152,"Hugo Boss Jeans, dada",,Hugo Boss,Menswear,Jeans,dada,30/30,Navy,,JNS-NVY-3030-2,15.00,20.00,True

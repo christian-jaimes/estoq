@@ -40,7 +40,9 @@ public sealed partial class MainWindow : Window
         AppServices.Get<IThemeService>().Changed += (_, _) => UpdateCaptionButtons();
         UpdateCaptionButtons();
 
-        // Logging out, by choice or by inactivity, always lands on the sign-in screen.
+        // Logging out, by choice or by inactivity, resets every screen (filters, searches, selections, pop-ups) and lands on the sign-in screen.
+        // Created first so its SignedOut handler runs before the one below.
+        _ = AppServices.Get<ISignOutReset>();
         AppServices.Get<IInactivityMonitor>().Attach(root, DispatcherQueue);
         AppServices.Get<ISessionService>().SignedOut += (_, _) => DispatcherQueue.TryEnqueue(() =>
         {

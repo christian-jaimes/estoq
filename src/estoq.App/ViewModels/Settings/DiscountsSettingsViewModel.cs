@@ -180,6 +180,7 @@ public sealed partial class DiscountsSettingsViewModel : ObservableObject
         }
 
         _current = next;
+        UserFeedback.Success("Toast_DiscountsSaved");
         return true;
     }
 

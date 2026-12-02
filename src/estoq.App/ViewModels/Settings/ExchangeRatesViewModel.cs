@@ -156,6 +156,7 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
         }
 
         row.Error = string.Empty;
+        UserFeedback.Success("Toast_RateSaved");
     }
 
     /// <summary>The field lost focus without Enter: the saved rate comes back.</summary>

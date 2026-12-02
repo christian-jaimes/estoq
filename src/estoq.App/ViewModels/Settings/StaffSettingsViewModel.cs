@@ -138,6 +138,13 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
         RefreshStrings();
     }
 
+    /// <summary>Sign-out: closes the add/edit form and drops the notice (it can hold a new person's sign-in code).</summary>
+    public void ClearForSignOut()
+    {
+        CloseForm();
+        Notice = string.Empty;
+    }
+
     public void RefreshStrings()
     {
         _allRoles = [new RoleChoice(UserRole.Manager, _localizer[$"Role_{UserRole.Manager}"]), new RoleChoice(UserRole.Cashier, _localizer[$"Role_{UserRole.Cashier}"])];
@@ -203,6 +210,7 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
     private void SaveForm()
     {
         var role = FormRole?.Role ?? UserRole.Cashier;
+        var isNew = _editingId is null;
         StaffError error;
         if (_editingId is { } id)
         {
@@ -224,6 +232,7 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
         }
 
         CloseForm();
+        UserFeedback.Success(isNew ? "Toast_StaffAdded" : "Toast_StaffSaved");
     }
 
     [RelayCommand]
@@ -239,7 +248,15 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
 
         var next = row.IsActive ? AccountStatus.Inactive : AccountStatus.Active;
         var error = _settings.SetStaffStatus(row.Id, next);
-        Notice = error == StaffError.None ? string.Empty : _localizer[$"Settings_StaffError_{error}"];
+        Notice = string.Empty;
+        if (error == StaffError.None)
+        {
+            UserFeedback.Success("Toast_StaffStatus");
+        }
+        else
+        {
+            UserFeedback.Error($"Settings_StaffError_{error}");
+        }
     }
 
     [RelayCommand]
