@@ -8,7 +8,7 @@ namespace Estoq.App.Services;
 /// Inventory read from the development CSV fixtures: <c>dummy_article.csv</c> is the dimension, <c>dummy_stock_movements.csv</c>
 /// the facts. Stock on hand is the sum of a variant's movements.
 /// </summary>
-public sealed class SampleInventoryService : IInventoryService
+public sealed class CsvInventoryService : IInventoryService
 {
     private const string ArticleFile = "dummy_article.csv";
     private const string MovementFile = "dummy_stock_movements.csv";
@@ -28,18 +28,18 @@ public sealed class SampleInventoryService : IInventoryService
             }
         }
 
-        var suppliers = SampleCsv.Read(BrandFile)
-            .Where(row => SampleCsv.Get(row, "brand_name").Length > 0)
-            .GroupBy(row => SampleCsv.Get(row, "brand_name"), StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => SampleCsv.Get(group.First(), "default_supplier"), StringComparer.OrdinalIgnoreCase);
+        var suppliers = CsvFile.Read(BrandFile)
+            .Where(row => CsvFile.Get(row, "brand_name").Length > 0)
+            .GroupBy(row => CsvFile.Get(row, "brand_name"), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => CsvFile.Get(group.First(), "default_supplier"), StringComparer.OrdinalIgnoreCase);
 
         var products = new Dictionary<string, List<Dictionary<string, string>>>(StringComparer.Ordinal);
         var order = new List<string>();
-        foreach (var article in SampleCsv.Read(ArticleFile))
+        foreach (var article in CsvFile.Read(ArticleFile))
         {
-            var id = SampleCsv.Get(article, "article_id");
+            var id = CsvFile.Get(article, "article_id");
             if (id.Length == 0
-                || (bool.TryParse(SampleCsv.Get(article, "is_active"), out var active) && !active)
+                || (bool.TryParse(CsvFile.Get(article, "is_active"), out var active) && !active)
                 || !onHand.ContainsKey(id))
             {
                 // Inactive articles, and variants that never had stock, are not shown.
@@ -62,30 +62,30 @@ public sealed class SampleInventoryService : IInventoryService
         {
             var rows = products[key];
             var first = rows[0];
-            var brand = SampleCsv.Get(first, "brand_name");
-            var type = SampleCsv.Get(first, "product_type");
-            var model = SampleCsv.Get(first, "model_label");
+            var brand = CsvFile.Get(first, "brand_name");
+            var type = CsvFile.Get(first, "product_type");
+            var model = CsvFile.Get(first, "model_label");
             var name = ProductNaming.GenerateName(brand, type, model);
             if (name.Length == 0)
             {
-                name = SampleCsv.Get(first, "article_name");
+                name = CsvFile.Get(first, "article_name");
             }
 
             var variants = rows.Select(row => ToVariant(row, onHand)).ToList();
-            var updated = rows.Select(row => lastMovement.GetValueOrDefault(SampleCsv.Get(row, "article_id"))).Max();
+            var updated = rows.Select(row => lastMovement.GetValueOrDefault(CsvFile.Get(row, "article_id"))).Max();
             result.Add(new InventoryProduct(
                 key,
                 name,
                 CommonCode(variants.Select(variant => variant.Sku).ToList()),
-                SampleCsv.Get(first, "category_name"),
+                CsvFile.Get(first, "category_name"),
                 brand,
                 suppliers.GetValueOrDefault(brand) ?? string.Empty,
                 type,
                 model,
                 updated,
                 variants,
-                SampleCsv.Get(first, "article_description"),
-                SampleCsv.Get(first, "supplier_barcode")));
+                CsvFile.Get(first, "article_description"),
+                CsvFile.Get(first, "supplier_barcode")));
         }
 
         return result;
@@ -112,35 +112,35 @@ public sealed class SampleInventoryService : IInventoryService
 
     private static InventoryVariant ToVariant(Dictionary<string, string> row, Dictionary<string, int> onHand)
     {
-        var id = SampleCsv.Get(row, "article_id");
+        var id = CsvFile.Get(row, "article_id");
         return new InventoryVariant(
             id,
-            SampleCsv.Get(row, "sku"),
-            SampleCsv.Get(row, "supplier_barcode"),
-            NullIfEmpty(SampleCsv.Get(row, "size")),
-            NullIfEmpty(SampleCsv.Get(row, "color")),
+            CsvFile.Get(row, "sku"),
+            CsvFile.Get(row, "supplier_barcode"),
+            NullIfEmpty(CsvFile.Get(row, "size")),
+            NullIfEmpty(CsvFile.Get(row, "color")),
             onHand.GetValueOrDefault(id),
-            ParseMoney(SampleCsv.Get(row, "retail_selling_price")),
-            ParseMoney(SampleCsv.Get(row, "standard_cost_price")));
+            ParseMoney(CsvFile.Get(row, "retail_selling_price")),
+            ParseMoney(CsvFile.Get(row, "standard_cost_price")));
     }
 
     private static List<InventoryMovement> LoadMovements()
     {
         var result = new List<InventoryMovement>();
-        foreach (var row in SampleCsv.Read(MovementFile))
+        foreach (var row in CsvFile.Read(MovementFile))
         {
-            if (!int.TryParse(SampleCsv.Get(row, "stock_quantity"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var quantity))
+            if (!int.TryParse(CsvFile.Get(row, "stock_quantity"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var quantity))
             {
                 continue;
             }
 
-            DateTime.TryParseExact(SampleCsv.Get(row, "created_at"), "dd-MM-yy HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var created);
+            DateTime.TryParseExact(CsvFile.Get(row, "created_at"), "dd-MM-yy HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var created);
             result.Add(new InventoryMovement(
-                SampleCsv.Get(row, "movement_id"),
-                SampleCsv.Get(row, "article_id"),
-                SampleCsv.Get(row, "movement_type"),
+                CsvFile.Get(row, "movement_id"),
+                CsvFile.Get(row, "article_id"),
+                CsvFile.Get(row, "movement_type"),
                 quantity,
-                SampleCsv.Get(row, "location_code"),
+                CsvFile.Get(row, "location_code"),
                 created));
         }
 
@@ -149,14 +149,14 @@ public sealed class SampleInventoryService : IInventoryService
 
     private static string ProductKey(Dictionary<string, string> article)
     {
-        var model = ProductNaming.Key(SampleCsv.Get(article, "model_label"));
+        var model = ProductNaming.Key(CsvFile.Get(article, "model_label"));
         if (model.Length == 0)
         {
             // Without a model label there is nothing to group on: the article is its own product.
-            return SampleCsv.Get(article, "article_id");
+            return CsvFile.Get(article, "article_id");
         }
 
-        return $"{ProductNaming.Key(SampleCsv.Get(article, "brand_name"))}|{ProductNaming.Key(SampleCsv.Get(article, "product_type"))}|{model}";
+        return $"{ProductNaming.Key(CsvFile.Get(article, "brand_name"))}|{ProductNaming.Key(CsvFile.Get(article, "product_type"))}|{model}";
     }
 
     /// <summary>The leading SKU segments every variant shares ("BOSS-DSH"), or the first SKU when they share none.</summary>

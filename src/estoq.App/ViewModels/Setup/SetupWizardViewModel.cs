@@ -171,7 +171,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         FinishError = string.Empty;
 
         // Setup creates the owner, who is signed in straight away.
-        _session.SignIn(new SessionUser(request.OwnerName, UserRole.Owner));
+        _session.SignIn(new SessionUser(request.OwnerName, UserRole.Owner, _setup.OwnerId));
 
         // From here on the whole app follows the store language. The wizard must not rebuild itself for this change.
         _isCompleting = true;

@@ -78,6 +78,7 @@ Build each rule before or with the first screen that needs it.
 | Inventory page | Built on sample data (CPT10): clickable KPI filters, filters, sort, lazy load on scroll, row hover, detail panel, CSV export; Core rules `StockLevels` and `CsvText` tested. The app project has not been compiled or run on Windows. Select box, Edit, Import and archive are left out (no archive: stock is booked off) until their flows are specified |
 | Stock adjustments (F3) | Built on sample data (CPT8); not yet compiled or run on Windows. Rules in `estoq.Core/Stock` with tests. Tick the Stock adjustments and Stock rules items when merged ([[stock-adjustments]]) |
 | Returns (F4) | Refund and exchange built on sample data (CPT9); not compiled or run on Windows. Rules in `estoq.Core/Returns` with tests. Voids and "View sale" wait for the Sales page. Tick the Returns item when merged ([[returns-and-voids]]) |
+| Dummy data wiring (CPT35) | Every screen reads and writes `data/dummy_*.csv` instead of in-code sample data: staff and sign-in, store settings, exchange rates, discounts, per-person preferences, a sale ledger shared by the till, Sales and Returns, a returns log, and `staff_id` on every stock movement. Services keep their interfaces for the later SQLite swap; `DummyDataTests` checks the files agree. WinUI project not compiled in the cloud ([[data-model]]) |
 | Back end projects (Application, Infrastructure) | Not started; folders hold only build leftovers |
 | Documentation | Consolidated 2026-11-21; open items in [[open-questions]] |
 

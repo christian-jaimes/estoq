@@ -18,7 +18,7 @@ public sealed class CsvNotificationService : INotificationService
 
     public CsvNotificationService()
     {
-        _items = SampleCsv.Read(FileName).Select(Parse).OfType<AppNotification>().ToList();
+        _items = CsvFile.Read(FileName).Select(Parse).OfType<AppNotification>().ToList();
     }
 
     public event EventHandler? Changed;
@@ -48,7 +48,7 @@ public sealed class CsvNotificationService : INotificationService
     {
         try
         {
-            SampleCsv.Write(FileName, Header, _items.OrderBy(n => n.CreatedAt).Select(Format));
+            CsvFile.Write(FileName, Header, _items.OrderBy(n => n.CreatedAt).Select(Format));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -57,13 +57,13 @@ public sealed class CsvNotificationService : INotificationService
     }
 
     private static string Format(AppNotification n) => string.Join(',',
-        SampleCsv.Escape(n.NotificationId),
+        CsvFile.Escape(n.NotificationId),
         n.Kind,
         n.Tone,
-        SampleCsv.Escape(Join(n.TitleArguments)),
-        SampleCsv.Escape(Join(n.DetailArguments)),
+        CsvFile.Escape(Join(n.TitleArguments)),
+        CsvFile.Escape(Join(n.DetailArguments)),
         n.Target?.Kind.ToString() ?? string.Empty,
-        SampleCsv.Escape(n.Target?.Id ?? string.Empty),
+        CsvFile.Escape(n.Target?.Id ?? string.Empty),
         n.IsRead ? "true" : "false",
         n.CreatedAt.LocalDateTime.ToString(DateFormat, CultureInfo.InvariantCulture));
 
@@ -73,23 +73,23 @@ public sealed class CsvNotificationService : INotificationService
 
     private static AppNotification? Parse(Dictionary<string, string> row)
     {
-        if (!Enum.TryParse<NotificationKind>(SampleCsv.Get(row, "notification_kind"), out var kind)
-            || !DateTime.TryParseExact(SampleCsv.Get(row, "created_at"), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var created))
+        if (!Enum.TryParse<NotificationKind>(CsvFile.Get(row, "notification_kind"), out var kind)
+            || !DateTime.TryParseExact(CsvFile.Get(row, "created_at"), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var created))
         {
             return null;
         }
 
-        _ = Enum.TryParse<ToastKind>(SampleCsv.Get(row, "tone"), out var tone);
-        NotificationTarget? target = Enum.TryParse<NotificationTargetKind>(SampleCsv.Get(row, "target_kind"), out var targetKind) && SampleCsv.Get(row, "target_id").Length > 0
-            ? new NotificationTarget(targetKind, SampleCsv.Get(row, "target_id"))
+        _ = Enum.TryParse<ToastKind>(CsvFile.Get(row, "tone"), out var tone);
+        NotificationTarget? target = Enum.TryParse<NotificationTargetKind>(CsvFile.Get(row, "target_kind"), out var targetKind) && CsvFile.Get(row, "target_id").Length > 0
+            ? new NotificationTarget(targetKind, CsvFile.Get(row, "target_id"))
             : null;
         return new AppNotification(
-            SampleCsv.Get(row, "notification_id"),
+            CsvFile.Get(row, "notification_id"),
             kind,
-            Split(SampleCsv.Get(row, "title_arguments")),
-            Split(SampleCsv.Get(row, "detail_arguments")),
+            Split(CsvFile.Get(row, "title_arguments")),
+            Split(CsvFile.Get(row, "detail_arguments")),
             new DateTimeOffset(created),
-            string.Equals(SampleCsv.Get(row, "is_read"), "true", StringComparison.OrdinalIgnoreCase),
+            string.Equals(CsvFile.Get(row, "is_read"), "true", StringComparison.OrdinalIgnoreCase),
             target,
             tone);
     }

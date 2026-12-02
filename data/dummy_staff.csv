@@ -1,0 +1,5 @@
+staff_id,full_name,email,user_code,password_hash,role,status,photo_path,created_at,updated_at
+0194f3c2-7a10-7c11-8a01-5d3c0a1b0001,Carlos Mendoza,carlos@estoq.example,100200,pbkdf2-sha256$100000$ZXN0b3EtZGV2LXNhbHQtMDE=$hsTIbNAgLa0F8XBjQbQFjuZKRqTz2jrDLbZmxeeKebc=,Owner,Active,,2026-09-01 09:00:00,2026-09-01 09:00:00
+0194f3c2-7a10-7c11-8a01-5d3c0a1b0002,Marta Rojas,marta@estoq.example,482913,pbkdf2-sha256$100000$ZXN0b3EtZGV2LXNhbHQtMDI=$9cdHS9+4y5YDNl8s0x+I/nnYewyPT9UnhZKMrhkRMDY=,Manager,Active,,2026-09-01 09:10:00,2026-09-01 09:10:00
+0194f3c2-7a10-7c11-8a01-5d3c0a1b0003,Luis Pérez,,570146,,Cashier,Active,,2026-09-02 10:00:00,2026-09-02 10:00:00
+0194f3c2-7a10-7c11-8a01-5d3c0a1b0004,Sofía Díaz,,315208,,Cashier,Inactive,,2026-09-02 10:05:00,2026-11-16 18:00:00

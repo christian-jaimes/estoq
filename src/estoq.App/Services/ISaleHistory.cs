@@ -13,8 +13,7 @@ public sealed record SettledSale(string Number, DateTime Date, IReadOnlyList<Sol
 }
 
 /// <summary>
-/// The sales that can be returned. The sample implementation keeps a few seeded sales and the sales completed at the
-/// till this session; the back end replaces it with the stored sales.
+/// The sales that can be returned: the stored sales (<see cref="ISaleLedger"/>) without the voided ones. The back end replaces it with the stored sales.
 /// </summary>
 public interface ISaleHistory
 {
@@ -23,8 +22,6 @@ public interface ISaleHistory
 
     /// <summary>The sales whose receipt number contains the typed digits, newest first, at most <paramref name="max"/> (the Returns receipt search).</summary>
     IReadOnlyList<SettledSale> Search(string text, int max);
-
-    void Record(SettledSale sale);
 
     /// <summary>
     /// Adds the new items of an exchange to the sale they were exchanged on, so they can be returned or exchanged later under the same

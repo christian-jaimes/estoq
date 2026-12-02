@@ -1,6 +1,5 @@
-using System.Security.Cryptography;
-using System.Text;
 using Estoq.Core.Roles;
+using Estoq.Core.Settings;
 using Estoq.Core.SignIn;
 
 namespace Estoq.App.Services;
@@ -9,8 +8,7 @@ namespace Estoq.App.Services;
 public sealed record SignInResult(SignInOutcome Outcome, SessionUser? User = null, TimeSpan RetryAfter = default);
 
 /// <summary>
-/// Checks credentials. The sample implementation keeps accounts in memory; the back end replaces it with the encrypted
-/// database and permission checks (docs/features/sign-in.md).
+/// Checks credentials against the staff table (docs/features/sign-in.md). The back end replaces it with the encrypted database.
 /// </summary>
 public interface IAccountService
 {
@@ -23,26 +21,25 @@ public interface IAccountService
     /// <summary>Time left before sign-in accepts attempts again; zero when it is open.</summary>
     TimeSpan LockRemaining { get; }
 
-    /// <summary>Adds the owner created by the setup wizard.</summary>
-    void RegisterOwner(string name, string code, string email, string password);
+    /// <summary>Adds the owner created by the setup wizard and returns the new staff id.</summary>
+    Guid RegisterOwner(string name, string code, string email, string password);
 }
 
-public sealed class SampleAccountService : IAccountService
+public sealed class CsvAccountService : IAccountService
 {
-    private readonly List<Account> _accounts =
-    [
-        new("Carlos Mendoza", "100200", "carlos@estoq.example", null, UserRole.Owner, AccountStatus.Active),
-        new("Marta Rojas", "482913", null, null, UserRole.Manager, AccountStatus.Active),
-        new("Luis Pérez", "570146", null, null, UserRole.Cashier, AccountStatus.Active),
-        new("Sofía Díaz", "315208", null, null, UserRole.Cashier, AccountStatus.Inactive),
-    ];
-
+    private readonly IStaffRepository _staff;
     private readonly SignInLockout _lockout = new();
+
+    public CsvAccountService(IStaffRepository staff) => _staff = staff;
 
     public TimeSpan LockRemaining => _lockout.Remaining;
 
-    public void RegisterOwner(string name, string code, string email, string password) =>
-        _accounts.Insert(0, new Account(name.Trim(), code, email.Trim(), password, UserRole.Owner, AccountStatus.Active));
+    public Guid RegisterOwner(string name, string code, string email, string password)
+    {
+        var owner = new StaffMember(Guid.CreateVersion7(), name.Trim(), email.Trim(), code, UserRole.Owner, AccountStatus.Active);
+        _staff.Add(owner, PasswordHasher.Hash(password));
+        return owner.Id;
+    }
 
     public SignInResult SignIn(string identifier, string? password)
     {
@@ -61,36 +58,22 @@ public sealed class SampleAccountService : IAccountService
         }
 
         _lockout.RegisterSuccess();
-        return new SignInResult(SignInOutcome.Success, new SessionUser(account.Name, account.Role));
+        return new SignInResult(SignInOutcome.Success, new SessionUser(account.Name, account.Role, account.Id));
     }
 
-    private Account? Find(string identifier, string? password)
+    private StaffMember? Find(string identifier, string? password)
     {
-        Account? account = null;
+        StaffRecord? record = null;
         switch (SignInRules.Classify(identifier))
         {
             case IdentifierKind.Code:
-                account = _accounts.FirstOrDefault(a => a.Code == identifier);
+                record = _staff.FindByCode(identifier);
                 break;
             case IdentifierKind.Email:
-                account = _accounts.FirstOrDefault(a =>
-                    a.Email is { Length: > 0 } && a.Email.Equals(identifier, StringComparison.OrdinalIgnoreCase)
-                    && PasswordMatches(a.Password, password));
+                record = _staff.FindByEmail(identifier) is { } byEmail && PasswordHasher.Verify(password, byEmail.PasswordHash) ? byEmail : null;
                 break;
         }
 
-        return account is { Status: AccountStatus.Active } ? account : null;
+        return record?.Member is { Status: AccountStatus.Active } member ? member : null;
     }
-
-    private static bool PasswordMatches(string? expected, string? given)
-    {
-        if (expected is null || given is null)
-        {
-            return false;
-        }
-
-        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(given));
-    }
-
-    private sealed record Account(string Name, string Code, string? Email, string? Password, UserRole Role, AccountStatus Status);
 }

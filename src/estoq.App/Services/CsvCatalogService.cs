@@ -3,8 +3,8 @@ using Estoq.Core.Products;
 
 namespace Estoq.App.Services;
 
-/// <summary>Sample catalog backed by the development master-data CSV fixtures.</summary>
-public sealed class SampleCatalogService : ICatalogService
+/// <summary>The catalog on the dummy data files: master data (brands, categories, types, sizes, colours) and the article table.</summary>
+public sealed class CsvCatalogService : ICatalogService
 {
     private readonly List<ProductTypeInfo> _types;
     private readonly List<string> _categories;
@@ -12,20 +12,21 @@ public sealed class SampleCatalogService : ICatalogService
     private readonly List<SizeInfo> _sizes;
     private readonly List<ColourInfo> _colours;
 
-    private readonly List<ExistingProduct> _products =
-    [
-        new("sample-1", new ProductIdentity("Hugo Boss", "T-shirt", "Blue graphic"), "Hugo Boss T-shirt, Blue graphic"),
-    ];
+    private readonly List<ExistingProduct> _products = [];
 
-    private readonly HashSet<string> _skus = new(StringComparer.OrdinalIgnoreCase) { "TS-BLC-S" };
+    private readonly HashSet<string> _skus = new(StringComparer.OrdinalIgnoreCase);
 
-    // Sample store location that receives opening stock until locations exist in the app.
-    private const string OpeningStockLocation = "STORE-GHENT-CENTER";
+    private readonly ISettingsService _settings;
+    private readonly ISessionService _session;
+    private readonly IStoreSettingsTable _store;
     private const string ArticleFile = "dummy_article.csv";
     private const string MovementFile = "dummy_stock_movements.csv";
 
-    public SampleCatalogService()
+    public CsvCatalogService(ISettingsService settings, ISessionService session, IStoreSettingsTable store)
     {
+        _settings = settings;
+        _session = session;
+        _store = store;
         _brandDetails = LoadBrands();
         _categories = LoadCategories();
         _types = LoadTypes(_categories);
@@ -47,7 +48,7 @@ public sealed class SampleCatalogService : ICatalogService
         }
     }
 
-    public string DefaultCurrencyCode => "USD";
+    public string DefaultCurrencyCode => _settings.GetStore().BaseCurrency;
 
     public IReadOnlyList<ProductTypeInfo> ProductTypes => _types;
 
@@ -188,7 +189,7 @@ public sealed class SampleCatalogService : ICatalogService
     /// <summary>
     /// Appends one article row per variant to <c>dummy_article.csv</c> and one "add" movement per variant to <c>dummy_stock_movements.csv</c>. Stock on hand is the sum of an article's movements.
     /// </summary>
-    private static IReadOnlyList<AddedArticle> AppendArticlesAndMovements(NewProduct product)
+    private IReadOnlyList<AddedArticle> AppendArticlesAndMovements(NewProduct product)
     {
         var articleRows = ReadCsv(ArticleFile).ToList();
         var movementRows = ReadCsv(MovementFile).ToList();
@@ -213,7 +214,8 @@ public sealed class SampleCatalogService : ICatalogService
 
             movementLines.Add(string.Join(',',
                 $"MOV-{nextMovement++}", id, "add", Price(cost, "0.##"), Price(price, "0.##"),
-                variant.OpeningStock.ToString(System.Globalization.CultureInfo.InvariantCulture), now, OpeningStockLocation, string.Empty, string.Empty));
+                variant.OpeningStock.ToString(System.Globalization.CultureInfo.InvariantCulture), now, _store.DefaultLocation(), string.Empty, string.Empty,
+                StockMovementLog.StaffText(_session.CurrentUser?.StaffId ?? Guid.Empty)));
         }
 
         AppendLines(ResolveCsvPath(ArticleFile), articleLines);

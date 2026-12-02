@@ -16,7 +16,7 @@ Visual reference: `9 - Dark Estoq Account Settings Modal.png`, `10 - Dark EstoQ 
 
 ## Change history
 
-Every saved change in Store, Staff, Defaults and rules and Data writes an audit log entry: field, old value, new value, user and time. Exchange rates keep their own append-only history. Each section has a "History" link (owner and manager) listing its changes, newest first. In the front-end phase the history shows sample data.
+Every saved change in Store, Staff, Defaults and rules and Data writes an audit log entry: field, old value, new value, user and time. Exchange rates keep their own append-only history. Each section has a "History" link (owner and manager) listing its changes, newest first. The trail is written to `data/dummy_audit_log.csv` and kept, but it is not shown in the app.
 
 ## Account
 
@@ -50,7 +50,7 @@ A table like Staff. Managers and owners edit it; cashiers do not see the section
 - Starting list: 5, 10, 15, 20, 25 and 30 %, all active; cashiers get 5 and 10 %, managers and owners all. There is no approval step: a role that needs a bigger discount is given the switch by a manager or owner.
 - Audit: one entry per percentage changed (`Discount 10 %`, old and new state such as "Active; cashier on, manager on, owner on"); a removed percentage is logged as "Removed". Rules: `DiscountSettings` and `DiscountPolicy.Evaluate(role, percent, settings)` in `estoq.Core/Sales` (tests `DiscountSettingsTests`).
 - The point of sale reads the saved list (`ISettingsService.GetDiscounts` through `IPointOfSaleService.GetSettings`) each time it opens, so a change applies to the next sale. See [[point-of-sale]].
-- Not built: the sample POS still acts as owner; typed approval codes are gone from the flow (the flyout code is unused).
+- Typed approval codes are gone from the flow (the flyout code is unused). The till acts as the signed-in role.
 
 ## Defaults and rules (proposed)
 
@@ -60,15 +60,15 @@ Low stock threshold (owner only, whole number of units, 0 or more, default 5; on
 
 Backup schedule and Google Drive connection, back up now, last successful backup with a stale warning, restore, app version and diagnostics. See [[backup]].
 
-## Build status (CPT13, sample data)
+## Build status (CPT13, dummy data files)
 
-Built: the pop-up with the section list (only the sections the role may open), Account, Store, Staff and Exchange rates, plus the History list (owner and manager, Store and Staff). Rules are in `estoq.Core/Settings` with unit tests (`SettingsTests`): section access, audit diff, store validation, staff directory (one owner, manager cannot touch the owner, unique codes), append-only exchange rate book. `ISettingsService` (sample, in memory) writes an audit entry for every saved change.
+Built: the pop-up with the section list (only the sections the role may open), Account, Store, Staff and Exchange rates, plus the History list (owner and manager, Store and Staff). Rules are in `estoq.Core/Settings` with unit tests (`SettingsTests`): section access, audit diff, store validation, staff directory (one owner, manager cannot touch the owner, unique codes), append-only exchange rate book. `ISettingsService` (`CsvSettingsService`, on the dummy data files, see [[data-model]]) saves every change to its file and writes an audit entry for it; staff and passwords are the same rows sign-in checks, and each person's preferences are their own row.
 
 - Account and Store edits wait for "Save changes"; the app language and theme apply on save. Staff and Exchange rates apply as they are made and are audited at once.
 - Store holds the owner-only automatic log out time (1 to 60 minutes, `ISecuritySettings`); it is audited as a Store change.
 - New and regenerated staff codes are shown once in a notice; the audit log stores them masked.
 - Exchange rates: a new rate starts "now" (no effective time picker yet); a currency has no rate until one is set.
-- Not built: Defaults and rules, Data (backup), real photo and logo storage, password storage, effective time picker. The sample staff list is not yet the list sign-in checks; the sample sign-in gains an owner (code 100200) so the owner view can be tested.
+- Not built: Defaults and rules, Data (backup), real photo and logo storage, password storage, effective time picker. The staff list is the table sign-in checks (`data/dummy_staff.csv`).
 - Icons reuse glyphs already in the font subset (no pencil, store or group icon yet); add them with the font instancing steps in [[ui-implementation]] if wanted.
 
 ### Low stock threshold (added after CPT13)

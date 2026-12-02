@@ -24,13 +24,16 @@ public sealed record SetupRequest(
     AppLanguage StoreLanguage);
 
 /// <summary>
-/// First-run setup. The sample implementation only validates; the back end replaces it with one that creates
+/// First-run setup. The CSV implementation adds the owner and the store to the dummy data files; the back end replaces it with one that creates
 /// the database, the owner account and the store, and stores the recovery key material (docs/features/setup-wizard.md).
 /// </summary>
 public interface ISetupService
 {
-    /// <summary>True once an owner exists. Decides between the wizard and sign-in on launch.</summary>
+    /// <summary>True once an owner and a store exist. Decides between the wizard and sign-in on launch.</summary>
     bool IsSetupComplete { get; }
+
+    /// <summary>The staff id of the owner the last <see cref="CompleteAsync"/> created; empty before that.</summary>
+    Guid OwnerId { get; }
 
     /// <summary>A new six-digit user code for the owner.</summary>
     string GenerateUserCode();

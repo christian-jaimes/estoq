@@ -3,7 +3,7 @@ using Estoq.Core.Sales;
 namespace Estoq.App.Services;
 
 /// <summary>
-/// The saved sales the Sales page lists (docs/features/sales.md). The sample implementation builds a fixed history in memory;
+/// The saved sales the Sales page lists (docs/features/sales.md). The CSV implementation reads the sale ledger;
 /// the back end replaces it with one that reads sales, items and payments from the database. The Dashboard reads the same
 /// service so its figures never disagree with this page.
 /// </summary>
@@ -18,6 +18,6 @@ public interface ISalesService
     /// <summary>The staff who have made sales, for the staff filter.</summary>
     IReadOnlyList<string> GetStaffNames();
 
-    /// <summary>Audit entry for an export: who exported how many rows and when. The sample implementation writes nothing.</summary>
+    /// <summary>Audit entry for an export: who exported how many rows and when. The CSV implementation writes nothing yet.</summary>
     void RecordExport(int rowCount);
 }

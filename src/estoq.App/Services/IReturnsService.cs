@@ -35,8 +35,8 @@ public sealed record ReturnRequest(
 public sealed record ReturnReceipt(string ReturnNumber, string FirstMovementId = "");
 
 /// <summary>
-/// Finds sales and saves returns. The sample implementation appends the stock movements to the sample CSV and updates the
-/// in-memory sale; the back end saves the return, its items, payment line and stock movements in one transaction.
+/// Finds sales and saves returns. The CSV implementation appends the stock movements and the return to the dummy data files and updates the
+/// sale in the ledger; the back end saves the return, its items, payment line and stock movements in one transaction.
 /// </summary>
 public interface IReturnsService
 {

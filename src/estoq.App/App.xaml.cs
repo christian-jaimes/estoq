@@ -17,9 +17,6 @@ namespace Estoq.App;
 
 public partial class App : Microsoft.UI.Xaml.Application
 {
-    // Testing shortcut: skip first-run setup and launch directly at sign-in.
-    private const bool SkipSetupForTesting = true;
-
     private Window? _window;
     private ILogger<App>? _logger;
 
@@ -61,30 +58,39 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IPopupService, PopupService>();
         services.AddSingleton<INotificationService, CsvNotificationService>();
         services.AddSingleton<NotificationsViewModel>();
-        services.AddSingleton<ICatalogService, SampleCatalogService>();
+        services.AddSingleton<ICatalogService, CsvCatalogService>();
         services.AddSingleton<AddProductViewModel>();
         services.AddSingleton<ReturnsViewModel>();
-        services.AddSingleton<IStockAdjustmentService, SampleStockAdjustmentService>();
+        services.AddSingleton<IStockAdjustmentService, CsvStockAdjustmentService>();
         services.AddSingleton<StockAdjustmentViewModel>();
         services.AddSingleton<PopupViewModel>();
-        services.AddSingleton<ISaleHistory, SampleSaleHistory>();
-        services.AddSingleton<IPointOfSaleService, SamplePointOfSaleService>();
-        services.AddSingleton<IReturnsService, SampleReturnsService>();
+        services.AddSingleton<ISaleHistory, CsvSaleHistory>();
+        services.AddSingleton<IPointOfSaleService, CsvPointOfSaleService>();
+        services.AddSingleton<IReturnsService, CsvReturnsService>();
         services.AddSingleton<PointOfSaleViewModel>();
         services.AddSingleton<ShellViewModel>();
-        // The low stock threshold now comes from the owner's Store setting (SampleSettingsService implements IStockSettings).
+        // The low stock threshold now comes from the owner's Store setting (CsvSettingsService implements IStockSettings).
         services.AddSingleton<IStockSettings>(sp => (IStockSettings)sp.GetRequiredService<ISettingsService>());
-        services.AddSingleton<IInventoryService, SampleInventoryService>();
+        services.AddSingleton<IInventoryService, CsvInventoryService>();
         services.AddSingleton<ICsvExportService, CsvExportService>();
         services.AddSingleton<InventoryViewModel>();
 
         // Setup wizard. The view models are singletons so a language change can rebuild the page without losing input.
         services.AddSingleton<ILocalizer, Localizer>();
         services.AddSingleton<ISessionService, SessionService>();
-        services.AddSingleton<IAccountService, SampleAccountService>();
+        services.AddSingleton<IAccountService, CsvAccountService>();
         services.AddSingleton<ISecuritySettings, SecuritySettings>();
+
+        // The dummy data files (data/dummy_*.csv): one repository or store per table, shared by every service that needs it.
+        services.AddSingleton<IStaffRepository, CsvStaffRepository>();
+        services.AddSingleton<IStoreSettingsTable, CsvStoreSettingsTable>();
+        services.AddSingleton<IAuditLog, CsvAuditLog>();
+        services.AddSingleton<IExchangeRateStore, CsvExchangeRateStore>();
+        services.AddSingleton<IUserPreferenceStore, CsvUserPreferenceStore>();
+        services.AddSingleton<IUserPreferenceSync, UserPreferenceSync>();
+        services.AddSingleton<ISaleLedger, CsvSaleLedger>();
         services.AddSingleton<IInactivityMonitor, InactivityMonitor>();
-        services.AddSingleton<ISettingsService, SampleSettingsService>();
+        services.AddSingleton<ISettingsService, CsvSettingsService>();
         services.AddSingleton<AccountSettingsViewModel>();
         services.AddSingleton<StoreSettingsViewModel>();
         services.AddSingleton<StaffSettingsViewModel>();
@@ -93,14 +99,14 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<ExchangeRatesViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddTransient<SignInViewModel>();
-        services.AddSingleton<ISetupService, SampleSetupService>();
+        services.AddSingleton<ISetupService, CsvSetupService>();
         services.AddSingleton<IClipboardService, ClipboardService>();
         services.AddSingleton<ILogoPickerService, LogoPickerService>();
         services.AddSingleton<IRecoveryKeyPrinter, RecoveryKeyPrinter>();
         services.AddSingleton<IReceiptPrinter, ReceiptPrinter>();
         services.AddSingleton<ISaleReceiptRenderer, SaleReceiptRenderer>();
         services.AddSingleton<ISaleReceiptPrinter, WindowsReceiptPrinter>();
-        services.AddSingleton<IDashboardService, SampleDashboardService>();
+        services.AddSingleton<IDashboardService, CsvDashboardService>();
         services.AddSingleton<IReportExportService, ReportExportService>();
         services.AddSingleton<WelcomeStepViewModel>();
         services.AddSingleton<OwnerStepViewModel>();
@@ -108,10 +114,10 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<PreferencesStepViewModel>();
         services.AddSingleton<RecoveryStepViewModel>();
         services.AddSingleton<SetupWizardViewModel>();
-        services.AddSingleton<ISalesService, SampleSalesService>();
+        services.AddSingleton<ISalesService, CsvSalesService>();
         services.AddSingleton<IGlobalSearchService, GlobalSearchService>();
         services.AddTransient<SalesViewModel>();
-        services.AddSingleton<IMovementsService, SampleMovementsService>();
+        services.AddSingleton<IMovementsService, CsvMovementsService>();
         services.AddSingleton<MovementNavigator>();
         services.AddSingleton<IMovementNavigator>(sp => sp.GetRequiredService<MovementNavigator>());
         services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<MovementNavigator>());
@@ -127,16 +133,19 @@ public partial class App : Microsoft.UI.Xaml.Application
         _window = new MainWindow();
         _window.Activate();
 
+        // Each person's saved theme and language are applied at sign-in and saved when they change; the service must exist from the start.
+        _ = Services.GetRequiredService<IUserPreferenceSync>();
+
         // Frosted glass strength (Settings > Preferences): applied now and whenever the preferences change.
         var settings = Services.GetRequiredService<ISettingsService>();
         GlassBrushes.Apply(settings.GetPreferences());
         settings.Changed += (_, _) => GlassBrushes.Apply(settings.GetPreferences());
 
-        // Splash for two seconds, then: sign-in for testing or once setup is complete; otherwise the first-run wizard.
+        // Splash for two seconds, then: sign-in once setup is complete (an owner and a store exist in the data files); otherwise the first-run wizard.
         var window = (MainWindow)_window;
         window.ShowSplash(() =>
         {
-            if (SkipSetupForTesting || Services.GetRequiredService<ISetupService>().IsSetupComplete)
+            if (Services.GetRequiredService<ISetupService>().IsSetupComplete)
             {
                 window.ShowSignIn();
             }

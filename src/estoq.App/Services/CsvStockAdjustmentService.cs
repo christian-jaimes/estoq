@@ -4,23 +4,24 @@ using Estoq.Core.Stock;
 namespace Estoq.App.Services;
 
 /// <summary>
-/// Sample stock adjustments on the development data: an adjustment appends one row per item to <c>dummy_stock_movements.csv</c>,
+/// Stock adjustments on the dummy data files: an adjustment appends one row per item to <c>dummy_stock_movements.csv</c>,
 /// and stock on hand is the sum of an article's movements (<c>dummy_article.csv</c> is the article dimension).
-/// Reason, reference, notes and user are kept by the back end's audit log; the sample movement table has no columns for them.
+/// The reference and notes are kept in the movement description and the person in staff_id; the reason is kept by the back end's audit log.
 /// </summary>
-public sealed class SampleStockAdjustmentService : IStockAdjustmentService
+public sealed class CsvStockAdjustmentService : IStockAdjustmentService
 {
     private const string ArticleFile = "dummy_article.csv";
     private const string MovementFile = "dummy_stock_movements.csv";
 
-    // Sample store location that receives the movement until locations exist in the app (same as opening stock).
-    private const string Location = "STORE-GHENT-CENTER";
-
     private readonly INotificationService _notifications;
+    private readonly ISessionService _session;
+    private readonly IStoreSettingsTable _store;
 
-    public SampleStockAdjustmentService(INotificationService notifications)
+    public CsvStockAdjustmentService(INotificationService notifications, ISessionService session, IStoreSettingsTable store)
     {
         _notifications = notifications;
+        _session = session;
+        _store = store;
     }
 
     public StockItem? FindByCode(string code)
@@ -62,18 +63,18 @@ public sealed class SampleStockAdjustmentService : IStockAdjustmentService
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var articles = SampleCsv.Read(ArticleFile).ToDictionary(row => SampleCsv.Get(row, "article_id"), StringComparer.OrdinalIgnoreCase);
+        var articles = CsvFile.Read(ArticleFile).ToDictionary(row => CsvFile.Get(row, "article_id"), StringComparer.OrdinalIgnoreCase);
         var items = Load().ToDictionary(item => item.ArticleId, StringComparer.OrdinalIgnoreCase);
-        var movementRows = SampleCsv.Read(MovementFile);
+        var movementRows = CsvFile.Read(MovementFile);
         var nextMovement = movementRows
-            .Select(row => SampleCsv.Get(row, "movement_id"))
+            .Select(row => CsvFile.Get(row, "movement_id"))
             .Where(id => id.StartsWith("MOV-", StringComparison.OrdinalIgnoreCase))
             .Select(id => int.TryParse(id.AsSpan(4), out var number) ? number : 0)
             .DefaultIfEmpty(0).Max() + 1;
         var now = DateTime.Now.ToString("dd-MM-yy HH:mm", CultureInfo.InvariantCulture);
         var movementType = StockAdjustmentRules.MovementType(request.Type);
 
-        var description = SampleCsv.Escape(StockMovementLog.Describe(request.Reference, request.Notes));
+        var description = CsvFile.Escape(StockMovementLog.Describe(request.Reference, request.Notes));
         var applied = new List<AppliedAdjustmentItem>();
         var lines = new List<string>();
         foreach (var requested in request.Items)
@@ -96,18 +97,19 @@ public sealed class SampleStockAdjustmentService : IStockAdjustmentService
                 movementId,
                 item.ArticleId,
                 movementType,
-                SampleCsv.Get(article, "standard_cost_price"),
-                SampleCsv.Get(article, "retail_selling_price"),
+                CsvFile.Get(article, "standard_cost_price"),
+                CsvFile.Get(article, "retail_selling_price"),
                 difference.ToString(CultureInfo.InvariantCulture),
                 now,
-                Location,
+                _store.DefaultLocation(),
                 string.Empty,
-                description));
+                description,
+                StockMovementLog.StaffText(_session.CurrentUser?.StaffId ?? Guid.Empty)));
             applied.Add(new AppliedAdjustmentItem(item, item.OnHand, difference, counted, movementId));
         }
 
         // All items are written together, so an adjustment is never half applied.
-        SampleCsv.Append(MovementFile, lines);
+        CsvFile.Append(MovementFile, lines);
 
         // Applying clears the "needs stock correction" notification of the corrected items.
         foreach (var line in applied)
@@ -133,39 +135,39 @@ public sealed class SampleStockAdjustmentService : IStockAdjustmentService
     private static List<StockItem> Load()
     {
         var onHand = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        foreach (var movement in SampleCsv.Read(MovementFile))
+        foreach (var movement in CsvFile.Read(MovementFile))
         {
-            var id = SampleCsv.Get(movement, "article_id");
-            if (id.Length > 0 && int.TryParse(SampleCsv.Get(movement, "stock_quantity"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var quantity))
+            var id = CsvFile.Get(movement, "article_id");
+            if (id.Length > 0 && int.TryParse(CsvFile.Get(movement, "stock_quantity"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var quantity))
             {
                 onHand[id] = onHand.GetValueOrDefault(id) + quantity;
             }
         }
 
         var items = new List<StockItem>();
-        foreach (var article in SampleCsv.Read(ArticleFile))
+        foreach (var article in CsvFile.Read(ArticleFile))
         {
-            if (bool.TryParse(SampleCsv.Get(article, "is_active"), out var isActive) && !isActive)
+            if (bool.TryParse(CsvFile.Get(article, "is_active"), out var isActive) && !isActive)
             {
                 continue;
             }
 
-            var id = SampleCsv.Get(article, "article_id");
-            var name = SampleCsv.Get(article, "article_name");
+            var id = CsvFile.Get(article, "article_id");
+            var name = CsvFile.Get(article, "article_name");
             if (id.Length == 0 || name.Length == 0)
             {
                 continue;
             }
 
-            var size = SampleCsv.Get(article, "size");
-            var colour = SampleCsv.Get(article, "color");
+            var size = CsvFile.Get(article, "size");
+            var colour = CsvFile.Get(article, "color");
             items.Add(new StockItem(
                 id,
                 name,
                 size.Length == 0 ? null : size,
                 colour.Length == 0 ? null : colour,
-                SampleCsv.Get(article, "sku"),
-                SampleCsv.Get(article, "supplier_barcode"),
+                CsvFile.Get(article, "sku"),
+                CsvFile.Get(article, "supplier_barcode"),
                 onHand.GetValueOrDefault(id)));
         }
 

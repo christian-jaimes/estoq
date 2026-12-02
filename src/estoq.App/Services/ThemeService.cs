@@ -12,8 +12,8 @@ using Windows.UI.ViewManagement;
 namespace Estoq.App.Services;
 
 /// <summary>
-/// Applies the theme preference. Persistence to BusinessSettings arrives with the Settings
-/// phase; until then the choice lasts for the session.
+/// Applies the theme preference. Each person's choice is saved with their other preferences by <see cref="UserPreferenceSync"/>,
+/// which also applies it when they sign in.
 /// </summary>
 public sealed class ThemeService : IThemeService
 {
@@ -28,6 +28,8 @@ public sealed class ThemeService : IThemeService
 
     public event EventHandler? Changed;
 
+    public event EventHandler? PreferenceChanged;
+
     public void Attach(FrameworkElement root)
     {
         ArgumentNullException.ThrowIfNull(root);
@@ -39,7 +41,13 @@ public sealed class ThemeService : IThemeService
 
     public void Apply(ThemePreference preference)
     {
+        var picked = Preference != preference;
         Preference = preference;
+        if (picked)
+        {
+            PreferenceChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         if (_root is null)
         {
             return;
