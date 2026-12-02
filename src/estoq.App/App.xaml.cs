@@ -91,6 +91,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<ISaleLedger, CsvSaleLedger>();
         services.AddSingleton<IInactivityMonitor, InactivityMonitor>();
         services.AddSingleton<ISettingsService, CsvSettingsService>();
+        services.AddSingleton<IRateFeed, ExchangeRateApiFeed>();
         services.AddSingleton<AccountSettingsViewModel>();
         services.AddSingleton<StoreSettingsViewModel>();
         services.AddSingleton<StaffSettingsViewModel>();

@@ -295,7 +295,7 @@ Work that finishes quickly shows nothing. A spinner that flashes for 100 ms look
 
 - `Estoq.Core.Feedback.LoadingGate` decides: an indicator appears only when work is still running after 400 ms, and once shown it stays at least 500 ms so it never blinks. Overlapping work shares one indicator. Constants: `LoadingGate.DefaultShowAfter`, `DefaultMinimumVisible`; unit-tested with a fake scheduler.
 - Two indicators, both fed by `IFeedbackService` (`Services/FeedbackService.cs`):
-  - **Busy pill** (`Controls/FeedbackHost`): centred below the top bar, opaque elevated surface, gold `ProgressRing` and a short text ("Saving..."). It never blocks input; the action guards itself against a second run. Use `UserFeedback.RunAsync("Busy_Saving", () => ...)` around genuinely long async work (catalog saves today).
+  - **Busy toast** (`Controls/FeedbackHost`, `BusyPill`): same card as a result toast in the top-right column (below the top bar), with the gold `ProgressRing` in the icon slot and a short text ("Saving..."). It never blocks input; the action guards itself against a second run. Use `UserFeedback.RunAsync("Busy_Saving", () => ...)` around genuinely long async work (catalog saves today).
   - **Button spinner** (`PopupShell.IsPrimaryBusy`): the pop-up's primary button, from its own gate (`IFeedbackService.CreateGate()`).
 - Do not wrap a file picker or print dialog: the pill would run while the person decides. Wrap only the part that writes or reads.
 - Texts live in `Strings.resx` (`Busy_*`), EN + ES. Fades are 100 ms; with system animations off the pill just appears.

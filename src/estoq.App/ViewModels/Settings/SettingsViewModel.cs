@@ -12,7 +12,7 @@ namespace Estoq.App.ViewModels.Settings;
 /// <summary>
 /// The Settings pop-up (docs/features/settings.md): a list of sections on the left (only those the role may open) and the
 /// selected section on the right. Account, Preferences and Store edits are saved together by Save changes (the pop-up stays
-/// open and the button shows "Saved" until something changes again); Staff, Discounts and Exchange rates apply as they are made. A singleton, like the other pop-ups; <see cref="Reset"/> runs each time it opens.
+/// open and the button shows "Saved" until something changes again); Staff and Discounts apply as they are made; exchange rates wait for Save changes too. A singleton, like the other pop-ups; <see cref="Reset"/> runs each time it opens.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
@@ -52,6 +52,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Account.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AccountSettingsViewModel.IsDirty)) { Edited(Account.IsDirty); } };
         Preferences.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PreferencesViewModel.IsDirty)) { Edited(Preferences.IsDirty); } };
         Store.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(StoreSettingsViewModel.IsDirty)) { Edited(Store.IsDirty); } };
+        Rates.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(ExchangeRatesViewModel.IsDirty)) { Edited(Rates.IsDirty); } };
         _localizer.LanguageChanged += (_, _) => RefreshStrings();
     }
 
@@ -74,7 +75,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// True from a successful save until something is edited again or the pop-up is reopened. The Save changes button shows its
     /// "Saved" state meanwhile (docs/technical/ui-implementation.md, "Save feedback").
     /// </summary>
-    public bool IsSaved => _save.IsSaved;
+    public bool IsSaved => _save.IsSaved && !CanSave;
 
     private readonly SaveStateMachine _save = new();
 
@@ -99,7 +100,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool IsRates => Selected == SettingsSection.ExchangeRates;
 
     /// <summary>Save changes is on only when Account, Preferences or Store has unsaved edits the role may save (Staff, Discounts and Exchange rates apply as they are made).</summary>
-    public bool CanSave => Account.IsDirty || Preferences.IsDirty
+    public bool CanSave => Account.IsDirty || Preferences.IsDirty || Rates.IsDirty
         || (SettingsSections.CanOpen(_session.Role, SettingsSection.Store) && Store.IsDirty);
 
     /// <summary>Starts a fresh visit: everything reloaded, Account selected and highlighted, scrolled to the top, no unsaved edits.</summary>
@@ -186,6 +187,12 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
+        if (Rates.IsDirty && !Rates.Apply())
+        {
+            Select(SettingsSection.ExchangeRates);
+            return;
+        }
+
         if (!_save.Begin())
         {
             return;
@@ -209,6 +216,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         _save.Succeed();
         OnPropertyChanged(nameof(CanSave));
+        OnPropertyChanged(nameof(IsSaved));
 
         // The language switch rebuilds the screens (the pop-up stays open and keeps its Saved state), so it goes last.
         if (language is { } chosen)
@@ -253,6 +261,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(CanSave));
+        OnPropertyChanged(nameof(IsSaved));
     }
 
     private void RaiseSectionChanged()
@@ -264,5 +273,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(IsDiscounts));
         OnPropertyChanged(nameof(IsRates));
         OnPropertyChanged(nameof(CanSave));
+        OnPropertyChanged(nameof(IsSaved));
     }
 }

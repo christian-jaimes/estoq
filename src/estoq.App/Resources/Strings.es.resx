@@ -947,4 +947,11 @@
   <data name="Movements_Note" xml:space="preserve"><value>Descripción</value></data>
   <data name="Movements_ViewProduct" xml:space="preserve"><value>Ver producto</value></data>
   <data name="Movements_ViewSale" xml:space="preserve"><value>Ver venta</value></data>
+  <data name="Settings_RatesRefresh" xml:space="preserve"><value>Actualizar tasas</value></data>
+  <data name="Busy_RatesRefresh" xml:space="preserve"><value>Obteniendo tasas...</value></data>
+  <data name="Toast_RatesFetched" xml:space="preserve"><value>Tasas obtenidas. Revísalas y pulsa Guardar cambios.</value></data>
+  <data name="Toast_RatesOffline" xml:space="preserve"><value>Actualizar las tasas requiere conexión a internet.</value></data>
+  <data name="Toast_RatesApiError" xml:space="preserve"><value>No se pudieron obtener las tasas: el servicio devolvió un error.</value></data>
+  <data name="Toast_RatesNoCurrencies" xml:space="preserve"><value>Añade primero una moneda para actualizar su tasa.</value></data>
+  <data name="Settings_RatesAttribution" xml:space="preserve"><value>Tasas de Exchange Rate API</value></data>
 </root>

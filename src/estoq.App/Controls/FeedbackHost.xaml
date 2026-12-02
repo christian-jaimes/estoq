@@ -6,23 +6,30 @@
     xmlns:local="using:Estoq.App.Controls"
     IsTabStop="False">
 
-  <!-- Loading and save feedback (docs/technical/ui-implementation.md, "Loading states" and "Toasts"). The busy pill sits at the top centre and only
+  <!-- Loading and save feedback (docs/technical/ui-implementation.md, "Loading states" and "Toasts"). The busy toast sits in the toast column at the top right and only
        shows when work runs longer than the loading delay; toasts stack at the top right, below the top bar and confirm a save. Opaque elevated surface, tokens only,
        100 ms fades. The host covers the window but only the pill's and the toasts' own pixels take the pointer. -->
   <Grid>
-    <Border x:Name="BusyPill" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,104,0,0" Padding="16,10" CornerRadius="{StaticResource EqRadiusPill}"
+    <!-- One column at the top right: the busy toast (same card as a result toast, spinner in the icon slot) above the result toasts. -->
+    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,104,24,0">
+    <Border x:Name="BusyPill" Margin="0,8,0,0" MinWidth="280" MaxWidth="420" Padding="14,10,14,10" CornerRadius="{StaticResource EqRadiusLg}" HorizontalAlignment="Right"
             Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1" IsHitTestVisible="False"
+            Visibility="{x:Bind local:FeedbackHost.ShownVisibility(Feedback.IsBusyVisible), Mode=OneWay}"
             Opacity="{x:Bind local:FeedbackHost.Shown(Feedback.IsBusyVisible), Mode=OneWay}">
       <Border.OpacityTransition>
         <ScalarTransition Duration="0:0:0.1" />
       </Border.OpacityTransition>
-      <StackPanel Orientation="Horizontal" Spacing="10">
-        <ProgressRing Width="18" Height="18" IsActive="{x:Bind Feedback.IsBusyVisible, Mode=OneWay}" Foreground="{ThemeResource EqGoldBrush}" />
-        <TextBlock Text="{x:Bind Feedback.BusyText, Mode=OneWay}" Foreground="{ThemeResource EqTextBrush}" FontSize="{StaticResource EqFontMd}" VerticalAlignment="Center" />
-      </StackPanel>
+      <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <ProgressRing Width="22" Height="22" IsActive="{x:Bind Feedback.IsBusyVisible, Mode=OneWay}" Foreground="{ThemeResource EqGoldBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{x:Bind Feedback.BusyText, Mode=OneWay}" Foreground="{ThemeResource EqTextBrush}" FontSize="{StaticResource EqFontMd}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </Grid>
     </Border>
 
-    <ItemsControl ItemsSource="{x:Bind Feedback.Toasts}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,104,24,0" IsTabStop="False">
+    <ItemsControl ItemsSource="{x:Bind Feedback.Toasts}" HorizontalAlignment="Right" IsTabStop="False">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="services:ToastItem">
           <Border Loaded="OnToastLoaded" Margin="0,8,0,0" MinWidth="280" MaxWidth="420" Padding="14,10,8,10" CornerRadius="{StaticResource EqRadiusLg}"
@@ -50,5 +57,6 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    </StackPanel>
   </Grid>
 </UserControl>
