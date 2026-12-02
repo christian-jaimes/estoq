@@ -98,6 +98,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
             if (e.PropertyName == nameof(SettingsViewModel.CanSave))
             {
                 IsPrimaryEnabled = _settingsForm.CanSave;
+                IsPrimarySaved = _settingsForm.IsSaved;
             }
 
             if (e.PropertyName == nameof(SettingsViewModel.IsSaved))

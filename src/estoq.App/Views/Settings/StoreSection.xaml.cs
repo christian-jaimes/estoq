@@ -48,6 +48,19 @@ public sealed partial class StoreSection : UserControl
         }
     }
 
+    /// <summary>Accepted-currency pill hover: the 2 px gold overlay (second child) fades in; nothing moves.</summary>
+    private void OnPillPointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e) => SetPillHover(sender, 1);
+
+    private void OnPillPointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e) => SetPillHover(sender, 0);
+
+    private static void SetPillHover(object sender, double opacity)
+    {
+        if (sender is Grid { Children.Count: > 1 } grid)
+        {
+            grid.Children[1].Opacity = opacity;
+        }
+    }
+
     private void ClearSearch(SearchLookup box)
     {
         box.Text = string.Empty;

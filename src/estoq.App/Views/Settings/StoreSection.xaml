@@ -87,16 +87,36 @@
     <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
 
     <!-- Base currency, also-accepted currencies as chips, tax. Same controls as the setup wizard. -->
-    <StackPanel Spacing="6">
-      <TextBlock Text="{x:Bind services:Loc.Get('Prefs_BaseCurrency')}" Style="{StaticResource EqLabelStyle}" />
-      <Border Style="{StaticResource EqComboFieldStyle}">
-        <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
-                  ItemsSource="{x:Bind ViewModel.AllCurrencies}" DisplayMemberPath="Display" SelectedValuePath="Code"
-                  SelectedValue="{x:Bind ViewModel.BaseCurrencyCode, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_BaseCurrency')}" />
-      </Border>
-      <TextBlock Text="{x:Bind ViewModel.BaseCurrencyError, Mode=OneWay}" FontSize="{StaticResource EqFontXs}" Foreground="{ThemeResource EqDangerBrush}" />
-      <TextBlock Text="{x:Bind services:Loc.Get('Settings_BaseCurrencyHelp')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
-    </StackPanel>
+    <Grid ColumnSpacing="24" MinHeight="84">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="0" />
+        <ColumnDefinition Width="200" />
+        <ColumnDefinition Width="*" MinWidth="0" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Prefs_BaseCurrency')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqComboFieldStyle}">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    ItemsSource="{x:Bind ViewModel.AllCurrencies}" DisplayMemberPath="Display" SelectedValuePath="Code"
+                    SelectedValue="{x:Bind ViewModel.BaseCurrencyCode, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_BaseCurrency')}" />
+        </Border>
+        <TextBlock Text="{x:Bind ViewModel.BaseCurrencyError, Mode=OneWay}" FontSize="{StaticResource EqFontXs}" Foreground="{ThemeResource EqDangerBrush}" />
+      </StackPanel>
+      <controls:EqField Grid.Column="1" Label="{x:Bind services:Loc.Get('Prefs_TaxRate')}" IsRequired="True" Suffix="%" Text="{x:Bind ViewModel.TaxRateText, Mode=TwoWay}"
+                        ErrorText="{x:Bind ViewModel.TaxRateError, Mode=OneWay}" />
+      <StackPanel Grid.Column="2" Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Prefs_TaxIncluded')}" Style="{StaticResource EqLabelStyle}" />
+        <Grid ColumnSpacing="12" MinHeight="36">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <ToggleSwitch MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" IsOn="{x:Bind ViewModel.PricesIncludeTax, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_TaxIncluded')}" />
+          <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="{StaticResource EqFontMd}" Text="{x:Bind ViewModel.TaxModeText, Mode=OneWay}" />
+        </Grid>
+      </StackPanel>
+    </Grid>
+    <TextBlock Text="{x:Bind services:Loc.Get('Settings_BaseCurrencyHelp')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" Margin="0,-8,0,0" />
 
     <StackPanel Spacing="8">
       <TextBlock Text="{x:Bind services:Loc.Get('Prefs_AcceptedCurrencies')}" Style="{StaticResource EqLabelStyle}" />
@@ -116,7 +136,8 @@
         </ItemsRepeater.Layout>
         <ItemsRepeater.ItemTemplate>
           <DataTemplate x:DataType="services:CurrencyItem">
-            <Border Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="{StaticResource EqRadiusLg}" Padding="11,3,3,3">
+            <Grid Background="Transparent" PointerEntered="OnPillPointerEntered" PointerExited="OnPillPointerExited">
+            <Border Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource EqRadiusLg}" Padding="12,4,4,4">
               <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
@@ -132,32 +153,15 @@
                 </Button>
               </Grid>
             </Border>
+            <!-- Hover: 2 px gold overlay over the pill (standard selector state), no layout shift. -->
+            <Border CornerRadius="{StaticResource EqRadiusLg}" BorderThickness="{StaticResource EqStateBorderThickness}" BorderBrush="{ThemeResource EqGoldBrush}" Opacity="0" IsHitTestVisible="False" />
+            </Grid>
           </DataTemplate>
         </ItemsRepeater.ItemTemplate>
       </ItemsRepeater>
       <TextBlock Text="{x:Bind ViewModel.NoAcceptedText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Visibility="{x:Bind ViewModel.HasNoAccepted, Mode=OneWay}" />
       <TextBlock Text="{x:Bind services:Loc.Get('Settings_AcceptedRatesHint')}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" />
     </StackPanel>
-
-    <Grid ColumnSpacing="24" MinHeight="84">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="240" />
-        <ColumnDefinition Width="*" MinWidth="0" />
-      </Grid.ColumnDefinitions>
-      <controls:EqField Label="{x:Bind services:Loc.Get('Prefs_TaxRate')}" IsRequired="True" Suffix="%" Text="{x:Bind ViewModel.TaxRateText, Mode=TwoWay}"
-                        ErrorText="{x:Bind ViewModel.TaxRateError, Mode=OneWay}" />
-      <StackPanel Grid.Column="1" Spacing="6">
-        <TextBlock Text="{x:Bind services:Loc.Get('Prefs_TaxIncluded')}" Style="{StaticResource EqLabelStyle}" />
-        <Grid ColumnSpacing="12">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-          </Grid.ColumnDefinitions>
-          <ToggleSwitch MinWidth="0" OnContent="" OffContent="" IsOn="{x:Bind ViewModel.PricesIncludeTax, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_TaxIncluded')}" />
-          <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="{StaticResource EqFontMd}" Text="{x:Bind ViewModel.TaxModeText, Mode=OneWay}" />
-        </Grid>
-      </StackPanel>
-    </Grid>
 
     <!-- Receipt printer and paper width (docs/features/receipts.md). Owners and managers. -->
     <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
