@@ -20,23 +20,46 @@ public sealed partial class RatesSection : UserControl
 
     public ExchangeRatesViewModel ViewModel { get; }
 
-    /// <summary>Enter saves the typed rate.</summary>
-    private void OnRateKeyDown(object sender, KeyRoutedEventArgs e)
+    // Rate field state: the gold overlay (second child of the field's grid) shows while hovered or focused.
+    private readonly HashSet<Grid> _hovered = [];
+    private readonly HashSet<Grid> _focused = [];
+
+    private void OnRateFieldPointerEntered(object sender, PointerRoutedEventArgs e) => SetFieldState(FieldGrid(sender), _hovered, true);
+
+    private void OnRateFieldPointerExited(object sender, PointerRoutedEventArgs e) => SetFieldState(FieldGrid(sender), _hovered, false);
+
+    private void OnRateGotFocus(object sender, RoutedEventArgs e) => SetFieldState(FieldGrid(sender), _focused, true);
+
+    private static Grid? FieldGrid(object sender) => sender switch
     {
-        if (e.Key == VirtualKey.Enter && RowOf(sender) is { } row)
+        Border { Child: Grid grid } => grid,
+        FrameworkElement { Parent: Grid grid } => grid,
+        _ => null,
+    };
+
+    private void SetFieldState(Grid? grid, HashSet<Grid> set, bool on)
+    {
+        if (grid is null || grid.Children.Count < 2)
         {
-            ViewModel.CommitRateCommand.Execute(row);
-            e.Handled = true;
+            return;
         }
+
+        if (on)
+        {
+            set.Add(grid);
+        }
+        else
+        {
+            set.Remove(grid);
+        }
+
+        grid.Children[1].Opacity = _hovered.Contains(grid) || _focused.Contains(grid) ? 1 : 0;
     }
 
-    /// <summary>Leaving the field without Enter puts the saved rate back.</summary>
+    /// <summary>Leaving a field keeps what was typed; Save changes saves every edited rate together.</summary>
     private void OnRateLostFocus(object sender, RoutedEventArgs e)
     {
-        if (RowOf(sender) is { } row)
-        {
-            ViewModel.RevertRateCommand.Execute(row);
-        }
+        SetFieldState(FieldGrid(sender), _focused, false);
     }
 
     private void OnRemoveClick(object sender, RoutedEventArgs e)

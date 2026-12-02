@@ -60,12 +60,20 @@ public sealed partial class RateRowViewModel : ObservableObject
 
     public bool HasError => Error.Length > 0;
 
+    /// <summary>True when the typed rate differs from the saved one (the base currency is never edited).</summary>
+    public bool IsEdited => IsNotBase && EditText.Trim() != SavedEditText;
+
     partial void OnErrorChanged(string value) => OnPropertyChanged(nameof(HasError));
+
+    public void SetError(string message) => Error = message;
+
+    partial void OnEditTextChanged(string value) => OnPropertyChanged(nameof(IsEdited));
 }
 
 /// <summary>
 /// The Exchange rates section: the rate in force for each accepted currency. The rate field is editable; Enter saves it
-/// at once as a new rate (rates are appended, never overwritten, and every change is audited). Open to every role.
+/// Edits to several rates are kept while the person moves between fields and are saved together by the Settings Save changes
+/// button as new rates (rates are appended, never overwritten, and every change is audited). Open to every role.
 /// </summary>
 public sealed partial class ExchangeRatesViewModel : ObservableObject
 {
@@ -134,46 +142,66 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
     [ObservableProperty]
     public partial string BaseCurrency { get; set; } = string.Empty;
 
-    public void Reset() => Refresh();
+    /// <summary>True while any rate field holds an unsaved edit.</summary>
+    public bool IsDirty => Rows.Any(row => row.IsEdited);
+
+    public void Reset()
+    {
+        Refresh(keepEdits: false);
+    }
 
     public void RefreshStrings() => Refresh();
 
-    /// <summary>Enter in a rate field: validates and saves the typed rate.</summary>
-    [RelayCommand]
-    private void CommitRate(RateRowViewModel? row)
+    /// <summary>
+    /// Validates every edited rate and saves them all as new rates. Returns false (saving nothing) when a rate is invalid;
+    /// the field shows the error and keeps what was typed.
+    /// </summary>
+    public bool Apply()
     {
-        if (row is null || row.IsBase || row.EditText.Trim() == row.SavedEditText)
+        var pending = new List<(string Code, decimal Rate)>();
+        var valid = true;
+        foreach (var row in Rows.Where(r => r.IsEdited))
         {
-            return;
+            var ok = ExchangeRateBook.TryParseRate(row.EditText, _localizer.Culture, out var rate)
+                || ExchangeRateBook.TryParseRate(row.EditText, CultureInfo.InvariantCulture, out rate);
+            if (ok)
+            {
+                row.Error = string.Empty;
+                pending.Add((row.Code, rate));
+            }
+            else
+            {
+                row.Error = _localizer["Settings_RatesInvalid"];
+                valid = false;
+            }
         }
 
-        var ok = ExchangeRateBook.TryParseRate(row.EditText, _localizer.Culture, out var rate)
-            || ExchangeRateBook.TryParseRate(row.EditText, CultureInfo.InvariantCulture, out rate);
-        if (!ok || !_settings.UpdateRate(row.Code, rate, DateTimeOffset.Now))
+        if (!valid)
         {
-            row.Error = _localizer["Settings_RatesInvalid"];
-            return;
+            return false;
         }
 
-        row.Error = string.Empty;
-        UserFeedback.Success("Toast_RateSaved");
+        // Each saved rate refreshes the rows, so everything is parsed first and the list is applied from a snapshot.
+        var now = DateTimeOffset.Now;
+        foreach (var (code, rate) in pending)
+        {
+            if (!_settings.UpdateRate(code, rate, now))
+            {
+                Rows.FirstOrDefault(r => r.Code == code)?.SetError(_localizer["Settings_RatesInvalid"]);
+                return false;
+            }
+        }
+
+        Refresh(keepEdits: false);
+        return true;
     }
 
-    /// <summary>The field lost focus without Enter: the saved rate comes back.</summary>
-    [RelayCommand]
-    private void RevertRate(RateRowViewModel? row)
+    private void Refresh(bool keepEdits = true)
     {
-        if (row is null)
-        {
-            return;
-        }
-
-        row.EditText = row.SavedEditText;
-        row.Error = string.Empty;
-    }
-
-    private void Refresh()
-    {
+        // Adding or removing a currency rebuilds the rows; rates typed but not saved yet stay in their fields.
+        var pending = keepEdits
+            ? Rows.Where(r => r.IsEdited).ToDictionary(r => r.Code, r => r.EditText)
+            : [];
         var rates = _settings.CurrentRates();
         BaseCurrency = rates.FirstOrDefault(r => r.IsBase)?.Currency ?? string.Empty;
         OnPropertyChanged(nameof(CanManageCurrencies));
@@ -205,5 +233,23 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
 
             index++;
         }
+
+        foreach (var row in Rows)
+        {
+            if (pending.TryGetValue(row.Code, out var typed))
+            {
+                row.EditText = typed;
+            }
+
+            row.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(RateRowViewModel.IsEdited))
+                {
+                    OnPropertyChanged(nameof(IsDirty));
+                }
+            };
+        }
+
+        OnPropertyChanged(nameof(IsDirty));
     }
 }

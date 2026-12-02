@@ -20,8 +20,8 @@
     </controls:SearchLookup.ItemTemplate>
   </controls:SearchLookup>
 
-  <!-- Current rates: one row per currency, the base first. The rate is edited in place: type a new value and press Enter to
-       save it (a new rate is appended, old rates are kept). Leaving the field without Enter puts the saved value back. -->
+  <!-- Current rates: one row per currency, the base first. Rates are edited in place; every typed value is kept while moving between
+       fields and Save changes saves them all together (new rates are appended, old rates are kept). -->
   <Grid RowDefinitions="Auto,Auto">
     <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}">
       <Grid.ColumnDefinitions>
@@ -57,8 +57,13 @@
               </Grid.ColumnDefinitions>
               <!-- Rate: read only for the base currency, an editable field for the others. -->
               <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="{x:Bind SavedText}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" Visibility="{x:Bind IsBase}" />
-                <Border Style="{StaticResource EqInputContainerStyle}" Padding="8,0" Height="40" Visibility="{x:Bind IsNotBase}">
+                <!-- Base currency: a disabled field (always 1, same size as the editable fields, no hover or focus state). -->
+                <Border Style="{StaticResource EqInputContainerStyle}" Padding="8,0" Height="40" Visibility="{x:Bind IsBase}"
+                        AutomationProperties.Name="{x:Bind SavedText}">
+                  <TextBlock Text="{x:Bind SavedText}" VerticalAlignment="Center" FontFamily="{StaticResource EqUiFont}" FontSize="{StaticResource EqFontMd}"
+                             FontWeight="SemiBold" Foreground="{ThemeResource EqTextDisabledBrush}" />
+                </Border>
+                <Border Style="{StaticResource EqInputContainerStyle}" Padding="8,0" Height="40" Visibility="{x:Bind IsNotBase}" PointerEntered="OnRateFieldPointerEntered" PointerExited="OnRateFieldPointerExited">
                   <Border.Resources>
                     <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
                     <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
@@ -69,12 +74,17 @@
                     <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
                     <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
                   </Border.Resources>
+                  <Grid>
                   <TextBox VerticalAlignment="Center" Text="{x:Bind EditText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                            PlaceholderText="{x:Bind services:Loc.Get('Settings_RatesNotSet')}" InputScope="Number"
                            Background="Transparent" BorderThickness="0" MinHeight="0" Padding="0,6"
                            FontFamily="{StaticResource EqUiFont}" FontSize="{StaticResource EqFontMd}" FontWeight="SemiBold"
-                           DataContext="{x:Bind}" KeyDown="OnRateKeyDown" LostFocus="OnRateLostFocus"
+                           DataContext="{x:Bind}" GotFocus="OnRateGotFocus" LostFocus="OnRateLostFocus"
                            AutomationProperties.Name="{x:Bind Hint}" ToolTipService.ToolTip="{x:Bind Hint}" />
+                  <!-- Standard input state: 2 px gold overlay on hover and focus over the 1 px border (cancels the 8 px padding and 1 px border), switched instantly. -->
+                  <Border Margin="-9,-1,-9,-1" CornerRadius="{StaticResource EqRadiusMd}" BorderThickness="{StaticResource EqStateBorderThickness}"
+                          BorderBrush="{ThemeResource EqGoldBrush}" Opacity="0" IsHitTestVisible="False" />
+                  </Grid>
                 </Border>
                 <TextBlock Text="{x:Bind Error, Mode=OneWay}" Style="{StaticResource EqCaptionStyle}" Foreground="{ThemeResource EqDangerBrush}" TextWrapping="Wrap" Visibility="{x:Bind HasError, Mode=OneWay}" />
               </StackPanel>
