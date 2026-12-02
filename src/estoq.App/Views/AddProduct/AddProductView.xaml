@@ -567,6 +567,9 @@
                   <TextBlock Grid.Column="4" Text="{x:Bind services:Loc.Get('Add_ColStock')}" Style="{StaticResource EqTableHeaderTextStyle}"
                              TextAlignment="Center" AutomationProperties.Name="{x:Bind services:Loc.Get('Add_ColStock')}" />
                 </Grid>
+                <controls:EmptyState Grid.Row="1" IsInline="True" Margin="16,0" Glyph="&#xF720;"
+                                     Title="{x:Bind services:Loc.Get('Add_EmptyVariantsTitle')}" Hint="{x:Bind services:Loc.Get('Add_EmptyVariantsHint')}"
+                                     Visibility="{x:Bind ViewModel.HasNoVariants, Mode=OneWay}" />
                 <ScrollViewer Grid.Row="1" MaxHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                   <ItemsRepeater ItemsSource="{x:Bind ViewModel.Variants}">
                     <ItemsRepeater.Layout><StackLayout Spacing="0" /></ItemsRepeater.Layout>

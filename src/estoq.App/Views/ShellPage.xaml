@@ -40,7 +40,7 @@
          The container is 12 px wider than the panel so the floating collapse button stays inside it. -->
     <Grid x:Name="SidebarContainer" Grid.Column="0" Canvas.ZIndex="1" HorizontalAlignment="Left" Margin="24,32,0,24">
       <Border x:Name="SidebarPanel" HorizontalAlignment="Left"
-              Background="{ThemeResource EqSurfaceBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
+              Background="{ThemeResource EqGlassBrush}" BorderBrush="{ThemeResource EqGlassEdgeBrush}"
               BorderThickness="1" CornerRadius="{StaticResource EqRadiusXl}" Padding="{x:Bind ViewModel.SidebarPadding, Mode=OneWay}">
         <Grid x:Name="SidebarContent" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="4" SizeChanged="OnSidebarContentSizeChanged">
 
@@ -155,7 +155,7 @@
       <Grid x:Name="DragRegion" Grid.Row="0" Background="Transparent" />
 
       <!-- Top bar (design system, TopBar): 56 px, surface, bottom border. -->
-      <Grid Grid.Row="1" Background="{ThemeResource EqSurfaceBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
+      <Grid Grid.Row="1" Background="{ThemeResource EqGlassBrush}" BorderBrush="{ThemeResource EqGlassEdgeBrush}"
             BorderThickness="1" CornerRadius="{StaticResource EqRadiusLg}" Padding="16,0" ColumnSpacing="12">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
@@ -166,7 +166,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <controls:SearchLookup x:Name="SearchBox" Grid.Column="0" Height="36" KeyboardAcceleratorPlacementMode="Hidden"
+        <controls:SearchLookup x:Name="SearchBox" NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Grid.Column="0" Height="36" KeyboardAcceleratorPlacementMode="Hidden"
                         controls:ShortcutHint.Key="Ctrl+K" controls:ShortcutHint.Id="shell-search"
                         ItemsSource="{x:Bind ViewModel.SearchResults}" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}"
                         MaxSuggestionListHeight="480"
@@ -328,15 +328,9 @@
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                   </ScrollViewer>
-                  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6" Padding="16,40"
-                              Visibility="{x:Bind Notifications.EmptyVisibility, Mode=OneWay}">
-                    <FontIcon Glyph="&#xE7F5;" FontFamily="{StaticResource EqIconFont}" FontSize="32"
-                              Foreground="{ThemeResource EqTextSecondaryBrush}" HorizontalAlignment="Center" />
-                    <TextBlock Text="{x:Bind services:Loc.Get('Notif_EmptyTitle')}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
-                               Foreground="{ThemeResource EqTextBrush}" HorizontalAlignment="Center" />
-                    <TextBlock Text="{x:Bind services:Loc.Get('Notif_EmptyBody')}" Style="{StaticResource EqSecondaryStyle}"
-                               HorizontalAlignment="Center" />
-                  </StackPanel>
+                  <controls:EmptyState IsCompact="True" Margin="16,40" Glyph="&#xE7F5;"
+                                       Title="{x:Bind services:Loc.Get('Notif_EmptyTitle')}" Hint="{x:Bind services:Loc.Get('Notif_EmptyBody')}"
+                                       Visibility="{x:Bind Notifications.EmptyVisibility, Mode=OneWay}" />
                 </Grid>
               </Grid>
             </Flyout>
@@ -387,7 +381,7 @@
     <Border x:Name="AddReviewOverlay" Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.AddProduct.IsReviewOpen, Mode=OneWay}">
       <Border Width="640" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
-              Background="{ThemeResource EqSurfaceSolidBrush}">
+              Background="{ThemeResource EqGlassPopupBrush}">
         <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="12">
           <Grid Grid.Row="0" Height="48" HorizontalAlignment="Center">
             <FontIcon Glyph="&#xEF6E;" FontFamily="{StaticResource EqIconFont}" FontSize="48" Foreground="{ThemeResource EqGoldInkBrush}"
@@ -507,7 +501,7 @@
     <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.AddProduct.IsConfirmingEdit, Mode=OneWay}">
       <Border Width="760" MaxHeight="600" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
-              Background="{ThemeResource EqSurfaceSolidBrush}">
+              Background="{ThemeResource EqGlassPopupBrush}">
         <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
           <StackPanel Grid.Row="0" Spacing="4">
             <TextBlock Text="{x:Bind services:Loc.Get('Add_EditConfirmTitle')}" Style="{StaticResource EqCardTitleStyle}" />
@@ -581,7 +575,7 @@
     <Border x:Name="AdjustReviewOverlay" Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.Adjustment.IsReviewOpen, Mode=OneWay}">
       <Border Width="640" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
-              Background="{ThemeResource EqSurfaceSolidBrush}">
+              Background="{ThemeResource EqGlassPopupBrush}">
         <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="12">
           <Grid Grid.Row="0" Height="48" HorizontalAlignment="Center">
             <FontIcon Glyph="&#xEF6E;" FontFamily="{StaticResource EqIconFont}" FontSize="48" Foreground="{ThemeResource EqGoldInkBrush}"

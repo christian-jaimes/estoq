@@ -8,7 +8,7 @@
 
   <StackPanel Spacing="16">
   <!-- Search for a currency to start accepting (managers and owners), as the Staff section's search bar. -->
-  <controls:SearchLookup Height="36" MaxSuggestionListHeight="240"
+  <controls:SearchLookup NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Height="36" MaxSuggestionListHeight="240"
                   Visibility="{x:Bind ViewModel.CanManageCurrencies, Mode=OneWay}"
                   PlaceholderText="{x:Bind services:Loc.Get('Settings_RatesSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}"
                   TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"

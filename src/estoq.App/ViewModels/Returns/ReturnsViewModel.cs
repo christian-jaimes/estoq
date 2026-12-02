@@ -200,6 +200,12 @@ public sealed partial class ReturnsViewModel : ObservableObject
     /// <summary>True once a sale is found or "No receipt" is chosen: the items card shows rows instead of the prompt.</summary>
     public bool HasItemsSource => HasSale || IsNoReceipt;
 
+    /// <summary>Empty state: no sale chosen and not returning without a receipt.</summary>
+    public bool IsNoSaleYet => !HasItemsSource;
+
+    /// <summary>Empty state: returning without a receipt and no item added yet.</summary>
+    public bool IsNoReceiptEmpty => IsNoReceipt && !HasLines;
+
     public bool IsRefund => !IsExchange;
 
     public bool HasDoneNumber => DoneNumberText.Length > 0;
@@ -504,9 +510,18 @@ public sealed partial class ReturnsViewModel : ObservableObject
 
     partial void OnDoneNumberTextChanged(string value) => OnPropertyChanged(nameof(HasDoneNumber));
 
-    partial void OnHasSaleChanged(bool value) => OnPropertyChanged(nameof(HasItemsSource));
+    partial void OnHasSaleChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HasItemsSource));
+        OnPropertyChanged(nameof(IsNoSaleYet));
+    }
 
-    partial void OnIsNoReceiptChanged(bool value) => OnPropertyChanged(nameof(HasItemsSource));
+    partial void OnIsNoReceiptChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HasItemsSource));
+        OnPropertyChanged(nameof(IsNoSaleYet));
+        OnPropertyChanged(nameof(IsNoReceiptEmpty));
+    }
 
     partial void OnLookupErrorChanged(string value) => OnPropertyChanged(nameof(HasLookupError));
 
@@ -614,6 +629,7 @@ public sealed partial class ReturnsViewModel : ObservableObject
 
         RefreshExchangeLines();
         OnPropertyChanged(nameof(HasLines));
+        OnPropertyChanged(nameof(IsNoReceiptEmpty));
     }
 
     private void RefreshExchangeLines()

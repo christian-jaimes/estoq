@@ -233,7 +233,7 @@
             <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
 
               <!-- Scan or search -->
-              <controls:SearchLookup x:Name="ScanInput" Grid.Row="0" Height="52"
+              <controls:SearchLookup x:Name="ScanInput" NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Grid.Row="0" Height="52"
                                      CornerRadius="{StaticResource EqRadiusLg}" FontSize="{StaticResource EqFontLg}"
                                      PlaceholderText="{x:Bind services:Loc.Get('Pos_ScanPlaceholder')}"
                                      Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}"
@@ -373,19 +373,10 @@
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- Empty state: icon tile, title and hint. -->
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,48,0,0" Spacing="12" MaxWidth="320"
-                                Visibility="{x:Bind local:PosBindings.Visible(ViewModel.IsCartEmpty), Mode=OneWay}">
-                      <Border Width="80" Height="80" CornerRadius="40" HorizontalAlignment="Center"
-                              Background="{ThemeResource EqGoldTintBrush}">
-                        <FontIcon Glyph="&#xE8CC;" FontFamily="{StaticResource EqIconFont}" FontSize="40"
-                                  Foreground="{ThemeResource EqGoldInkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                      </Border>
-                      <TextBlock Text="{x:Bind services:Loc.Get('Pos_EmptyCartTitle')}" Style="{StaticResource EqCardTitleStyle}"
-                                 FontSize="{StaticResource EqFontXl}" HorizontalAlignment="Center" TextAlignment="Center" />
-                      <TextBlock Text="{x:Bind services:Loc.Get('Pos_EmptyCart')}" Style="{StaticResource EqSecondaryStyle}"
-                                 HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
-                    </StackPanel>
+                    <!-- Empty state (the shared control; the POS one is the reference). -->
+                    <controls:EmptyState Margin="0,48,0,0" Glyph="&#xE8CC;"
+                                         Title="{x:Bind services:Loc.Get('Pos_EmptyCartTitle')}" Hint="{x:Bind services:Loc.Get('Pos_EmptyCart')}"
+                                         Visibility="{x:Bind local:PosBindings.Visible(ViewModel.IsCartEmpty), Mode=OneWay}" />
                   </Grid>
                 </ScrollViewer>
 

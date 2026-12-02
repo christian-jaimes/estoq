@@ -821,7 +821,7 @@
   <data name="Settings_DiscountsNew" xml:space="preserve"><value>Nuevo descuento</value></data>
   <data name="Settings_DiscountsAdd" xml:space="preserve"><value>Agregar descuento</value></data>
   <data name="Settings_DiscountsColumn" xml:space="preserve"><value>Descuento</value></data>
-  <data name="Settings_DiscountsEmpty" xml:space="preserve"><value>Aún no hay descuentos. Agrega uno arriba.</value></data>
+  <data name="Settings_DiscountsEmpty" xml:space="preserve"><value>Agrega uno arriba.</value></data>
   <data name="Settings_DiscountsRemove" xml:space="preserve"><value>Quitar descuento</value></data>
   <data name="Settings_DiscountOn" xml:space="preserve"><value>Sí</value></data>
   <data name="Settings_DiscountOff" xml:space="preserve"><value>No</value></data>
@@ -861,4 +861,22 @@
   <data name="Store_Paper58" xml:space="preserve"><value>58 mm (32 caracteres)</value></data>
   <data name="Store_Paper80" xml:space="preserve"><value>80 mm (48 caracteres)</value></data>
   <data name="Store_PaperHelp" xml:space="preserve"><value>Debe coincidir con el rollo de la impresora.</value></data>
+  <data name="Empty_NoResultsTitle" xml:space="preserve"><value>Sin resultados</value></data>
+  <data name="Empty_NoResultsHint" xml:space="preserve"><value>Prueba con otra búsqueda.</value></data>
+  <data name="Add_EmptyVariantsTitle" xml:space="preserve"><value>Aún no hay variantes</value></data>
+  <data name="Add_EmptyVariantsHint" xml:space="preserve"><value>Marca una talla o un color para crear las variantes.</value></data>
+  <data name="Ret_EmptyNoSaleTitle" xml:space="preserve"><value>Ninguna venta seleccionada</value></data>
+  <data name="Ret_EmptyNoSaleHint" xml:space="preserve"><value>Busca una venta por su número de recibo para elegir los artículos a devolver.</value></data>
+  <data name="Ret_EmptyNoReceiptTitle" xml:space="preserve"><value>Aún no hay artículos</value></data>
+  <data name="Ret_EmptyNoReceiptHint" xml:space="preserve"><value>Escanea o busca un artículo para añadirlo a la devolución.</value></data>
+  <data name="Ret_EmptyExchangeTitle" xml:space="preserve"><value>Sin artículos de cambio</value></data>
+  <data name="Ret_EmptyExchangeHint" xml:space="preserve"><value>Escanea o busca un artículo para entregarlo en el cambio.</value></data>
+  <data name="Dash_EmptyTitle" xml:space="preserve"><value>Aún no hay ventas</value></data>
+  <data name="Inventory_EmptyTitle" xml:space="preserve"><value>No se encontraron productos</value></data>
+  <data name="Sales_EmptyTitle" xml:space="preserve"><value>No se encontraron ventas</value></data>
+  <data name="Settings_StaffEmptyTitle" xml:space="preserve"><value>No se encontró personal</value></data>
+  <data name="Settings_DiscountsEmptyTitle" xml:space="preserve"><value>Aún no hay descuentos</value></data>
+  <data name="Settings_GlassFrost" xml:space="preserve"><value>Esmerilado</value></data>
+  <data name="Settings_GlassTransparency" xml:space="preserve"><value>Transparencia</value></data>
+  <data name="Settings_GlassHint" xml:space="preserve"><value>Esmerilado define cuánto se desenfoca el fondo. Transparencia define cuánto se ve a través.</value></data>
 </root>

@@ -66,7 +66,9 @@
         <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Settings_StaffActions')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
       </Grid>
       <StackPanel Grid.Row="1">
-        <TextBlock Text="{x:Bind services:Loc.Get('Settings_StaffEmpty')}" Style="{StaticResource EqSecondaryStyle}" Margin="12,16" Visibility="{x:Bind ViewModel.HasNoRows, Mode=OneWay}" />
+        <controls:EmptyState IsCompact="True" Margin="12,32" Glyph="&#xF0D3;"
+                             Title="{x:Bind services:Loc.Get('Settings_StaffEmptyTitle')}" Hint="{x:Bind services:Loc.Get('Settings_StaffEmpty')}"
+                             Visibility="{x:Bind ViewModel.HasNoRows, Mode=OneWay}" />
         <ItemsRepeater ItemsSource="{x:Bind ViewModel.Rows}">
           <ItemsRepeater.ItemTemplate>
             <DataTemplate x:DataType="vm:StaffRowViewModel">

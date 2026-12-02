@@ -113,7 +113,7 @@
       </controls:KpiRow>
 
       <!-- Toolbar (same as Inventory): sort | date filter, filters | search | clear all. -->
-      <Border Grid.Row="3" Style="{StaticResource EqCardStyle}" Padding="12,10" Margin="0,0,0,16">
+      <Border Grid.Row="3" Style="{StaticResource EqGlassCardStyle}" Padding="12,10" Margin="0,0,0,16">
         <Grid ColumnSpacing="8">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
@@ -203,7 +203,7 @@
       </Border>
 
       <!-- Table card (docs/technical/ui-implementation.md, "Full-bleed table in a card"): header, scrolling rows loaded on scroll, footer. -->
-      <Border Grid.Row="4" Style="{StaticResource EqCardStyle}" Padding="0">
+      <Border Grid.Row="4" Style="{StaticResource EqGlassCardStyle}" Padding="0">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="0">
 
           <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}" Padding="20,0,20,0" CornerRadius="12,12,0,0">
@@ -298,11 +298,9 @@
               </ItemsControl>
 
               <!-- Nothing to list -->
-              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Padding="0,40"
-                          Visibility="{x:Bind local:SalesBindings.Visible(ViewModel.IsEmpty), Mode=OneWay}">
-                <FontIcon Glyph="&#xE1A1;" FontFamily="{StaticResource EqIconFont}" FontSize="32" Foreground="{ThemeResource EqTextSecondaryBrush}" HorizontalAlignment="Center" />
-                <TextBlock Text="{x:Bind services:Loc.Get('Sales_Empty')}" Style="{StaticResource EqSecondaryStyle}" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" />
-              </StackPanel>
+              <controls:EmptyState Margin="0,40" Glyph="&#xEF6E;"
+                                   Title="{x:Bind services:Loc.Get('Sales_EmptyTitle')}" Hint="{x:Bind services:Loc.Get('Sales_Empty')}"
+                                   Visibility="{x:Bind local:SalesBindings.Visible(ViewModel.IsEmpty), Mode=OneWay}" />
             </Grid>
           </ScrollViewer>
 

@@ -370,3 +370,49 @@ public class DisplayPreferencesTests
         Assert.Equal("Sunday", fields["FirstDayOfWeek"]);
     }
 }
+
+public class GlassSettingsTests
+{
+    [Fact]
+    public void DefaultsGiveTheDesignedGlass()
+    {
+        Assert.Equal(0.5, GlassSettings.TintOpacity(GlassSettings.DefaultTransparencyPercent), 3);
+        Assert.Equal(30, GlassSettings.BlurRadius(GlassSettings.DefaultFrostPercent), 3);
+    }
+
+    [Theory]
+    [InlineData(-20, 0.9)]
+    [InlineData(0, 0.9)]
+    [InlineData(100, 0.1)]
+    [InlineData(250, 0.1)]
+    public void TransparencyKeepsTextReadable(int percent, double expected) =>
+        Assert.Equal(expected, GlassSettings.TintOpacity(percent), 3);
+
+    [Theory]
+    [InlineData(-5, 0)]
+    [InlineData(100, 30)]
+    public void FrostStaysInRange(int percent, double expected) =>
+        Assert.Equal(expected, GlassSettings.BlurRadius(percent), 3);
+
+    [Theory]
+    [InlineData(0, 0.95)]
+    [InlineData(50, 0.75)]
+    [InlineData(100, 0.35)]
+    public void PopupsAreTintedMoreThanPageGlass(int percent, double expected) =>
+        Assert.Equal(expected, GlassSettings.PopupTintOpacity(percent), 3);
+
+    [Theory]
+    [InlineData(0, 0.95)]
+    [InlineData(50, 0.85)]
+    [InlineData(100, 0.75)]
+    public void SurfaceOpacityStaysHigh(int percent, double expected) =>
+        Assert.Equal(expected, GlassSettings.SurfaceOpacity(percent), 3);
+
+    [Fact]
+    public void GlassValuesAreAuditedAsPercentages()
+    {
+        var fields = (DisplayPreferences.Default with { GlassFrostPercent = 40 }).ToFields();
+        Assert.Equal("40 %", fields["GlassFrost"]);
+        Assert.Equal("50 %", fields["GlassTransparency"]);
+    }
+}

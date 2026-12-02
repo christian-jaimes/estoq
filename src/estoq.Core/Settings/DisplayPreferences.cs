@@ -27,10 +27,15 @@ public enum WeekStart
 }
 
 /// <summary>
-/// The display preferences of one person: date format, time format and first day of the week. Language and theme are
+/// The display preferences of one person: date format, time format, first day of the week and the frosted glass look (frost and transparency, in %). Language and theme are
 /// kept by their own services. The default is dd-MM-yyyy with a 24-hour clock and weeks starting on Monday.
 /// </summary>
-public sealed record DisplayPreferences(DateFormatChoice DateFormat, TimeFormatChoice TimeFormat, WeekStart FirstDayOfWeek)
+public sealed record DisplayPreferences(
+    DateFormatChoice DateFormat,
+    TimeFormatChoice TimeFormat,
+    WeekStart FirstDayOfWeek,
+    int GlassFrostPercent = GlassSettings.DefaultFrostPercent,
+    int GlassTransparencyPercent = GlassSettings.DefaultTransparencyPercent)
 {
     public static DisplayPreferences Default { get; } = new(DateFormatChoice.DayMonthYearDash, TimeFormatChoice.Hours24, WeekStart.Monday);
 
@@ -62,5 +67,7 @@ public sealed record DisplayPreferences(DateFormatChoice DateFormat, TimeFormatC
         ["DateFormat"] = DatePattern,
         ["TimeFormat"] = TimePattern,
         ["FirstDayOfWeek"] = FirstDayOfWeek.ToString(),
+        ["GlassFrost"] = GlassFrostPercent + " %",
+        ["GlassTransparency"] = GlassTransparencyPercent + " %",
     };
 }

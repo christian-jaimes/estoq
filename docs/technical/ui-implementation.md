@@ -47,6 +47,7 @@ Every search bar in the app is one component, `EqSearchTextBoxStyle` (`Themes/St
 
 - **The field is the TextBox.** The style's template draws the whole field: `EqBgBrush` fill (inputs use the theme background), 1 px `EqBorderBrush`, `EqRadiusMd`, 36 px high, magnifier (`EF7A`, `EqTextSecondaryBrush`) at the start, text and placeholder in `EqUiFont`, and a clear X (`E5CD`) at the end. The X is the stock `DeleteButton` part, so it appears while the box has focus and text and clears it on click (no code). Larger fields (the POS scan box) only override `Height`, `FontSize` and `CornerRadius` on the instance.
 - **States:** hover and focus show the 2 px gold `StateBorder` overlay (`EqStateBorderThickness`, inside the bounds, switched instantly), as in "Button and selector states". No fill change, no layout shift. Disabled is 40 % opacity. The input `StateBorder` has no implicit `OpacityTransition` (it left the gold border stuck on after hover); it switches instantly, like the button state borders. Gold shows only while the pointer is over the field or the box has real focus: clicking away (onto the page background, a card, a label) releases focus through `Controls/FocusRelease` (attached once on the shell page), so the field returns to its 1 px rest border even when text remains. The same release covers every `TextBox`/`PasswordBox`, `EqField` inputs included; a press inside the box, its AutoSuggestBox or the results popup keeps focus, and a press on another focusable control lets that control take focus.
+- **No results:** a lookup shows the compact empty state from "Empty states" (`NoResultsTitle`, `NoResultsHint`) instead of closing, except fields where free typing is valid.
 - **Lookups with a results list** use `Controls/SearchLookup` (see "Result dropdown standard"), which wraps this field and adds the dropdown.
 - **Shortcut hints:** a search with a shortcut sets `controls:ShortcutHint.Key` / `.Id` on the TextBox (the shell search: Ctrl+K). No key badge is ever drawn inside the field.
 - **Where it is used:** top bar search, Inventory, Sales and Staff filters, the multi-select filter dropdown (`Controls/MultiSelectList`), Add product size and colour searches, Returns receipt lookup, POS scan field, plus the lookups: Stock adjustments and Returns exchange items, Settings > Exchange rates, Settings > Store and the wizard (accepted currencies).
@@ -78,7 +79,11 @@ Both themes are warm: ivory and soft stone in light, charcoal and deep brown in 
 | Role | Token | Light | Dark |
 |---|---|---|---|
 | App background | `EqBgBrush` | #F1EFE9 | #1F1C18 |
-| Surface (cards, panels, sidebar) | `EqSurfaceBrush` | #FAF9F6, about 85% opaque | #292620, about 82% opaque |
+| Surface (small controls and cards inside pop-ups) | `EqSurfaceBrush` | #FAF9F6, about 85% opaque | #292620, about 82% opaque |
+| Glass surface (page cards, sidebar, top bar) | `EqGlassBrush` (frosted, see below) | tint #FAF9F6 | tint #292620 |
+| Glass edge | `EqGlassEdgeBrush` | white, about 70% | white, about 18% |
+| Glass pop-up surface (pop-ups, dialogs, detail cards) | `EqGlassPopupBrush` | tint #FAF9F6 | tint #292620 |
+| Opaque surface (dropdowns, fallback) | `EqSurfaceSolidBrush` | #FAF9F6 | #292620 |
 | Elevated surface (dropdowns, modals) | `EqSurfaceElevatedBrush` | #F6F3ED | #332E26 |
 | Border / emphasized / divider | `EqBorderBrush` / `EqBorderStrongBrush` / `EqDividerBrush` | #DED9CF / #C9C3B6 / #E8E4DB | #454036 / #5A5043 / #35302A |
 | Text: primary | `EqTextBrush` | #242321 | #F3F0E9 |
@@ -93,6 +98,27 @@ Both themes are warm: ivory and soft stone in light, charcoal and deep brown in 
 | Success / error / warning / info | `EqSuccessBrush`, `EqDangerBrush`, `EqWarningBrush`, `EqInfoBrush` | #2E7D32 / #C14A44 / #A87532 / #3B6FB6 | #81C784 / #E57373 / #E0B66C / #64A6E7 |
 
 The shell shows the sign-in silk image behind the whole app (`signin-silk.jpg` in dark, `signin-silk-light.jpg` in light), and the translucent surface lets it through. `EqShellImageOpacity` (dark image) and `EqShellLightImageOpacity` (light image) switch them by theme. Elevated surfaces stay opaque. Pop-ups, completion overlays, dialogs and detail cards must not be transparent: they use `EqSurfaceSolidBrush` (opaque surface, #FAF9F6 light, #292620 dark), never `EqSurfaceBrush`. Red delete icons (`EqDeleteIconStyle`) use `EqDangerBrush`. Do not add another brand colour.
+
+### Frosted glass (CPT31)
+
+The surfaces that sit directly on the silk image (page cards on Dashboard, Inventory and Sales, KPI cards, the sidebar, the top bar) are frosted glass: the image behind them is blurred, lightly tinted, and the card has a light 1 px edge.
+
+- **Brush:** `EqGlassBrush` is a `CommunityToolkit.WinUI.Media.AcrylicBrush` (in-app blur of whatever is drawn behind it in the window; the stock `Microsoft.UI.Xaml.Media.AcrylicBrush` does not blur in-app content in WinUI 3 desktop apps and just shows its fallback colour) with the theme surface as tint. The token values (`BlurAmount` 30, `TintOpacity` 0.5) are the defaults; the person's Preferences override them at runtime (below). High contrast uses a solid window colour.
+- **Preferences sliders:** Settings > Preferences > Appearance has **Frosted** (default 100 %) and **Transparency** (default 50 %), 0 to 100 in steps of 5, saved per person with the other display preferences (`DisplayPreferences.GlassFrostPercent` / `GlassTransparencyPercent`, audited) and saved with Save changes; the glass follows the sliders while they move (preview) and goes back to the saved look if Settings closes unsaved. `GlassSettings` (estoq.Core) maps them: tint opacity = 0.9 - 0.8 x transparency (never below 0.1, so text stays readable), blur radius = 30 px x frost. `Services/GlassBrushes` writes both onto the `EqGlassBrush` and `EqGlassPopupBrush` instances of each theme at launch and on every preferences change, so all glass surfaces update at once.
+- **Edge:** `EqGlassEdgeBrush`, a white at low alpha, replaces `EqBorderBrush` on glass surfaces. Corners and thickness are unchanged.
+- **Where:** `EqGlassCardStyle` (based on `EqCardStyle`) for page cards; `EqKpiCardStyle` is based on it; the sidebar panel and top bar set `EqGlassBrush` and `EqGlassEdgeBrush` directly. Never set the glass brush on small controls, table rows or anything repeated.
+- **Pop-ups are glass too:** the pop-up shell, confirmation overlays, the staff dialog and detail cards use `EqGlassPopupBrush`, the same glass with a tint 0.25 higher (at most 0.95) so forms stay readable; they blur the page and scrim behind them. Cards and small controls inside pop-ups keep `EqCardStyle` / `EqSurfaceBrush`, whose opacity follows Transparency in a narrow range (0.95 to 0.75). Dropdowns and menus stay opaque (`EqDropdownBackgroundBrush`, elevated tokens).
+- **Performance:** one backdrop sample per glass surface (about ten on a page), no animation on the brush, nothing repeated in lists. While the window is inactive, acrylic switches to its fallback colour (the opaque surface); that is the platform behaviour and is intended.
+
+## Empty states
+
+Every list, table, chart and panel with nothing to show uses `Controls/EmptyState`, the POS empty cart as a control: an icon in a gold-tinted circle (`EqGoldTintBrush`, icon `EqGoldInkBrush`), a bold title (`EqCardTitleStyle`) and a secondary hint, centred in the empty area.
+
+- **Sizes:** default (80 px circle, 40 px icon, 18 px title) for page-sized areas (POS cart, Inventory, Sales, Add product variants, Returns items, Stock adjustment items). `IsInline="True"` (48 px circle beside left-aligned text) for areas only a row or two high, such as the Add product variants table body. `IsCompact="True"` (56 px circle, 28 px icon, 14 px title) for small areas: Dashboard charts, Settings tables, the exchange items list, notifications, the search no-results dropdown.
+- **Content:** `Glyph` (a code point from `Assets/Fonts/codepoints.txt`), `Title` (what is empty, 2 to 4 words) and `Hint` (what to do next, one sentence). Both from `Strings.resx` and `Strings.es.resx`, never literal text. A filtered list says so in the hint; the "Clear filters" link goes inside the element as its action.
+- **Table with header:** the header stays, the empty state replaces the rows. Show it with the same visibility flag as the rows, inverted.
+- **Search no-results:** `SearchLookup.NoResultsTitle` and `NoResultsHint` opt a search into a dropdown with a compact empty state (keyboard footer hidden) when typed text finds nothing. Set it on every search except fields where typing a new value is fine (Add product type, category and brand).
+- **Icons:** only glyphs in the font subset; current mapping: cart (POS), receipt (sales, returns without sale), inventory box (Inventory), layers or box (variants), scanner (items to scan), swap (exchange), chart line, tag and pie (Dashboard cards), person (staff), tag (discounts), bell (notifications), magnifier (no results).
 
 ## Menus and dropdown lists
 

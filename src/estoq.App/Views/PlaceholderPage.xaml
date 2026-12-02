@@ -6,7 +6,7 @@
 
   <StackPanel Spacing="24">
     <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource EqPageTitleStyle}" />
-    <Border Style="{StaticResource EqCardStyle}">
+    <Border Style="{StaticResource EqGlassCardStyle}">
       <TextBlock Text="{x:Bind ViewModel.Message, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" />
     </Border>
   </StackPanel>
