@@ -260,7 +260,7 @@
   <data name="Notif_Clear" xml:space="preserve"><value>Clear</value></data>
   <data name="Notif_ClearName" xml:space="preserve"><value>Clear notification</value></data>
   <data name="Notif_EmptyTitle" xml:space="preserve"><value>No notifications</value></data>
-  <data name="Notif_EmptyBody" xml:space="preserve"><value>Stock and backup alerts appear here.</value></data>
+  <data name="Notif_EmptyBody" xml:space="preserve"><value>Alerts and saved activity appear here.</value></data>
   <data name="Notif_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Notif_Hours" xml:space="preserve"><value>{0} h</value></data>
   <data name="Notif_Yesterday" xml:space="preserve"><value>Yesterday</value></data>

@@ -44,4 +44,7 @@ public interface IInventoryService
     /// <summary>The stock movements of every variant of a product, newest first.</summary>
     IReadOnlyList<InventoryMovement> GetMovements(string productId);
 
+    /// <summary>The id of the product that has this article as a variant, or null when none does (for example a variant that never had stock).</summary>
+    string? FindProductId(string articleId);
+
 }

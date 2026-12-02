@@ -1,0 +1,11 @@
+notification_id,notification_kind,tone,title_arguments,detail_arguments,target_kind,target_id,is_read,created_at
+4322461209c4,Activity,Error,Sales_PrintUnavailable|,,,,false,02-12-2026 12:41:45
+1b52653661e7,Activity,Error,Sales_PrintUnavailable|,,,,false,02-12-2026 12:41:45
+8ee506a02993,Activity,Error,Sales_PrintUnavailable|,,,,false,02-12-2026 12:41:45
+d0e1e9ebf5d6,Activity,Error,Sales_PrintUnavailable|,,,,false,02-12-2026 12:41:45
+e9e3c4e601ff,Activity,Error,Sales_PrintUnavailable|,,,,false,02-12-2026 12:41:45
+7f1feb860288,Activity,Error,Sales_PrintUnavailable|,,,,false,02-12-2026 12:41:46
+e055c39e01cf,Activity,Error,Sales_PrintUnavailable|,,,,false,02-12-2026 12:41:46
+aab08f64b260,Activity,Error,Sales_PrintUnavailable|,,,,false,02-12-2026 12:41:46
+6dea60139179,Activity,Error,Sales_PrintUnavailable|,,,,false,02-12-2026 12:41:46
+91d16e7c98a5,Activity,Success,Toast_SaleCompleted|,Sale 000135,Receipt,000135,true,02-12-2026 12:42:26

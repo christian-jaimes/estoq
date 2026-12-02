@@ -260,7 +260,7 @@
   <data name="Notif_Clear" xml:space="preserve"><value>Borrar</value></data>
   <data name="Notif_ClearName" xml:space="preserve"><value>Borrar notificación</value></data>
   <data name="Notif_EmptyTitle" xml:space="preserve"><value>Sin notificaciones</value></data>
-  <data name="Notif_EmptyBody" xml:space="preserve"><value>Las alertas de inventario y de respaldo aparecen aquí.</value></data>
+  <data name="Notif_EmptyBody" xml:space="preserve"><value>Aquí aparecen las alertas y la actividad guardada.</value></data>
   <data name="Notif_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Notif_Hours" xml:space="preserve"><value>{0} h</value></data>
   <data name="Notif_Yesterday" xml:space="preserve"><value>Ayer</value></data>

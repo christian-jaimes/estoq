@@ -499,7 +499,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         DoneChangeText = Show(receipt.Change);
         ConfirmPhase = SaleConfirmPhase.Saved;
         OnConfirmPhaseChanged(ConfirmPhase);
-        UserFeedback.Success("Toast_SaleCompleted");
+        UserFeedback.Success("Toast_SaleCompleted", new NotificationTarget(NotificationTargetKind.Receipt, receipt.SaleNumber), DoneNumberText);
 
         await PrintReceiptAsync();
 

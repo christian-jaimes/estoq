@@ -91,6 +91,9 @@ public sealed class SampleInventoryService : IInventoryService
         return result;
     }
 
+    public string? FindProductId(string articleId) =>
+        GetProducts().FirstOrDefault(product => product.Variants.Any(variant => variant.ArticleId == articleId))?.Id;
+
     public IReadOnlyList<InventoryMovement> GetMovements(string productId)
     {
         var product = GetProducts().FirstOrDefault(item => item.Id == productId);

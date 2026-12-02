@@ -147,14 +147,30 @@ public static class UserFeedback
 {
     private static IFeedbackService Service => AppServices.Get<IFeedbackService>();
 
-    public static void Success(string textKey) => Service.Show(ToastKind.Success, Loc.Get(textKey));
+    // Every toast is also written to the notification log (the bell), so it can be read later. A toast about a record can carry a target:
+    // clicking its notification opens that record. The detail line is a built text (a receipt number, a product name).
+    public static void Success(string textKey, NotificationTarget? target = null, string detail = "") => Raise(ToastKind.Success, textKey, string.Empty, detail, target);
 
-    public static void Info(string textKey) => Service.Show(ToastKind.Info, Loc.Get(textKey));
+    public static void Info(string textKey, NotificationTarget? target = null, string detail = "") => Raise(ToastKind.Info, textKey, string.Empty, detail, target);
 
-    public static void Error(string textKey) => Service.Show(ToastKind.Error, Loc.Get(textKey));
+    public static void Error(string textKey, string detail = "") => Raise(ToastKind.Error, textKey, string.Empty, detail, null);
 
     /// <summary>A toast with text that is already built (it carries a number, a file name or an error).</summary>
-    public static void Show(ToastKind kind, string message) => Service.Show(kind, message);
+    public static void Show(ToastKind kind, string message, NotificationTarget? target = null) => Raise(kind, string.Empty, message, string.Empty, target);
+
+    private static void Raise(ToastKind kind, string textKey, string builtText, string detail, NotificationTarget? target)
+    {
+        Service.Show(kind, builtText.Length > 0 ? builtText : Loc.Get(textKey));
+        AppServices.Get<INotificationService>().Add(new AppNotification(
+            Guid.NewGuid().ToString("N")[..12],
+            NotificationKind.Activity,
+            [textKey, builtText],
+            detail.Length > 0 ? [detail] : [],
+            DateTimeOffset.Now,
+            false,
+            target,
+            kind));
+    }
 
     /// <summary>Runs long work behind the busy pill; <paramref name="busyTextKey"/> is a Strings.resx key such as "Busy_Exporting".</summary>
     public static Task RunAsync(string busyTextKey, Func<Task> work) => Service.RunAsync(Loc.Get(busyTextKey), work);

@@ -1,3 +1,5 @@
+using Estoq.Core.Feedback;
+
 namespace Estoq.App.Services;
 
 /// <summary>The kinds of notification the app raises (see docs/features/app-shell.md). Each kind has its own localized text.</summary>
@@ -9,7 +11,23 @@ public enum NotificationKind
     ReturnWithoutReceipt,
     BackupStale,
     BackupFailed,
+
+    /// <summary>A toast the app showed (a save, a sale, an adjustment, an error), kept in the log. Title arguments: the text key, then a built text that replaces it.</summary>
+    Activity,
 }
+
+/// <summary>What clicking a notification opens.</summary>
+public enum NotificationTargetKind
+{
+    /// <summary>A receipt: opens Sales with that sale's detail card.</summary>
+    Receipt,
+
+    /// <summary>An article (variant): opens Inventory with the detail card of its product.</summary>
+    Article,
+}
+
+/// <summary>The record a notification points to: <see cref="Id"/> is the receipt number or the article id.</summary>
+public sealed record NotificationTarget(NotificationTargetKind Kind, string Id);
 
 /// <summary>
 /// One notification. Stored as kind plus arguments, never as text, so it reads in the current app language.
@@ -21,9 +39,11 @@ public sealed record AppNotification(
     IReadOnlyList<string> TitleArguments,
     IReadOnlyList<string> DetailArguments,
     DateTimeOffset CreatedAt,
-    bool IsRead);
+    bool IsRead,
+    NotificationTarget? Target = null,
+    ToastKind Tone = ToastKind.Warning);
 
-/// <summary>Source of notifications. Replaced by the stored implementation when the back end exists.</summary>
+/// <summary>Source of notifications and the log of toasts. Stored in data/dummy_notifications.csv until the back end exists.</summary>
 public interface INotificationService
 {
     /// <summary>All notifications, newest first.</summary>

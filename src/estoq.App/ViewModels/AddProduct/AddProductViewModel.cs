@@ -981,7 +981,7 @@ public sealed partial class AddProductViewModel : ObservableObject
             ShowCompleted(added, _pendingRows);
             ConfirmPhase = ProductConfirmPhase.Saved;
             OnConfirmPhaseChanged(ConfirmPhase);
-            UserFeedback.Success("Toast_ProductAdded");
+            UserFeedback.Success("Toast_ProductAdded", added.Count > 0 ? new NotificationTarget(NotificationTargetKind.Article, added[0].ArticleId) : null, added.Count > 0 ? added[0].Name : string.Empty);
             Saved?.Invoke(this, EventArgs.Empty);
         }
         finally

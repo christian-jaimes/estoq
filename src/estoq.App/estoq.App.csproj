@@ -45,6 +45,8 @@
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\data\dummy_stock_movements.csv" Link="data\dummy_stock_movements.csv"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\data\dummy_notifications.csv" Link="data\dummy_notifications.csv"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\data\dummy_discount.csv" Link="data\dummy_discount.csv"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\data\dummy_brands.csv" Link="data\dummy_brands.csv"

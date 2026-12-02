@@ -1,4 +1,5 @@
 using Estoq.App.Services;
+using Estoq.Core.Feedback;
 using Microsoft.UI.Xaml;
 
 namespace Estoq.App.ViewModels;
@@ -18,9 +19,38 @@ public sealed class NotificationItemViewModel
 
     public string NotificationId => Notification.NotificationId;
 
-    public string Title => Text("Title", Notification.TitleArguments);
+    public string Title => Notification.Kind == NotificationKind.Activity ? ActivityTitle() : Text("Title", Notification.TitleArguments);
 
-    public string Detail => Text("Detail", Notification.DetailArguments);
+    public string Detail => Notification.Kind == NotificationKind.Activity
+        ? (Notification.DetailArguments.Count > 0 ? Notification.DetailArguments[0] : string.Empty)
+        : Text("Detail", Notification.DetailArguments);
+
+    /// <summary>The record this notification opens, if any.</summary>
+    public NotificationTarget? Target => Notification.Target;
+
+    // A logged toast follows its tone (check, info, warning, error); alerts keep the warning icon.
+    public bool IsSuccessIcon => Notification.Kind == NotificationKind.Activity && Notification.Tone == ToastKind.Success;
+
+    public bool IsInfoIcon => Notification.Kind == NotificationKind.Activity && Notification.Tone == ToastKind.Info;
+
+    public bool IsErrorIcon => Notification.Kind == NotificationKind.Activity && Notification.Tone == ToastKind.Error;
+
+    public bool IsWarningIcon => !IsSuccessIcon && !IsInfoIcon && !IsErrorIcon;
+
+    /// <summary>Visible chevron cue: only items that open something look clickable.</summary>
+    public Visibility TargetVisibility => Notification.Target is null ? Visibility.Collapsed : Visibility.Visible;
+
+    // Title arguments of a logged toast: the text key (follows the language), then a built text that replaces it.
+    private string ActivityTitle()
+    {
+        var args = Notification.TitleArguments;
+        if (args.Count > 1 && args[1].Length > 0)
+        {
+            return args[1];
+        }
+
+        return args.Count > 0 && args[0].Length > 0 ? _localizer[args[0]] : string.Empty;
+    }
 
     public bool IsRead => Notification.IsRead;
 
