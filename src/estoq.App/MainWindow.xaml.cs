@@ -157,7 +157,7 @@ public sealed partial class MainWindow : Window
                 From = 1,
                 To = 0,
                 Duration = TimeSpan.FromMilliseconds(fadeMilliseconds),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
+                EasingFunction = Estoq.App.Controls.Motion.EaseInOut(),
             };
             Storyboard.SetTarget(fade, snapshot);
             Storyboard.SetTargetProperty(fade, "Opacity");
@@ -186,14 +186,6 @@ public sealed partial class MainWindow : Window
             _isTransitioning = false;
         }
     }
-
-    public void ShowStartupError(string message) => HostFrame.Content = new TextBlock
-    {
-        Text = message,
-        Margin = new Thickness(48),
-        TextWrapping = TextWrapping.Wrap,
-        FontSize = 16,
-    };
 
     private void UpdateCaptionButtons()
     {

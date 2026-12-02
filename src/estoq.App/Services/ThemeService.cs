@@ -117,7 +117,7 @@ public sealed class ThemeService : IThemeService
 
             var far = Math.Sqrt(Math.Pow(Math.Max(origin.X, host.ActualWidth - origin.X), 2) + Math.Pow(Math.Max(origin.Y, host.ActualHeight - origin.Y), 2));
             var animation = compositor.CreateVector2KeyFrameAnimation();
-            animation.Duration = TimeSpan.FromMilliseconds(450);
+            animation.Duration = TimeSpan.FromMilliseconds(Estoq.App.Controls.Motion.ThemeRevealMilliseconds);
             animation.InsertKeyFrame(1f, new Vector2((float)far, (float)far),
                 compositor.CreateCubicBezierEasingFunction(new Vector2(0.65f, 0f), new Vector2(0.35f, 1f)));
 

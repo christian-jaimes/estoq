@@ -12,7 +12,6 @@ namespace Estoq.App.ViewModels.Setup;
 /// </summary>
 public sealed partial class PreferencesStepViewModel : WizardStepViewModel
 {
-    private const int MaxSuggestions = 8;
 
     public PreferencesStepViewModel(ILocalizer localizer)
         : base(localizer, "Preferences", "Prefs")
@@ -73,14 +72,7 @@ public sealed partial class PreferencesStepViewModel : WizardStepViewModel
             return;
         }
 
-        var matches = AllCurrencies
-            .Where(item => item.Code != BaseCurrencyCode && Accepted.All(added => added.Code != item.Code))
-            .Where(item => item.Code.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || item.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(item => item.Code.StartsWith(query, StringComparison.OrdinalIgnoreCase))
-            .ThenBy(item => item.Code, StringComparer.Ordinal)
-            .Take(MaxSuggestions);
-        Suggestions.SyncWith(matches);
+        Suggestions.SyncWith(CurrencyCatalog.Search(query, Accepted.Select(item => item.Code).Append(BaseCurrencyCode)));
     }
 
     /// <summary>Adds a currency unless it is the base or already there.</summary>

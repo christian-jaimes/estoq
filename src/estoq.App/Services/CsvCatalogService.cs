@@ -302,7 +302,7 @@ public sealed class CsvCatalogService : ICatalogService
 
             var id = NextId("dummy_colors.csv", "color_id", "COL-");
             var skuCode = CreateSkuCode(colourName, ReadCsv("dummy_colors.csv").Select(row => Get(row, "sku_code")));
-            const string hex = "#B89A5A";
+            const string hex = Estoq.App.ViewModels.AddProduct.Swatch.CustomColourHex;
             File.AppendAllText(ResolveCsvPath("dummy_colors.csv"), Environment.NewLine +
                 $"{id},{EscapeCsv(colourName)},{skuCode},{hex},Custom,Solid,True");
             _colours.Add(new ColourInfo(colourName, hex, false, "Custom"));

@@ -11,42 +11,6 @@
 
   <UserControl.Resources>
     <!-- Currency chip: a pill that hovers like every other control; the gold selected fill sits inside it. -->
-    <Style x:Key="PosChipButtonStyle" TargetType="Button">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
-      <Setter Property="FocusVisualPrimaryThickness" Value="2" />
-      <Setter Property="FocusVisualMargin" Value="-3" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Grid>
-              <VisualStateManager.VisualStateGroups>
-                <VisualStateGroup x:Name="CommonStates">
-                  <VisualState x:Name="Normal" />
-                  <VisualState x:Name="PointerOver">
-                    <VisualState.Setters>
-                      <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
-                      <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                  <VisualState x:Name="Pressed">
-                    <VisualState.Setters>
-                      <Setter Target="Chip.Background" Value="{ThemeResource EqGoldTintBrush}" />
-                      <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
-                      <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                </VisualStateGroup>
-              </VisualStateManager.VisualStateGroups>
-              <Border x:Name="Chip" Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
-                      BorderThickness="1" CornerRadius="18" />
-              <ContentPresenter CornerRadius="18" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Stretch"
-                                VerticalContentAlignment="Stretch" />
-            </Grid>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
 
     <!-- Payment tiles act like spring buttons: show hover/press feedback without a persistent selected state. -->
     <Style x:Key="PosPaymentMethodButtonStyle" TargetType="Button">
@@ -94,47 +58,6 @@
     </Style>
 
     <!-- Round 32 px stepper button for the quantity (minus and plus). -->
-    <Style x:Key="PosStepButtonStyle" TargetType="Button">
-      <Setter Property="Width" Value="36" />
-      <Setter Property="Height" Value="{StaticResource EqControlHeight}" />
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
-      <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
-      <Setter Property="FocusVisualPrimaryThickness" Value="2" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Grid x:Name="Root" Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
-                  BorderThickness="1" CornerRadius="{StaticResource EqRadiusMd}">
-              <VisualStateManager.VisualStateGroups>
-                <VisualStateGroup x:Name="CommonStates">
-                  <VisualState x:Name="Normal" />
-                  <VisualState x:Name="PointerOver">
-                    <VisualState.Setters>
-                      <Setter Target="StateBorder.Opacity" Value="1" />
-                    </VisualState.Setters>
-                  </VisualState>
-                  <VisualState x:Name="Pressed">
-                    <VisualState.Setters>
-                      <Setter Target="StateBorder.Opacity" Value="1" />
-                      <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                  <VisualState x:Name="Disabled">
-                    <VisualState.Setters>
-                      <Setter Target="Root.Opacity" Value="0.4" />
-                    </VisualState.Setters>
-                  </VisualState>
-                </VisualStateGroup>
-              </VisualStateManager.VisualStateGroups>
-              <ContentPresenter x:Name="Presenter" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
-              <!-- State border: drawn over the resting border, inside the bounds, so hover never changes the size or moves the content. -->
-              <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="{StaticResource EqRadiusMd}" Opacity="0" IsHitTestVisible="False" />
-            </Grid>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
 
     <!-- Borderless text box inside a bordered container (the container draws the focus border). -->
     <Style x:Key="PosBareTextBoxStyle" TargetType="TextBox">
@@ -155,13 +78,7 @@
     </Style>
 
     <!-- Light-weight stat text for the summary rows. -->
-    <Style x:Key="PosRowLabelStyle" TargetType="TextBlock">
-      <Setter Property="FontFamily" Value="{StaticResource EqUiFont}" />
-      <Setter Property="FontSize" Value="15" />
-      <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <Style x:Key="PosRowValueStyle" TargetType="TextBlock" BasedOn="{StaticResource PosRowLabelStyle}">
+    <Style x:Key="PosRowValueStyle" TargetType="TextBlock" BasedOn="{StaticResource EqTableCellStyle}">
       <Setter Property="FontFamily" Value="{StaticResource EqUiFontSemiBold}" />
       <Setter Property="HorizontalAlignment" Value="Right" />
     </Style>
@@ -193,7 +110,7 @@
             </ItemsRepeater.Layout>
             <ItemsRepeater.ItemTemplate>
               <DataTemplate x:DataType="vm:CurrencyChipViewModel">
-                <Button Style="{StaticResource PosChipButtonStyle}" Command="{x:Bind SelectCommand}"
+                <Button Style="{StaticResource EqChipButtonStyle}" Command="{x:Bind SelectCommand}"
                         AutomationProperties.Name="{x:Bind Code}">
                   <Grid Height="{StaticResource EqControlHeight}" MinWidth="72" CornerRadius="18">
                     <Border Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="18"
@@ -304,7 +221,7 @@
                               <ColumnDefinition Width="80" />
                               <ColumnDefinition Width="36" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{x:Bind Number}" Style="{StaticResource PosRowLabelStyle}" />
+                            <TextBlock Grid.Column="0" Text="{x:Bind Number}" Style="{StaticResource EqTableCellStyle}" />
 
                             <Grid Grid.Column="1" ColumnSpacing="12">
                               <Grid.ColumnDefinitions>
@@ -333,7 +250,7 @@
                             <TextBlock Grid.Column="2" Text="{x:Bind PriceText}" Style="{StaticResource PosRowValueStyle}" />
 
                             <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
-                              <Button Style="{StaticResource PosStepButtonStyle}" Command="{x:Bind DecreaseCommand}"
+                              <Button Style="{StaticResource EqStepButtonStyle}" Command="{x:Bind DecreaseCommand}"
                                       AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_QtyDecrease')}">
                                 <FontIcon Glyph="&#xE15B;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
                               </Button>
@@ -353,7 +270,7 @@
                                   <Thickness x:Key="TextControlBorderThemeThicknessFocused">0,0,0,2</Thickness>
                                 </TextBox.Resources>
                               </TextBox>
-                              <Button Style="{StaticResource PosStepButtonStyle}" Command="{x:Bind IncreaseCommand}"
+                              <Button Style="{StaticResource EqStepButtonStyle}" Command="{x:Bind IncreaseCommand}"
                                       AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_QtyIncrease')}">
                                 <FontIcon Glyph="&#xE145;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
                               </Button>
@@ -361,7 +278,7 @@
 
                             <TextBlock Grid.Column="4" Text="{x:Bind TotalText}" Style="{StaticResource PosRowValueStyle}" />
 
-                            <Button Grid.Column="5" Style="{StaticResource PosStepButtonStyle}" Command="{x:Bind RemoveCommand}"
+                            <Button Grid.Column="5" Style="{StaticResource EqStepButtonStyle}" Command="{x:Bind RemoveCommand}"
                                     Width="36" Height="{StaticResource EqControlHeight}" HorizontalAlignment="Right"
                                     ToolTipService.ToolTip="{x:Bind services:Loc.Get('Pos_RemoveItem')}"
                                     AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_RemoveItem')}">
@@ -549,7 +466,7 @@
                   <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
 
                   <Grid>
-                    <TextBlock Text="{x:Bind services:Loc.Get('Pos_Subtotal')}" Style="{StaticResource PosRowLabelStyle}" />
+                    <TextBlock Text="{x:Bind services:Loc.Get('Pos_Subtotal')}" Style="{StaticResource EqTableCellStyle}" />
                     <TextBlock Text="{x:Bind ViewModel.SubtotalText, Mode=OneWay}" Style="{StaticResource PosRowValueStyle}" />
                   </Grid>
                   <Grid ColumnSpacing="12">
@@ -557,7 +474,7 @@
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Pos_Discount')}" Style="{StaticResource PosRowLabelStyle}" Visibility="{x:Bind local:PosBindings.Visible(ViewModel.HasDiscount), Mode=OneWay}" />
+                    <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Pos_Discount')}" Style="{StaticResource EqTableCellStyle}" Visibility="{x:Bind local:PosBindings.Visible(ViewModel.HasDiscount), Mode=OneWay}" />
                     <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.RemoveDiscountCommand}"
                             Height="32" MinWidth="0" Padding="12,0"
                             IsEnabled="{x:Bind ViewModel.HasDiscount, Mode=OneWay}" HorizontalAlignment="Right" Visibility="{x:Bind local:PosBindings.Visible(ViewModel.HasDiscount), Mode=OneWay}"
@@ -576,7 +493,7 @@
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
-                      <TextBlock Text="{x:Bind ViewModel.TaxLabel, Mode=OneWay}" Style="{StaticResource PosRowLabelStyle}" />
+                      <TextBlock Text="{x:Bind ViewModel.TaxLabel, Mode=OneWay}" Style="{StaticResource EqTableCellStyle}" />
                       <FontIcon Glyph="&#xE88E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}"
                                 Foreground="{ThemeResource EqGoldInkBrush}" VerticalAlignment="Center"
                                 ToolTipService.ToolTip="{x:Bind ViewModel.TaxInfo, Mode=OneWay}" />
@@ -627,9 +544,9 @@
                               <ColumnDefinition Width="110" />
                               <ColumnDefinition Width="36" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{x:Bind Method}" Style="{StaticResource PosRowLabelStyle}" FontSize="{StaticResource EqFontMd}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="0" Text="{x:Bind Method}" Style="{StaticResource EqTableCellStyle}" FontSize="{StaticResource EqFontMd}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Grid.Column="1" Text="{x:Bind Amount}" Style="{StaticResource PosRowValueStyle}" FontSize="{StaticResource EqFontMd}" />
-                            <Button Grid.Column="2" Style="{StaticResource PosStepButtonStyle}" Command="{x:Bind RemoveCommand}"
+                            <Button Grid.Column="2" Style="{StaticResource EqStepButtonStyle}" Command="{x:Bind RemoveCommand}"
                                     Width="36" Height="{StaticResource EqControlHeight}" HorizontalAlignment="Right"
                                     AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_RemovePayment')}"
                                     ToolTipService.ToolTip="{x:Bind services:Loc.Get('Pos_RemovePayment')}">
@@ -725,8 +642,8 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                       </Grid.ColumnDefinitions>
-                      <TextBlock Grid.Column="0" Text="{x:Bind Name}" Style="{StaticResource PosRowLabelStyle}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{x:Bind ReceiptPriceText}" Style="{StaticResource PosRowLabelStyle}" />
+                      <TextBlock Grid.Column="0" Text="{x:Bind Name}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{x:Bind ReceiptPriceText}" Style="{StaticResource EqTableCellStyle}" />
                       <TextBlock Grid.Column="2" Text="{x:Bind ReceiptQuantityText}" Style="{StaticResource PosRowValueStyle}" />
                     </Grid>
                   </DataTemplate>
@@ -743,7 +660,7 @@
                           <ColumnDefinition Width="*" />
                           <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{x:Bind Method}" Style="{StaticResource PosRowLabelStyle}" />
+                        <TextBlock Grid.Column="0" Text="{x:Bind Method}" Style="{StaticResource EqTableCellStyle}" />
                         <TextBlock Grid.Column="1" Text="{x:Bind Amount}" Style="{StaticResource PosRowValueStyle}" />
                       </Grid>
                     </DataTemplate>
@@ -755,20 +672,20 @@
           <StackPanel Grid.Row="3" Spacing="8">
             <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
             <Grid>
-              <TextBlock Text="{x:Bind ViewModel.DoneTaxLabel, Mode=OneWay}" Style="{StaticResource PosRowLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.DoneTaxLabel, Mode=OneWay}" Style="{StaticResource EqTableCellStyle}" />
               <TextBlock Text="{x:Bind ViewModel.DoneTaxText, Mode=OneWay}" Style="{StaticResource PosRowValueStyle}" />
             </Grid>
             <Grid>
-              <TextBlock Text="{x:Bind services:Loc.Get('Pos_Total')}" Style="{StaticResource PosRowLabelStyle}" FontFamily="{StaticResource EqUiFontSemiBold}" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Pos_Total')}" Style="{StaticResource EqTableCellStyle}" FontFamily="{StaticResource EqUiFontSemiBold}" />
               <TextBlock Text="{x:Bind ViewModel.DoneTotalText, Mode=OneWay}" Style="{StaticResource PosRowValueStyle}" FontSize="{StaticResource EqFont2xl}" />
             </Grid>
             <Grid Visibility="{x:Bind local:PosBindings.Visible(ViewModel.HasPaymentLines), Mode=OneWay}">
-              <TextBlock Text="{x:Bind services:Loc.Get('Pos_AmountPaid')}" Style="{StaticResource PosRowLabelStyle}" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Pos_AmountPaid')}" Style="{StaticResource EqTableCellStyle}" />
               <TextBlock Text="{x:Bind ViewModel.DonePaidText, Mode=OneWay}" Style="{StaticResource PosRowValueStyle}" />
             </Grid>
           </StackPanel>
           <Grid Grid.Row="4" Visibility="{x:Bind local:PosBindings.Visible(ViewModel.DoneHasChange), Mode=OneWay}">
-            <TextBlock Text="{x:Bind services:Loc.Get('Pos_ChangeDue')}" Style="{StaticResource PosRowLabelStyle}" />
+            <TextBlock Text="{x:Bind services:Loc.Get('Pos_ChangeDue')}" Style="{StaticResource EqTableCellStyle}" />
             <TextBlock Text="{x:Bind ViewModel.DoneChangeText, Mode=OneWay}" Style="{StaticResource PosRowValueStyle}"
                        Foreground="{ThemeResource EqSuccessBrush}" FontSize="{StaticResource EqFont2xl}" />
           </Grid>

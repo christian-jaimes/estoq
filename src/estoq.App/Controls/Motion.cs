@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Estoq.App.Controls;
 
@@ -12,6 +13,31 @@ internal static class Motion
 {
     /// <summary>Length of a data tween in milliseconds.</summary>
     public const int DataMilliseconds = 150;
+
+    /// <summary>Sidebar collapse or expand: the width glides over this long; the labels are gone by <see cref="SidebarContentHiddenBy"/>, back at <see cref="SidebarContentShownAt"/>, and the state flips at <see cref="SidebarFlipAt"/>.</summary>
+    public const int SidebarMilliseconds = 240;
+    public const int SidebarContentHiddenBy = 80;
+    public const int SidebarContentShownAt = 140;
+    public const int SidebarFlipAt = 110;
+
+    /// <summary>Dimming layer behind a pop-up, fading in and out.</summary>
+    public const int PopupOverlayOpenMilliseconds = 200;
+    public const int PopupOverlayCloseMilliseconds = 140;
+
+    /// <summary>Sign-in: the password row sliding in or out when switching between code and email.</summary>
+    public const int SignInSwapMilliseconds = 230;
+
+    /// <summary>Add product: the remove button of an image thumbnail fading with the pointer.</summary>
+    public const int ThumbnailHoverMilliseconds = 80;
+
+    /// <summary>Circular reveal when the theme is switched.</summary>
+    public const int ThemeRevealMilliseconds = 450;
+
+    /// <summary>Ease-in-out for moves and fades (the design system's standard curve).</summary>
+    public static CubicEase EaseInOut() => new() { EasingMode = EasingMode.EaseInOut };
+
+    /// <summary>Ease-out for entrances.</summary>
+    public static CubicEase EaseOut() => new() { EasingMode = EasingMode.EaseOut };
 
     private static int _instantly;
 

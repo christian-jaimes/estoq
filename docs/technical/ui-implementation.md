@@ -16,7 +16,7 @@ The visual spec is `Design system/` (brand book, `tokens.json`, `tokens.css`, co
 | Design system | Code (`src/estoq.App`) |
 |---|---|
 | Colour tokens, light and dark | `Themes/Tokens.xaml`, brushes `Eq<Token>Brush`; gold replaces `SystemAccentColor` |
-| Radius, spacing, sizes | `EqRadius*`, `EqSpace*`, `EqSidebarWidth` in `Tokens.xaml` |
+| Radius, spacing, sizes | `EqRadius*`, `EqControlHeight`, `EqFont*` in `Tokens.xaml` |
 | Typography | `EqBrandFont` (Poppins SemiBold), `EqUiFont` / `EqUiFontSemiBold` (Manrope); styles `EqPageTitleStyle`, `EqCardTitleStyle`, `EqLabelStyle`, `EqSecondaryStyle`, `EqCaptionStyle`, `EqKpiStyle` |
 | Components | `Controls/EqField` (labelled input with required or optional mark, suffix, error text, gold focus and red error border), `Controls/SearchLookup` (the search field with its results dropdown), `EqCardStyle`, `EqBadgeStyle`, `EqInputContainerStyle`, `EqPrimaryButtonStyle`, `EqSecondaryButtonStyle`, `EqRoundIconButtonStyle`, `EqPlainIconButtonStyle`, `EqLinkButtonStyle`, `EqNavItemStyle`, `EqSidebarCollapseButtonStyle`, `EqIconStyle` in `Themes/Styles.xaml` |
 | Icons | Material Symbols Rounded subset in `Assets/Fonts`, addressed by code point (`Assets/Fonts/codepoints.txt`) |
@@ -442,7 +442,7 @@ Hover is the border alone. Selected is hover plus the gold tint. Pressed looks l
 
 ### Reference implementations
 
-`Themes/Styles.xaml`: `EqSecondaryButtonStyle`, `EqRoundIconButtonStyle`, `EqChoiceToggleStyle`. `Views/PointOfSale/PointOfSaleView.xaml`: `PosChipButtonStyle`, `PosPaymentMethodButtonStyle`, `PosStepButtonStyle`. `Views/InventoryPage.xaml`: KPI cards.
+`Themes/Styles.xaml`: `EqSecondaryButtonStyle`, `EqRoundIconButtonStyle`, `EqChoiceToggleStyle`, `EqChipButtonStyle`, `EqStepButtonStyle`, `EqModeToggleStyle`. `Views/PointOfSale/PointOfSaleView.xaml`: `PosPaymentMethodButtonStyle`. `Views/InventoryPage.xaml`: KPI cards.
 
 ## Localisation
 

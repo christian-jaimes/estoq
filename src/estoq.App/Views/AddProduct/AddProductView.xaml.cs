@@ -214,16 +214,6 @@ public sealed partial class AddProductView : UserControl
     /// <summary>The custom size and colour fields used to cap their length with MaxLength; EqField has none.</summary>
     private static string Limit(string value, int length) => value.Length > length ? value[..length] : value;
 
-    private void OnRemoveSizeClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { DataContext: ChoiceItemViewModel size }) ViewModel.RemoveSize(size);
-    }
-
-    private void OnRemoveColourClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { DataContext: ChoiceItemViewModel colour }) ViewModel.RemoveColour(colour);
-    }
-
     private void CenterSelectedThumbnail()
     {
         if (!ViewModel.HasImages) return;
@@ -247,7 +237,7 @@ public sealed partial class AddProductView : UserControl
         if (sender is not Grid thumbnail || thumbnail.Children.OfType<Button>().LastOrDefault() is not { } removeButton) return;
 
         var storyboard = new Storyboard();
-        var animation = new DoubleAnimation { To = opacity, Duration = TimeSpan.FromMilliseconds(80) };
+        var animation = new DoubleAnimation { To = opacity, Duration = TimeSpan.FromMilliseconds(Motion.ThumbnailHoverMilliseconds) };
         Storyboard.SetTarget(animation, removeButton);
         Storyboard.SetTargetProperty(animation, "Opacity");
         storyboard.Children.Add(animation);
@@ -323,10 +313,6 @@ public sealed partial class AddProductView : UserControl
             item.IsSelected = isChecked;
         }
     }
-
-    private void OnPreviousImageClick(object sender, RoutedEventArgs e) => ViewModel.StepImage(-1);
-
-    private void OnNextImageClick(object sender, RoutedEventArgs e) => ViewModel.StepImage(1);
 
     private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
 

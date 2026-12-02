@@ -128,8 +128,6 @@
   <data name="Add_ModelLabel" xml:space="preserve"><value>Etiqueta de modelo</value></data>
   <data name="Add_ModelLabelHint" xml:space="preserve"><value>p. ej. Estampado rojo</value></data>
   <data name="Add_Name" xml:space="preserve"><value>Nombre del producto</value></data>
-  <data name="Add_NameHint" xml:space="preserve"><value>El nombre del producto se genera con la marca, el tipo de producto y el modelo.</value></data>
-  <data name="Add_UseGeneratedName" xml:space="preserve"><value>Usar nombre generado</value></data>
   <data name="Add_Description" xml:space="preserve"><value>Descripción</value></data>
   <data name="Add_DescriptionHint" xml:space="preserve"><value>p. ej. Camiseta de algodón, corte regular…</value></data>
   <data name="Add_SupplierBarcode" xml:space="preserve"><value>Código de barras del proveedor</value></data>
@@ -149,21 +147,14 @@
   <data name="Add_ReviewTitle" xml:space="preserve"><value>Confirmar nuevo producto</value></data>
   <data name="Add_ReviewSubtitle" xml:space="preserve"><value>Revisa lo que se agregará a tu catálogo</value></data>
   <data name="Add_ReviewConfirm" xml:space="preserve"><value>Confirmar</value></data>
-  <data name="Add_MoreColours" xml:space="preserve"><value>Más colores</value></data>
-  <data name="Add_SearchColours" xml:space="preserve"><value>Buscar colores</value></data>
   <data name="Add_Image" xml:space="preserve"><value>Imagen del producto</value></data>
   <data name="Add_AddImage" xml:space="preserve"><value>Agregar imagen</value></data>
   <data name="Add_RemoveImage" xml:space="preserve"><value>Quitar imagen</value></data>
-  <data name="Add_NoImage" xml:space="preserve"><value>Aún no hay imagen</value></data>
   <data name="Add_DragImages" xml:space="preserve"><value>Arrastra y suelta imágenes aquí</value></data>
   <data name="Add_BrowseImages" xml:space="preserve"><value>o haz clic para buscar</value></data>
   <data name="Add_ImageTypes" xml:space="preserve"><value>JPG, PNG o WebP</value></data>
-  <data name="Add_Summary" xml:space="preserve"><value>Resumen</value></data>
-  <data name="Add_SummaryVariants" xml:space="preserve"><value>Variantes</value></data>
   <data name="Add_Variants" xml:space="preserve"><value>Variantes y existencias</value></data>
-  <data name="Add_VariantsHint" xml:space="preserve"><value>Se crean con las tallas y los colores seleccionados</value></data>
   <data name="Add_ColVariant" xml:space="preserve"><value>Variante (talla – color)</value></data>
-  <data name="Add_ColSku" xml:space="preserve"><value>SKU</value></data>
   <data name="Add_ColBarcode" xml:space="preserve"><value>Código de barras</value></data>
   <data name="Add_ColStock" xml:space="preserve"><value>Existencias iniciales</value></data>
   <data name="Add_ColCostPrice" xml:space="preserve"><value>Precio de coste</value></data>
@@ -189,19 +180,6 @@
   <data name="Error_SkuDuplicate" xml:space="preserve"><value>Cada SKU debe ser único.</value></data>
   <data name="Error_StockInvalid" xml:space="preserve"><value>Las existencias iniciales no pueden ser negativas.</value></data>
   <data name="Error_NoVariants" xml:space="preserve"><value>Marca al menos una talla o un color.</value></data>
-  <data name="Colour_White" xml:space="preserve"><value>Blanco</value></data>
-  <data name="Colour_Black" xml:space="preserve"><value>Negro</value></data>
-  <data name="Colour_Navy" xml:space="preserve"><value>Azul marino</value></data>
-  <data name="Colour_Red" xml:space="preserve"><value>Rojo</value></data>
-  <data name="Colour_Beige" xml:space="preserve"><value>Beige</value></data>
-  <data name="Colour_Grey" xml:space="preserve"><value>Gris</value></data>
-  <data name="Colour_Green" xml:space="preserve"><value>Verde</value></data>
-  <data name="Colour_Blue" xml:space="preserve"><value>Azul</value></data>
-  <data name="Colour_Yellow" xml:space="preserve"><value>Amarillo</value></data>
-  <data name="Colour_Orange" xml:space="preserve"><value>Naranja</value></data>
-  <data name="Colour_Pink" xml:space="preserve"><value>Rosa</value></data>
-  <data name="Colour_Purple" xml:space="preserve"><value>Morado</value></data>
-  <data name="Colour_Brown" xml:space="preserve"><value>Café</value></data>
   <data name="Popup_Adjust_Title" xml:space="preserve"><value>Ajustes de inventario</value></data>
   <data name="Popup_Adjust_Subtitle" xml:space="preserve"><value>Corrige diferencias de existencias y registra el motivo</value></data>
   <data name="Popup_Adjust_Message" xml:space="preserve"><value>El conteo de artículos y el registro del motivo de cada cambio se construyen a continuación (ver hoja de ruta).</value></data>
@@ -275,7 +253,6 @@
   <data name="Notif_BackupStale_Detail" xml:space="preserve"><value>Haz un respaldo desde Ajustes.</value></data>
   <data name="Notif_BackupFailed_Title" xml:space="preserve"><value>El respaldo falló</value></data>
   <data name="Notif_BackupFailed_Detail" xml:space="preserve"><value>No se pudo acceder a la carpeta de respaldo.</value></data>
-  <data name="Page_Dashboard_Message" xml:space="preserve"><value>El panel se construye después de las ventanas emergentes y de las páginas de Inventario y Ventas (ver hoja de ruta).</value></data>
   <data name="Page_Inventory_Message" xml:space="preserve"><value>La página de inventario se construye según la hoja de ruta.</value></data>
   <data name="Page_Sales_Message" xml:space="preserve"><value>La página de ventas se construye según la hoja de ruta.</value></data>
   <data name="Shell_TipSale" xml:space="preserve"><value>Nueva venta (F1)</value></data>
@@ -300,8 +277,6 @@
   <data name="SignIn_Incomplete" xml:space="preserve"><value>Ingresa tu código de seis dígitos, o tu correo y contraseña.</value></data>
   <data name="SignIn_Locked" xml:space="preserve"><value>Demasiados intentos. Inténtalo de nuevo en {0}.</value></data>
   <data name="SignIn_InactivityNotice" xml:space="preserve"><value>Se cerró tu sesión por inactividad.</value></data>
-  <data name="Account_SessionTitle" xml:space="preserve"><value>Sesión</value></data>
-  <data name="Account_LogOutHint" xml:space="preserve"><value>Cierra tu sesión en este equipo. Atajo: F12.</value></data>
   <data name="Account_LogOut" xml:space="preserve"><value>Cerrar sesión</value></data>
 
   <!-- Point of sale (F1) -->
@@ -323,16 +298,12 @@
   <data name="Pos_AddDiscount" xml:space="preserve"><value>Agregar descuento</value></data>
   <data name="Pos_Subtotal" xml:space="preserve"><value>Subtotal</value></data>
   <data name="Pos_Discount" xml:space="preserve"><value>Descuento</value></data>
-  <data name="Pos_DiscountTitle" xml:space="preserve"><value>Descuento</value></data>
-  <data name="Pos_DiscountPercent" xml:space="preserve"><value>Porcentaje</value></data>
   <data name="Pos_DiscountHint" xml:space="preserve"><value>Descuentos disponibles para tu rol. Gerentes y propietarios los editan en Ajustes.</value></data>
   <data name="Pos_DiscountApproval" xml:space="preserve"><value>Por encima del límite, un gerente o el propietario debe aprobar. Ingresa su código de seis dígitos.</value></data>
   <data name="Pos_DiscountApprovalCode" xml:space="preserve"><value>Código de aprobación</value></data>
   <data name="Pos_DiscountApply" xml:space="preserve"><value>Aplicar</value></data>
   <data name="Pos_DiscountRemove" xml:space="preserve"><value>Quitar descuento</value></data>
   <data name="Pos_DiscountInvalid" xml:space="preserve"><value>Ingresa un porcentaje de 0 a 100, con máximo dos decimales.</value></data>
-  <data name="Pos_DiscountNeedsCode" xml:space="preserve"><value>Ingresa el código de aprobación para aplicar este descuento.</value></data>
-  <data name="Pos_DiscountBadCode" xml:space="preserve"><value>Ese código no puede aprobar descuentos.</value></data>
   <data name="Pos_Tax" xml:space="preserve"><value>Impuesto ({0} %)</value></data>
   <data name="Pos_TaxExcludedInfo" xml:space="preserve"><value>Los precios no incluyen impuesto. El impuesto se suma al total.</value></data>
   <data name="Pos_TaxIncludedInfo" xml:space="preserve"><value>Los precios incluyen impuesto. El impuesto mostrado ya forma parte del total.</value></data>
@@ -452,7 +423,6 @@
   <data name="Inventory_KpiOut" xml:space="preserve"><value>Sin stock</value></data>
   <data name="Inventory_FilterCategory" xml:space="preserve"><value>Categoría</value></data>
   <data name="Inventory_FilterBrand" xml:space="preserve"><value>Marca</value></data>
-  <data name="Inventory_FilterStatus" xml:space="preserve"><value>Estado</value></data>
   <data name="Inventory_SortBy" xml:space="preserve"><value>Ordenar por</value></data>
   <data name="Inventory_AllCategories" xml:space="preserve"><value>Todas las categorías</value></data>
   <data name="Inventory_AllBrands" xml:space="preserve"><value>Todas las marcas</value></data>
@@ -478,10 +448,8 @@
   <data name="Inventory_EmptyFiltered" xml:space="preserve"><value>Ningún producto coincide con tu búsqueda o filtros.</value></data>
   <data name="Inventory_Showing" xml:space="preserve"><value>Mostrando {0} de {1} productos</value></data>
   <data name="Inventory_ShowingNone" xml:space="preserve"><value>No hay productos que mostrar</value></data>
-  <data name="Inventory_SelectProduct" xml:space="preserve"><value>Selecciona un producto para ver sus detalles.</value></data>
   <data name="Inventory_DetailOverview" xml:space="preserve"><value>Resumen</value></data>
   <data name="Inventory_DetailVariants" xml:space="preserve"><value>Variantes</value></data>
-  <data name="Inventory_NoColour" xml:space="preserve"><value>Sin color</value></data>
   <data name="Inventory_DetailHistory" xml:space="preserve"><value>Historial</value></data>
   <data name="Inventory_DetailType" xml:space="preserve"><value>Tipo de producto</value></data>
   <data name="Inventory_DetailSupplier" xml:space="preserve"><value>Proveedor</value></data>
@@ -512,14 +480,11 @@
   <data name="Ret_ChangeSale" xml:space="preserve"><value>Cambiar</value></data>
   <data name="Ret_NoReceipt" xml:space="preserve"><value>Devolver sin recibo</value></data>
   <data name="Ret_NoReceiptTitle" xml:space="preserve"><value>Sin recibo</value></data>
-  <data name="Ret_NoReceiptHint" xml:space="preserve"><value>Los artículos vuelven al precio de hoy y se avisa al propietario.</value></data>
   <data name="Ret_UseReceipt" xml:space="preserve"><value>Usar un recibo</value></data>
   <data name="Ret_ErrNotFound" xml:space="preserve"><value>No hay ninguna venta con ese número de recibo.</value></data>
   <data name="Ret_ErrWindow" xml:space="preserve"><value>Esta venta está fuera del plazo de devolución de {0} días.</value></data>
-  <data name="Ret_ErrNothingLeft" xml:space="preserve"><value>Todo lo de esta venta ya fue devuelto.</value></data>
   <data name="Ret_ErrNoItem" xml:space="preserve"><value>No se encontró ningún artículo para "{0}".</value></data>
   <data name="Ret_ItemsTitle" xml:space="preserve"><value>Artículos a devolver</value></data>
-  <data name="Ret_ItemsEmpty" xml:space="preserve"><value>Busca una venta para elegir los artículos a devolver.</value></data>
   <data name="Ret_ScanPlaceholder" xml:space="preserve"><value>Escanea el código o busca un producto...</value></data>
   <data name="Ret_ColItem" xml:space="preserve"><value>Artículo</value></data>
   <data name="Ret_ColPrice" xml:space="preserve"><value>Precio</value></data>
@@ -538,7 +503,6 @@
   <data name="Ret_NotePlaceholder" xml:space="preserve"><value>Añade una nota...</value></data>
   <data name="Ret_TypeExchange" xml:space="preserve"><value>Cambio</value></data>
   <data name="Ret_ExchangeTitle" xml:space="preserve"><value>Artículos del cambio</value></data>
-  <data name="Ret_ExchangeEmpty" xml:space="preserve"><value>Escanea o busca los artículos que se lleva el cliente.</value></data>
   <data name="Ret_RefundAmount" xml:space="preserve"><value>Importe a reembolsar</value></data>
   <data name="Ret_BalancePays" xml:space="preserve"><value>El cliente paga</value></data>
   <data name="Ret_BalanceReceives" xml:space="preserve"><value>El cliente recibe</value></data>
@@ -581,14 +545,6 @@
   <data name="Settings_Staff_Subtitle" xml:space="preserve"><value>Cuentas del personal y accesos</value></data>
   <data name="Settings_ExchangeRates_Title" xml:space="preserve"><value>Tasas de cambio</value></data>
   <data name="Settings_ExchangeRates_Subtitle" xml:space="preserve"><value>Tasas frente a la moneda base</value></data>
-  <data name="Settings_Account_Heading" xml:space="preserve"><value>Ajustes de la cuenta</value></data>
-  <data name="Settings_Account_Description" xml:space="preserve"><value>Actualiza tus datos personales y preferencias.</value></data>
-  <data name="Settings_Store_Heading" xml:space="preserve"><value>Ajustes de la tienda</value></data>
-  <data name="Settings_Store_Description" xml:space="preserve"><value>Actualiza los datos de la tienda, las monedas y el impuesto.</value></data>
-  <data name="Settings_Staff_Heading" xml:space="preserve"><value>Personal</value></data>
-  <data name="Settings_Staff_Description" xml:space="preserve"><value>Gestiona las cuentas del personal y su acceso al sistema.</value></data>
-  <data name="Settings_ExchangeRates_Heading" xml:space="preserve"><value>Tasas de cambio</value></data>
-  <data name="Settings_ExchangeRates_Description" xml:space="preserve"><value>Mantén al día las tasas de la caja. Todos pueden actualizarlas.</value></data>
   <data name="Settings_Photo" xml:space="preserve"><value>Foto de perfil</value></data>
   <data name="Settings_PhotoHint" xml:space="preserve"><value>Agrega o cambia tu foto de perfil. PNG o JPG, hasta 2 MB.</value></data>
   <data name="Settings_PhotoChange" xml:space="preserve"><value>Cambiar foto</value></data>
@@ -618,13 +574,6 @@
   <data name="Settings_TimeoutUnit" xml:space="preserve"><value>min</value></data>
   <data name="Settings_TimeoutHelp" xml:space="preserve"><value>Se cierra la sesión tras estos minutos sin actividad. Solo el propietario puede cambiarlo.</value></data>
   <data name="Settings_TimeoutInvalid" xml:space="preserve"><value>Escribe un número entero de minutos de {0} a {1}.</value></data>
-  <data name="Settings_History" xml:space="preserve"><value>Historial</value></data>
-  <data name="Settings_HistoryWhen" xml:space="preserve"><value>Cuándo</value></data>
-  <data name="Settings_HistoryField" xml:space="preserve"><value>Ajuste</value></data>
-  <data name="Settings_HistoryOld" xml:space="preserve"><value>Valor anterior</value></data>
-  <data name="Settings_HistoryNew" xml:space="preserve"><value>Valor nuevo</value></data>
-  <data name="Settings_HistoryBy" xml:space="preserve"><value>Por</value></data>
-  <data name="Settings_HistoryEmpty" xml:space="preserve"><value>Aún no hay cambios registrados.</value></data>
   <data name="Settings_StaffSearch" xml:space="preserve"><value>Buscar personal por nombre o correo</value></data>
   <data name="Settings_StaffStatusFilter" xml:space="preserve"><value>Filtrar por estado</value></data>
   <data name="Settings_StaffAllStatuses" xml:space="preserve"><value>Todos los estados</value></data>
@@ -633,7 +582,6 @@
   <data name="Settings_StaffStatus" xml:space="preserve"><value>Estado</value></data>
   <data name="Settings_StaffActions" xml:space="preserve"><value>Acciones</value></data>
   <data name="Settings_StaffEdit" xml:space="preserve"><value>Editar</value></data>
-  <data name="Settings_StaffMore" xml:space="preserve"><value>Más acciones</value></data>
   <data name="Settings_StaffRegenerate" xml:space="preserve"><value>Regenerar código</value></data>
   <data name="Settings_StaffDeactivate" xml:space="preserve"><value>Desactivar</value></data>
   <data name="Settings_StaffActivate" xml:space="preserve"><value>Activar</value></data>
@@ -650,61 +598,19 @@
   <data name="Settings_StaffError_EmailInvalid" xml:space="preserve"><value>Escribe un correo válido.</value></data>
   <data name="Settings_StaffError_CodeInUse" xml:space="preserve"><value>Ese código ya está en uso.</value></data>
   <data name="Settings_StaffError_NotFound" xml:space="preserve"><value>Esa cuenta ya no existe.</value></data>
-  <data name="Settings_RatesUpdateTitle" xml:space="preserve"><value>Actualizar una tasa</value></data>
-  <data name="Settings_RatesNever" xml:space="preserve"><value>Una tasa nueva se agrega con la hora desde la que rige. Las anteriores quedan en el historial y nunca se sobrescriben.</value></data>
   <data name="Settings_RatesCurrency" xml:space="preserve"><value>Moneda</value></data>
   <data name="Settings_RatesRate" xml:space="preserve"><value>Tasa</value></data>
   <data name="Settings_RatesUpdated" xml:space="preserve"><value>Última actualización</value></data>
   <data name="Settings_RatesBy" xml:space="preserve"><value>Por</value></data>
-  <data name="Settings_RatesUpdate" xml:space="preserve"><value>Actualizar tasa</value></data>
-  <data name="Settings_RatesHistory" xml:space="preserve"><value>Historial</value></data>
-  <data name="Settings_RatesEffective" xml:space="preserve"><value>Vigente desde</value></data>
   <data name="Settings_RatesNotSet" xml:space="preserve"><value>Sin definir</value></data>
-  <data name="Settings_RatesNewRate" xml:space="preserve"><value>Tasa nueva</value></data>
   <data name="Settings_RatesNewRateFor" xml:space="preserve"><value>Tasa nueva: {0} por 1 {1}</value></data>
-  <data name="Settings_RatesPickCurrency" xml:space="preserve"><value>Elige una moneda.</value></data>
   <data name="Settings_RatesInvalid" xml:space="preserve"><value>Escribe una tasa mayor que 0, con hasta seis decimales.</value></data>
-  <data name="Settings_RatesSaved" xml:space="preserve"><value>Guardado: 1 {2} = {1} {0}.</value></data>
-  <data name="Settings_RatesHistoryTitle" xml:space="preserve"><value>Historial de {0} por 1 {1}</value></data>
   <data name="Status_Active" xml:space="preserve"><value>Activo</value></data>
   <data name="Status_Inactive" xml:space="preserve"><value>Inactivo</value></data>
-  <data name="SettingsField_Name" xml:space="preserve"><value>Nombre</value></data>
-  <data name="SettingsField_Email" xml:space="preserve"><value>Correo</value></data>
-  <data name="SettingsField_Photo" xml:space="preserve"><value>Foto de perfil</value></data>
-  <data name="SettingsField_Password" xml:space="preserve"><value>Contraseña</value></data>
-  <data name="SettingsField_TaxId" xml:space="preserve"><value>Número de registro / NIF</value></data>
-  <data name="SettingsField_Address" xml:space="preserve"><value>Dirección</value></data>
-  <data name="SettingsField_City" xml:space="preserve"><value>Ciudad</value></data>
-  <data name="SettingsField_PostalCode" xml:space="preserve"><value>Código postal</value></data>
-  <data name="SettingsField_Country" xml:space="preserve"><value>País</value></data>
-  <data name="SettingsField_Phone" xml:space="preserve"><value>Teléfono</value></data>
-  <data name="SettingsField_BaseCurrency" xml:space="preserve"><value>Moneda base</value></data>
-  <data name="SettingsField_AcceptedCurrencies" xml:space="preserve"><value>Monedas que también se aceptan</value></data>
-  <data name="SettingsField_TaxRate" xml:space="preserve"><value>Tasa de impuesto (%)</value></data>
-  <data name="SettingsField_TaxMode" xml:space="preserve"><value>Precios e impuesto</value></data>
-  <data name="SettingsField_StoreLanguage" xml:space="preserve"><value>Idioma de la tienda</value></data>
-  <data name="SettingsField_Logo" xml:space="preserve"><value>Logo de la tienda</value></data>
-  <data name="SettingsField_InactivityTimeout" xml:space="preserve"><value>Cierre de sesión automático (min)</value></data>
-  <data name="SettingsField_Added" xml:space="preserve"><value>Personal agregado</value></data>
-  <data name="SettingsField_StaffName" xml:space="preserve"><value>Nombre de {0}</value></data>
-  <data name="SettingsField_StaffEmail" xml:space="preserve"><value>Correo de {0}</value></data>
-  <data name="SettingsField_StaffRole" xml:space="preserve"><value>Rol de {0}</value></data>
-  <data name="SettingsField_StaffStatus" xml:space="preserve"><value>Estado de {0}</value></data>
-  <data name="SettingsField_StaffCode" xml:space="preserve"><value>Código de acceso de {0}</value></data>
-  <data name="SettingsValue_Included" xml:space="preserve"><value>Precios con impuesto incluido</value></data>
-  <data name="SettingsValue_Excluded" xml:space="preserve"><value>Impuesto sumado al precio</value></data>
-  <data name="SettingsValue_English" xml:space="preserve"><value>Inglés</value></data>
-  <data name="SettingsValue_Spanish" xml:space="preserve"><value>Español</value></data>
-  <data name="SettingsValue_Owner" xml:space="preserve"><value>Propietario</value></data>
-  <data name="SettingsValue_Manager" xml:space="preserve"><value>Gerente</value></data>
-  <data name="SettingsValue_Cashier" xml:space="preserve"><value>Cajero</value></data>
-  <data name="SettingsValue_Active" xml:space="preserve"><value>Activo</value></data>
-  <data name="SettingsValue_Inactive" xml:space="preserve"><value>Inactivo</value></data>
   <data name="Settings_LowStock" xml:space="preserve"><value>Umbral de stock bajo</value></data>
   <data name="Settings_LowStockUnit" xml:space="preserve"><value>unid.</value></data>
   <data name="Settings_LowStockHelp" xml:space="preserve"><value>Un artículo con esta cantidad o menos tiene stock bajo; en 0 no tiene stock. Solo el propietario puede cambiarlo.</value></data>
   <data name="Settings_LowStockInvalid" xml:space="preserve"><value>Escribe un número entero de {0} a {1}.</value></data>
-  <data name="SettingsField_LowStockThreshold" xml:space="preserve"><value>Umbral de stock bajo (unidades)</value></data>
   <data name="Dash_Granularity_Hourly" xml:space="preserve"><value>Por hora</value></data>
   <data name="Dash_Granularity_Daily" xml:space="preserve"><value>Diario</value></data>
   <data name="Dash_Granularity_Weekly" xml:space="preserve"><value>Semanal</value></data>
@@ -733,7 +639,6 @@
   <data name="Dash_ReportLabel_To" xml:space="preserve"><value>Hasta</value></data>
   <data name="Dash_ReportFileName" xml:space="preserve"><value>estoq-panel-{0}</value></data>
   <data name="Dash_ReportSaved" xml:space="preserve"><value>Informe guardado</value></data>
-  <data name="Dash_Export" xml:space="preserve"><value>Exportar informe</value></data>
   <data name="Dash_SalesOverTime" xml:space="preserve"><value>Ventas en el tiempo</value></data>
   <data name="Dash_EmptySales" xml:space="preserve"><value>No hay suficientes ventas en este período para mostrar el gráfico.</value></data>
   <data name="Dash_TypeOtherCount" xml:space="preserve"><value>Otros tipos ({0})</value></data>
@@ -785,10 +690,6 @@
   <data name="Settings_WeekMonday" xml:space="preserve"><value>Lunes</value></data>
   <data name="Settings_WeekSunday" xml:space="preserve"><value>Domingo</value></data>
   <data name="Settings_WeekSaturday" xml:space="preserve"><value>Sábado</value></data>
-  <data name="Settings_PrefPreview" xml:space="preserve"><value>Vista previa: {0}</value></data>
-  <data name="SettingsField_DateFormat" xml:space="preserve"><value>Formato de fecha</value></data>
-  <data name="SettingsField_TimeFormat" xml:space="preserve"><value>Formato de hora</value></data>
-  <data name="SettingsField_FirstDayOfWeek" xml:space="preserve"><value>Primer día de la semana</value></data>
   <data name="Settings_PrefAppearance" xml:space="preserve"><value>Apariencia</value></data>
   <data name="Settings_PrefAppearanceHint" xml:space="preserve"><value>Cómo se ve la app.</value></data>
   <data name="Settings_PrefLanguage" xml:space="preserve"><value>Idioma</value></data>
@@ -885,7 +786,6 @@
   <data name="Toast_StaffSaved" xml:space="preserve"><value>Personal guardado</value></data>
   <data name="Toast_StaffStatus" xml:space="preserve"><value>Estado del personal actualizado</value></data>
   <data name="Toast_DiscountsSaved" xml:space="preserve"><value>Descuentos guardados</value></data>
-  <data name="Toast_RateSaved" xml:space="preserve"><value>Tasa de cambio guardada</value></data>
   <data name="Toast_ProductUpdated" xml:space="preserve"><value>Producto actualizado</value></data>
   <data name="Toast_ExportSaved" xml:space="preserve"><value>Exportación guardada</value></data>
   <data name="Busy_Saving" xml:space="preserve"><value>Guardando...</value></data>
@@ -907,7 +807,6 @@
   <data name="Movements_SortType" xml:space="preserve"><value>Tipo</value></data>
   <data name="Movements_SortProduct" xml:space="preserve"><value>Producto</value></data>
   <data name="Movements_SortQuantity" xml:space="preserve"><value>Cantidad</value></data>
-  <data name="Movements_SortReference" xml:space="preserve"><value>Recibo / referencia</value></data>
   <data name="Movements_SortStaff" xml:space="preserve"><value>Personal</value></data>
   <data name="Movements_SortAscending" xml:space="preserve"><value>Orden ascendente</value></data>
   <data name="Movements_SortDescending" xml:space="preserve"><value>Orden descendente</value></data>
@@ -922,8 +821,6 @@
   <data name="Movements_ColType" xml:space="preserve"><value>Tipo</value></data>
   <data name="Movements_ColProduct" xml:space="preserve"><value>Producto</value></data>
   <data name="Movements_ColQuantity" xml:space="preserve"><value>Cant.</value></data>
-  <data name="Movements_ColReference" xml:space="preserve"><value>Recibo</value></data>
-  <data name="Movements_ColDescription" xml:space="preserve"><value>Descripción</value></data>
   <data name="Movements_ColStaff" xml:space="preserve"><value>Personal</value></data>
   <data name="Movements_Kind_Added" xml:space="preserve"><value>Stock añadido</value></data>
   <data name="Movements_Kind_Sale" xml:space="preserve"><value>Venta</value></data>

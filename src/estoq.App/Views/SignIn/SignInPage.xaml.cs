@@ -109,8 +109,8 @@ public sealed partial class SignInPage : Page
         const double travel = 10;
         const double passwordRowSpace = 72;
         const double centeredContentOffset = passwordRowSpace / 2;
-        var duration = TimeSpan.FromMilliseconds(230);
-        var easing = new CubicEase { EasingMode = EasingMode.EaseInOut };
+        var duration = TimeSpan.FromMilliseconds(Motion.SignInSwapMilliseconds);
+        var easing = Motion.EaseInOut();
 
         var passwordSlide = PasswordBox.RenderTransform as CompositeTransform ?? new CompositeTransform();
         PasswordBox.RenderTransform = passwordSlide;

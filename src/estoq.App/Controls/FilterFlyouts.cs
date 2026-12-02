@@ -1,4 +1,6 @@
+using System.Globalization;
 using Estoq.App.ViewModels;
+using Estoq.Core.Sales;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -23,6 +25,18 @@ public static class FilterFlyouts
             FlyoutPresenterStyle = (Style)Application.Current.Resources["EqDropdownFlyoutPresenterStyle"],
             Content = new MultiSelectList(values, selected, changed) { Width = Math.Max(anchor.ActualWidth, 220) - PresenterChrome },
         };
+        flyout.ShowAt(anchor);
+    }
+
+    /// <summary>Opens the shared date range picker under <paramref name="anchor"/> (Dashboard, Sales and Movements).</summary>
+    public static void ShowDateRange(FrameworkElement anchor, DateRange? current, CultureInfo culture, Action<DateRange?> apply)
+    {
+        var flyout = new Flyout
+        {
+            Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft,
+            FlyoutPresenterStyle = (Style)Application.Current.Resources["EqDateRangeFlyoutStyle"],
+        };
+        flyout.Content = new DateRangePicker(current, DateOnly.FromDateTime(DateTime.Today), culture, apply, flyout.Hide);
         flyout.ShowAt(anchor);
     }
 

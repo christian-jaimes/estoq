@@ -18,17 +18,6 @@
     <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
 
     <!-- Adjustment type chip: outlined when off, gold when on (same chip as the size and colour choices of Add product). -->
-    <Style x:Key="AdjustTypeToggleStyle" TargetType="ToggleButton" BasedOn="{StaticResource EqChoiceToggleStyle}">
-      <Setter Property="FontFamily" Value="{StaticResource EqUiFontSemiBold}" />
-      <Setter Property="FontSize" Value="{StaticResource EqFontSm}" />
-      <Setter Property="CornerRadius" Value="{StaticResource EqRadiusMd}" />
-      <Setter Property="Height" Value="{StaticResource EqControlHeight}" />
-      <Setter Property="Padding" Value="10,0" />
-      <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
-      <Setter Property="Background" Value="{ThemeResource EqSurfaceBrush}" />
-      <Setter Property="BorderBrush" Value="{ThemeResource EqBorderBrush}" />
-    </Style>
 
     <DataTemplate x:Key="StockSuggestionTemplate" x:DataType="services:StockItem">
       <Grid ColumnSpacing="12">
@@ -262,7 +251,7 @@
                   </ItemsRepeater.Layout>
                   <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="vm:AdjustmentTypeChoiceViewModel">
-                      <ToggleButton Style="{StaticResource AdjustTypeToggleStyle}" Content="{x:Bind Name, Mode=OneWay}"
+                      <ToggleButton Style="{StaticResource EqModeToggleStyle}" Content="{x:Bind Name, Mode=OneWay}"
                                     IsChecked="{x:Bind IsSelected, Mode=OneWay}" Tag="{x:Bind}" Click="OnTypeClick" />
                     </DataTemplate>
                   </ItemsRepeater.ItemTemplate>

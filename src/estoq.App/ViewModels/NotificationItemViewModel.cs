@@ -37,9 +37,6 @@ public sealed class NotificationItemViewModel
 
     public bool IsWarningIcon => !IsSuccessIcon && !IsInfoIcon && !IsErrorIcon;
 
-    /// <summary>Visible chevron cue: only items that open something look clickable.</summary>
-    public Visibility TargetVisibility => Notification.Target is null ? Visibility.Collapsed : Visibility.Visible;
-
     // Title arguments of a logged toast: the text key (follows the language), then a built text that replaces it.
     private string ActivityTitle()
     {

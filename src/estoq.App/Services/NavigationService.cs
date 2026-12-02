@@ -64,7 +64,7 @@ public sealed class NavigationService : INavigationService
         page.Opacity = 0;
 
         var duration = new Duration(TimeSpan.FromMilliseconds(EntranceMilliseconds));
-        var easeOut = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var easeOut = Estoq.App.Controls.Motion.EaseOut();
 
         var fade = new DoubleAnimation { From = 0, To = 1, Duration = duration, EasingFunction = easeOut };
         Storyboard.SetTarget(fade, page);

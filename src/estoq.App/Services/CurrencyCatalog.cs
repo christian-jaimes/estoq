@@ -16,6 +16,22 @@ public static class CurrencyCatalog
 
     public static IReadOnlyList<CurrencyItem> All => Items.Value;
 
+    /// <summary>How many matches the currency search dropdowns show.</summary>
+    public const int MaxSuggestions = 8;
+
+    /// <summary>Currencies whose code or name contains the text, best first (code prefix, then code), leaving out the <paramref name="excludedCodes"/> (the base currency and the ones already accepted).</summary>
+    public static IEnumerable<CurrencyItem> Search(string query, IEnumerable<string> excludedCodes)
+    {
+        var skip = excludedCodes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return All
+            .Where(item => !skip.Contains(item.Code))
+            .Where(item => item.Code.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || item.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(item => item.Code.StartsWith(query, StringComparison.OrdinalIgnoreCase))
+            .ThenBy(item => item.Code, StringComparer.Ordinal)
+            .Take(MaxSuggestions);
+    }
+
     public static CurrencyItem? Find(string? code) =>
         All.FirstOrDefault(item => string.Equals(item.Code, code, StringComparison.OrdinalIgnoreCase));
 

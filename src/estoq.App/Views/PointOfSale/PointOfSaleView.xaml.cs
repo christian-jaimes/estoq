@@ -349,12 +349,6 @@ public sealed partial class PointOfSaleView : UserControl
         }
     }
 
-    private void OnDiscountRemove(object sender, RoutedEventArgs e)
-    {
-        ViewModel.RemoveDiscountCommand.Execute(null);
-        DiscountFlyout.Hide();
-    }
-
     private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
 
     private void OnRowPointerExited(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 0);

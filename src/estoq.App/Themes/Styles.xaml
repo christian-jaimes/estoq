@@ -7,7 +7,6 @@
        the hover fill and a gold tint for the selected item, never the stock grey. See docs/technical/ui-implementation.md. -->
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Default">
-      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="#E6D9C2" />
       <StaticResource x:Key="EqDropdownBackgroundBrush" ResourceKey="EqSurfaceElevatedBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="EqDropdownBackgroundBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="EqBorderBrush" />
@@ -23,7 +22,6 @@
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="EqHoverFillBrush" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
-      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="#E6D9C2" />
       <StaticResource x:Key="EqDropdownBackgroundBrush" ResourceKey="EqSurfaceElevatedBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="EqDropdownBackgroundBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="EqBorderBrush" />
@@ -34,12 +32,10 @@
       <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="EqDropdownBackgroundBrush" />
       <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="EqBorderBrush" />
       <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="EqHoverFillBrush" />
-      <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="#E6D9C2" /> <!-- = EqGoldTintBrush; a real brush so code-behind lookups by theme find it -->
       <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="EqDropdownSelectedBrush" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="EqHoverFillBrush" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
-      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="#3A3226" />
       <StaticResource x:Key="EqDropdownBackgroundBrush" ResourceKey="EqSurfaceElevatedBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="EqDropdownBackgroundBrush" />
       <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="EqBorderBrush" />
@@ -50,8 +46,6 @@
       <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="EqDropdownBackgroundBrush" />
       <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="EqBorderBrush" />
       <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="EqHoverFillBrush" />
-      <!-- Selected dropdown value (dark theme): the gold tint in every state, replacing the stock grey. -->
-      <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="#3A3226" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="EqDropdownSelectedBrush" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="EqDropdownSelectedBrush" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="EqDropdownSelectedBrush" />
@@ -806,5 +800,97 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{StaticResource EqRadiusLg}" />
     <Setter Property="Padding" Value="4" />
+  </Style>
+
+  <!-- Shared by Dashboard, point of sale and Returns/exchange: currency and choice chips, quantity stepper buttons, and the return/adjustment type toggles. -->
+  <Style x:Key="EqChipButtonStyle" TargetType="Button">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
+    <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+    <Setter Property="FocusVisualMargin" Value="-3" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                    <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="Chip.Background" Value="{ThemeResource EqGoldTintBrush}" />
+                    <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                    <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border x:Name="Chip" Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
+                    BorderThickness="1" CornerRadius="18" />
+            <ContentPresenter CornerRadius="18" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Stretch" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="EqStepButtonStyle" TargetType="Button">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="{StaticResource EqControlHeight}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
+    <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
+    <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid x:Name="Root" Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
+                BorderThickness="1" CornerRadius="{StaticResource EqRadiusMd}">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="StateBorder.Opacity" Value="1" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="StateBorder.Opacity" Value="1" />
+                    <Setter Target="Root.Background" Value="{ThemeResource EqGoldTintBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="Root.Opacity" Value="0.4" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <ContentPresenter x:Name="Presenter" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+            <!-- State border: drawn over the resting border, inside the bounds, so hover never changes the size or moves the content. -->
+            <Border x:Name="StateBorder" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="{StaticResource EqRadiusMd}" Opacity="0" IsHitTestVisible="False" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="EqModeToggleStyle" TargetType="ToggleButton" BasedOn="{StaticResource EqChoiceToggleStyle}">
+    <Setter Property="FontFamily" Value="{StaticResource EqUiFontSemiBold}" />
+    <Setter Property="FontSize" Value="{StaticResource EqFontSm}" />
+    <Setter Property="CornerRadius" Value="{StaticResource EqRadiusMd}" />
+    <Setter Property="Height" Value="{StaticResource EqControlHeight}" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
+    <Setter Property="Background" Value="{ThemeResource EqSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource EqBorderBrush}" />
   </Style>
 </ResourceDictionary>

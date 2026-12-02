@@ -16,42 +16,6 @@
 
   <Page.Resources>
     <!-- Choice chip (range, daily/weekly): the same pill as the till's currency chips; the selected one is gold. -->
-    <Style x:Key="DashChipButtonStyle" TargetType="Button">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
-      <Setter Property="FocusVisualPrimaryThickness" Value="2" />
-      <Setter Property="FocusVisualMargin" Value="-3" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Grid>
-              <VisualStateManager.VisualStateGroups>
-                <VisualStateGroup x:Name="CommonStates">
-                  <VisualState x:Name="Normal" />
-                  <VisualState x:Name="PointerOver">
-                    <VisualState.Setters>
-                      <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
-                      <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                  <VisualState x:Name="Pressed">
-                    <VisualState.Setters>
-                      <Setter Target="Chip.Background" Value="{ThemeResource EqGoldTintBrush}" />
-                      <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
-                      <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                </VisualStateGroup>
-              </VisualStateManager.VisualStateGroups>
-              <Border x:Name="Chip" Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
-                      BorderThickness="1" CornerRadius="18" />
-              <ContentPresenter CornerRadius="18" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Stretch"
-                                VerticalContentAlignment="Stretch" />
-            </Grid>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
 
     <!-- One brand of the top brands: name, units and a share bar. It pops a little on hover (render transform only, so the rows around it stay put). -->
     <DataTemplate x:Key="BrandRowTemplate" x:DataType="vm:BrandRow">
@@ -99,7 +63,7 @@
     </DataTemplate>
 
     <DataTemplate x:Key="ChipTemplate" x:DataType="posvm:CurrencyChipViewModel">
-      <Button Style="{StaticResource DashChipButtonStyle}" Command="{x:Bind SelectCommand}" AutomationProperties.Name="{x:Bind Label}">
+      <Button Style="{StaticResource EqChipButtonStyle}" Command="{x:Bind SelectCommand}" AutomationProperties.Name="{x:Bind Label}">
         <Grid Height="{StaticResource EqControlHeight}" MinWidth="72" CornerRadius="18">
           <Border Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="18" Visibility="{x:Bind local:DashboardBindings.Visible(IsSelected), Mode=OneWay}" />
           <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqLabelStyle}" Margin="16,0" HorizontalAlignment="Center" VerticalAlignment="Center"

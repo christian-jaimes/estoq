@@ -26,15 +26,6 @@
   <Thickness x:Key="EqStateBorderThickness">2</Thickness>
 
   <!-- Spacing (8px based). -->
-  <x:Double x:Key="EqSpace4">4</x:Double>
-  <x:Double x:Key="EqSpace8">8</x:Double>
-  <x:Double x:Key="EqSpace12">12</x:Double>
-  <x:Double x:Key="EqSpace16">16</x:Double>
-  <x:Double x:Key="EqSpace24">24</x:Double>
-  <x:Double x:Key="EqSpace32">32</x:Double>
-  <x:Double x:Key="EqSidebarWidth">240</x:Double>
-  <x:Double x:Key="EqSidebarCollapsedWidth">64</x:Double>
-  <x:Double x:Key="EqTopBarHeight">56</x:Double>
   <x:Double x:Key="EqControlHeight">36</x:Double>
 
   <!-- Type scale (px). Use these instead of numeric FontSize values. -->
@@ -86,7 +77,10 @@
       <SolidColorBrush x:Key="EqGoldStrongBrush" Color="#8F7044" />
       <SolidColorBrush x:Key="EqGoldInkBrush" Color="#7D6128" />
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="#242321" />
-      <SolidColorBrush x:Key="EqGoldTintBrush" Color="#E6D9C2" />
+      <Color x:Key="EqGoldTintColor">#E6D9C2</Color>
+      <SolidColorBrush x:Key="EqGoldTintBrush" Color="{StaticResource EqGoldTintColor}" />
+      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="{StaticResource EqGoldTintColor}" />
+      <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="{StaticResource EqGoldTintColor}" />
       <!-- Translucent selected tint for overlays drawn above content (KPI cards, active filters): the content stays visible. -->
       <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="#26B7985E" Opacity="1" />
       <!-- Fill for hovered buttons and tiles: a warm tint in light, a lighter golden grey in dark. Pair it with a gold border on bordered controls. -->
@@ -142,7 +136,10 @@
       <SolidColorBrush x:Key="EqGoldInkBrush" Color="#B7985E" />
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="#1F1C18" />
       <!-- Accent subtle (#3A3226): selected backgrounds. Hover fill is a step lighter than the surface. -->
-      <SolidColorBrush x:Key="EqGoldTintBrush" Color="#3A3226" />
+      <Color x:Key="EqGoldTintColor">#3A3226</Color>
+      <SolidColorBrush x:Key="EqGoldTintBrush" Color="{StaticResource EqGoldTintColor}" />
+      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="{StaticResource EqGoldTintColor}" />
+      <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="{StaticResource EqGoldTintColor}" />
       <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="#2EB7985E" Opacity="1" />
       <!-- Highlighted surface: hover and selected rows, tiles and buttons. -->
       <SolidColorBrush x:Key="EqHoverFillBrush" Color="#302B23" />
@@ -193,6 +190,7 @@
       <SolidColorBrush x:Key="EqGoldInkBrush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.25" />
       <SolidColorBrush x:Key="EqHoverFillBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqSuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
