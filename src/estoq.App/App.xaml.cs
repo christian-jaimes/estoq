@@ -5,6 +5,7 @@ using Estoq.App.ViewModels.Inventory;
 using Estoq.App.ViewModels.StockAdjustments;
 using Estoq.App.ViewModels.PointOfSale;
 using Estoq.App.ViewModels.Settings;
+using Estoq.App.ViewModels.Movements;
 using Estoq.App.ViewModels.Sales;
 using Estoq.App.ViewModels.Returns;
 using Estoq.App.ViewModels.Setup;
@@ -110,6 +111,9 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<ISalesService, SampleSalesService>();
         services.AddSingleton<IGlobalSearchService, GlobalSearchService>();
         services.AddTransient<SalesViewModel>();
+        services.AddSingleton<IMovementsService, SampleMovementsService>();
+        services.AddSingleton<IMovementNavigator, MovementNavigator>();
+        services.AddTransient<MovementsViewModel>();
         services.AddSingleton<DashboardViewModel>();
         services.AddTransient<PlaceholderViewModel>();
         return services.BuildServiceProvider();

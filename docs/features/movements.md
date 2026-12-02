@@ -1,0 +1,42 @@
+# Movements
+
+Page. See every stock movement in one friendly history: what moved, how many, when, why and who made it. No mockup yet; it follows [[sales]] and [[inventory]].
+
+## Layout
+
+- Sidebar entry "Movements" after Sales (swap icon). Title "Movements", subtitle. No page action: movements are created by the sale, return, adjustment and Add product flows, never edited here (stock movements are append-only, [[data-model]]).
+- KPI cards over everything the filters match (not only the rows loaded): movements, units in, units out, net change.
+- Filter bar, same as [[inventory]] and [[sales]], in this order: sort | date filter ([[ui-implementation]] "Date filter"), type, staff | search in movements | Clear all. Type and staff are multi-select dropdowns. Search looks at the movement id, product name, SKU, size, colour, receipt, description and staff name.
+- Table, the standard full-bleed list table in a card ([[ui-implementation]]), columns: date and time, type (status badge), product (colour swatch, name, size and colour below), quantity (signed, green when stock goes up, red when it goes down), receipt, description, staff. Lazy load in batches of 25 as the table is scrolled; footer "Showing X of Y movements". Row banding and hover tint as everywhere; empty state "No movements found".
+- Detail card (standard row detail, [[ui-implementation]] "Detail pop-up pattern", 460 px): movement id and type badge, date and time, staff, location, product with swatch and SKU, signed quantity, unit price, unit cost (hidden from cashiers), value, receipt or reference, and the description. Sales and returns also offer "View sale", which opens [[sales]] with that receipt selected.
+
+## Types
+
+| Type | Code | Stock | Comes from |
+|---|---|---|---|
+| Stock added | `add` | in | [[add-product]] (opening stock) |
+| Sale | `sale` | out | [[point-of-sale]]; the new items of an exchange |
+| Return | `return` | in | [[returns-and-voids]] |
+| Recount | `recount` | in or out | [[stock-adjustments]] |
+| Correction | `correction` | in or out | [[stock-adjustments]] (sold without stock) |
+| Damaged | `defect` | out | [[stock-adjustments]] |
+| Lost | `lost` | out | [[stock-adjustments]] |
+| Stock found | `found` | in | existing sample data |
+
+A row with a code this version does not know is not listed.
+
+## Rules
+
+- All roles may browse movements, like [[inventory]]. Unit cost is hidden from cashiers ([[roles-and-permissions]], "See costs and margins").
+- Prices on a movement are the price and cost at the time of the event, so the page stays correct after a price change.
+- The staff column shows the sale's staff for sale movements. Other movements show "—" until the stock movements table records who made each one (back end: a user id on the movement, [[data-model]]).
+- Sorting: date and time (default, newest first), type, product, quantity, receipt, staff, with an ascending/descending toggle; ties fall back to newest first.
+- Clear all shows only while a filter, the search or a date range is active, and keeps the sort. Changing the language clears the type ticks.
+
+## Opening a movement from elsewhere
+
+`IMovementNavigator.Open(movementId)` opens this page with that movement selected and its detail card open (filters cleared, rows loaded until it is listed). Notifications about a stock adjustment or a return use it ([[app-shell]]). An id that is not listed is ignored.
+
+## Not built yet
+
+CSV export, and a link from a product's History tab in [[inventory]] to this page.

@@ -39,6 +39,7 @@ public sealed partial class ShellViewModel : ObservableObject, IScreenReset
             new NavItemViewModel(AppRoute.Dashboard, "Nav_Dashboard", "", OnNavSelected, localizer),
             new NavItemViewModel(AppRoute.Inventory, "Nav_Inventory", "", OnNavSelected, localizer),
             new NavItemViewModel(AppRoute.Sales, "Nav_Sales", "", OnNavSelected, localizer),
+            new NavItemViewModel(AppRoute.Movements, "Nav_Movements", "", OnNavSelected, localizer),
         ];
 
         _navigation.Navigated += (_, route) => SyncSelection(route);

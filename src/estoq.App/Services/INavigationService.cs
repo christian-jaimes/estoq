@@ -5,6 +5,7 @@ public enum AppRoute
     Dashboard,
     Inventory,
     Sales,
+    Movements,
 }
 
 public interface INavigationService

@@ -894,4 +894,56 @@
   <data name="Toast_ReturnSaved" xml:space="preserve"><value>Devolución guardada</value></data>
   <data name="Toast_SaleCompleted" xml:space="preserve"><value>Venta completada</value></data>
   <data name="Toast_ProductAdded" xml:space="preserve"><value>Producto añadido</value></data>
+  <data name="Nav_Movements" xml:space="preserve"><value>Movimientos</value></data>
+  <data name="Movements_Title" xml:space="preserve"><value>Movimientos</value></data>
+  <data name="Movements_Subtitle" xml:space="preserve"><value>Cada venta, devolución, ajuste y producto añadido, en un solo historial.</value></data>
+  <data name="Movements_KpiMovements" xml:space="preserve"><value>Movimientos</value></data>
+  <data name="Movements_KpiIn" xml:space="preserve"><value>Unidades que entran</value></data>
+  <data name="Movements_KpiOut" xml:space="preserve"><value>Unidades que salen</value></data>
+  <data name="Movements_KpiNet" xml:space="preserve"><value>Cambio neto</value></data>
+  <data name="Movements_SearchPlaceholder" xml:space="preserve"><value>Buscar en movimientos...</value></data>
+  <data name="Movements_SortBy" xml:space="preserve"><value>Ordenar por</value></data>
+  <data name="Movements_SortDate" xml:space="preserve"><value>Fecha y hora</value></data>
+  <data name="Movements_SortType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Movements_SortProduct" xml:space="preserve"><value>Producto</value></data>
+  <data name="Movements_SortQuantity" xml:space="preserve"><value>Cantidad</value></data>
+  <data name="Movements_SortReference" xml:space="preserve"><value>Recibo / referencia</value></data>
+  <data name="Movements_SortStaff" xml:space="preserve"><value>Personal</value></data>
+  <data name="Movements_SortAscending" xml:space="preserve"><value>Orden ascendente</value></data>
+  <data name="Movements_SortDescending" xml:space="preserve"><value>Orden descendente</value></data>
+  <data name="Movements_DateRange" xml:space="preserve"><value>Rango de fechas</value></data>
+  <data name="Movements_DateLabel" xml:space="preserve"><value>Fecha: {0} – {1}</value></data>
+  <data name="Movements_AllDates" xml:space="preserve"><value>Todas las fechas</value></data>
+  <data name="Movements_AllTypes" xml:space="preserve"><value>Todos los tipos</value></data>
+  <data name="Movements_AllStaff" xml:space="preserve"><value>Todo el personal</value></data>
+  <data name="Movements_FilterSelected" xml:space="preserve"><value>{0} seleccionados</value></data>
+  <data name="Movements_ClearAll" xml:space="preserve"><value>Borrar todo</value></data>
+  <data name="Movements_ColDate" xml:space="preserve"><value>Fecha y hora</value></data>
+  <data name="Movements_ColType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Movements_ColProduct" xml:space="preserve"><value>Producto</value></data>
+  <data name="Movements_ColQuantity" xml:space="preserve"><value>Cant.</value></data>
+  <data name="Movements_ColReference" xml:space="preserve"><value>Recibo</value></data>
+  <data name="Movements_ColDescription" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Movements_ColStaff" xml:space="preserve"><value>Personal</value></data>
+  <data name="Movements_Kind_Added" xml:space="preserve"><value>Stock añadido</value></data>
+  <data name="Movements_Kind_Sale" xml:space="preserve"><value>Venta</value></data>
+  <data name="Movements_Kind_Return" xml:space="preserve"><value>Devolución</value></data>
+  <data name="Movements_Kind_Recount" xml:space="preserve"><value>Reconteo</value></data>
+  <data name="Movements_Kind_Correction" xml:space="preserve"><value>Corrección</value></data>
+  <data name="Movements_Kind_Damaged" xml:space="preserve"><value>Dañado</value></data>
+  <data name="Movements_Kind_Lost" xml:space="preserve"><value>Perdido</value></data>
+  <data name="Movements_Kind_Found" xml:space="preserve"><value>Stock encontrado</value></data>
+  <data name="Movements_Showing" xml:space="preserve"><value>Mostrando {0} de {1} movimientos</value></data>
+  <data name="Movements_ShowingNone" xml:space="preserve"><value>No hay movimientos que mostrar</value></data>
+  <data name="Movements_EmptyTitle" xml:space="preserve"><value>No se encontraron movimientos</value></data>
+  <data name="Movements_Empty" xml:space="preserve"><value>Ningún movimiento coincide con estos filtros.</value></data>
+  <data name="Movements_StaffLine" xml:space="preserve"><value>Personal: {0}</value></data>
+  <data name="Movements_Product" xml:space="preserve"><value>Producto</value></data>
+  <data name="Movements_Quantity" xml:space="preserve"><value>Cantidad</value></data>
+  <data name="Movements_UnitPrice" xml:space="preserve"><value>Precio unitario</value></data>
+  <data name="Movements_UnitCost" xml:space="preserve"><value>Costo unitario</value></data>
+  <data name="Movements_Value" xml:space="preserve"><value>Valor</value></data>
+  <data name="Movements_Reference" xml:space="preserve"><value>Recibo / referencia</value></data>
+  <data name="Movements_Note" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Movements_ViewSale" xml:space="preserve"><value>Ver venta</value></data>
 </root>

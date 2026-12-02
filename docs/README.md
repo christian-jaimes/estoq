@@ -32,6 +32,7 @@ The [[roadmap]] sets what is built and when and tracks what is done; these docs 
 | [[returns-and-voids]] (F4) | `5 - Dark Return Process Modal.png` |
 | [[inventory]] | `6 - inventory mock up.png` |
 | [[sales]] | `7 - sales mockup.png` |
+| [[movements]] | none (follows `6` and `7`) |
 | [[dashboard]] | `8 - Estoq Analytics Dashboard Overview.png` |
 | [[settings]] (Account, Store, Staff, Exchange rates) | `9`, `10`, `11` |
 | [[backup]] (extra feature) | none |
