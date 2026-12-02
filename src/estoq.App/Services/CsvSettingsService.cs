@@ -208,7 +208,7 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
 
     public bool SaveLowStockThreshold(int threshold)
     {
-        if (ActorRole != UserRole.Owner || !LowStockPolicy.IsValid(threshold))
+        if (ActorRole is UserRole.Cashier || !LowStockPolicy.IsValid(threshold))
         {
             return false;
         }

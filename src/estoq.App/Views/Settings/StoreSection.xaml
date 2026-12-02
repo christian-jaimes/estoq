@@ -188,7 +188,7 @@
       </StackPanel>
     </Grid>
 
-    <!-- Owner-only settings: automatic log out (docs/features/sign-in.md) and the low stock threshold. -->
+    <!-- Owner-only setting: automatic log out (docs/features/sign-in.md). -->
     <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.CanEditTimeout, Mode=OneWay}">
       <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
       <Grid ColumnSpacing="24" MinHeight="84">
@@ -200,7 +200,10 @@
                           ErrorText="{x:Bind ViewModel.TimeoutError, Mode=OneWay}" />
         <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Settings_TimeoutHelp')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,28,0,0" />
       </Grid>
-      <!-- Low stock threshold: at or below it an item is Low stock, at 0 it is No stock. -->
+    </StackPanel>
+
+    <!-- Low stock threshold (owners and managers): at or below it an item is Low stock, at 0 it is No stock. -->
+    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.CanEditLowStock, Mode=OneWay}">
       <Grid ColumnSpacing="24" MinHeight="84">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="240" />

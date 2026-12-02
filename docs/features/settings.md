@@ -54,7 +54,7 @@ A table like Staff. Managers and owners edit it; cashiers do not see the section
 
 ## Defaults and rules (proposed)
 
-Low stock threshold (owner only, whole number of units, 0 or more, default 5; one value for every product, read through `IStockSettings`; changing it is audited and the Inventory statuses and counts follow it), Default currency, cashier discount cap (now the Discounts section), configurable POS discount presets (initial defaults: 5 %, 10 %, 15 %, 20 %, 25 %, 30 %), inactivity timeout (default 3 minutes, 1 to 60; owner only; see [[sign-in]]), return window (with no limit), receipt behaviour, default low-stock threshold.
+Low stock threshold (owners and managers, whole number of units, 0 or more, default 5; one value for every product, read through `IStockSettings`; changing it is audited and the Inventory statuses and counts follow it), Default currency, cashier discount cap (now the Discounts section), configurable POS discount presets (initial defaults: 5 %, 10 %, 15 %, 20 %, 25 %, 30 %), inactivity timeout (default 3 minutes, 1 to 60; owner only; see [[sign-in]]), return window (with no limit), receipt behaviour, default low-stock threshold.
 
 ## Data (with backup)
 
@@ -73,4 +73,4 @@ Built: the pop-up with the section list (only the sections the role may open), A
 
 ### Low stock threshold (added after CPT13)
 
-Stock status has three values: In stock, Low stock and No stock. The owner sets the low-stock threshold in the Store section (owner only, whole number 1 to 10,000). On hand of 0 or less is No stock; at or below the threshold is Low stock; above it is In stock. Names used: setting key and audit field `LowStockThreshold`, default `5` (`LowStockPolicy.SettingKey` and `LowStockPolicy.DefaultThreshold` in `estoq.Core/Settings/LowStockPolicy.cs`, which also has `Classify(onHand, threshold)` and the `StockLevel` enum). The app reads it from `ISettingsService.LowStockThreshold`. Changes are audited as a Store change. Inventory (CPT10) should call `LowStockPolicy.Classify` with that value once the branches are merged.
+Stock status has three values: In stock, Low stock and No stock. Owners and managers set the low-stock threshold in the Store section ( whole number 1 to 10,000). On hand of 0 or less is No stock; at or below the threshold is Low stock; above it is In stock. Names used: setting key and audit field `LowStockThreshold`, default `5` (`LowStockPolicy.SettingKey` and `LowStockPolicy.DefaultThreshold` in `estoq.Core/Settings/LowStockPolicy.cs`, which also has `Classify(onHand, threshold)` and the `StockLevel` enum). The app reads it from `ISettingsService.LowStockThreshold`. Changes are audited as a Store change. Inventory (CPT10) should call `LowStockPolicy.Classify` with that value once the branches are merged.
