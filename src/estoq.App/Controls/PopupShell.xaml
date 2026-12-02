@@ -47,12 +47,14 @@
         <!-- Save feedback (ui-implementation.md, "Save feedback"): after a save that keeps the pop-up open the button shows a check and
              "Saved", stays full strength but ignores the pointer, and goes back to its label as soon as something changes. -->
         <Button Style="{StaticResource EqPrimaryButtonStyle}"
-                IsEnabled="{x:Bind local:PopupShell.PrimaryActive(IsPrimaryEnabled, IsPrimarySaved), Mode=OneWay}"
-                IsHitTestVisible="{x:Bind local:PopupShell.Not(IsPrimarySaved), Mode=OneWay}" Click="OnPrimaryClick">
+                IsEnabled="{x:Bind local:PopupShell.PrimaryActive(IsPrimaryEnabled, IsPrimarySaved, IsPrimaryBusy), Mode=OneWay}"
+                IsHitTestVisible="{x:Bind local:PopupShell.PrimaryClickable(IsPrimarySaved, IsPrimaryBusy), Mode=OneWay}" Click="OnPrimaryClick">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}"
                       Visibility="{x:Bind IsPrimarySaved, Mode=OneWay}" />
-            <TextBlock Text="{x:Bind local:PopupShell.PrimaryLabel(PrimaryText, IsPrimarySaved), Mode=OneWay}" VerticalAlignment="Center" />
+            <ProgressRing Width="18" Height="18" IsActive="{x:Bind IsPrimaryBusy, Mode=OneWay}" Foreground="{ThemeResource EqOnGoldBrush}"
+                          Visibility="{x:Bind IsPrimaryBusy, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind local:PopupShell.PrimaryLabel(PrimaryText, IsPrimarySaved, IsPrimaryBusy), Mode=OneWay}" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
       </StackPanel>

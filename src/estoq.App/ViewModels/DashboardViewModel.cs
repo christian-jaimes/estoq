@@ -16,7 +16,7 @@ namespace Estoq.App.ViewModels;
 /// top brands, low stock and the sales by product type. The figures come from <see cref="DashboardCalculator"/>;
 /// this class picks what the signed-in role may see, formats it and keeps the range and granularity choices.
 /// </summary>
-public sealed partial class DashboardViewModel : ObservableObject
+public sealed partial class DashboardViewModel : ObservableObject, IScreenReset
 {
 
     private readonly ILocalizer _localizer;
@@ -495,6 +495,14 @@ public sealed partial class DashboardViewModel : ObservableObject
         }
     }
 
+    /// <summary>Sign-out: filters and the date range go back to their opening values (this month); the page refreshes when it opens.</summary>
+    public void ResetForSignOut()
+    {
+        ResetFilters();
+        _dates = DateRange.Of(QuickRange.ThisMonth, DateOnly.FromDateTime(DateTime.Today));
+        ExportStatus = string.Empty;
+    }
+
     /// <summary>Drops every filter without refreshing; the page calls it when it is opened, so filters never outlive the visit.</summary>
     public void ResetFilters()
     {
@@ -629,6 +637,10 @@ public sealed partial class DashboardViewModel : ObservableObject
         var name = _localizer.Format("Dash_ReportFileName", DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         var path = await _export.SaveCsvAsync(name, DashboardReport.ToCsv(_report));
         ExportStatus = path is null ? string.Empty : _localizer["Dash_ReportSaved"];
+        if (path is not null)
+        {
+            UserFeedback.Success("Toast_ExportSaved");
+        }
     }
 
     /// <summary>"$1.2K", "$3.4M" or "$850": the symbol and a short number, for the chart axis.</summary>

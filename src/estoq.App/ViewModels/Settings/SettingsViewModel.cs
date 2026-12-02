@@ -2,7 +2,9 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Estoq.App.Services;
+using Estoq.Core.Feedback;
 using Estoq.Core.Roles;
+using Estoq.Core.Setup;
 using Estoq.Core.Settings;
 
 namespace Estoq.App.ViewModels.Settings;
@@ -28,6 +30,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         ExchangeRatesViewModel rates)
     {
         _session = session;
+        _save.Changed += (_, _) => OnPropertyChanged(nameof(IsSaved));
         _localizer = localizer;
         Account = account;
         Preferences = preferences;
@@ -71,8 +74,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// True from a successful save until something is edited again or the pop-up is reopened. The Save changes button shows its
     /// "Saved" state meanwhile (docs/technical/ui-implementation.md, "Save feedback").
     /// </summary>
-    [ObservableProperty]
-    public partial bool IsSaved { get; set; }
+    public bool IsSaved => _save.IsSaved;
+
+    private readonly SaveStateMachine _save = new();
 
     /// <summary>Every section; <see cref="VisibleSections"/> holds the ones the role may open.</summary>
     public IReadOnlyList<SettingsSectionItemViewModel> Sections { get; }
@@ -107,7 +111,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Staff.Reset();
         Discounts.Reset();
         Rates.Reset();
-        IsSaved = false;
+        _save.Reset();
         RefreshStrings();
         Select(SettingsSection.Account);
 
@@ -182,13 +186,28 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        if (Account.IsDirty)
+        if (!_save.Begin())
         {
-            Account.Apply();
+            return;
         }
 
-        var language = Preferences.IsDirty ? Preferences.Apply() : null;
-        IsSaved = true;
+        AppLanguage? language;
+        try
+        {
+            if (Account.IsDirty)
+            {
+                Account.Apply();
+            }
+
+            language = Preferences.IsDirty ? Preferences.Apply() : null;
+        }
+        catch
+        {
+            _save.Fail();
+            throw;
+        }
+
+        _save.Succeed();
         OnPropertyChanged(nameof(CanSave));
 
         // The language switch rebuilds the screens (the pop-up stays open and keeps its Saved state), so it goes last.
@@ -197,6 +216,16 @@ public sealed partial class SettingsViewModel : ObservableObject
             _localizer.SetLanguage(chosen);
             _localizer.Remember();
         }
+
+        UserFeedback.Success("Toast_SettingsSaved");
+    }
+
+    /// <summary>Sign-out: drops the Saved state, the staff form and anything sensitive shown here; <see cref="Reset"/> reloads everything on the next open.</summary>
+    public void ResetForSignOut()
+    {
+        _save.Reset();
+        Account.ClearForSignOut();
+        Staff.ClearForSignOut();
     }
 
     partial void OnSelectedChanged(SettingsSection value)
@@ -220,7 +249,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         if (isDirty)
         {
-            IsSaved = false;
+            _save.Edit();
         }
 
         OnPropertyChanged(nameof(CanSave));

@@ -324,13 +324,10 @@
               </Grid>
             </ScrollViewer>
 
-            <!-- Footer: count of loaded rows, last export result, export of exactly those rows -->
+            <!-- Footer: count of loaded rows, export of exactly those rows -->
             <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Style="{StaticResource EqTableFooterStyle}">
               <TextBlock Text="{x:Bind ViewModel.ShowingText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center"
                          TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ExportMessage, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center"
-                         HorizontalAlignment="Right" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                         Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.HasExportMessage), Mode=OneWay}" />
               <Button Grid.Column="2" Style="{StaticResource EqSecondaryButtonStyle}" Content="{x:Bind services:Loc.Get('Inventory_Export')}"
                       Command="{x:Bind ViewModel.ExportCommand}"
                       ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_ExportTip')}"

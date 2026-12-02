@@ -5,7 +5,7 @@ using Estoq.App.Services;
 
 namespace Estoq.App.ViewModels;
 
-public sealed partial class ShellViewModel : ObservableObject
+public sealed partial class ShellViewModel : ObservableObject, IScreenReset
 {
     public const double ExpandedWidth = 240;
     public const double CollapsedWidth = 64;
@@ -44,7 +44,6 @@ public sealed partial class ShellViewModel : ObservableObject
         _navigation.Navigated += (_, route) => SyncSelection(route);
         _theme.Changed += (_, _) => RefreshThemeState();
         _localizer.LanguageChanged += (_, _) => RefreshStrings();
-        _session.SignedOut += (_, _) => SearchText = string.Empty;
 
         // The profile photo chosen in Account settings replaces the initials in the sidebar once it is saved.
         _settings.Changed += (_, _) => _ = RefreshPhotoAsync();
@@ -120,6 +119,17 @@ public sealed partial class ShellViewModel : ObservableObject
         HasSearchReceipts = found.ReceiptCount > 0;
         HasSearchProducts = found.ProductCount > 0;
         return found.Total > 0;
+    }
+
+    /// <summary>Sign-out: the top bar search is emptied, its results and type chip cleared, and any result waiting for a page dropped.</summary>
+    public void ResetForSignOut()
+    {
+        SearchResults.Clear();
+        SearchText = string.Empty;
+        SetSearchFilter(null);
+        HasSearchReceipts = false;
+        HasSearchProducts = false;
+        _search.ClearPending();
     }
 
     /// <summary>Opens the page of the chosen result with that receipt or product selected, and empties the search.</summary>

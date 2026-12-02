@@ -11,11 +11,15 @@ public sealed partial class NotificationsViewModel : ObservableObject
 {
     private readonly INotificationService _service;
     private readonly ILocalizer _localizer;
+    private readonly IGlobalSearchService _search;
+    private readonly IInventoryService _inventory;
 
-    public NotificationsViewModel(INotificationService service, ILocalizer localizer)
+    public NotificationsViewModel(INotificationService service, ILocalizer localizer, IGlobalSearchService search, IInventoryService inventory)
     {
         _service = service;
         _localizer = localizer;
+        _search = search;
+        _inventory = inventory;
         _service.Changed += (_, _) => Refresh();
         _localizer.LanguageChanged += (_, _) => Refresh();
         Refresh();
@@ -45,6 +49,32 @@ public sealed partial class NotificationsViewModel : ObservableObject
         if (notificationId is not null)
         {
             _service.MarkRead(notificationId);
+        }
+    }
+
+    /// <summary>
+    /// Clicking a notification marks it read and, when it points at a record, opens that record's page with its detail card:
+    /// Sales for a receipt, Inventory for an article's product. Returns true when something was opened (the panel then closes).
+    /// TODO(CPT34): adjustments and returns open the Movements page once it exists.
+    /// </summary>
+    public bool Open(string? notificationId)
+    {
+        if (notificationId is null || _service.GetAll().FirstOrDefault(n => n.NotificationId == notificationId) is not { } notification)
+        {
+            return false;
+        }
+
+        _service.MarkRead(notificationId);
+        switch (notification.Target)
+        {
+            case { Kind: NotificationTargetKind.Receipt } target:
+                _search.Open(new SearchHit(SearchHitKind.Receipt, target.Id, string.Empty, string.Empty, string.Empty, false));
+                return true;
+            case { Kind: NotificationTargetKind.Article } target when _inventory.FindProductId(target.Id) is { } productId:
+                _search.Open(new SearchHit(SearchHitKind.Product, productId, string.Empty, string.Empty, string.Empty, false));
+                return true;
+            default:
+                return false;
         }
     }
 

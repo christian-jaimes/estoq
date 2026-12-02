@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Estoq.App.Services;
+using Estoq.Core.Feedback;
 using Estoq.App.ViewModels.AddProduct;
 using Estoq.Core.Inventory;
 using Estoq.Core.Products;
@@ -15,7 +16,7 @@ namespace Estoq.App.ViewModels.Inventory;
 /// The Inventory page (docs/features/inventory.md): KPI cards, tabs, filters, sorting, the paged product table and the
 /// detail panel of the selected product. A singleton, so filters and the selection survive a visit to another page.
 /// </summary>
-public sealed partial class InventoryViewModel : ObservableObject
+public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
 {
     /// <summary>Rows added each time the table is scrolled near its end.</summary>
     public const int PageSize = 25;
@@ -133,12 +134,6 @@ public sealed partial class InventoryViewModel : ObservableObject
     public partial bool CanEdit { get; set; }
 
     [ObservableProperty]
-    public partial string ExportMessage { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial bool HasExportMessage { get; set; }
-
-    [ObservableProperty]
     public partial string CategoryLabel { get; set; } = string.Empty;
 
     [ObservableProperty]
@@ -245,6 +240,25 @@ public sealed partial class InventoryViewModel : ObservableObject
 
     public void Deactivate() => _active = false;
 
+    /// <summary>
+    /// Sign-out: back to a table nobody has touched. Stock cards, menu filters, sort, search, the open detail card and its tab are all cleared,
+    /// so the next person starts clean (the page reads the data fresh when it opens).
+    /// </summary>
+    public void ResetForSignOut()
+    {
+        _active = false;
+        _categories.Clear();
+        _brands.Clear();
+        _types.Clear();
+        _tab = InventoryTab.All;
+        _sort = InventorySort.Name;
+        SortDescending = false;
+        _detailTab = InventoryDetailTab.Overview;
+        _selectedId = null;
+        _shown = PageSize;
+        SearchText = string.Empty;
+    }
+
     // Menu contents. The page builds its flyouts from these when they open.
 
     // Each list is limited to what the other filters leave, plus anything already ticked so it can be unticked.
@@ -342,14 +356,14 @@ public sealed partial class InventoryViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            SetExportMessage(_localizer["Inventory_ExportFailed"]);
+            UserFeedback.Error("Inventory_ExportFailed");
             return;
         }
 
         if (saved is not null)
         {
             // TODO(back end): an export writes an audit log entry (docs/product/roles-and-permissions.md).
-            SetExportMessage(_localizer.Format("Inventory_ExportDone", rows.Count.ToString("N0", culture), saved));
+            UserFeedback.Show(ToastKind.Success, _localizer.Format("Inventory_ExportDone", rows.Count.ToString("N0", culture), saved));
         }
     }
 
@@ -815,10 +829,4 @@ public sealed partial class InventoryViewModel : ObservableObject
     }
 
     private static string Dash(string text) => text.Length == 0 ? "—" : text;
-
-    private void SetExportMessage(string message)
-    {
-        ExportMessage = message;
-        HasExportMessage = true;
-    }
 }

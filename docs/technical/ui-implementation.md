@@ -285,7 +285,40 @@ A save that leaves the pop-up open (Settings) must say so on the button; it neve
 - The form view model owns the flag (`SettingsViewModel.IsSaved`): set after a successful save, cleared by the next edit and on every open. After a save each section takes what was saved as its new baseline, so `IsDirty` is false and the button disables.
 - Flows that end with a completion card (sale, product added, return, stock adjustment) keep that card; dialogs that exist only to save (Staff add or edit) close on save. In-place saves inside a section (password) show their own inline notice.
 - A new pop-up with an in-place save reuses `IsPrimarySaved`; never invent another button label or colour for "saved".
+- The button has three states, owned by `Estoq.Core.Feedback.SaveStateMachine`: Idle (label), Saving, Saved. Saving shows a spinner and "Saving..." (`PopupShell.IsPrimaryBusy`, `Popup_Saving`) and ignores the pointer; it appears only after the loading delay (see Loading states), so a fast save goes straight from the label to Saved. A failed save returns to Idle.
+- Every save also raises a toast (see Toasts): the button is the local signal, the toast the confirmation.
 - Settings also scrolls its section area back to the top whenever the section changes or the pop-up opens (`SettingsViewModel.ScrollToTopRequested`), and highlights the selected section on open (Account).
+
+## Loading states (CPT33)
+
+Work that finishes quickly shows nothing. A spinner that flashes for 100 ms looks like a glitch.
+
+- `Estoq.Core.Feedback.LoadingGate` decides: an indicator appears only when work is still running after 400 ms, and once shown it stays at least 500 ms so it never blinks. Overlapping work shares one indicator. Constants: `LoadingGate.DefaultShowAfter`, `DefaultMinimumVisible`; unit-tested with a fake scheduler.
+- Two indicators, both fed by `IFeedbackService` (`Services/FeedbackService.cs`):
+  - **Busy pill** (`Controls/FeedbackHost`): centred below the top bar, opaque elevated surface, gold `ProgressRing` and a short text ("Saving..."). It never blocks input; the action guards itself against a second run. Use `UserFeedback.RunAsync("Busy_Saving", () => ...)` around genuinely long async work (catalog saves today).
+  - **Button spinner** (`PopupShell.IsPrimaryBusy`): the pop-up's primary button, from its own gate (`IFeedbackService.CreateGate()`).
+- Do not wrap a file picker or print dialog: the pill would run while the person decides. Wrap only the part that writes or reads.
+- Texts live in `Strings.resx` (`Busy_*`), EN + ES. Fades are 100 ms; with system animations off the pill just appears.
+- Sign-out clears the pill and every running gate (`IFeedbackService.Reset`).
+
+## Toasts (CPT33)
+
+A save that closes nothing (or closes its pop-up) confirms itself with a toast.
+
+- `UserFeedback.Success("Toast_SettingsSaved")` (or `Error`, `Info`, `Show(kind, text)` for a built text). Keys come from `Strings.resx`, EN + ES; never literal text.
+- `Controls/FeedbackHost` stacks them top right (below the top bar), above the pop-up scrim: opaque elevated surface, 1 px border, status icon in the semantic token (`EqSuccessBrush`, `EqInfoBrush`, `EqWarningBrush`, `EqDangerBrush`), message, close button. They fade in and drop 12 px in 100 ms.
+- Every `UserFeedback` call also writes a notification to the log (`data/dummy_notifications.csv`, see [[app-shell]]). Pass a `NotificationTarget` (receipt number or article id) and a detail text for toasts about a record, so clicking the notification opens it.
+- `Estoq.Core.Feedback.ToastQueue` keeps the list: at most 3 (the oldest goes first), the same message while still up renews instead of stacking, 4 s on screen (errors 7 s), closable with the X.
+- Saves that end in a completion card (sale, product added, return, stock adjustment) keep the card and also raise a toast the moment the save succeeds. Result notices (export done, could not print, export failed) are toasts, never a banner or footer line. Field-level validation (scan "no match") and the new staff sign-in code notice (the code must stay until read) remain inline. Current toasts: sale completed, product added, return saved, adjustment applied, Settings saved, staff added/saved/status, discounts, exchange rate, product updated, export saved or failed.
+
+## Sign-out reset (CPT33)
+
+Log out (button, F12) and the inactivity timeout both leave the next person on a clean app.
+
+- `SignOutResetService` (`Services/SignOutReset.cs`) listens to `ISessionService.SignedOut`, closes every pop-up and dialog, calls `IScreenReset.ResetForSignOut()` on each registered screen, then clears toasts and the busy pill. A screen that throws is logged and skipped; the rest still reset.
+- Registered screens (App.xaml.cs, one `IScreenReset` each): shell (top bar search, results, type chip, pending search target), Inventory (stock card, menu filters, sort, search, open detail card and tab), Dashboard (filters, date range back to this month), pop-up forms (Add product, Returns, Stock adjustments, Settings Saved state, staff form and notice, sign-in code and password fields).
+- Pages built per visit (Sales is transient) start clean on their own; the shell navigates to Dashboard after the next sign-in.
+- **A new screen with filters, a search, a selection, a detail card or a half-filled form implements `IScreenReset` and is registered.** Sensitive values (codes, passwords, notices that show a code) must be cleared there, not only on the next open.
 
 ### Container sizing inside pop-ups
 

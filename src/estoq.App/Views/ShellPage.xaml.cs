@@ -290,12 +290,12 @@ public sealed partial class ShellPage : Page
         storyboard.Children.Add(animation);
     }
 
-    /// <summary>Opening a notification marks it read. Navigation to its source comes with the target screens.</summary>
+    /// <summary>Opening a notification marks it read; one that points at a record also closes the panel and opens that record.</summary>
     private void OnNotificationTapped(object sender, TappedRoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: string id })
+        if (sender is FrameworkElement { Tag: string id } && Notifications.Open(id))
         {
-            Notifications.MarkReadCommand.Execute(id);
+            NotificationsFlyout.Hide();
         }
     }
 

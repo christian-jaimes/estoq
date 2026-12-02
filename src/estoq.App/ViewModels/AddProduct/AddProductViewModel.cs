@@ -626,7 +626,8 @@ public sealed partial class AddProductViewModel : ObservableObject
                 .ToList(),
             addedVariants,
             removedIds);
-        await _catalog.UpdateProductAsync(edit);
+        await UserFeedback.RunAsync("Busy_Saving", () => _catalog.UpdateProductAsync(edit));
+        UserFeedback.Success("Toast_ProductUpdated");
         Saved?.Invoke(this, EventArgs.Empty);
         CloseRequested?.Invoke(this, EventArgs.Empty);
     }
@@ -976,10 +977,11 @@ public sealed partial class AddProductViewModel : ObservableObject
         IsSaving = true;
         try
         {
-            var added = await _catalog.SaveAsync(product);
+            var added = await UserFeedback.RunAsync("Busy_Saving", () => _catalog.SaveAsync(product));
             ShowCompleted(added, _pendingRows);
             ConfirmPhase = ProductConfirmPhase.Saved;
             OnConfirmPhaseChanged(ConfirmPhase);
+            UserFeedback.Success("Toast_ProductAdded", added.Count > 0 ? new NotificationTarget(NotificationTargetKind.Article, added[0].ArticleId) : null, added.Count > 0 ? added[0].Name : string.Empty);
             Saved?.Invoke(this, EventArgs.Empty);
         }
         finally

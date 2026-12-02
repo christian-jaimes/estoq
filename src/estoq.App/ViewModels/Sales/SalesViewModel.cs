@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Estoq.App.Services;
+using Estoq.Core.Feedback;
 using Estoq.App.ViewModels.Returns;
 using Estoq.Core.Roles;
 using Estoq.Core.Sales;
@@ -149,11 +150,6 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string FooterText { get; set; } = string.Empty;
 
-    [ObservableProperty]
-    public partial string NoticeText { get; set; } = string.Empty;
-
-    public bool HasNotice => NoticeText.Length > 0;
-
     // Sale detail (HasSelection is true while it is open)
 
     [ObservableProperty]
@@ -250,8 +246,6 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     }
 
     partial void OnSearchTextChanged(string value) => OnFilterChanged();
-
-    partial void OnNoticeTextChanged(string value) => OnPropertyChanged(nameof(HasNotice));
 
     partial void OnSelectedChanged(SaleRowViewModel? oldValue, SaleRowViewModel? newValue)
     {
@@ -550,7 +544,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         }
 
         _sales.RecordExport(_filtered.Count);
-        NoticeText = _localizer.Format("Sales_Exported", _filtered.Count.ToString("N0", _localizer.Culture), fileName);
+        UserFeedback.Show(ToastKind.Success, _localizer.Format("Sales_Exported", _filtered.Count.ToString("N0", _localizer.Culture), fileName));
     }
 
     /// <summary>Prints the receipt of the selected sale (F8).</summary>
@@ -567,7 +561,10 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     public async Task PrintReceiptOfAsync(SaleRowViewModel row)
     {
         var receipt = _renderer.Compose(row.Sale, Currency, isReprint: true);
-        NoticeText = await _printer.PrintAsync(receipt) ? string.Empty : _localizer["Sales_PrintUnavailable"];
+        if (!await _printer.PrintAsync(receipt))
+        {
+            UserFeedback.Error("Sales_PrintUnavailable");
+        }
     }
 
     /// <summary>Opens the detail of a row (the row menu's View).</summary>

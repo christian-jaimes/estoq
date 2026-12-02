@@ -59,6 +59,14 @@ internal static class SampleCsv
         File.AppendAllText(path, prefix + string.Join(Environment.NewLine, lines) + Environment.NewLine);
     }
 
+    /// <summary>Replaces the whole file: the header, then the lines. Creates the file when it is missing.</summary>
+    public static void Write(string fileName, string header, IEnumerable<string> lines)
+    {
+        var path = ResolvePath(fileName);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllLines(path, new[] { header }.Concat(lines));
+    }
+
     public static string Escape(string value) => value.Contains(',') || value.Contains('"') || value.Contains('\n')
         ? $"\"{value.Replace("\"", "\"\"")}\""
         : value;

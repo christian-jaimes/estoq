@@ -119,6 +119,19 @@ public sealed partial class AccountSettingsViewModel : ObservableObject
         _ = LoadPreviewAsync();
     }
 
+    /// <summary>Sign-out: hides the sign-in code and clears password fields so nothing sensitive stays in memory; <see cref="Reset"/> reloads on the next open.</summary>
+    public void ClearForSignOut()
+    {
+        _loading = true;
+        Code = string.Empty;
+        IsCodeVisible = false;
+        IsChangingPassword = false;
+        NewPassword = ConfirmPassword = string.Empty;
+        NameError = EmailError = PasswordError = PasswordNotice = string.Empty;
+        _loading = false;
+        OnPropertyChanged(nameof(IsDirty));
+    }
+
     public void RefreshStrings()
     {
         RoleText = _localizer[$"Role_{_saved.Role}"];

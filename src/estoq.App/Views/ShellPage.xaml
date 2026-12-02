@@ -266,7 +266,7 @@
                      Margin="0,1,3,0" Visibility="{x:Bind Notifications.UnreadDotVisibility, Mode=OneWay}" />
           </Grid>
           <Button.Flyout>
-            <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterStyle="{StaticResource EqNotificationFlyoutStyle}">
+            <Flyout x:Name="NotificationsFlyout" Placement="BottomEdgeAlignedRight" FlyoutPresenterStyle="{StaticResource EqNotificationFlyoutStyle}">
               <Grid Width="380" RowDefinitions="Auto,Auto,*">
                 <Grid Grid.Row="0" Padding="16,14" ColumnSpacing="8">
                   <Grid.ColumnDefinitions>
@@ -302,8 +302,16 @@
                             </Grid.ColumnDefinitions>
                             <Border Width="36" Height="{StaticResource EqControlHeight}" CornerRadius="18" Background="{ThemeResource EqSurfaceBrush}"
                                     BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1" VerticalAlignment="Top">
-                              <FontIcon Glyph="{x:Bind Glyph}" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
-                                        Foreground="{ThemeResource EqWarningBrush}" />
+                              <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <FontIcon Glyph="{x:Bind Glyph}" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
+                                          Foreground="{ThemeResource EqWarningBrush}" Visibility="{x:Bind IsWarningIcon}" />
+                                <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
+                                          Foreground="{ThemeResource EqSuccessBrush}" Visibility="{x:Bind IsSuccessIcon}" />
+                                <FontIcon Glyph="&#xE88E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
+                                          Foreground="{ThemeResource EqInfoBrush}" Visibility="{x:Bind IsInfoIcon}" />
+                                <FontIcon Glyph="&#xF8B6;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
+                                          Foreground="{ThemeResource EqDangerBrush}" Visibility="{x:Bind IsErrorIcon}" />
+                              </Grid>
                             </Border>
                             <StackPanel Grid.Column="1" Spacing="2">
                               <TextBlock Text="{x:Bind Title}" TextWrapping="Wrap" FontSize="{StaticResource EqFontMd}"
@@ -340,6 +348,8 @@
 
       <Frame x:Name="ContentFrame" Grid.Row="2" Padding="0,24,0,24" />
     </Grid>
+    <!-- Busy pill and toasts (ui-implementation.md, "Loading states" and "Toasts"): above the pop-up scrim, so a save made inside a pop-up is seen. -->
+    <controls:FeedbackHost Grid.ColumnSpan="2" Canvas.ZIndex="20" />
     <!-- Pop-up host for F1 to F4: dimmed scrim over the whole window with the shared pop-up shell centred.
          Clicking the scrim, Esc or Close dismisses it. -->
     <Grid x:Name="PopupOverlay" Grid.ColumnSpan="2" Canvas.ZIndex="10" Background="{ThemeResource EqScrimBrush}"
@@ -350,6 +360,7 @@
                            PrimaryText="{x:Bind PopupState.PrimaryText, Mode=OneWay}"
                            IsPrimaryEnabled="{x:Bind PopupState.IsPrimaryEnabled, Mode=OneWay}"
                            IsPrimarySaved="{x:Bind PopupState.IsPrimarySaved, Mode=OneWay}"
+                           IsPrimaryBusy="{x:Bind PopupState.IsPrimaryBusy, Mode=OneWay}"
                            CloseRequested="OnPopupCloseRequested" PrimaryInvoked="OnPopupPrimaryInvoked" Tapped="OnPopupTapped">
         <controls:PopupShell.HeaderContent>
           <!-- F4: the currency to hand over, as in the point of sale header. -->

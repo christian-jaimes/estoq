@@ -46,17 +46,6 @@
         </StackPanel>
       </Grid>
 
-      <!-- One-line status after an export or a print. -->
-      <Border Grid.Row="1" Margin="0,0,0,12" Padding="12,8" CornerRadius="{StaticResource EqRadiusMd}"
-              Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
-              Visibility="{x:Bind local:SalesBindings.Visible(ViewModel.HasNotice), Mode=OneWay}">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <FontIcon Glyph="&#xE88E;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
-          <TextBlock Text="{x:Bind ViewModel.NoticeText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}"
-                     Foreground="{ThemeResource EqTextBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
-        </StackPanel>
-      </Border>
-
       <!-- KPI cards: total sales, transactions, items sold, average sale. -->
       <controls:KpiRow Grid.Row="2" Margin="0,0,0,20">
         <Border Style="{StaticResource EqKpiCardStyle}">
