@@ -48,6 +48,16 @@ public sealed partial class MovementsPage : Page
         }
     }
 
+    /// <summary>Double click: straight to the sale (a sale movement) or the product (any other type).</summary>
+    private void OnRowDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: MovementRowViewModel row })
+        {
+            ViewModel.OpenRecord(row);
+            e.Handled = true;
+        }
+    }
+
     /// <summary>A click anywhere that is not a row, a button or the detail closes it.</summary>
     private void OnPageTapped(object sender, TappedRoutedEventArgs e)
     {

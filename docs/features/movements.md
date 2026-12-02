@@ -7,8 +7,9 @@ Page. See every stock movement in one friendly history: what moved, how many, wh
 - Sidebar entry "Movements" after Sales (swap icon). Title "Movements", subtitle. No page action: movements are created by the sale, return, adjustment and Add product flows, never edited here (stock movements are append-only, [[data-model]]).
 - KPI cards over everything the filters match (not only the rows loaded): movements, units in, units out, net change.
 - Filter bar, same as [[inventory]] and [[sales]], in this order: sort | date filter ([[ui-implementation]] "Date filter"), type, staff | search in movements | Clear all. Type and staff are multi-select dropdowns. Search looks at the movement id, product name, SKU, size, colour, receipt, description and staff name.
-- Table, the standard full-bleed list table in a card ([[ui-implementation]]), columns: date and time, type (status badge), product (colour swatch, name, size and colour below), quantity (signed, green when stock goes up, red when it goes down), receipt, description, staff. Lazy load in batches of 25 as the table is scrolled; footer "Showing X of Y movements". Row banding and hover tint as everywhere; empty state "No movements found".
-- Detail card (standard row detail, [[ui-implementation]] "Detail pop-up pattern", 460 px): movement id and type badge, date and time, staff, location, product with swatch and SKU, signed quantity, unit price, unit cost (hidden from cashiers), value, receipt or reference, and the description. Sales and returns also offer "View sale", which opens [[sales]] with that receipt selected.
+- Table, the standard full-bleed list table in a card ([[ui-implementation]]), columns: date and time, type (status badge), product (colour swatch, name, size and colour below), quantity (signed, green when stock goes up, red when it goes down), staff. Receipt and description are only in the detail card. Lazy load in batches of 25 as the table is scrolled; footer "Showing X of Y movements". Row banding and hover tint as everywhere; empty state "No movements found".
+- Detail card (standard row detail, [[ui-implementation]] "Detail pop-up pattern", 460 px): movement id and type badge, date and time, staff, location, product with swatch and SKU, signed quantity, unit price, unit cost (hidden from cashiers), value, receipt or reference, and the description. Sales and returns also offer "View sale", which opens [[sales]] with that receipt selected; every type except a sale offers "View product", which opens [[inventory]] with that article's product selected. Both leave this page. A double click on a row does the same without opening the card: a sale goes to its sale, any other type to its product.
+- The page that opens is narrowed to that one record: Sales searches for the receipt number, Inventory for the product name, so the table shows a single row and "Clear all" brings the full list back. This applies to every jump to a record (top bar search, notifications and this page).
 
 ## Types
 
@@ -30,7 +31,7 @@ A row with a code this version does not know is not listed.
 - All roles may browse movements, like [[inventory]]. Unit cost is hidden from cashiers ([[roles-and-permissions]], "See costs and margins").
 - Prices on a movement are the price and cost at the time of the event, so the page stays correct after a price change.
 - The staff column shows the sale's staff for sale movements. Other movements show "—" until the stock movements table records who made each one (back end: a user id on the movement, [[data-model]]).
-- Sorting: date and time (default, newest first), type, product, quantity, receipt, staff, with an ascending/descending toggle; ties fall back to newest first.
+- Sorting: date and time (default, newest first), type, product, quantity, staff, with an ascending/descending toggle; ties fall back to newest first.
 - Clear all shows only while a filter, the search or a date range is active, and keeps the sort. Changing the language clears the type ticks.
 
 ## Opening a movement from elsewhere

@@ -217,8 +217,8 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
     }
 
     /// <summary>
-    /// A product chosen in the top bar search: shows every product (no tab, filter or search hides it), selects it and opens its panel.
-    /// Apply moves the table far enough to list the row.
+    /// A product chosen in the top bar search, a notification or the Movements page: clears every tab and filter, narrows the search to that
+    /// product so the table shows just its row, selects it and opens its panel. "Clear all" brings the full list back.
     /// </summary>
     private void ApplyPendingSearchTarget()
     {
@@ -231,7 +231,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         _brands.Clear();
         _types.Clear();
         _tab = InventoryTab.All;
-        SearchText = string.Empty;
+        SearchText = _products.FirstOrDefault(p => p.Id == productId)?.Name ?? string.Empty;
         RaiseTabChanged();
         _selectedId = productId;
         _shown = PageSize;

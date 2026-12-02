@@ -23,6 +23,8 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     private readonly ILocalizer _localizer;
     private readonly IMovementNavigator _navigator;
     private readonly IGlobalSearchService _globalSearch;
+    private readonly IInventoryService _inventory;
+    private string _detailProductId = string.Empty;
 
     private IReadOnlyList<MovementRecord> _filtered = [];
     private DateRange? _dates;
@@ -43,8 +45,10 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         ISessionService session,
         ILocalizer localizer,
         IMovementNavigator navigator,
-        IGlobalSearchService globalSearch)
+        IGlobalSearchService globalSearch,
+        IInventoryService inventory)
     {
+        _inventory = inventory;
         _movements = movements;
         _session = session;
         _localizer = localizer;
@@ -194,6 +198,10 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool DetailHasReceipt { get; set; }
 
+    /// <summary>True when the open movement is not a sale and its product is still listed in Inventory, so "View product" is offered.</summary>
+    [ObservableProperty]
+    public partial bool DetailHasProduct { get; set; }
+
     public void Dispose()
     {
         _localizer.LanguageChanged -= OnLanguageChanged;
@@ -258,6 +266,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         }
 
         ViewSaleCommand.NotifyCanExecuteChanged();
+        ViewProductCommand.NotifyCanExecuteChanged();
 
         if (!_building)
         {
@@ -312,7 +321,6 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         new FilterOption(nameof(MovementSort.Type), _localizer["Movements_SortType"]),
         new FilterOption(nameof(MovementSort.Product), _localizer["Movements_SortProduct"]),
         new FilterOption(nameof(MovementSort.Quantity), _localizer["Movements_SortQuantity"]),
-        new FilterOption(nameof(MovementSort.Reference), _localizer["Movements_SortReference"]),
         new FilterOption(nameof(MovementSort.Staff), _localizer["Movements_SortStaff"]),
     ];
 
@@ -468,6 +476,8 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         DetailValueText = (movement.Value < 0 ? "−" : string.Empty) + CurrencyFormat.Amount(Math.Abs(movement.Value), Currency, culture);
         DetailReferenceText = row.ReferenceText;
         DetailHasReceipt = MovementKinds.HasReceipt(movement.Kind) && movement.ReceiptNumber.Length > 0;
+        _detailProductId = movement.Kind == MovementKind.Sale ? string.Empty : _inventory.FindProductId(movement.ArticleId) ?? string.Empty;
+        DetailHasProduct = _detailProductId.Length > 0;
         DetailNoteText = movement.Description;
         DetailHasNote = movement.Description.Length > 0;
     }
@@ -488,6 +498,38 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
             // Sales receipts are written "S-" + the number stored on the movement.
             var receipt = "S-" + row.Movement.ReceiptNumber;
             _globalSearch.Open(new SearchHit(SearchHitKind.Receipt, receipt, receipt, string.Empty, string.Empty, false));
+        }
+    }
+
+    /// <summary>
+    /// The detail's "View product" button (every type except a sale): opens Inventory filtered to this article's product with its detail card open.
+    /// The page closes with the navigation.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanViewProduct))]
+    private void ViewProduct()
+    {
+        if (CanViewProduct())
+        {
+            _globalSearch.Open(new SearchHit(SearchHitKind.Product, _detailProductId, string.Empty, string.Empty, string.Empty, false));
+        }
+    }
+
+    private bool CanViewProduct() => Selected is not null && _detailProductId.Length > 0;
+
+    /// <summary>
+    /// A double click on a row goes straight to the record: a sale opens its sale in Sales, any other type opens its product in Inventory.
+    /// A row with nowhere to go (its product is no longer listed) does nothing.
+    /// </summary>
+    public void OpenRecord(MovementRowViewModel row)
+    {
+        if (row.Movement.Kind == MovementKind.Sale && row.Movement.ReceiptNumber.Length > 0)
+        {
+            var receipt = "S-" + row.Movement.ReceiptNumber;
+            _globalSearch.Open(new SearchHit(SearchHitKind.Receipt, receipt, receipt, string.Empty, string.Empty, false));
+        }
+        else if (row.Movement.Kind != MovementKind.Sale && _inventory.FindProductId(row.Movement.ArticleId) is { } productId)
+        {
+            _globalSearch.Open(new SearchHit(SearchHitKind.Product, productId, string.Empty, string.Empty, string.Empty, false));
         }
     }
 

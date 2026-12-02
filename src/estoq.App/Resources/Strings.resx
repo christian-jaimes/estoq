@@ -945,5 +945,6 @@
   <data name="Movements_Value" xml:space="preserve"><value>Value</value></data>
   <data name="Movements_Reference" xml:space="preserve"><value>Receipt / reference</value></data>
   <data name="Movements_Note" xml:space="preserve"><value>Description</value></data>
+  <data name="Movements_ViewProduct" xml:space="preserve"><value>View product</value></data>
   <data name="Movements_ViewSale" xml:space="preserve"><value>View sale</value></data>
 </root>
