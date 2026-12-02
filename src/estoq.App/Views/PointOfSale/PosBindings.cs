@@ -9,9 +9,6 @@ public static class PosBindings
 
     public static bool Not(bool value) => !value;
 
-    /// <summary>Full strength when the control works, dimmed like every disabled button when it does not.</summary>
-    public static double DisabledOpacity(bool isEnabled) => isEnabled ? 1d : 0.4d;
-
     /// <summary>1 for the layer that is showing, 0 for the others; paired with a 100 ms opacity transition so labels cross-fade.</summary>
     public static double Fade(bool isShown) => isShown ? 1d : 0d;
 

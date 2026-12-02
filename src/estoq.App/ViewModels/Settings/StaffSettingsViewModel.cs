@@ -42,8 +42,6 @@ public sealed partial class StaffRowViewModel : ObservableObject
 
     public bool IsActive => Member.Status == AccountStatus.Active;
 
-    public bool IsInactive => !IsActive;
-
     /// <summary>False when this person's role may not edit or deactivate this account (a manager looking at the owner).</summary>
     public bool CanManage { get; }
 

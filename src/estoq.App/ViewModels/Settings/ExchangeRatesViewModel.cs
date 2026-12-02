@@ -91,8 +91,6 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
         _settings.Changed += (_, _) => Refresh();
     }
 
-    private const int MaxSuggestions = 8;
-
     public ObservableCollection<RateRowViewModel> Rows { get; } = [];
 
     /// <summary>Currencies matching the search box that are not accepted yet.</summary>
@@ -110,14 +108,7 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
             return;
         }
 
-        var accepted = _settings.CurrentRates().Select(r => r.Currency).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var matches = CurrencyCatalog.All
-            .Where(item => !accepted.Contains(item.Code))
-            .Where(item => item.Code.Contains(query, StringComparison.OrdinalIgnoreCase) || item.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(item => item.Code.StartsWith(query, StringComparison.OrdinalIgnoreCase))
-            .ThenBy(item => item.Code, StringComparer.Ordinal)
-            .Take(MaxSuggestions);
-        Suggestions.SyncWith(matches);
+        Suggestions.SyncWith(CurrencyCatalog.Search(query, _settings.CurrentRates().Select(r => r.Currency)));
     }
 
     /// <summary>Starts accepting the chosen currency; it appears as a new row with no rate yet.</summary>

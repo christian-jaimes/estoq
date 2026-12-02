@@ -46,7 +46,7 @@ public sealed partial class FeedbackHost : UserControl
         toast.Opacity = 0;
 
         var duration = new Duration(TimeSpan.FromMilliseconds(EntranceMilliseconds));
-        var easeOut = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var easeOut = Motion.EaseOut();
         var fade = new DoubleAnimation { From = 0, To = 1, Duration = duration, EasingFunction = easeOut };
         Storyboard.SetTarget(fade, toast);
         Storyboard.SetTargetProperty(fade, "Opacity");

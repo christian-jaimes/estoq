@@ -61,10 +61,6 @@ public static class MovementKinds
         return false;
     }
 
-    /// <summary>True for the kinds that come from a stock adjustment (F3).</summary>
-    public static bool IsAdjustment(MovementKind kind) =>
-        kind is MovementKind.Recount or MovementKind.Correction or MovementKind.Damaged or MovementKind.Lost or MovementKind.Found;
-
     /// <summary>True for the kinds tied to a receipt: a sale, or a return of a sale.</summary>
     public static bool HasReceipt(MovementKind kind) => kind is MovementKind.Sale or MovementKind.Return;
 }

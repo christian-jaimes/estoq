@@ -167,8 +167,6 @@ public sealed partial class AddProductViewModel : ObservableObject
 
     public string CurrencyCode => _catalog.DefaultCurrencyCode;
 
-    public CultureInfo PriceCulture => _localizer.Culture;
-
     /// <summary>Cost price and margin are hidden from cashiers (docs/product/roles-and-permissions.md).</summary>
     [ObservableProperty]
     public partial bool ShowCost { get; set; }
@@ -712,13 +710,6 @@ public sealed partial class AddProductViewModel : ObservableObject
         foreach (var image in Images) image.IsSelected = ReferenceEquals(image.Preview, value);
     }
 
-    [RelayCommand]
-    private void ResetName()
-    {
-        SetName(GeneratedName());
-        OnFormChanged();
-    }
-
     /// <summary>Adds a size the product type does not list (the "Add size" button) and ticks it.</summary>
     public void AddCustomSize(string? text)
     {
@@ -747,7 +738,7 @@ public sealed partial class AddProductViewModel : ObservableObject
         var existing = Colours.FirstOrDefault(item => ProductNaming.Key(item.Value) == ProductNaming.Key(colour));
         if (existing is null)
         {
-            existing = new ChoiceItemViewModel(colour, colour, "#B89A5A", false, isCustom: true);
+            existing = new ChoiceItemViewModel(colour, colour, Swatch.CustomColourHex, false, isCustom: true);
             existing.PropertyChanged += OnChoiceChanged;
             Colours.Add(existing);
             RefreshColourLists();
@@ -835,31 +826,7 @@ public sealed partial class AddProductViewModel : ObservableObject
         OnPropertyChanged(nameof(ImagePosition));
     }
 
-    [RelayCommand]
-    private void RemoveSelectedImage()
-    {
-        var image = Images.FirstOrDefault(i => ReferenceEquals(i.Preview, MainImage));
-        RemoveImage(image);
-    }
-
     public void RemoveProductImage(ProductImageViewModel? image) => RemoveImage(image);
-
-    [RelayCommand]
-    private void RemoveMainImage()
-    {
-        var main = Images.FirstOrDefault(i => ReferenceEquals(i.Preview, MainImage));
-        if (main is null)
-        {
-            return;
-        }
-
-        Images.Remove(main);
-        MainImage = Images.FirstOrDefault()?.Preview;
-        OnPropertyChanged(nameof(ImagePosition));
-        OnPropertyChanged(nameof(HasImages));
-        OnPropertyChanged(nameof(CanAddImage));
-        AddImageCommand.NotifyCanExecuteChanged();
-    }
 
     [RelayCommand]
     private void RemoveImage(ProductImageViewModel? image)
@@ -870,15 +837,6 @@ public sealed partial class AddProductViewModel : ObservableObject
         OnPropertyChanged(nameof(HasImages));
         OnPropertyChanged(nameof(CanAddImage));
         AddImageCommand.NotifyCanExecuteChanged();
-    }
-
-    public void SetVariantPrice(VariantRowViewModel row, bool isCost, string text)
-    {
-        if (isCost ? row.CostPriceText == text : row.SellingPriceText == text) return;
-        if (isCost) row.CostPriceText = text;
-        else row.SellingPriceText = text;
-        Touch();
-        Validate();
     }
 
     private NewProduct? _pendingProduct;
@@ -1208,16 +1166,6 @@ public sealed partial class AddProductViewModel : ObservableObject
         {
             ProductTypeSizes.Add(size);
         }
-    }
-
-    public void RemoveSize(ChoiceItemViewModel? size)
-    {
-        if (size is not null) size.IsSelected = false;
-    }
-
-    public void RemoveColour(ChoiceItemViewModel? colour)
-    {
-        if (colour is not null) colour.IsSelected = false;
     }
 
     private void LoadMasterChoices()

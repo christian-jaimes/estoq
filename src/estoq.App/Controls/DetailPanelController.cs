@@ -51,10 +51,10 @@ public sealed class DetailPanelController
         _transform.TranslateX = show ? distance : 0;
         _panel.Opacity = show ? 0 : 1;
 
-        var move = new DoubleAnimation { To = show ? 0 : distance, Duration = SlideDuration, EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } };
+        var move = new DoubleAnimation { To = show ? 0 : distance, Duration = SlideDuration, EasingFunction = Motion.EaseInOut() };
         Storyboard.SetTarget(move, _transform);
         Storyboard.SetTargetProperty(move, "TranslateX");
-        var fade = new DoubleAnimation { To = show ? 1 : 0, Duration = SlideDuration, EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } };
+        var fade = new DoubleAnimation { To = show ? 1 : 0, Duration = SlideDuration, EasingFunction = Motion.EaseInOut() };
         Storyboard.SetTarget(fade, _panel);
         Storyboard.SetTargetProperty(fade, "Opacity");
 

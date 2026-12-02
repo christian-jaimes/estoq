@@ -19,7 +19,6 @@ namespace Estoq.App.ViewModels.Settings;
 /// </summary>
 public sealed partial class StoreSettingsViewModel : ObservableObject
 {
-    private const int MaxSuggestions = 8;
 
     private readonly ISettingsService _settings;
     private readonly ISessionService _session;
@@ -278,14 +277,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
             return;
         }
 
-        var matches = AllCurrencies
-            .Where(item => item.Code != BaseCurrencyCode && Accepted.All(added => added.Code != item.Code))
-            .Where(item => item.Code.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || item.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(item => item.Code.StartsWith(query, StringComparison.OrdinalIgnoreCase))
-            .ThenBy(item => item.Code, StringComparer.Ordinal)
-            .Take(MaxSuggestions);
-        Suggestions.SyncWith(matches);
+        Suggestions.SyncWith(CurrencyCatalog.Search(query, Accepted.Select(item => item.Code).Append(BaseCurrencyCode)));
     }
 
     public void AddCurrency(CurrencyItem item)

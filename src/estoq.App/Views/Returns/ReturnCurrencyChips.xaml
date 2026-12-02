@@ -7,42 +7,6 @@
 
   <UserControl.Resources>
     <!-- Same pill as the point of sale header chips. -->
-    <Style x:Key="ReturnChipButtonStyle" TargetType="Button">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
-      <Setter Property="FocusVisualPrimaryThickness" Value="2" />
-      <Setter Property="FocusVisualMargin" Value="-3" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Grid>
-              <VisualStateManager.VisualStateGroups>
-                <VisualStateGroup x:Name="CommonStates">
-                  <VisualState x:Name="Normal" />
-                  <VisualState x:Name="PointerOver">
-                    <VisualState.Setters>
-                      <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
-                      <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                  <VisualState x:Name="Pressed">
-                    <VisualState.Setters>
-                      <Setter Target="Chip.Background" Value="{ThemeResource EqGoldTintBrush}" />
-                      <Setter Target="Chip.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
-                      <Setter Target="Chip.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                </VisualStateGroup>
-              </VisualStateManager.VisualStateGroups>
-              <Border x:Name="Chip" Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
-                      BorderThickness="1" CornerRadius="18" />
-              <ContentPresenter CornerRadius="18" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Stretch"
-                                VerticalContentAlignment="Stretch" />
-            </Grid>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
   </UserControl.Resources>
 
   <!-- Currency chips in the Returns header: the selected one is gold. They choose the currency the refund or balance is settled in. -->
@@ -52,7 +16,7 @@
     </ItemsRepeater.Layout>
     <ItemsRepeater.ItemTemplate>
       <DataTemplate x:DataType="vm:CurrencyChipViewModel">
-        <Button Style="{StaticResource ReturnChipButtonStyle}" Command="{x:Bind SelectCommand}"
+        <Button Style="{StaticResource EqChipButtonStyle}" Command="{x:Bind SelectCommand}"
                 AutomationProperties.Name="{x:Bind Code}">
           <Grid Height="{StaticResource EqControlHeight}" MinWidth="72" CornerRadius="18">
             <Border Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" CornerRadius="18"

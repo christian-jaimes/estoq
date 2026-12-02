@@ -60,7 +60,6 @@ public sealed partial class DashboardViewModel : ObservableObject, IScreenReset
     public ObservableCollection<LegendRow> StockLegend { get; } = [];
 
     // The full lists and how many rows of each the card can show (the page reports it from the card's height); the collections above and below show that many.
-    private List<BrandRow> _brandRows = [];
     private List<LegendRow> _legend = [];
     // What the user picked in the visualizations; the three combine. The time bucket belongs to the granularity and period shown, so it goes when they change.
     private TimeBucket? _timeFilter;

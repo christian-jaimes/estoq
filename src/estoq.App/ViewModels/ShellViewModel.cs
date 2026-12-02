@@ -255,9 +255,6 @@ public sealed partial class ShellViewModel : ObservableObject, IScreenReset
     }
 
     [RelayCommand]
-    private void ToggleSidebar() => IsSidebarExpanded = !IsSidebarExpanded;
-
-    [RelayCommand]
     private void OpenSettings() => _popups.Show(PopupKind.Settings);
 
     [RelayCommand]

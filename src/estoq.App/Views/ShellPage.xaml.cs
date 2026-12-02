@@ -78,19 +78,19 @@ public sealed partial class ShellPage : Page
             return;
         }
 
-        const int totalMilliseconds = 240;
+        const int totalMilliseconds = Motion.SidebarMilliseconds;
         var from = SidebarPanel.Width;
-        var easing = new CubicEase { EasingMode = EasingMode.EaseInOut };
+        var easing = Motion.EaseInOut();
         var storyboard = new Storyboard();
         var total = TimeSpan.FromMilliseconds(totalMilliseconds);
         AddWidthAnimation(storyboard, SidebarPanel, from, to, total, easing);
         AddWidthAnimation(storyboard, SidebarContainer, from + ShellViewModel.SidebarButtonOverhang, to + ShellViewModel.SidebarButtonOverhang, total, easing);
 
-        // Content opacity: gone by 80 ms, hidden until 140 ms, fully back at the end. The state flips at 110 ms.
+        // Content opacity: gone by SidebarContentHiddenBy, hidden until SidebarContentShownAt, fully back at the end. The state flips at SidebarFlipAt.
         var fade = new DoubleAnimationUsingKeyFrames();
         fade.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = KeyTime.FromTimeSpan(TimeSpan.Zero), Value = 1 });
-        fade.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(80)), Value = 0 });
-        fade.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(140)), Value = 0 });
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(Motion.SidebarContentHiddenBy)), Value = 0 });
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(Motion.SidebarContentShownAt)), Value = 0 });
         fade.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = KeyTime.FromTimeSpan(total), Value = 1 });
         Storyboard.SetTarget(fade, SidebarContent);
         Storyboard.SetTargetProperty(fade, "Opacity");
@@ -98,7 +98,7 @@ public sealed partial class ShellPage : Page
 
         // Kept in a field: a timer that only a local variable references can be collected before it ticks.
         _sidebarFlipTimer = DispatcherQueue.CreateTimer();
-        _sidebarFlipTimer.Interval = TimeSpan.FromMilliseconds(110);
+        _sidebarFlipTimer.Interval = TimeSpan.FromMilliseconds(Motion.SidebarFlipAt);
         _sidebarFlipTimer.IsRepeating = false;
         _sidebarFlipTimer.Tick += (_, _) => ViewModel.IsSidebarExpanded = expand;
 
@@ -264,8 +264,8 @@ public sealed partial class ShellPage : Page
             PopupOverlay.Visibility = Visibility.Visible;
         }
 
-        var duration = TimeSpan.FromMilliseconds(open ? 200 : 140);
-        var easing = new CubicEase { EasingMode = EasingMode.EaseInOut };
+        var duration = TimeSpan.FromMilliseconds(open ? Motion.PopupOverlayOpenMilliseconds : Motion.PopupOverlayCloseMilliseconds);
+        var easing = Motion.EaseInOut();
         var storyboard = new Storyboard();
         AddAnimation(storyboard, PopupOverlay, "Opacity", PopupOverlay.Opacity, open ? 1 : 0, duration, easing);
         var startY = open ? 16 : frame.TranslateY;
