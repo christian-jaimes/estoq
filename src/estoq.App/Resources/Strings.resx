@@ -947,4 +947,11 @@
   <data name="Movements_Note" xml:space="preserve"><value>Description</value></data>
   <data name="Movements_ViewProduct" xml:space="preserve"><value>View product</value></data>
   <data name="Movements_ViewSale" xml:space="preserve"><value>View sale</value></data>
+  <data name="Settings_RatesRefresh" xml:space="preserve"><value>Refresh rates</value></data>
+  <data name="Busy_RatesRefresh" xml:space="preserve"><value>Fetching rates...</value></data>
+  <data name="Toast_RatesFetched" xml:space="preserve"><value>Rates fetched. Review them, then press Save changes.</value></data>
+  <data name="Toast_RatesOffline" xml:space="preserve"><value>Refreshing rates requires an internet connection.</value></data>
+  <data name="Toast_RatesApiError" xml:space="preserve"><value>Could not fetch rates: the rate service returned an error.</value></data>
+  <data name="Toast_RatesNoCurrencies" xml:space="preserve"><value>Add a currency first to refresh its rate.</value></data>
+  <data name="Settings_RatesAttribution" xml:space="preserve"><value>Rates by Exchange Rate API</value></data>
 </root>

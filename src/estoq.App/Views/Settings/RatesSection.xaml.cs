@@ -20,6 +20,8 @@ public sealed partial class RatesSection : UserControl
 
     public ExchangeRatesViewModel ViewModel { get; }
 
+    public static bool Not(bool value) => !value;
+
     // Rate field state: the gold overlay (second child of the field's grid) shows while hovered or focused.
     private readonly HashSet<Grid> _hovered = [];
     private readonly HashSet<Grid> _focused = [];

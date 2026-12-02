@@ -80,9 +80,11 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
     private readonly ISettingsService _settings;
     private readonly ILocalizer _localizer;
     private readonly ISessionService _session;
+    private readonly IRateFeed _feed;
 
-    public ExchangeRatesViewModel(ISettingsService settings, ILocalizer localizer, ISessionService session)
+    public ExchangeRatesViewModel(ISettingsService settings, ILocalizer localizer, ISessionService session, IRateFeed feed)
     {
+        _feed = feed;
         _settings = settings;
         _localizer = localizer;
         _session = session;
@@ -141,6 +143,68 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string BaseCurrency { get; set; } = string.Empty;
+
+    /// <summary>True while live rates are being fetched; the Refresh rates button waits.</summary>
+    [ObservableProperty]
+    public partial bool IsRefreshing { get; set; }
+
+    /// <summary>
+    /// Refresh rates: fetches today's rates for the accepted currencies and types them into the rate fields. Nothing is saved;
+    /// the person reviews them and presses Save changes. No connection and service errors each show a toast.
+    /// </summary>
+    [RelayCommand]
+    private async Task RefreshRatesAsync()
+    {
+        if (IsRefreshing)
+        {
+            return;
+        }
+
+        var targets = Rows.Where(r => r.IsNotBase).ToList();
+        if (targets.Count == 0 || BaseCurrency.Length == 0)
+        {
+            UserFeedback.Info("Toast_RatesNoCurrencies");
+            return;
+        }
+
+        IsRefreshing = true;
+        try
+        {
+            var result = await UserFeedback.RunAsync("Busy_RatesRefresh", () => _feed.GetRatesAsync(BaseCurrency));
+            if (result.Status == RateFeedStatus.Offline)
+            {
+                UserFeedback.Error("Toast_RatesOffline");
+                return;
+            }
+
+            var found = 0;
+            if (result.Status == RateFeedStatus.Ok)
+            {
+                // The table may have been rebuilt while waiting, so the rows are looked up again.
+                foreach (var row in Rows.Where(r => r.IsNotBase))
+                {
+                    if (result.Rates.TryGetValue(row.Code, out var rate) && rate > 0)
+                    {
+                        row.EditText = Math.Round(rate, 6).ToString("0.######", _localizer.Culture);
+                        row.Error = string.Empty;
+                        found++;
+                    }
+                }
+            }
+
+            if (result.Status == RateFeedStatus.Failed || found == 0)
+            {
+                UserFeedback.Error("Toast_RatesApiError");
+                return;
+            }
+
+            UserFeedback.Info("Toast_RatesFetched");
+        }
+        finally
+        {
+            IsRefreshing = false;
+        }
+    }
 
     /// <summary>True while any rate field holds an unsaved edit.</summary>
     public bool IsDirty => Rows.Any(row => row.IsEdited);

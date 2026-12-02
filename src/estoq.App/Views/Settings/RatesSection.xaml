@@ -3,22 +3,33 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Estoq.App.Controls"
+    xmlns:local="using:Estoq.App.Views.Settings"
     xmlns:services="using:Estoq.App.Services"
     xmlns:vm="using:Estoq.App.ViewModels.Settings">
 
   <StackPanel Spacing="16">
   <!-- Search for a currency to start accepting (managers and owners), as the Staff section's search bar. -->
-  <controls:SearchLookup NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Height="36" MaxSuggestionListHeight="240"
-                  Visibility="{x:Bind ViewModel.CanManageCurrencies, Mode=OneWay}"
-                  PlaceholderText="{x:Bind services:Loc.Get('Settings_RatesSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}"
-                  TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"
-                  AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_RatesSearch')}">
-                <controls:SearchLookup.ItemTemplate>
-      <DataTemplate x:DataType="services:CurrencyItem">
-        <TextBlock Text="{x:Bind Display}" />
-      </DataTemplate>
-    </controls:SearchLookup.ItemTemplate>
-  </controls:SearchLookup>
+  <!-- Refresh rates (left of the search bar): fetches today's rates online into the rate fields; nothing is saved until Save changes. -->
+  <Grid ColumnSpacing="12">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <Button Style="{StaticResource EqSecondaryButtonStyle}" Height="36" MinWidth="0" Padding="16,0" VerticalAlignment="Top"
+            Command="{x:Bind ViewModel.RefreshRatesCommand}" IsEnabled="{x:Bind local:RatesSection.Not(ViewModel.IsRefreshing), Mode=OneWay}"
+            Content="{x:Bind services:Loc.Get('Settings_RatesRefresh')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Settings_RatesRefresh')}" />
+  <controls:SearchLookup Grid.Column="1" NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Height="36" MaxSuggestionListHeight="240"
+                    Visibility="{x:Bind ViewModel.CanManageCurrencies, Mode=OneWay}"
+                    PlaceholderText="{x:Bind services:Loc.Get('Settings_RatesSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}"
+                    TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"
+                    AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_RatesSearch')}">
+                  <controls:SearchLookup.ItemTemplate>
+        <DataTemplate x:DataType="services:CurrencyItem">
+          <TextBlock Text="{x:Bind Display}" />
+        </DataTemplate>
+      </controls:SearchLookup.ItemTemplate>
+    </controls:SearchLookup>
+  </Grid>
 
   <!-- Current rates: one row per currency, the base first. Rates are edited in place; every typed value is kept while moving between
        fields and Save changes saves them all together (new rates are appended, old rates are kept). -->
@@ -102,5 +113,7 @@
       </ItemsRepeater.ItemTemplate>
     </ItemsRepeater>
   </Grid>
+  <HyperlinkButton NavigateUri="https://www.exchangerate-api.com" Padding="0" HorizontalAlignment="Left"
+                   Content="{x:Bind services:Loc.Get('Settings_RatesAttribution')}" FontSize="{StaticResource EqFontXs}" />
   </StackPanel>
 </UserControl>
