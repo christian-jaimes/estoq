@@ -202,7 +202,7 @@
           <ColumnDefinition Width="*" MinWidth="300" />
         </Grid.ColumnDefinitions>
 
-        <Border Style="{StaticResource EqCardStyle}">
+        <Border Style="{StaticResource EqGlassCardStyle}">
           <Grid RowSpacing="12">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
@@ -223,13 +223,14 @@
             <Grid Grid.Row="1">
               <controls:AreaChart x:Name="SalesChart" Points="{x:Bind ViewModel.SalesSeries, Mode=OneWay}" SelectedIndex="{x:Bind ViewModel.SelectedBucketIndex, Mode=OneWay}"
                                   Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasSalesSeries), Mode=OneWay}" />
-              <TextBlock Text="{x:Bind services:Loc.Get('Dash_EmptySales')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                         TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasSalesSeries), Mode=OneWay}" />
+              <controls:EmptyState IsCompact="True" Glyph="&#xF190;"
+                                   Title="{x:Bind services:Loc.Get('Dash_EmptyTitle')}" Hint="{x:Bind services:Loc.Get('Dash_EmptySales')}"
+                                   Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasSalesSeries), Mode=OneWay}" />
             </Grid>
           </Grid>
         </Border>
 
-        <Border Grid.Column="1" Style="{StaticResource EqCardStyle}">
+        <Border Grid.Column="1" Style="{StaticResource EqGlassCardStyle}">
           <Grid RowSpacing="12">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" MinHeight="{StaticResource EqControlHeight}" />
@@ -256,15 +257,16 @@
               <ContentControl Grid.Row="4" Content="{x:Bind ViewModel.Brand5, Mode=OneWay}" ContentTemplate="{StaticResource BrandRowTemplate}"
                               HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" IsTabStop="False" />
             </Grid>
-            <TextBlock Grid.Row="1" Text="{x:Bind services:Loc.Get('Dash_EmptyBrands')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
-                       VerticalAlignment="Center" TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasTopBrands), Mode=OneWay}" />
+            <controls:EmptyState Grid.Row="1" IsCompact="True" Glyph="&#xF05B;"
+                                 Title="{x:Bind services:Loc.Get('Dash_EmptyTitle')}" Hint="{x:Bind services:Loc.Get('Dash_EmptyBrands')}"
+                                 Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasTopBrands), Mode=OneWay}" />
           </Grid>
         </Border>
       </Grid>
 
       <!-- Bottom row: the store product types bar across the full width (manager and owner). -->
       <Grid Grid.Row="3">
-        <Border Style="{StaticResource EqCardStyle}" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.ShowCharts), Mode=OneWay}">
+        <Border Style="{StaticResource EqGlassCardStyle}" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.ShowCharts), Mode=OneWay}">
           <Grid RowSpacing="16">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" MinHeight="{StaticResource EqControlHeight}" />
@@ -289,8 +291,9 @@
                 </ItemsRepeater.Layout>
               </ItemsRepeater>
             </Grid>
-            <TextBlock Grid.Row="1" Grid.RowSpan="2" Text="{x:Bind services:Loc.Get('Dash_EmptyTypes')}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Center"
-                       VerticalAlignment="Center" TextAlignment="Center" Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasStockTypes), Mode=OneWay}" />
+            <controls:EmptyState Grid.Row="1" Grid.RowSpan="2" IsCompact="True" Glyph="&#xF0DA;"
+                                 Title="{x:Bind services:Loc.Get('Dash_EmptyTitle')}" Hint="{x:Bind services:Loc.Get('Dash_EmptyTypes')}"
+                                 Visibility="{x:Bind local:DashboardBindings.Hidden(ViewModel.HasStockTypes), Mode=OneWay}" />
           </Grid>
         </Border>
       </Grid>

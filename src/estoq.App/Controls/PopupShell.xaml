@@ -7,7 +7,7 @@
 
   <!-- Pop-up shell (design system: dialog, radius-xl): header with title and close, scrolling body, footer actions.
        Every F1 to F4 flow and the product profile reuse this one shell so staff learn one pattern. -->
-  <Border Background="{ThemeResource EqSurfaceSolidBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
+  <Border Background="{ThemeResource EqGlassPopupBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
           CornerRadius="{StaticResource EqRadiusXl}">
     <Grid RowDefinitions="Auto,*,Auto">
 

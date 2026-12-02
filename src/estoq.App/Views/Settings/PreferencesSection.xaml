@@ -11,8 +11,10 @@
       <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefAppearance')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
       <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefAppearanceHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
     </StackPanel>
+    <!-- Theme, Frosted and Transparency share one row. Frosted and Transparency apply live and are saved with Save changes. -->
     <Grid ColumnSpacing="16">
       <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="0" />
         <ColumnDefinition Width="*" MinWidth="0" />
         <ColumnDefinition Width="*" MinWidth="0" />
       </Grid.ColumnDefinitions>
@@ -27,7 +29,28 @@
           </ComboBox>
         </Border>
       </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="6">
+        <Grid>
+          <TextBlock Text="{x:Bind services:Loc.Get('Settings_GlassFrost')}" Style="{StaticResource EqLabelStyle}" />
+          <TextBlock Text="{x:Bind ViewModel.GlassFrostText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Right" />
+        </Grid>
+        <Grid Height="36">
+          <Slider VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="5" SnapsTo="StepValues" TickFrequency="25" TickPlacement="None"
+                Value="{x:Bind ViewModel.GlassFrost, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_GlassFrost')}" />
+        </Grid>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Spacing="6">
+        <Grid>
+          <TextBlock Text="{x:Bind services:Loc.Get('Settings_GlassTransparency')}" Style="{StaticResource EqLabelStyle}" />
+          <TextBlock Text="{x:Bind ViewModel.GlassTransparencyText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Right" />
+        </Grid>
+        <Grid Height="36">
+          <Slider VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="5" SnapsTo="StepValues" TickFrequency="25" TickPlacement="None"
+                Value="{x:Bind ViewModel.GlassTransparency, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_GlassTransparency')}" />
+        </Grid>
+      </StackPanel>
     </Grid>
+    <TextBlock Text="{x:Bind services:Loc.Get('Settings_GlassHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" Margin="0,-12,0,0" />
 
     <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
 

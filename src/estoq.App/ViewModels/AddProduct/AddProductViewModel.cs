@@ -288,6 +288,8 @@ public sealed partial class AddProductViewModel : ObservableObject
 
     public bool HasVariants => Variants.Count > 0;
 
+    public bool HasNoVariants => !HasVariants;
+
     public bool IsMarginNeutral => !IsMarginNegative && !IsMarginPositive;
 
     /// <summary>Starts a fresh form with the current master data and the signed-in role's permissions.</summary>
@@ -1426,6 +1428,7 @@ public sealed partial class AddProductViewModel : ObservableObject
     private void OnVariantsChanged()
     {
         OnPropertyChanged(nameof(HasVariants));
+        OnPropertyChanged(nameof(HasNoVariants));
         UpdateSummary();
         Validate();
     }

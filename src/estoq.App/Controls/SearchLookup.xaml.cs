@@ -55,6 +55,12 @@ public sealed partial class SearchLookup : UserControl
     public static readonly DependencyProperty ResultsHeaderProperty = DependencyProperty.Register(
         nameof(ResultsHeader), typeof(object), typeof(SearchLookup), new PropertyMetadata(null, (d, e) => ((SearchLookup)d).HeaderPresenter.Content = e.NewValue));
 
+    public static readonly DependencyProperty NoResultsTitleProperty = DependencyProperty.Register(
+        nameof(NoResultsTitle), typeof(string), typeof(SearchLookup), new PropertyMetadata(string.Empty, (d, e) => ((SearchLookup)d).NoResults.Title = (string)e.NewValue));
+
+    public static readonly DependencyProperty NoResultsHintProperty = DependencyProperty.Register(
+        nameof(NoResultsHint), typeof(string), typeof(SearchLookup), new PropertyMetadata(string.Empty, (d, e) => ((SearchLookup)d).NoResults.Hint = (string)e.NewValue));
+
     public static readonly DependencyProperty MaxSuggestionListHeightProperty = DependencyProperty.Register(
         nameof(MaxSuggestionListHeight), typeof(double), typeof(SearchLookup), new PropertyMetadata(320d, (d, e) => ((SearchLookup)d).RowsScroller.MaxHeight = (double)e.NewValue));
 
@@ -125,6 +131,23 @@ public sealed partial class SearchLookup : UserControl
         set => SetValue(ResultsHeaderProperty, value);
     }
 
+    /// <summary>
+    /// Title of the empty state the dropdown shows when the typed text finds nothing (Strings.resx, EN + ES). Empty (default) = no such state, the
+    /// dropdown just stays closed: right for fields where typing a new value is fine (brand, type). Every other search should set it.
+    /// </summary>
+    public string NoResultsTitle
+    {
+        get => (string)GetValue(NoResultsTitleProperty);
+        set => SetValue(NoResultsTitleProperty, value);
+    }
+
+    /// <summary>Hint under <see cref="NoResultsTitle"/>.</summary>
+    public string NoResultsHint
+    {
+        get => (string)GetValue(NoResultsHintProperty);
+        set => SetValue(NoResultsHintProperty, value);
+    }
+
     public double MaxSuggestionListHeight
     {
         get => (double)GetValue(MaxSuggestionListHeightProperty);
@@ -144,6 +167,29 @@ public sealed partial class SearchLookup : UserControl
     public new bool Focus(FocusState state) => Input.Focus(state);
 
     private int Count => ItemsSource is IEnumerable items ? items.Cast<object?>().Count() : 0;
+
+    /// <summary>True when the dropdown should show the no-results state: opted in, text typed, field in use, and nothing found.</summary>
+    private bool WantsNoResults => Count == 0 && !string.IsNullOrEmpty(NoResultsTitle) && !string.IsNullOrEmpty(Input.Text) && Input.FocusState != FocusState.Unfocused;
+
+    /// <summary>Called a moment after the results changed to empty: shows the no-results state or closes the list.</summary>
+    private void ShowNoResultsOrClose()
+    {
+        if (Count != 0)
+        {
+            return;
+        }
+
+        IsSuggestionListOpen = WantsNoResults;
+        UpdateNoResults();
+    }
+
+    private void UpdateNoResults()
+    {
+        var show = Count == 0 && IsSuggestionListOpen;
+        NoResults.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        Footer.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+        AccordionMotion.Refresh(ResultsPanel);
+    }
 
     private static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -224,13 +270,11 @@ public sealed partial class SearchLookup : UserControl
         {
             // Nothing to show: the dropdown is hidden, as the POS suggestions are. Checked a moment later: while a host swaps its results the
             // collection can be empty for an instant between removing the old rows and adding the new ones, and that must not close the list.
-            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
-            {
-                if (Count == 0)
-                {
-                    IsSuggestionListOpen = false;
-                }
-            });
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, ShowNoResultsOrClose);
+        }
+        else
+        {
+            UpdateNoResults();
         }
 
         AccordionMotion.Refresh(ResultsPanel);
@@ -268,10 +312,16 @@ public sealed partial class SearchLookup : UserControl
         Text = Input.Text;
         TextChanged?.Invoke(this, EventArgs.Empty);
 
-        // Like the stock box: results open the list, no results close it (the host may already have decided).
+        // Like the stock box: results open the list, no results close it (the host may already have decided), or show the no-results state
+        // when the host opted in. That is decided a moment later, so results that arrive right after the keystroke do not flash it.
         if (Count == 0)
         {
-            IsSuggestionListOpen = false;
+            if (!(IsSuggestionListOpen && WantsNoResults))
+            {
+                IsSuggestionListOpen = false;
+            }
+
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, ShowNoResultsOrClose);
         }
         else if (Input.FocusState != FocusState.Unfocused)
         {
@@ -330,6 +380,7 @@ public sealed partial class SearchLookup : UserControl
     {
         PlaceDropdown();
         Dropdown.IsOpen = IsSuggestionListOpen;
+        UpdateNoResults();
         if (!IsSuggestionListOpen)
         {
             SetHighlight(-1);

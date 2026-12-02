@@ -114,6 +114,11 @@ public partial class App : Microsoft.UI.Xaml.Application
         _window = new MainWindow();
         _window.Activate();
 
+        // Frosted glass strength (Settings > Preferences): applied now and whenever the preferences change.
+        var settings = Services.GetRequiredService<ISettingsService>();
+        GlassBrushes.Apply(settings.GetPreferences());
+        settings.Changed += (_, _) => GlassBrushes.Apply(settings.GetPreferences());
+
         // Splash for two seconds, then: sign-in for testing or once setup is complete; otherwise the first-run wizard.
         var window = (MainWindow)_window;
         window.ShowSplash(() =>

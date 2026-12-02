@@ -23,7 +23,9 @@
           <ScrollViewer x:Name="RowsScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel x:Name="Rows" />
           </ScrollViewer>
-          <controls:SearchResultsFooter Grid.Row="2" />
+          <!-- No results: the shared empty state, compact. Opt-in per host (NoResultsTitle); the keyboard footer is hidden meanwhile. -->
+          <controls:EmptyState x:Name="NoResults" Grid.Row="1" IsCompact="True" Margin="0,24" Glyph="&#xEF7A;" Visibility="Collapsed" />
+          <controls:SearchResultsFooter x:Name="Footer" Grid.Row="2" />
         </Grid>
       </Border>
     </Popup>

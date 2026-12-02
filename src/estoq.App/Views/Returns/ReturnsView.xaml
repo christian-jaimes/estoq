@@ -164,7 +164,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <controls:SearchLookup x:Name="ReceiptInput" Grid.Column="0" Height="36" MaxSuggestionListHeight="240"
+              <controls:SearchLookup x:Name="ReceiptInput" NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Grid.Column="0" Height="36" MaxSuggestionListHeight="240"
                                      Text="{x:Bind ViewModel.ReceiptText, Mode=TwoWay}"
                                      ItemsSource="{x:Bind ViewModel.ReceiptSuggestions}"
                                      PlaceholderText="{x:Bind services:Loc.Get('Ret_ReceiptPlaceholder')}"
@@ -273,6 +273,13 @@
           </Grid>
 
           <Grid Grid.Row="3">
+            <!-- Nothing to return yet: no sale chosen, or no item added when returning without a receipt. -->
+            <controls:EmptyState Margin="0,40" Glyph="&#xEF6E;"
+                                 Title="{x:Bind services:Loc.Get('Ret_EmptyNoSaleTitle')}" Hint="{x:Bind services:Loc.Get('Ret_EmptyNoSaleHint')}"
+                                 Visibility="{x:Bind pos:PosBindings.Visible(ViewModel.IsNoSaleYet), Mode=OneWay}" />
+            <controls:EmptyState Margin="0,40" Glyph="&#xE70C;"
+                                 Title="{x:Bind services:Loc.Get('Ret_EmptyNoReceiptTitle')}" Hint="{x:Bind services:Loc.Get('Ret_EmptyNoReceiptHint')}"
+                                 Visibility="{x:Bind pos:PosBindings.Visible(ViewModel.IsNoReceiptEmpty), Mode=OneWay}" />
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0"
                           Visibility="{x:Bind pos:PosBindings.Visible(ViewModel.HasLines), Mode=OneWay}">
               <ItemsControl ItemsSource="{x:Bind ViewModel.Lines, Mode=OneWay}">
@@ -374,7 +381,7 @@
           </StackPanel>
 
           <!-- Scan or search: Enter adds the matching item, a barcode scanner types the code and presses Enter. -->
-          <controls:SearchLookup x:Name="ExchangeSearchBox" Height="36" Grid.Row="1" HorizontalAlignment="Stretch"
+          <controls:SearchLookup x:Name="ExchangeSearchBox" NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Height="36" Grid.Row="1" HorizontalAlignment="Stretch"
                                  ItemsSource="{x:Bind ViewModel.ExchangeSuggestions}"
                                  ItemTemplate="{StaticResource ReturnSuggestionTemplate}"
                                  PlaceholderText="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}"
@@ -397,6 +404,9 @@
           </Grid>
 
           <Grid Grid.Row="4">
+            <controls:EmptyState IsCompact="True" Margin="0,32" Glyph="&#xE8D4;"
+                                 Title="{x:Bind services:Loc.Get('Ret_EmptyExchangeTitle')}" Hint="{x:Bind services:Loc.Get('Ret_EmptyExchangeHint')}"
+                                 Visibility="{x:Bind pos:PosBindings.Hidden(ViewModel.HasExchangeLines), Mode=OneWay}" />
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0"
                           Visibility="{x:Bind pos:PosBindings.Visible(ViewModel.HasExchangeLines), Mode=OneWay}">
               <ItemsControl ItemsSource="{x:Bind ViewModel.ExchangeLines, Mode=OneWay}">

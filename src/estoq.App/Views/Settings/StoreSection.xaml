@@ -100,7 +100,7 @@
 
     <StackPanel Spacing="8">
       <TextBlock Text="{x:Bind services:Loc.Get('Prefs_AcceptedCurrencies')}" Style="{StaticResource EqLabelStyle}" />
-      <controls:SearchLookup Height="36" MaxSuggestionListHeight="240"
+      <controls:SearchLookup NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Height="36" MaxSuggestionListHeight="240"
                       PlaceholderText="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}"
                       TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"
                       AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}">

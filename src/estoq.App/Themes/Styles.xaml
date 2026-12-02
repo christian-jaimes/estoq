@@ -98,7 +98,7 @@
   </Style>
 
   <!-- Shared KPI row card (Dashboard, Inventory, Sales); lay cards out in controls:KpiRow. Labels stay on one line. -->
-  <Style x:Key="EqKpiCardStyle" TargetType="Border" BasedOn="{StaticResource EqCardStyle}">
+  <Style x:Key="EqKpiCardStyle" TargetType="Border" BasedOn="{StaticResource EqGlassCardStyle}">
     <Setter Property="Padding" Value="16,14" />
   </Style>
   <Style x:Key="EqKpiLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource EqSecondaryStyle}">
@@ -125,9 +125,16 @@
     <Setter Property="Padding" Value="24" />
   </Style>
 
+  <!-- Frosted glass page card (docs/technical/ui-implementation.md, "Frosted glass"): for cards that sit directly on the shell's silk image (Dashboard,
+       Inventory, Sales). Cards inside pop-ups keep EqCardStyle: they sit on an opaque surface, so there is nothing to blur. -->
+  <Style x:Key="EqGlassCardStyle" TargetType="Border" BasedOn="{StaticResource EqCardStyle}">
+    <Setter Property="Background" Value="{ThemeResource EqGlassBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource EqGlassEdgeBrush}" />
+  </Style>
+
   <!-- Row detail pop-up card (docs/technical/ui-implementation.md, "Detail pop-up pattern"): 460 px, right edge, above the page, hidden until a row is clicked. -->
   <Style x:Key="EqDetailPanelStyle" TargetType="Border" BasedOn="{StaticResource EqCardStyle}">
-    <Setter Property="Background" Value="{ThemeResource EqSurfaceSolidBrush}" />
+    <Setter Property="Background" Value="{ThemeResource EqGlassPopupBrush}" />
     <Setter Property="Padding" Value="20" />
     <Setter Property="Width" Value="460" />
     <Setter Property="HorizontalAlignment" Value="Right" />

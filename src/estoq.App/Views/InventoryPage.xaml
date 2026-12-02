@@ -162,7 +162,7 @@
       <Grid RowDefinitions="Auto,*" RowSpacing="12" MinWidth="0">
 
         <!-- Toolbar: sort, filters, search, clear all -->
-        <Border Grid.Row="0" Style="{StaticResource EqCardStyle}" Padding="12,10">
+        <Border Grid.Row="0" Style="{StaticResource EqGlassCardStyle}" Padding="12,10">
           <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" />
@@ -237,7 +237,7 @@
         </Border>
 
         <!-- Table card -->
-        <Border Grid.Row="1" Style="{StaticResource EqCardStyle}" Padding="0">
+        <Border Grid.Row="1" Style="{StaticResource EqGlassCardStyle}" Padding="0">
           <!-- Full bleed: the header, rows and footer run edge to edge inside the card. -->
           <Grid RowDefinitions="Auto,*,Auto" RowSpacing="0">
 
@@ -314,14 +314,13 @@
                 </ItemsControl>
 
                 <!-- Nothing to list -->
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Padding="0,40"
-                            Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsEmpty), Mode=OneWay}">
-                  <FontIcon Glyph="&#xE1A1;" FontFamily="{StaticResource EqIconFont}" FontSize="32" Foreground="{ThemeResource EqTextSecondaryBrush}" HorizontalAlignment="Center" />
-                  <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextAlignment="Center" HorizontalAlignment="Center" />
+                <controls:EmptyState Margin="0,40" Glyph="&#xE1A1;"
+                                     Title="{x:Bind services:Loc.Get('Inventory_EmptyTitle')}" Hint="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
+                                     Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsEmpty), Mode=OneWay}">
                   <HyperlinkButton Content="{x:Bind services:Loc.Get('Inventory_ClearFilters')}" Style="{StaticResource EqLinkButtonStyle}" HorizontalAlignment="Center"
                                    Command="{x:Bind ViewModel.ClearFiltersCommand}"
                                    Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.HasActiveFilters), Mode=OneWay}" />
-                </StackPanel>
+                </controls:EmptyState>
               </Grid>
             </ScrollViewer>
 

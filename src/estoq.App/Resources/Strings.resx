@@ -821,7 +821,7 @@
   <data name="Settings_DiscountsNew" xml:space="preserve"><value>New discount</value></data>
   <data name="Settings_DiscountsAdd" xml:space="preserve"><value>Add discount</value></data>
   <data name="Settings_DiscountsColumn" xml:space="preserve"><value>Discount</value></data>
-  <data name="Settings_DiscountsEmpty" xml:space="preserve"><value>No discounts yet. Add one above.</value></data>
+  <data name="Settings_DiscountsEmpty" xml:space="preserve"><value>Add one above.</value></data>
   <data name="Settings_DiscountsRemove" xml:space="preserve"><value>Remove discount</value></data>
   <data name="Settings_DiscountOn" xml:space="preserve"><value>On</value></data>
   <data name="Settings_DiscountOff" xml:space="preserve"><value>Off</value></data>
@@ -861,4 +861,22 @@
   <data name="Store_Paper58" xml:space="preserve"><value>58 mm (32 characters)</value></data>
   <data name="Store_Paper80" xml:space="preserve"><value>80 mm (48 characters)</value></data>
   <data name="Store_PaperHelp" xml:space="preserve"><value>Match the paper roll in the printer.</value></data>
+  <data name="Empty_NoResultsTitle" xml:space="preserve"><value>No results</value></data>
+  <data name="Empty_NoResultsHint" xml:space="preserve"><value>Try a different search.</value></data>
+  <data name="Add_EmptyVariantsTitle" xml:space="preserve"><value>No variants yet</value></data>
+  <data name="Add_EmptyVariantsHint" xml:space="preserve"><value>Tick a size or colour to build the variants.</value></data>
+  <data name="Ret_EmptyNoSaleTitle" xml:space="preserve"><value>No sale selected</value></data>
+  <data name="Ret_EmptyNoSaleHint" xml:space="preserve"><value>Find a sale by its receipt number to choose the items to return.</value></data>
+  <data name="Ret_EmptyNoReceiptTitle" xml:space="preserve"><value>No items yet</value></data>
+  <data name="Ret_EmptyNoReceiptHint" xml:space="preserve"><value>Scan or search an item to add it to the return.</value></data>
+  <data name="Ret_EmptyExchangeTitle" xml:space="preserve"><value>No exchange items</value></data>
+  <data name="Ret_EmptyExchangeHint" xml:space="preserve"><value>Scan or search an item to give in exchange.</value></data>
+  <data name="Dash_EmptyTitle" xml:space="preserve"><value>No sales yet</value></data>
+  <data name="Inventory_EmptyTitle" xml:space="preserve"><value>No products found</value></data>
+  <data name="Sales_EmptyTitle" xml:space="preserve"><value>No sales found</value></data>
+  <data name="Settings_StaffEmptyTitle" xml:space="preserve"><value>No staff found</value></data>
+  <data name="Settings_DiscountsEmptyTitle" xml:space="preserve"><value>No discounts yet</value></data>
+  <data name="Settings_GlassFrost" xml:space="preserve"><value>Frosted</value></data>
+  <data name="Settings_GlassTransparency" xml:space="preserve"><value>Transparency</value></data>
+  <data name="Settings_GlassHint" xml:space="preserve"><value>Frosted sets how much the background is blurred. Transparency sets how much of it shows through.</value></data>
 </root>

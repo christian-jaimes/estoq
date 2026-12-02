@@ -83,7 +83,7 @@
           </Grid>
 
           <!-- Scan or search: Enter adds the matching item, a barcode scanner types the code and presses Enter. -->
-          <controls:SearchLookup x:Name="SearchBox" Height="36" Grid.Row="1" HorizontalAlignment="Stretch"
+          <controls:SearchLookup x:Name="SearchBox" NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Height="36" Grid.Row="1" HorizontalAlignment="Stretch"
                                  ItemsSource="{x:Bind ViewModel.Suggestions}"
                                  ItemTemplate="{StaticResource StockSuggestionTemplate}"
                                  PlaceholderText="{x:Bind services:Loc.Get('Adjust_ScanPlaceholder')}"
@@ -189,15 +189,9 @@
                 </ItemsRepeater>
 
                 <!-- Nothing added yet -->
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6" Padding="16,32"
-                            Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
-                  <FontIcon Glyph="&#xE70C;" FontFamily="{StaticResource EqIconFont}" FontSize="32"
-                            Foreground="{ThemeResource EqTextSecondaryBrush}" HorizontalAlignment="Center" />
-                  <TextBlock Text="{x:Bind services:Loc.Get('Adjust_EmptyTitle')}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
-                             Foreground="{ThemeResource EqTextBrush}" HorizontalAlignment="Center" />
-                  <TextBlock Text="{x:Bind services:Loc.Get('Adjust_EmptyBody')}" Style="{StaticResource EqSecondaryStyle}"
-                             HorizontalAlignment="Center" TextAlignment="Center" />
-                </StackPanel>
+                <controls:EmptyState Margin="0,32" Glyph="&#xE70C;"
+                                     Title="{x:Bind services:Loc.Get('Adjust_EmptyTitle')}" Hint="{x:Bind services:Loc.Get('Adjust_EmptyBody')}"
+                                     Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
               </Grid>
             </ScrollViewer>
           </Grid>

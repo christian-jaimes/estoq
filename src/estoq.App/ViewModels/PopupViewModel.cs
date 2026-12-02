@@ -240,6 +240,7 @@ public sealed partial class PopupViewModel : ObservableObject
                 _adjustment.Reset();
             }
 
+            _settingsForm.Preferences.RevertGlass();
             if (!IsOpen)
             {
                 return;
