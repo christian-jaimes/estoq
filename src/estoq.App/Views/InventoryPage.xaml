@@ -459,9 +459,12 @@
               </Grid>
 
               <!-- History: stock movements, newest first -->
-              <Grid RowDefinitions="Auto,*" RowSpacing="8"
+              <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8"
                     Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsHistoryTab), Mode=OneWay}">
-                <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}" Padding="12,0,20,0">
+                <Button Grid.Row="0" Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Left"
+                        Content="{x:Bind services:Loc.Get('Inventory_ViewMovements')}"
+                        Command="{x:Bind ViewModel.ViewMovementsCommand}" />
+                <Grid Grid.Row="1" Style="{StaticResource EqTableHeaderStyle}" Padding="12,0,20,0">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="56" />
@@ -469,7 +472,7 @@
                   <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Inventory_ColMovement')}" Style="{StaticResource EqTableHeaderTextStyle}" />
                   <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Inventory_ColQty')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
                 </Grid>
-                <ItemsControl Grid.Row="1" ItemsSource="{x:Bind ViewModel.Detail.History, Mode=OneWay}">
+                <ItemsControl Grid.Row="2" ItemsSource="{x:Bind ViewModel.Detail.History, Mode=OneWay}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:MovementRowViewModel">
                       <Grid MinHeight="56" Style="{StaticResource EqTableRowStyle}">

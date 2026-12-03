@@ -11,12 +11,14 @@ public sealed partial class NotificationsViewModel : ObservableObject
 {
     private readonly INotificationService _service;
     private readonly ILocalizer _localizer;
+    private readonly IDisplayFormat _display;
     private readonly IGlobalSearchService _search;
     private readonly IInventoryService _inventory;
     private readonly IMovementNavigator _movements;
 
-    public NotificationsViewModel(INotificationService service, ILocalizer localizer, IGlobalSearchService search, IInventoryService inventory, IMovementNavigator movements)
+    public NotificationsViewModel(INotificationService service, ILocalizer localizer, IGlobalSearchService search, IInventoryService inventory, IMovementNavigator movements, IDisplayFormat display)
     {
+        _display = display;
         _service = service;
         _localizer = localizer;
         _search = search;
@@ -24,6 +26,7 @@ public sealed partial class NotificationsViewModel : ObservableObject
         _movements = movements;
         _service.Changed += (_, _) => Refresh();
         _localizer.LanguageChanged += (_, _) => Refresh();
+        _display.Changed += (_, _) => Refresh();
         Refresh();
     }
 
@@ -103,7 +106,7 @@ public sealed partial class NotificationsViewModel : ObservableObject
         Items.Clear();
         foreach (var n in _service.GetAll())
         {
-            Items.Add(new NotificationItemViewModel(n, _localizer));
+            Items.Add(new NotificationItemViewModel(n, _localizer, _display));
         }
 
         UnreadCount = Items.Count(i => !i.IsRead);

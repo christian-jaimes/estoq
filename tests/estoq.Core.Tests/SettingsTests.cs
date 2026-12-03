@@ -362,6 +362,28 @@ public class DisplayPreferencesTests
     public void TwelveHourClockUsesAmPm() =>
         Assert.Equal("03:05 PM", (DisplayPreferences.Default with { TimeFormat = TimeFormatChoice.Hours12 }).FormatTime(Sample));
 
+    [Theory]
+    [InlineData(DateFormatChoice.DayMonthYearDash, "30-11")]
+    [InlineData(DateFormatChoice.DayMonthYearSlash, "30/11")]
+    [InlineData(DateFormatChoice.MonthDayYearSlash, "11/30")]
+    [InlineData(DateFormatChoice.YearMonthDayDash, "11-30")]
+    public void AxisDateDropsTheYear(DateFormatChoice choice, string expected) =>
+        Assert.Equal(expected, Sample.ToString((DisplayPreferences.Default with { DateFormat = choice }).DayMonthPattern, System.Globalization.CultureInfo.InvariantCulture));
+
+    [Fact]
+    public void TimestampAddsSecondsInTheChosenClock()
+    {
+        Assert.Equal("30-11-2026 15:05:09", DisplayPreferences.Default.FormatTimestamp(Sample));
+        Assert.Equal("30-11-2026 03:05:09 PM", (DisplayPreferences.Default with { TimeFormat = TimeFormatChoice.Hours12 }).FormatTimestamp(Sample));
+    }
+
+    [Theory]
+    [InlineData(WeekStart.Monday, DayOfWeek.Monday)]
+    [InlineData(WeekStart.Sunday, DayOfWeek.Sunday)]
+    [InlineData(WeekStart.Saturday, DayOfWeek.Saturday)]
+    public void FirstDayMapsTheChoice(WeekStart choice, DayOfWeek expected) =>
+        Assert.Equal(expected, (DisplayPreferences.Default with { FirstDayOfWeek = choice }).FirstDay);
+
     [Fact]
     public void FieldsListEachPreferenceForTheAudit()
     {

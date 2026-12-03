@@ -20,15 +20,17 @@ public sealed class UserPreferenceSync : IUserPreferenceSync
     private readonly IThemeService _theme;
     private readonly ILocalizer _localizer;
     private readonly IStoreSettingsTable _table;
+    private readonly IDisplayFormat _display;
     private bool _applying;
 
-    public UserPreferenceSync(ISessionService session, IUserPreferenceStore store, IThemeService theme, ILocalizer localizer, IStoreSettingsTable table)
+    public UserPreferenceSync(ISessionService session, IUserPreferenceStore store, IThemeService theme, ILocalizer localizer, IStoreSettingsTable table, IDisplayFormat display)
     {
         _session = session;
         _store = store;
         _theme = theme;
         _localizer = localizer;
         _table = table;
+        _display = display;
         _theme.PreferenceChanged += (_, _) => Save(preferences => preferences with { Theme = _theme.Preference });
         _localizer.LanguageChanged += (_, _) =>
         {
@@ -44,6 +46,7 @@ public sealed class UserPreferenceSync : IUserPreferenceSync
         try
         {
             GlassBrushes.Apply(preferences.Display);
+            _display.Set(preferences.Display);
             _theme.Apply(preferences.Theme);
 
             // Someone who never picked a language reads the store's.

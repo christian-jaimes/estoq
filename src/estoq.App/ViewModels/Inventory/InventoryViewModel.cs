@@ -24,6 +24,8 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
     private readonly IInventoryService _inventory;
     private readonly ICatalogService _catalog;
     private readonly ILocalizer _localizer;
+    private readonly IDisplayFormat _display;
+    private readonly IMovementNavigator _movementNavigator;
     private readonly ISessionService _session;
     private readonly IPopupService _popups;
     private readonly ICsvExportService _export;
@@ -54,8 +56,12 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         ShellViewModel shell,
         IGlobalSearchService globalSearch,
         AddProductViewModel addProduct,
-        IStockSettings stockSettings)
+        IStockSettings stockSettings,
+        IDisplayFormat display,
+        IMovementNavigator movementNavigator)
     {
+        _display = display;
+        _movementNavigator = movementNavigator;
         _inventory = inventory;
         _catalog = catalog;
         _localizer = localizer;
@@ -86,6 +92,15 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         };
 
         _localizer.LanguageChanged += (_, _) =>
+        {
+            if (_active)
+            {
+                Apply();
+            }
+        };
+
+        // The detail card writes movement dates in the person's Preferences format.
+        _display.Changed += (_, _) =>
         {
             if (_active)
             {
@@ -176,6 +191,16 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
     /// <summary>Total products / total variants cards: clear the stock filter.</summary>
     [RelayCommand]
     private void ShowAll() => SelectTab(InventoryTab.All);
+
+    /// <summary>The History tab's link: opens Movements narrowed to the open product.</summary>
+    [RelayCommand]
+    private void ViewMovements()
+    {
+        if (Detail is { } detail)
+        {
+            _movementNavigator.OpenForProduct(detail.Name);
+        }
+    }
 
     /// <summary>The stock cards filter the table; clicking the active card again goes back to all.</summary>
     [RelayCommand]
@@ -736,7 +761,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 MovementName(m.Type),
                 (m.Quantity > 0 ? "+" : string.Empty) + m.Quantity.ToString("N0", culture),
                 m.Location,
-                m.CreatedAt == default ? "—" : m.CreatedAt.ToString("d MMM yyyy, HH:mm", culture),
+                m.CreatedAt == default ? "—" : _display.DateAndTime(m.CreatedAt),
                 index % 2 == 1))
             .ToList();
 

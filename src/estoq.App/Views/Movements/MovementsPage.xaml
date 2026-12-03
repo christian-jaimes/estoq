@@ -268,10 +268,14 @@
             </Grid>
           </ScrollViewer>
 
-          <!-- Footer: count of loaded rows. -->
-          <Grid Grid.Row="2" Style="{StaticResource EqTableFooterStyle}">
+          <!-- Footer: count of loaded rows on the left, Export of the filtered movements on the right. -->
+          <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Style="{StaticResource EqTableFooterStyle}">
             <TextBlock Text="{x:Bind ViewModel.FooterText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center"
                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" Content="{x:Bind services:Loc.Get('Movements_Export')}"
+                    Command="{x:Bind ViewModel.ExportCommand}"
+                    ToolTipService.ToolTip="{x:Bind services:Loc.Get('Movements_ExportTip')}"
+                    Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.CanExport), Mode=OneWay}" />
           </Grid>
         </Grid>
       </Border>

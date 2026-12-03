@@ -16,7 +16,7 @@ public sealed partial class MovementRowViewModel : ObservableObject
         var culture = localizer.Culture;
 
         Id = movement.Id;
-        DateText = SaleRowViewModel.FormatDate(movement.At, culture);
+        DateText = SaleRowViewModel.FormatDate(movement.At);
         KindText = KindWord(movement.Kind, localizer);
         KindBadge = KindOf(movement.Kind);
         ProductName = movement.ProductName;

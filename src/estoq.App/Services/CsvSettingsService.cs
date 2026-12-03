@@ -26,6 +26,7 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
     private readonly IExchangeRateStore _rates;
     private readonly IAuditLog _audit;
     private readonly IUserPreferenceStore _preferences;
+    private readonly IDisplayFormat _display;
 
     public CsvSettingsService(
         ISessionService session,
@@ -33,7 +34,8 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
         IStoreSettingsTable table,
         IExchangeRateStore rates,
         IAuditLog audit,
-        IUserPreferenceStore preferences)
+        IUserPreferenceStore preferences,
+        IDisplayFormat display)
     {
         _session = session;
         _staff = staff;
@@ -41,6 +43,7 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
         _rates = rates;
         _audit = audit;
         _preferences = preferences;
+        _display = display;
     }
 
     public event EventHandler? Changed;
@@ -134,6 +137,7 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
         }
 
         _preferences.Save(ActorId, saved with { Display = preferences });
+        _display.Set(preferences);
         Record(changes);
         Changed?.Invoke(this, EventArgs.Empty);
     }

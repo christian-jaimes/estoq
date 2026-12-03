@@ -24,6 +24,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     private readonly IPopupService _popups;
     private readonly ReturnsViewModel _returns;
     private readonly ILocalizer _localizer;
+    private readonly IDisplayFormat _display;
     private readonly ISaleReceiptPrinter _printer;
     private readonly ISaleReceiptRenderer _renderer;
     private readonly ICsvExportService _exporter;
@@ -52,8 +53,10 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         ISaleReceiptPrinter printer,
         ISaleReceiptRenderer renderer,
         ICsvExportService exporter,
-        IGlobalSearchService globalSearch)
+        IGlobalSearchService globalSearch,
+        IDisplayFormat display)
     {
+        _display = display;
         _sales = sales;
         _session = session;
         _popups = popups;
@@ -67,6 +70,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         CanExport = RolePermissions.IsAllowed(_session.Role, Permission.ExportCsv);
         Reload();
         _localizer.LanguageChanged += OnLanguageChanged;
+        _display.Changed += OnDisplayChanged;
 
         // A receipt opened from the top bar search is selected when this page opens, or at once when it is already showing.
         _globalSearch.TargetRequested += OnSearchTargetRequested;
@@ -194,6 +198,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _localizer.LanguageChanged -= OnLanguageChanged;
+        _display.Changed -= OnDisplayChanged;
         _globalSearch.TargetRequested -= OnSearchTargetRequested;
     }
 
@@ -267,6 +272,9 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
             ShowDetail(newValue);
         }
     }
+
+    /// <summary>Dates are written again when the person saves a new date or time format in Preferences.</summary>
+    private void OnDisplayChanged(object? sender, EventArgs e) => Reload();
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
@@ -401,10 +409,10 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         ItemsSoldText = summary.ItemsSold.ToString("N0", culture);
         GrossProfitText = CurrencyFormat.Amount(summary.GrossProfit, Currency, culture);
         ShowGrossProfit = RolePermissions.IsAllowed(_session.Role, Permission.SeeCostsAndMargins);
-        DateRangeText = BuildRangeText(culture);
+        DateRangeText = BuildRangeText();
         HasDateFilter = _dates is not null;
         DateButtonText = _dates is { } dates
-            ? _localizer.Format("Sales_DateLabel", dates.From.ToString("d", culture), dates.To.ToString("d", culture))
+            ? _localizer.Format("Sales_DateLabel", _display.Date(dates.From), _display.Date(dates.To))
             : _localizer["Sales_AllDates"];
 
         var previouslySelected = Selected?.ReceiptNumber;
@@ -455,9 +463,9 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         UpdateFooter();
     }
 
-    private string BuildRangeText(CultureInfo culture) =>
+    private string BuildRangeText() =>
         _dates is { } dates
-            ? $"{dates.From.ToString("d", culture)} – {dates.To.ToString("d", culture)}"
+            ? $"{_display.Date(dates.From)} – {_display.Date(dates.To)}"
             : _localizer["Sales_AllDates"];
 
     private void ShowDetail(SaleRowViewModel? row)

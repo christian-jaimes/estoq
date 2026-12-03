@@ -80,9 +80,5 @@ public sealed record ReceiptOptions(
     public string Number(decimal value, string format = "0.##") => value.ToString(format, Culture);
 
     /// <summary>The date in the store's format followed by the time with seconds, for example 01-12-2026 22:12:41.</summary>
-    public string Timestamp(DateTime value)
-    {
-        var time = Display.TimeFormat == TimeFormatChoice.Hours12 ? "hh:mm:ss tt" : "HH:mm:ss";
-        return value.ToString(Display.DatePattern + " " + time, CultureInfo.InvariantCulture);
-    }
+    public string Timestamp(DateTime value) => Display.FormatTimestamp(value);
 }

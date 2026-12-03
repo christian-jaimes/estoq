@@ -7,6 +7,7 @@ using Estoq.App.Services;
 using Estoq.App.ViewModels.PointOfSale;
 using Estoq.Core.Dashboard;
 using Estoq.Core.Sales;
+using Estoq.Core.Settings;
 using Estoq.Core.Setup;
 
 namespace Estoq.App.ViewModels;
@@ -24,11 +25,13 @@ public sealed partial class DashboardViewModel : ObservableObject, IScreenReset
     private readonly IDashboardService _data;
     private readonly IPointOfSaleService _pointOfSale;
     private readonly IReportExportService _export;
+    private readonly IDisplayFormat _display;
 
-    // Default display formats until the user-configurable settings exist: DD/MM/YYYY, and DD/MM on the chart axis.
-    private const string DateFormat = "dd/MM/yyyy";
-    private const string AxisDateFormat = "dd/MM";
-    private const string HourFormat = "HH:mm";
+    // Date and time patterns follow Settings > Preferences: the full date, the date without the year on the chart axis, and the clock.
+    private string DateFormat => _display.Current.DatePattern;
+    private string AxisDateFormat => _display.Current.DayMonthPattern;
+    private string HourFormat => _display.Current.TimePattern;
+    private string WholeHourFormat => _display.Current.TimeFormat == TimeFormatChoice.Hours12 ? "hh':00' tt" : "HH':00'";
 
     private DateRange? _dates = DateRange.Of(QuickRange.ThisMonth, DateOnly.FromDateTime(DateTime.Today));
     private SeriesGranularity _granularity = SeriesGranularity.Daily;
@@ -36,15 +39,17 @@ public sealed partial class DashboardViewModel : ObservableObject, IScreenReset
     private List<(string Section, string Label, string Value)> _report = [];
 
     public DashboardViewModel(
-        ILocalizer localizer, ISessionService session, IDashboardService data, IPointOfSaleService pointOfSale, IReportExportService export)
+        ILocalizer localizer, ISessionService session, IDashboardService data, IPointOfSaleService pointOfSale, IReportExportService export, IDisplayFormat display)
     {
+        _display = display;
         _localizer = localizer;
         _session = session;
         _data = data;
         _pointOfSale = pointOfSale;
         _export = export;
-        _localizer.LanguageChanged += (_, _) => Refresh();
-        Refresh();
+        // Nobody is signed in while sign-in applies a person's language and formats: the page refreshes itself when it opens.
+        _localizer.LanguageChanged += (_, _) => RefreshWhenSignedIn();
+        _display.Changed += (_, _) => RefreshWhenSignedIn();
     }
 
     public ObservableCollection<CurrencyChipViewModel> Granularities { get; } = [];
@@ -152,6 +157,14 @@ public sealed partial class DashboardViewModel : ObservableObject, IScreenReset
     private string _currency = string.Empty;
 
     /// <summary>Reads the data again and rebuilds every figure. Called when the page opens, when the language changes and after a range, granularity or filter choice.</summary>
+    private void RefreshWhenSignedIn()
+    {
+        if (_session.CurrentUser is not null)
+        {
+            Refresh();
+        }
+    }
+
     public void Refresh()
     {
         _access = DashboardAccess.For(_session.Role);
@@ -559,7 +572,7 @@ public sealed partial class DashboardViewModel : ObservableObject, IScreenReset
 
     private string TimeLabel(TimeBucket bucket, CultureInfo culture) => bucket.Granularity switch
     {
-        SeriesGranularity.Hourly => bucket.From.ToString("dd/MM/yyyy HH':00'", CultureInfo.InvariantCulture),
+        SeriesGranularity.Hourly => bucket.From.ToString(DateFormat + " " + WholeHourFormat, CultureInfo.InvariantCulture),
         SeriesGranularity.Daily => _localizer.Format("Dash_FilterDay", bucket.From.ToString(DateFormat, CultureInfo.InvariantCulture)),
         SeriesGranularity.Weekly => $"W{ISOWeek.GetWeekOfYear(bucket.From)} {ISOWeek.GetYear(bucket.From)}",
         _ => Capitalise(bucket.From.ToString("MMMM yyyy", culture), culture),

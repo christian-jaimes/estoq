@@ -11,14 +11,35 @@ internal static class CsvFile
 {
     private static readonly object Gate = new();
 
+    // Where each data folder was found (the walk up from the app folder looks for .git, so it is done once) and the parsed rows of each file,
+    // reused until the file's time stamp or size changes, so a hand edit or any write still shows up at once.
+    private static readonly Dictionary<string, string> Paths = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, (DateTime Stamp, long Length, List<Dictionary<string, string>> Rows)> Cache = new(StringComparer.OrdinalIgnoreCase);
+
     public static IReadOnlyList<Dictionary<string, string>> Read(string fileName)
     {
         var path = ResolvePath(fileName);
-        if (!File.Exists(path))
+        var info = new FileInfo(path);
+        if (!info.Exists)
         {
             return [];
         }
 
+        lock (Cache)
+        {
+            if (!Cache.TryGetValue(path, out var cached) || cached.Stamp != info.LastWriteTimeUtc || cached.Length != info.Length)
+            {
+                cached = (info.LastWriteTimeUtc, info.Length, Parse(path));
+                Cache[path] = cached;
+            }
+
+            // Callers edit the rows they get (an edit rewrites the file), so each call gets its own copies.
+            return [.. cached.Rows.Select(row => new Dictionary<string, string>(row, StringComparer.OrdinalIgnoreCase))];
+        }
+    }
+
+    private static List<Dictionary<string, string>> Parse(string path)
+    {
         var rows = File.ReadAllLines(path);
         if (rows.Length < 2)
         {
@@ -118,6 +139,21 @@ internal static class CsvFile
     }
 
     private static string ResolvePath(string fileName)
+    {
+        lock (Paths)
+        {
+            if (Paths.TryGetValue(fileName, out var known))
+            {
+                return known;
+            }
+
+            var found = FindPath(fileName);
+            Paths[fileName] = found;
+            return found;
+        }
+    }
+
+    private static string FindPath(string fileName)
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
