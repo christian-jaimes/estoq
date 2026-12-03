@@ -87,6 +87,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IAuditLog, CsvAuditLog>();
         services.AddSingleton<IExchangeRateStore, CsvExchangeRateStore>();
         services.AddSingleton<IUserPreferenceStore, CsvUserPreferenceStore>();
+        services.AddSingleton<IDisplayFormat, DisplayFormat>();
         services.AddSingleton<IUserPreferenceSync, UserPreferenceSync>();
         services.AddSingleton<ISaleLedger, CsvSaleLedger>();
         services.AddSingleton<IInactivityMonitor, InactivityMonitor>();

@@ -3,6 +3,8 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Estoq.App.Services;
+using Estoq.Core.Feedback;
+using Estoq.Core.Inventory;
 using Estoq.Core.Movements;
 using Estoq.Core.Roles;
 using Estoq.Core.Sales;
@@ -21,6 +23,8 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     private readonly IMovementsService _movements;
     private readonly ISessionService _session;
     private readonly ILocalizer _localizer;
+    private readonly IDisplayFormat _display;
+    private readonly ICsvExportService _exporter;
     private readonly IMovementNavigator _navigator;
     private readonly IGlobalSearchService _globalSearch;
     private readonly IInventoryService _inventory;
@@ -46,8 +50,12 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         ILocalizer localizer,
         IMovementNavigator navigator,
         IGlobalSearchService globalSearch,
-        IInventoryService inventory)
+        IInventoryService inventory,
+        IDisplayFormat display,
+        ICsvExportService exporter)
     {
+        _display = display;
+        _exporter = exporter;
         _inventory = inventory;
         _movements = movements;
         _session = session;
@@ -57,6 +65,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
 
         Reload();
         _localizer.LanguageChanged += OnLanguageChanged;
+        _display.Changed += OnDisplayChanged;
 
         // A movement opened from a notification is selected when this page opens, or at once when it is already showing.
         _navigator.TargetRequested += OnTargetRequested;
@@ -185,6 +194,10 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool ShowCost { get; set; }
 
+    /// <summary>Export is for managers and owners (docs/product/roles-and-permissions.md).</summary>
+    [ObservableProperty]
+    public partial bool CanExport { get; set; }
+
     [ObservableProperty]
     public partial string DetailReferenceText { get; set; } = string.Empty;
 
@@ -205,18 +218,101 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _localizer.LanguageChanged -= OnLanguageChanged;
+        _display.Changed -= OnDisplayChanged;
         _navigator.TargetRequested -= OnTargetRequested;
+    }
+
+    /// <summary>Writes exactly the filtered table (every page, not only the rows loaded) to a CSV file of the user's choice.</summary>
+    [RelayCommand]
+    private async Task ExportAsync()
+    {
+        if (!CanExport || _filtered.Count == 0)
+        {
+            return;
+        }
+
+        // Dates are ISO and numbers culture-free so the file reads the same in any spreadsheet (like the sales export).
+        var invariant = CultureInfo.InvariantCulture;
+        var headers = new List<string>
+        {
+            _localizer["Movements_ColId"],
+            _localizer["Movements_ColDate"],
+            _localizer["Movements_ColType"],
+            _localizer["Movements_ColProduct"],
+            _localizer["Movements_ColSku"],
+            _localizer["Movements_ColSize"],
+            _localizer["Movements_ColColour"],
+            _localizer["Movements_ColStaff"],
+            _localizer["Movements_ColLocation"],
+            _localizer["Movements_ColQuantity"],
+            _localizer["Movements_UnitPrice"],
+        };
+        if (ShowCost)
+        {
+            headers.Add(_localizer["Movements_UnitCost"]);
+        }
+
+        headers.Add(_localizer["Movements_Value"]);
+        headers.Add(_localizer["Movements_Reference"]);
+        headers.Add(_localizer["Movements_Note"]);
+
+        var rows = _filtered.Select(movement =>
+        {
+            var cells = new List<string>
+            {
+                movement.Id,
+                movement.At.ToString("yyyy-MM-dd HH:mm", invariant),
+                MovementRowViewModel.KindWord(movement.Kind, _localizer),
+                movement.ProductName,
+                movement.Sku,
+                movement.Size ?? string.Empty,
+                movement.Colour ?? string.Empty,
+                movement.Staff,
+                movement.Location,
+                movement.Quantity.ToString(invariant),
+                movement.UnitPrice.ToString("0.00", invariant),
+            };
+            if (ShowCost)
+            {
+                cells.Add(movement.UnitCost.ToString("0.00", invariant));
+            }
+
+            cells.Add(movement.Value.ToString("0.00", invariant));
+            cells.Add(movement.ReceiptNumber);
+            cells.Add(movement.Description);
+            return (IReadOnlyList<string>)cells;
+        }).ToList();
+
+        string? saved;
+        try
+        {
+            saved = await _exporter.SaveAsync($"{_localizer["Movements_ExportFileName"]}-{DateTime.Now:yyyy-MM-dd}", CsvText.Build(headers, rows));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            UserFeedback.Error("Movements_ExportFailed");
+            return;
+        }
+
+        if (saved is not null)
+        {
+            // TODO(back end): an export writes an audit log entry (docs/product/roles-and-permissions.md).
+            UserFeedback.Show(ToastKind.Success, _localizer.Format("Movements_Exported", rows.Count.ToString("N0", _localizer.Culture), saved));
+        }
     }
 
     private void OnTargetRequested(object? sender, EventArgs e) => ApplyPendingTarget();
 
     /// <summary>
     /// A movement chosen from elsewhere (a notification): clears the filters so nothing hides it, loads rows until it is listed, then
-    /// selects it, which opens its detail. An id that is not listed is ignored.
+    /// selects it, which opens its detail. An id that is not listed is ignored. A product chosen from Inventory's History tab clears
+    /// the filters and searches for that product's name instead, so only its movements are listed.
     /// </summary>
     private void ApplyPendingTarget()
     {
-        if (_navigator.TakePending() is not { } id)
+        var id = _navigator.TakePending();
+        var search = _navigator.TakePendingSearch();
+        if (id is null && search is null)
         {
             return;
         }
@@ -224,11 +320,16 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         _building = true;
         _kinds.Clear();
         _staff.Clear();
-        SearchText = string.Empty;
+        SearchText = search ?? string.Empty;
         _building = false;
         _dates = null;
         _shown = BatchSize;
         Reload();
+
+        if (id is null)
+        {
+            return;
+        }
 
         var index = 0;
         while (index < _filtered.Count && !string.Equals(_filtered[index].Id, id, StringComparison.OrdinalIgnoreCase))
@@ -273,6 +374,9 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
             ShowDetail(newValue);
         }
     }
+
+    /// <summary>Dates are written again when the person saves a new date or time format in Preferences.</summary>
+    private void OnDisplayChanged(object? sender, EventArgs e) => Reload();
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
@@ -389,6 +493,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         SortDirectionToolTip = _localizer[_sortDescending ? "Movements_SortDescending" : "Movements_SortAscending"];
         HasActiveFilters = _kinds.Count > 0 || _staff.Count > 0 || SearchText.Trim().Length > 0 || _dates is not null;
         ShowCost = RolePermissions.IsAllowed(_session.Role, Permission.SeeCostsAndMargins);
+        CanExport = RolePermissions.IsAllowed(_session.Role, Permission.ExportCsv);
 
         var summary = MovementSummary.Of(_filtered);
         MovementsText = summary.Movements.ToString("N0", culture);
@@ -398,7 +503,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
 
         HasDateFilter = _dates is not null;
         DateButtonText = _dates is { } dates
-            ? _localizer.Format("Movements_DateLabel", dates.From.ToString("d", culture), dates.To.ToString("d", culture))
+            ? _localizer.Format("Movements_DateLabel", _display.Date(dates.From), _display.Date(dates.To))
             : _localizer["Movements_AllDates"];
 
         var previouslySelected = Selected?.Id;

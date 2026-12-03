@@ -1,7 +1,6 @@
 using System.Globalization;
 using Estoq.App.Services;
 using Estoq.Core.Sales;
-using Estoq.Core.Settings;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -15,7 +14,7 @@ namespace Estoq.App.Controls;
 /// <summary>
 /// Date range picker for a filter flyout (docs/technical/ui-implementation.md, "Filter bar"): quick-select shortcuts on the left;
 /// From and To fields and two month calendars on the right; Cancel and Apply below. A shortcut applies at once; a range typed or picked on the calendars is only a draft until Apply.
-/// The month grids are built here (WinUI's CalendarView is single-month and cannot draw this range band). Weeks start on Monday.
+/// The month grids are built here (WinUI's CalendarView is single-month and cannot draw this range band). Dates are written in the person's Preferences format and weeks start on the day they chose (Monday by default).
 /// </summary>
 public sealed partial class DateRangePicker : UserControl
 {
@@ -23,7 +22,8 @@ public sealed partial class DateRangePicker : UserControl
     private const double DayHeight = 38;
 
     private readonly CultureInfo _culture;
-    private readonly string _datePattern; // From/To display and entry format (default dd-MM-yyyy)
+    private readonly string _datePattern; // From/To display and entry format (Preferences, default dd-MM-yyyy)
+    private readonly DayOfWeek _firstDay; // first column of the calendar and start of "This week" (Preferences, default Monday)
     private readonly DateOnly _today;
     private readonly Action<DateRange?> _apply;
     private readonly Action _close;
@@ -42,7 +42,9 @@ public sealed partial class DateRangePicker : UserControl
         Root.Width = 580; // compact picker everywhere: one month with both arrows
         RightMonth.Visibility = Visibility.Collapsed;
         _culture = culture;
-        _datePattern = DisplayPreferences.Default.DatePattern;
+        var display = AppServices.Get<IDisplayFormat>().Current;
+        _datePattern = display.DatePattern;
+        _firstDay = display.FirstDay;
         _today = today;
         _apply = apply;
         _close = close;
@@ -96,7 +98,7 @@ public sealed partial class DateRangePicker : UserControl
     private void BuildQuickList()
     {
         QuickList.Children.Clear();
-        var active = DateRange.Match(Draft, _today);
+        var active = DateRange.Match(Draft, _today, _firstDay);
         foreach (var (quick, key) in new[]
         {
             (QuickRange.Today, "Sales_QuickToday"),
@@ -139,7 +141,7 @@ public sealed partial class DateRangePicker : UserControl
 
     private void ChooseQuick(QuickRange quick)
     {
-        var range = DateRange.Of(quick, _today);
+        var range = DateRange.Of(quick, _today, _firstDay);
 
         // A shortcut applies at once and closes the picker.
         _apply(range);
@@ -189,12 +191,12 @@ public sealed partial class DateRangePicker : UserControl
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(DayHeight) });
         }
 
-        // Monday-first weekday names.
+        // Weekday names, starting with the chosen first day.
         for (var column = 0; column < 7; column++)
         {
             var name = new TextBlock
             {
-                Text = _culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((column + 1) % 7)),
+                Text = _culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)(((int)_firstDay + column) % 7)),
                 Style = (Style)Application.Current.Resources["EqSecondaryStyle"],
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -204,7 +206,7 @@ public sealed partial class DateRangePicker : UserControl
         }
 
         // Always six week rows so the two months line up and the flyout does not change height.
-        var first = month.AddDays(-(((int)month.DayOfWeek + 6) % 7));
+        var first = month.AddDays(-(((int)month.DayOfWeek - (int)_firstDay + 7) % 7));
         var range = Draft;
         for (var index = 0; index < 42; index++)
         {

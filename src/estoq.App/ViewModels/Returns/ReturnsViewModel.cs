@@ -21,6 +21,7 @@ public sealed partial class ReturnsViewModel : ObservableObject
     private readonly IReturnsService _service;
     private readonly IPointOfSaleService _pointOfSale;
     private readonly ILocalizer _localizer;
+    private readonly IDisplayFormat _display;
     private readonly SaleCart _newItems = new();
     private SaleSettings _settings;
     private SettledSale? _sale;
@@ -33,8 +34,9 @@ public sealed partial class ReturnsViewModel : ObservableObject
     private decimal _pendingBalance;
     private decimal _pendingRefund;
 
-    public ReturnsViewModel(IReturnsService service, IPointOfSaleService pointOfSale, ILocalizer localizer)
+    public ReturnsViewModel(IReturnsService service, IPointOfSaleService pointOfSale, ILocalizer localizer, IDisplayFormat display)
     {
+        _display = display;
         _service = service;
         _pointOfSale = pointOfSale;
         _localizer = localizer;
@@ -72,7 +74,7 @@ public sealed partial class ReturnsViewModel : ObservableObject
                 _localizer.Format("Sales_ReceiptTitle", sale.Number),
                 _localizer.Format(
                     "Search_ReceiptLine",
-                    sale.Date.ToString("d", culture),
+                    _display.Date(sale.Date),
                     sale.Lines.Sum(line => line.QuantitySold).ToString("N0", culture),
                     CurrencyFormat.Amount(sale.Total, currency, culture)))));
     }
@@ -294,7 +296,7 @@ public sealed partial class ReturnsViewModel : ObservableObject
         _sale = sale;
         HasSale = true;
         SaleNumberText = $"#{sale.Number}";
-        SaleDateText = sale.Date.ToString("g", _localizer.Culture);
+        SaleDateText = _display.DateAndTime(sale.Date);
         Lines.Clear();
         var ticked = false;
         foreach (var line in sale.Lines)

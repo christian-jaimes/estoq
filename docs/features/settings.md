@@ -40,6 +40,10 @@ List of currencies (the base currency chosen in the [[setup-wizard]], USD unless
 
 Save changes keeps the pop-up open. After a successful save the button shows a check and "Saved" until something is edited again; with nothing to save it is disabled. Account, Preferences and Store are saved together (Staff, Discounts and Exchange rates apply at once); if one has a problem, that section is selected and nothing is closed. Opening Settings always selects Account (highlighted in the list) and starts every section at the top; switching sections scrolls the section back to the top. Pattern: [[ui-implementation]] "Save feedback".
 
+## Date and time preferences
+
+Preferences holds each person's date format (dd-MM-yyyy default, dd/MM/yyyy, MM/dd/yyyy, yyyy-MM-dd), time format (24-hour default or 12-hour) and first day of the week (Monday default, Sunday or Saturday). They apply at sign-in and the moment Preferences is saved, through `IDisplayFormat` (`Services/DisplayFormat.cs`), to: the Sales, Movements and Inventory tables and detail cards, the date filter (From/To fields, calendar first column, "This week"), the Dashboard dates and chart axis, notifications, the Returns receipt lookup, exchange rate "last updated", the top bar search and receipts. Open screens write their dates again on save. CSV exports keep ISO dates on purpose, and the Dashboard's weekly buckets stay ISO weeks (Monday). Month names follow the app language.
+
 ## Discounts
 
 A table like Staff. Managers and owners edit it; cashiers do not see the section. No heading, as in the other sections. Changes apply at once (no Save changes) and are audited.

@@ -242,7 +242,6 @@
   <data name="Notif_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Notif_Hours" xml:space="preserve"><value>{0} h</value></data>
   <data name="Notif_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
-  <data name="Notif_DateFormat" xml:space="preserve"><value>d MMM</value></data>
   <data name="Notif_SoldWithoutStock_Title" xml:space="preserve"><value>{0} was sold without stock</value></data>
   <data name="Notif_SoldWithoutStock_Detail" xml:space="preserve"><value>Sale {0}. Record the count to correct the stock.</value></data>
   <data name="Notif_LowStock_Title" xml:space="preserve"><value>{0} products are below their minimum stock level</value></data>
@@ -451,6 +450,7 @@
   <data name="Inventory_DetailOverview" xml:space="preserve"><value>Overview</value></data>
   <data name="Inventory_DetailVariants" xml:space="preserve"><value>Variants</value></data>
   <data name="Inventory_DetailHistory" xml:space="preserve"><value>History</value></data>
+  <data name="Inventory_ViewMovements" xml:space="preserve"><value>View in Movements</value></data>
   <data name="Inventory_DetailType" xml:space="preserve"><value>Product type</value></data>
   <data name="Inventory_DetailSupplier" xml:space="preserve"><value>Supplier</value></data>
   <data name="Inventory_DetailModel" xml:space="preserve"><value>Model</value></data>
@@ -822,6 +822,16 @@
   <data name="Movements_ColProduct" xml:space="preserve"><value>Product</value></data>
   <data name="Movements_ColQuantity" xml:space="preserve"><value>Qty</value></data>
   <data name="Movements_ColStaff" xml:space="preserve"><value>Staff</value></data>
+  <data name="Movements_Export" xml:space="preserve"><value>Export</value></data>
+  <data name="Movements_ExportTip" xml:space="preserve"><value>Exports every movement matching the filters to a CSV file</value></data>
+  <data name="Movements_ExportFileName" xml:space="preserve"><value>movements</value></data>
+  <data name="Movements_Exported" xml:space="preserve"><value>Exported {0} movements to {1}.</value></data>
+  <data name="Movements_ExportFailed" xml:space="preserve"><value>The file could not be saved. Choose another location and try again.</value></data>
+  <data name="Movements_ColId" xml:space="preserve"><value>Movement</value></data>
+  <data name="Movements_ColSku" xml:space="preserve"><value>SKU</value></data>
+  <data name="Movements_ColSize" xml:space="preserve"><value>Size</value></data>
+  <data name="Movements_ColColour" xml:space="preserve"><value>Colour</value></data>
+  <data name="Movements_ColLocation" xml:space="preserve"><value>Location</value></data>
   <data name="Movements_Kind_Added" xml:space="preserve"><value>Stock added</value></data>
   <data name="Movements_Kind_Sale" xml:space="preserve"><value>Sale</value></data>
   <data name="Movements_Kind_Return" xml:space="preserve"><value>Return</value></data>

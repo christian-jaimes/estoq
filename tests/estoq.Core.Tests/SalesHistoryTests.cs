@@ -43,6 +43,18 @@ public class SalesHistoryTests
         Assert.Equal(new DateOnly(2026, 11, 23), DateRange.Of(QuickRange.ThisWeek, new DateOnly(2026, 11, 29)).From);
     }
 
+    [Theory]
+    [InlineData(DayOfWeek.Sunday, 2026, 11, 22)]
+    [InlineData(DayOfWeek.Saturday, 2026, 11, 21)]
+    [InlineData(DayOfWeek.Monday, 2026, 11, 23)]
+    public void WeekStartsOnTheChosenDay(DayOfWeek firstDay, int year, int month, int day)
+    {
+        var week = DateRange.Of(QuickRange.ThisWeek, Today, firstDay);
+        Assert.Equal(new DateOnly(year, month, day), week.From);
+        Assert.Equal(week.From.AddDays(6), week.To);
+        Assert.Equal(QuickRange.ThisWeek, DateRange.Match(week, Today, firstDay));
+    }
+
     [Fact]
     public void MonthAndYearCoverFirstToLastDay()
     {

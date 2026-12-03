@@ -16,7 +16,7 @@ public sealed partial class SaleRowViewModel : ObservableObject
         IsAlternateRow = isAlternateRow;
         var culture = localizer.Culture;
         ReceiptNumber = sale.ReceiptNumber;
-        DateText = FormatDate(sale.SoldAt, culture);
+        DateText = FormatDate(sale.SoldAt);
         ItemsText = sale.ItemCount.ToString(culture);
         TotalText = CurrencyFormat.Amount(sale.Totals.Total, currency, culture);
         TaxText = CurrencyFormat.Amount(sale.Totals.Tax, currency, culture);
@@ -77,9 +77,8 @@ public sealed partial class SaleRowViewModel : ObservableObject
 
     public Brush? MethodBrandBrush { get; }
 
-    /// <summary>Short date and time in the app language, for example "11/27/2026, 4:32 PM".</summary>
-    public static string FormatDate(DateTime value, CultureInfo culture) =>
-        $"{value.ToString("d", culture)}, {value.ToString("t", culture)}";
+    /// <summary>Date and time in the person's Preferences format, for example "27-11-2026 16:32".</summary>
+    public static string FormatDate(DateTime value) => AppServices.Get<IDisplayFormat>().DateAndTime(value);
 }
 
 /// <summary>One item line in the detail panel.</summary>

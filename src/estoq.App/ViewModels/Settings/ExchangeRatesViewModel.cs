@@ -79,11 +79,13 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
 {
     private readonly ISettingsService _settings;
     private readonly ILocalizer _localizer;
+    private readonly IDisplayFormat _display;
     private readonly ISessionService _session;
     private readonly IRateFeed _feed;
 
-    public ExchangeRatesViewModel(ISettingsService settings, ILocalizer localizer, ISessionService session, IRateFeed feed)
+    public ExchangeRatesViewModel(ISettingsService settings, ILocalizer localizer, ISessionService session, IRateFeed feed, IDisplayFormat display)
     {
+        _display = display;
         _feed = feed;
         _settings = settings;
         _localizer = localizer;
@@ -280,7 +282,7 @@ public sealed partial class ExchangeRatesViewModel : ObservableObject
                     text,
                     text,
                     _localizer.Format("Settings_RatesNewRateFor", rate.Currency, BaseCurrency),
-                    rate.Entry is null ? _localizer["Settings_RatesNotSet"] : rate.Entry.EffectiveAt.ToLocalTime().ToString("dd-MM-yyyy", CultureInfo.InvariantCulture),
+                    rate.Entry is null ? _localizer["Settings_RatesNotSet"] : _display.Date(rate.Entry.EffectiveAt.LocalDateTime),
                     rate.Entry?.SetBy ?? string.Empty,
                     index % 2 == 1,
                     CanManageCurrencies));

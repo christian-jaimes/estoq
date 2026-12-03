@@ -17,14 +17,14 @@ public readonly record struct DateRange(DateOnly From, DateOnly To)
 
     public bool Contains(DateOnly day) => day >= From && day <= To;
 
-    /// <summary>The days a shortcut covers around <paramref name="today"/>. Weeks start on Monday.</summary>
-    public static DateRange Of(QuickRange quick, DateOnly today)
+    /// <summary>The days a shortcut covers around <paramref name="today"/>. Weeks start on <paramref name="firstDay"/> (Monday unless the person chose another day).</summary>
+    public static DateRange Of(QuickRange quick, DateOnly today, DayOfWeek firstDay = DayOfWeek.Monday)
     {
         switch (quick)
         {
             case QuickRange.ThisWeek:
-                var monday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
-                return new DateRange(monday, monday.AddDays(6));
+                var start = today.AddDays(-(((int)today.DayOfWeek - (int)firstDay + 7) % 7));
+                return new DateRange(start, start.AddDays(6));
             case QuickRange.ThisMonth:
                 var first = new DateOnly(today.Year, today.Month, 1);
                 return new DateRange(first, first.AddMonths(1).AddDays(-1));
@@ -36,7 +36,7 @@ public readonly record struct DateRange(DateOnly From, DateOnly To)
     }
 
     /// <summary>The shortcut whose range equals <paramref name="range"/> today, or null for any other range (the list highlights it).</summary>
-    public static QuickRange? Match(DateRange? range, DateOnly today)
+    public static QuickRange? Match(DateRange? range, DateOnly today, DayOfWeek firstDay = DayOfWeek.Monday)
     {
         if (range is null)
         {
@@ -45,7 +45,7 @@ public readonly record struct DateRange(DateOnly From, DateOnly To)
 
         foreach (var quick in Enum.GetValues<QuickRange>())
         {
-            if (Of(quick, today) == range)
+            if (Of(quick, today, firstDay) == range)
             {
                 return quick;
             }

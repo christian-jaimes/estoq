@@ -45,6 +45,26 @@ public sealed record DisplayPreferences(
 
     public string DateTimePattern => DatePattern + " " + TimePattern;
 
+    /// <summary>The date pattern without the year, for chart axes: dd-MM, dd/MM, MM/dd or MM-dd.</summary>
+    public string DayMonthPattern => DateFormat switch
+    {
+        DateFormatChoice.DayMonthYearSlash => "dd/MM",
+        DateFormatChoice.MonthDayYearSlash => "MM/dd",
+        DateFormatChoice.YearMonthDayDash => "MM-dd",
+        _ => "dd-MM",
+    };
+
+    /// <summary>The time pattern with seconds, for timestamps (receipts, logs).</summary>
+    public string TimeSecondsPattern => TimeFormat == TimeFormatChoice.Hours12 ? "hh:mm:ss tt" : "HH:mm:ss";
+
+    /// <summary>The first day of the week as the platform names it.</summary>
+    public DayOfWeek FirstDay => FirstDayOfWeek switch
+    {
+        WeekStart.Sunday => DayOfWeek.Sunday,
+        WeekStart.Saturday => DayOfWeek.Saturday,
+        _ => DayOfWeek.Monday,
+    };
+
     public static string PatternOf(DateFormatChoice choice) => choice switch
     {
         DateFormatChoice.DayMonthYearSlash => "dd/MM/yyyy",
@@ -60,6 +80,9 @@ public sealed record DisplayPreferences(
     public string FormatTime(DateTime value) => value.ToString(TimePattern, CultureInfo.InvariantCulture);
 
     public string FormatDateTime(DateTime value) => value.ToString(DateTimePattern, CultureInfo.InvariantCulture);
+
+    /// <summary>The date followed by the time with seconds, for example 01-12-2026 22:12:41.</summary>
+    public string FormatTimestamp(DateTime value) => value.ToString(DatePattern + " " + TimeSecondsPattern, CultureInfo.InvariantCulture);
 
     /// <summary>The fields used by the audit trail (old and new value per field).</summary>
     public IReadOnlyDictionary<string, string> ToFields() => new Dictionary<string, string>

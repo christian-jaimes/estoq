@@ -64,11 +64,13 @@ public sealed class GlobalSearchService : IGlobalSearchService
     private readonly ISessionService _session;
     private readonly INavigationService _navigation;
     private readonly ILocalizer _localizer;
+    private readonly IDisplayFormat _display;
 
     private (SearchHitKind Kind, string Id)? _pending;
 
-    public GlobalSearchService(ISalesService sales, IInventoryService inventory, ISessionService session, INavigationService navigation, ILocalizer localizer)
+    public GlobalSearchService(ISalesService sales, IInventoryService inventory, ISessionService session, INavigationService navigation, ILocalizer localizer, IDisplayFormat display)
     {
+        _display = display;
         _sales = sales;
         _inventory = inventory;
         _session = session;
@@ -103,7 +105,7 @@ public sealed class GlobalSearchService : IGlobalSearchService
             _localizer.Format("Sales_ReceiptTitle", sale.ReceiptNumber),
             _localizer.Format(
                 "Search_ReceiptLine",
-                sale.SoldAt.ToString("d", culture),
+                _display.Date(sale.SoldAt),
                 sale.ItemCount.ToString("N0", culture),
                 CurrencyFormat.Amount(sale.Totals.Total, _sales.BaseCurrency, culture)),
             section,

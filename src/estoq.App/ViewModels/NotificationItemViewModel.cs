@@ -8,9 +8,11 @@ namespace Estoq.App.ViewModels;
 public sealed class NotificationItemViewModel
 {
     private readonly ILocalizer _localizer;
+    private readonly IDisplayFormat _display;
 
-    public NotificationItemViewModel(AppNotification notification, ILocalizer localizer)
+    public NotificationItemViewModel(AppNotification notification, ILocalizer localizer, IDisplayFormat display)
     {
+        _display = display;
         Notification = notification;
         _localizer = localizer;
     }
@@ -79,7 +81,7 @@ public sealed class NotificationItemViewModel
 
             return Notification.CreatedAt.Date == DateTimeOffset.Now.Date.AddDays(-1)
                 ? _localizer["Notif_Yesterday"]
-                : Notification.CreatedAt.ToString(_localizer["Notif_DateFormat"], _localizer.Culture);
+                : _display.Date(Notification.CreatedAt.LocalDateTime);
         }
     }
 
