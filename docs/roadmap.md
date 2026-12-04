@@ -54,8 +54,8 @@ Build each rule before or with the first screen that needs it.
 
 ### Back end
 
-- [ ] Encryption spike ([[encryption]])
-- [ ] SQLite data layer and migrations, encrypted from the start ([[data-model]], [[encryption]])
+- [x] Encryption spike ([[encryption]])
+- [x] SQLite data layer and migrations, encrypted from the start ([[data-layer]], [[encryption]]); screens still on CSV services
 - [ ] Application services, permissions and approval ([[roles-and-permissions]])
 - [ ] Audit log for sensitive actions, settings and staff changes ([[data-model]])
 
@@ -79,7 +79,7 @@ Build each rule before or with the first screen that needs it.
 | Stock adjustments (F3) | Built on sample data (CPT8); not yet compiled or run on Windows. Rules in `estoq.Core/Stock` with tests. Tick the Stock adjustments and Stock rules items when merged ([[stock-adjustments]]) |
 | Returns (F4) | Refund and exchange built on sample data (CPT9); not compiled or run on Windows. Rules in `estoq.Core/Returns` with tests. Voids and "View sale" wait for the Sales page. Tick the Returns item when merged ([[returns-and-voids]]) |
 | Dummy data wiring (CPT35) | Every screen reads and writes `data/dummy_*.csv` instead of in-code sample data: staff and sign-in, store settings, exchange rates, discounts, per-person preferences, a sale ledger shared by the till, Sales and Returns, a returns log, and `staff_id` on every stock movement. Services keep their interfaces for the later SQLite swap; `DummyDataTests` checks the files agree. WinUI project not compiled in the cloud ([[data-model]]) |
-| Back end projects (Application, Infrastructure) | Not started; folders hold only build leftovers |
+| Back end projects | `estoq.Infrastructure` built (CPT42): encrypted SQLite, EF model, migration, writers, dummy-data import, integration tests ([[data-layer]]). Screens not switched yet; Application layer not started |
 | Documentation | Consolidated 2026-11-21; open items in [[open-questions]] |
 
 ## Beyond the MVP

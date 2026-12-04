@@ -1,0 +1,41 @@
+namespace Estoq.Infrastructure.Sales;
+
+/// <summary>One line of a sale being completed. Prices scaled by 10,000 in the base currency.</summary>
+public sealed record NewSaleLine(int VariantId, int Quantity, long UnitPrice, long UnitCost);
+
+/// <summary>A payment. <c>Amount</c> is in the payment currency; <c>ExchangeRate</c> is units per one base unit, both scaled by 10,000.</summary>
+public sealed record NewPayment(int PaymentMethodId, int CurrencyId, long Amount, long ExchangeRate, long BaseAmount);
+
+/// <summary>Everything the till knows when the cashier completes a sale. Totals are decided by Core rules, not here.</summary>
+public sealed record NewSale(
+    DateTime SoldAt,
+    int UserId,
+    int CurrencyId,
+    int? LocationId,
+    long DiscountPercent,
+    long TaxPercent,
+    string TaxMode,
+    long SubtotalAmount,
+    long DiscountAmount,
+    long TaxAmount,
+    long TotalAmount,
+    IReadOnlyList<NewSaleLine> Lines,
+    IReadOnlyList<NewPayment> Payments);
+
+public sealed record NewReturnLine(int SaleItemId, int Quantity);
+
+public sealed record NewReturn(
+    int SaleId,
+    int UserId,
+    DateTime CreatedAt,
+    string ReturnType,
+    string? Reason,
+    string? Note,
+    long RefundAmount,
+    int? LocationId,
+    IReadOnlyList<NewReturnLine> Lines,
+    IReadOnlyList<NewPayment> Refunds);
+
+public sealed record SaleReceipt(int SaleId, string ReceiptNumber);
+
+public sealed record ReturnReceipt(int ReturnId, string ReturnNumber);

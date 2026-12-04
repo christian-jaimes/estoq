@@ -44,6 +44,7 @@ The [[roadmap]] sets what is built and when and tracks what is done; these docs 
 |---|---|
 | [[architecture]] | Projects, layers, runtime, cross-cutting rules |
 | [[data-model]] | Naming rules and planned schema |
+| [[data-layer]] | SQLite data layer: id scheme, indexes, writers, import |
 | [[development]] | Toolchain, build, run, CI, troubleshooting |
 | [[ui-implementation]] | How the design system maps to XAML; pop-up pattern |
 | [[encryption]] | Encryption at rest: library, setup, keys |
