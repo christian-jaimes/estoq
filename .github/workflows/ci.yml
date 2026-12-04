@@ -27,3 +27,13 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet test estoq.Portable.slnf --configuration Release
+
+  infrastructure:
+    name: Data layer tests (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test tests/estoq.Infrastructure.Tests/estoq.Infrastructure.Tests.csproj --configuration Release

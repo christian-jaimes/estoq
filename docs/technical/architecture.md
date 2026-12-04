@@ -7,12 +7,12 @@ Local-first Windows desktop app: WinUI 3, .NET 10, C#, MVVM (CommunityToolkit.Mv
 ```text
 estoq.App            WinUI 3 views, view models, navigation, theme, pop-ups, composition root  (Windows only)  BUILT
 estoq.Application    use cases, service interfaces, Result type, permission checks       -> Core          PLANNED
-estoq.Infrastructure SQLite data access, migrations, encryption, paths, logging, backup  -> Core, Application PLANNED
+estoq.Infrastructure SQLite data access, migrations, encryption, paths, logging, backup  -> Core (Application later) STARTED (data layer, [[data-layer]])
 estoq.Core           entities, enums, pure business rules (stock, money, permissions)    -> nothing       STARTED (roles, setup rules)
 tests/*              xUnit per layer; Infrastructure tests use a real SQLite file                         STARTED (estoq.Core.Tests)
 ```
 
-`estoq.App`, `estoq.Core` and `estoq.Core.Tests` are in `estoq.sln`; the Application and Infrastructure folders hold build leftovers only.
+`estoq.App`, `estoq.Core`, `estoq.Infrastructure` and their test projects are in `estoq.sln`. `estoq.Infrastructure.Tests` needs Windows (DPAPI) and is not in `estoq.Portable.slnf`.
 
 Dependency rule: references point inward. Core knows nothing about the database, WinUI or the file system. Views never query data; view models call service interfaces.
 
