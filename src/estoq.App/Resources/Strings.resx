@@ -886,6 +886,7 @@
   <data name="Settings_SecurityRotateNow" xml:space="preserve"><value>Rotate now</value></data>
   <data name="Settings_SecurityFailed" xml:space="preserve"><value>The key was not changed. The database may be in use by another account. Close estoq there and try again.</value></data>
   <data name="Busy_RotatingKey" xml:space="preserve"><value>Rotating key...</value></data>
+  <data name="Busy_Exporting" xml:space="preserve"><value>Preparing export...</value></data>
   <data name="Toast_KeyRotated" xml:space="preserve"><value>Database key rotated</value></data>
   <data name="Add_BarcodeOnSave" xml:space="preserve"><value>Assigned on save</value></data>
 </root>

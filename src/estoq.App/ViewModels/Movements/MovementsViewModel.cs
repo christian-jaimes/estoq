@@ -8,6 +8,7 @@ using Estoq.Core.Inventory;
 using Estoq.Core.Movements;
 using Estoq.Core.Roles;
 using Estoq.Core.Sales;
+using Estoq.Infrastructure.Persistence;
 
 namespace Estoq.App.ViewModels.Movements;
 
@@ -30,9 +31,15 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     private readonly IInventoryService _inventory;
     private string _detailProductId = string.Empty;
 
-    private IReadOnlyList<MovementRecord> _filtered = [];
+    // Paging state: the query the table shows, the cursor after its last loaded row, whether more rows follow, and how many movements match
+    // in all (known once the aggregates have come back; null while they are running). Rows are read a page at a time, never all at once.
+    private MovementQuery _query = new(new MovementFilter());
+    private PageCursor? _next;
+    private bool _hasMore;
+    private int? _matches;
+    private bool _hasFigures;
+    private int _figuresVersion;
     private DateRange? _dates;
-    private int _shown = BatchSize;
 
     // The ticked values of the multi-select filters (the dropdowns edit these sets), and the sort.
     private readonly HashSet<string> _kinds = [];
@@ -227,17 +234,18 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         _navigator.TargetRequested -= OnTargetRequested;
     }
 
-    /// <summary>Writes exactly the filtered table (every page, not only the rows loaded) to a CSV file of the user's choice.</summary>
+    /// <summary>Writes exactly the filtered table (every movement the filters match, not only the rows loaded) to a CSV file of the user's choice.</summary>
     [RelayCommand]
     private async Task ExportAsync()
     {
-        if (!CanExport || _filtered.Count == 0)
+        if (!CanExport || Rows.Count == 0)
         {
             return;
         }
 
         // Dates are ISO and numbers culture-free so the file reads the same in any spreadsheet (like the sales export).
         var invariant = CultureInfo.InvariantCulture;
+        var showCost = ShowCost;
         var headers = new List<string>
         {
             _localizer["Movements_ColId"],
@@ -252,7 +260,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
             _localizer["Movements_ColQuantity"],
             _localizer["Movements_UnitPrice"],
         };
-        if (ShowCost)
+        if (showCost)
         {
             headers.Add(_localizer["Movements_UnitCost"]);
         }
@@ -261,13 +269,16 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         headers.Add(_localizer["Movements_Reference"]);
         headers.Add(_localizer["Movements_Note"]);
 
-        var rows = _filtered.Select(movement =>
+        // The words are read here, on the UI thread; the worker only looks them up.
+        var kindWords = Enum.GetValues<MovementKind>().ToDictionary(kind => kind, KindWord);
+        var query = _query;
+        var rows = await UserFeedback.RunAsync("Busy_Exporting", () => Task.Run(() => _movements.Export(query).Select(movement =>
         {
             var cells = new List<string>
             {
                 movement.Id,
                 movement.At.ToString("yyyy-MM-dd HH:mm", invariant),
-                MovementRowViewModel.KindWord(movement.Kind, _localizer),
+                kindWords[movement.Kind],
                 movement.ProductName,
                 movement.Sku,
                 movement.Size ?? string.Empty,
@@ -277,7 +288,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
                 movement.Quantity.ToString(invariant),
                 movement.UnitPrice.ToString("0.00", invariant),
             };
-            if (ShowCost)
+            if (showCost)
             {
                 cells.Add(movement.UnitCost.ToString("0.00", invariant));
             }
@@ -286,7 +297,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
             cells.Add(movement.ReceiptNumber);
             cells.Add(movement.Description);
             return (IReadOnlyList<string>)cells;
-        }).ToList();
+        }).ToList()));
 
         string? saved;
         try
@@ -309,9 +320,9 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     private void OnTargetRequested(object? sender, EventArgs e) => ApplyPendingTarget();
 
     /// <summary>
-    /// A movement chosen from elsewhere (a notification): clears the filters so nothing hides it, loads rows until it is listed, then
-    /// selects it, which opens its detail. An id that is not listed is ignored. A product chosen from Inventory's History tab clears
-    /// the filters and searches for that product's name instead, so only its movements are listed.
+    /// A movement chosen from elsewhere (a notification): clears the filters and the sort (newest first) so nothing hides it, reads just enough
+    /// rows to list it, then selects it, which opens its detail. An id that is not listed is ignored. A product chosen from Inventory's History tab
+    /// clears the filters and searches for that product's name instead, so only its movements are listed.
     /// </summary>
     private void ApplyPendingTarget()
     {
@@ -328,33 +339,21 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         SearchText = search ?? string.Empty;
         _building = false;
         _dates = null;
-        _shown = BatchSize;
-        Reload();
-
         if (id is null)
         {
-            return;
-        }
-
-        var index = 0;
-        while (index < _filtered.Count && !string.Equals(_filtered[index].Id, id, StringComparison.OrdinalIgnoreCase))
-        {
-            index++;
-        }
-
-        if (index >= _filtered.Count)
-        {
-            return;
-        }
-
-        var reveal = MovementsHistory.RowsToReveal(index, _shown, BatchSize);
-        if (reveal != _shown)
-        {
-            _shown = reveal;
             Reload();
+            return;
         }
 
-        Selected = Rows.FirstOrDefault(row => string.Equals(row.Id, id, StringComparison.OrdinalIgnoreCase));
+        // How many rows come before it (newest first) tells how many to read so it is on screen; the page is read once.
+        _sort = MovementSort.Date;
+        _sortDescending = true;
+        var position = _movements.PositionOf(BuildFilter(), id);
+        Reload(position is { } index ? MovementsHistory.RowsToReveal(index, BatchSize, BatchSize) : BatchSize);
+        if (position is not null)
+        {
+            Selected = Rows.FirstOrDefault(row => string.Equals(row.Id, id, StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     partial void OnSearchTextChanged(string value) => OnFilterChanged();
@@ -381,7 +380,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Dates are written again when the person saves a new date or time format in Preferences.</summary>
-    private void OnDisplayChanged(object? sender, EventArgs e) => Reload();
+    private void OnDisplayChanged(object? sender, EventArgs e) => Reload(KeepDepth);
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
@@ -390,6 +389,9 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         Reload();
     }
 
+    /// <summary>The rows to read again so the table keeps its scroll depth (a language or format change rewrites the rows already shown).</summary>
+    private int KeepDepth => Math.Max(BatchSize, Rows.Count);
+
     private void OnFilterChanged()
     {
         if (_building)
@@ -397,7 +399,6 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
             return;
         }
 
-        _shown = BatchSize;
         Reload();
     }
 
@@ -405,7 +406,6 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     public void ApplyDates(DateRange? range)
     {
         _dates = range;
-        _shown = BatchSize;
         Reload();
     }
 
@@ -464,7 +464,6 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         _building = false;
 
         _dates = null;
-        _shown = BatchSize;
         Reload();
     }
 
@@ -481,30 +480,26 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         Enum.GetValues<MovementKind>().Where(kind => _kinds.Contains(KindWord(kind))).ToList(),
         _staff.ToList());
 
-    /// <summary>Applies the filters, then rebuilds the KPIs, the page of rows, the footer and the detail card.</summary>
-    private void Reload()
+    /// <summary>
+    /// Reads the first page the filters match (<paramref name="size"/> rows), then rebuilds the page of rows, the footer and the detail card.
+    /// The KPI cards and the match count come from SQL aggregates that run off the UI thread and fill in when they are ready.
+    /// </summary>
+    private void Reload(int size = BatchSize)
     {
-        var culture = _localizer.Culture;
-        _filtered = MovementsHistory.Sort(
-            MovementsHistory.Apply(_movements.GetMovements(), BuildFilter()),
-            _sort,
-            _sortDescending,
-            KindWord);
+        _query = new MovementQuery(BuildFilter(), _sort, _sortDescending, KindsInReadingOrder());
+        var page = _movements.GetPage(_query, null, 0, size);
+        _next = page.Next;
+        _hasMore = page.HasMore;
+        _matches = null;
 
         KindLabel = FilterLabel(_kinds, "Movements_AllTypes");
         StaffLabel = FilterLabel(_staff, "Movements_AllStaff");
         SortLabel = SortOptions.First(option => option.Value == _sort.ToString()).Label;
-        SortDirectionGlyph = _sortDescending ? "" : "";
+        SortDirectionGlyph = _sortDescending ? "" : "";
         SortDirectionToolTip = _localizer[_sortDescending ? "Movements_SortDescending" : "Movements_SortAscending"];
         HasActiveFilters = _kinds.Count > 0 || _staff.Count > 0 || SearchText.Trim().Length > 0 || _dates is not null;
         ShowCost = RolePermissions.IsAllowed(_session.Role, Permission.SeeCostsAndMargins);
         CanExport = RolePermissions.IsAllowed(_session.Role, Permission.ExportCsv);
-
-        var summary = MovementSummary.Of(_filtered);
-        MovementsText = summary.Movements.ToString("N0", culture);
-        UnitsInText = summary.UnitsIn.ToString("N0", culture);
-        UnitsOutText = summary.UnitsOut.ToString("N0", culture);
-        NetText = MovementRowViewModel.FormatQuantity(summary.Net, culture);
 
         HasDateFilter = _dates is not null;
         DateButtonText = _dates is { } dates
@@ -514,7 +509,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         var previouslySelected = Selected?.Id;
         _building = true;
         Rows.Clear();
-        AddRows(0, Math.Min(_shown, _filtered.Count));
+        AddRows(page.Rows);
         IsEmpty = Rows.Count == 0;
         // The detail is open only after a click: it stays on the same movement when that one is still listed, otherwise it closes.
         Selected = previouslySelected is null ? null : Rows.FirstOrDefault(row => row.Id == previouslySelected);
@@ -522,38 +517,82 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         UpdateFooter();
 
         ShowDetail(Selected);
+        _ = RefreshFiguresAsync(_query.Filter);
     }
 
-    private void AddRows(int from, int to)
+    /// <summary>The movement types in the order their words read in the current language, so the Type sort follows what the person sees.</summary>
+    private List<MovementKind> KindsInReadingOrder() =>
+        [.. Enum.GetValues<MovementKind>().OrderBy(KindWord, StringComparer.Create(Culture, ignoreCase: true))];
+
+    /// <summary>
+    /// KPI figures describe everything the filters match, not only the page on screen. They are aggregates in SQL (slower on the encrypted
+    /// database), so they run on a worker; an answer that arrives after the filters moved on is dropped. Until the first answer the cards show a dash.
+    /// </summary>
+    private async Task RefreshFiguresAsync(MovementFilter filter)
     {
-        for (var index = from; index < to; index++)
+        var version = ++_figuresVersion;
+        if (!_hasFigures)
         {
-            Rows.Add(new MovementRowViewModel(_filtered[index], _localizer, Rows.Count % 2 == 1));
+            MovementsText = UnitsInText = UnitsOutText = NetText = "—";
+        }
+
+        MovementFigures figures;
+        try
+        {
+            figures = await Task.Run(() => _movements.GetFigures(filter));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            return;
+        }
+
+        if (version != _figuresVersion)
+        {
+            return;
+        }
+
+        var culture = _localizer.Culture;
+        var summary = figures.Summary;
+        MovementsText = summary.Movements.ToString("N0", culture);
+        UnitsInText = summary.UnitsIn.ToString("N0", culture);
+        UnitsOutText = summary.UnitsOut.ToString("N0", culture);
+        NetText = MovementRowViewModel.FormatQuantity(summary.Net, culture);
+        _hasFigures = true;
+        _matches = figures.Matches;
+        UpdateFooter();
+    }
+
+    private void AddRows(IEnumerable<MovementRecord> movements)
+    {
+        foreach (var movement in movements)
+        {
+            Rows.Add(new MovementRowViewModel(movement, _localizer, Rows.Count % 2 == 1));
         }
     }
 
     private void UpdateFooter()
     {
         var culture = _localizer.Culture;
-        FooterText = _filtered.Count == 0
+        FooterText = Rows.Count == 0
             ? _localizer["Movements_ShowingNone"]
-            : _localizer.Format("Movements_Showing", Rows.Count.ToString("N0", culture), _filtered.Count.ToString("N0", culture));
+            : _localizer.Format("Movements_Showing", Rows.Count.ToString("N0", culture), _matches?.ToString("N0", culture) ?? "…");
     }
 
     /// <summary>Whether more movements match than the table shows so far.</summary>
-    public bool HasMore => Rows.Count < _filtered.Count;
+    public bool HasMore => _hasMore;
 
-    /// <summary>Adds the next batch of rows (called when the table is scrolled near its end).</summary>
+    /// <summary>Reads and adds the next batch of rows (called when the table is scrolled near its end).</summary>
     public void LoadMore()
     {
-        if (!HasMore)
+        if (!_hasMore)
         {
             return;
         }
 
-        var from = Rows.Count;
-        _shown = Math.Min(from + BatchSize, _filtered.Count);
-        AddRows(from, _shown);
+        var page = _movements.GetPage(_query, _next, Rows.Count, BatchSize);
+        _next = page.Next;
+        _hasMore = page.HasMore;
+        AddRows(page.Rows);
         IsEmpty = Rows.Count == 0;
         UpdateFooter();
     }

@@ -56,7 +56,20 @@ Differences from the plan in [[data-model]]: roles stay a checked text column on
 - **Stock has one writer.** `StockLedger.Apply` appends a movement with `after_quantity` and updates `product_variants.on_hand_quantity` in the same unit of work. Selling is never blocked: below zero the variant gets `needs_stock_correction`, cleared by an adjustment that brings it back to zero or more.
 - **Prices.** A product holds default cost and selling price; a variant overrides with its own when set. Sale items and movements store the price and cost at the time.
 - **Product edits update in place**; rows are never deleted, variants are deactivated ([[data-model]]).
-- **Keyset paging.** `KeysetPage.Sales` and `KeysetPage.Movements` page newest first by `(timestamp, id)` from the last row seen: constant cost at any depth, no `OFFSET`.
+- **Paging.** The Sales and Movements pages read from SQL a page at a time (see Paging below).
+
+## Paging
+
+`SalesQueries` and `MovementQueries` (`estoq.Infrastructure/Persistence`) run everything the two history pages show in SQL; the services (`DbSalesService`, `DbMovementsService`) map the rows. Nothing loads the whole table.
+
+- **Rows.** `GetPage(query, after, offset, size)` returns `PageResult` (rows, `HasMore`, cursor of the last row). It reads `size + 1` rows to know `HasMore` without a count.
+- **Date order (default, either direction):** keyset on `(timestamp, id)` from the cursor, using `ix_sales_sold_at` / `ix_stock_movements_created_at`: constant cost at any depth. Ties on the same second break by newest id first.
+- **Other sorts** (receipt, staff, total, items, tax, status; type, product, quantity, reference, staff): `OFFSET` over a total order that ends on `(timestamp desc, id desc)`. The Type sort orders by the words of the current language: the caller passes the kinds in reading order and SQL ranks the type code with a `CASE`.
+- **Filters and search** are `WHERE` clauses: dates (local days converted to UTC bounds), payment methods, movement types, staff, and a `LIKE ... ESCAPE` text search (case-insensitive for ASCII only; accented letters match by exact case). Search covers what the page used to match in memory: receipt, staff, product name, SKU for sales; id, product, SKU, size, colour, receipt, note, staff for movements.
+- **Visibility.** `DbSalesService` adds the role scope to every query (`only_user` for cashiers, nothing for a role without access). A cashier never gets cost prices.
+- **KPIs and match count** are aggregates over every matching row (`GetFigures`: count, sums, grouped in SQL; gross profit is total minus tax minus summed line cost). They are slower on the encrypted file, so the view models run them on a worker (`Task.Run`) and fill the cards when ready; an answer that arrives after the filters moved on is dropped. Cards show a dash until the first answer.
+- **Export** enumerates the same filtered, ordered query in batches of 500 off the UI thread behind the busy pill (`Busy_Exporting`), so it writes the full filtered set.
+- **Jump to a record.** Sales filters to the receipt through the search. Movements clears filters, resets the sort to newest first and asks `PositionOf` how many rows precede the movement, then reads just enough rows to show it.
 
 ## Connection
 
@@ -79,7 +92,6 @@ Create: `dotnet ef migrations add <Name> -p src/estoq.Infrastructure -o Persiste
 ## Known gaps
 
 - Not run in the real app yet: first-run key creation, sign-in, till, returns, adjustments, add product. The `Db*` services have no automated tests.
-- Sales and Movements read all matching rows into memory and the page adds them to the table on scroll; only the display is lazy. `KeysetPage` helpers exist but the services do not use them yet (filters, search, sort and the KPI figures still run over the full list).
 - No backup yet ([[backup]]).
 - MSIX `%ProgramData%` behaviour is unverified.
 - Permission checks and audit run through `estoq.Application` (CPT44, [[roles-and-permissions]]); the Db* services still read the context directly.

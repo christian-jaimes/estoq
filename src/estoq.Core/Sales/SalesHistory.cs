@@ -24,6 +24,10 @@ public enum SalesSort
 /// <summary>The KPI cards (transactions, items sold, sales, gross profit; the average sale is kept for reports). Voided and returned sales are not revenue, so they are left out of every figure.</summary>
 public readonly record struct SalesSummary(decimal TotalSales, int Transactions, int ItemsSold, decimal AverageSale, decimal GrossProfit = 0m)
 {
+    /// <summary>The figures from totals the database already summed. Gross profit is the amount before tax less the cost of the goods; the average is rounded like a price.</summary>
+    public static SalesSummary From(decimal total, int transactions, int itemsSold, decimal tax, decimal cost) =>
+        new(total, transactions, itemsSold, transactions == 0 ? 0m : Money.Round(total / transactions), Money.Round(total - tax - cost));
+
     public static SalesSummary Of(IEnumerable<SaleRecord> sales)
     {
         var counted = sales.Where(sale => sale.Status == SaleStatus.Completed).ToList();
