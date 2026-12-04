@@ -33,7 +33,7 @@ public interface ISetupService
     bool IsSetupComplete { get; }
 
     /// <summary>The staff id of the owner the last <see cref="CompleteAsync"/> created; empty before that.</summary>
-    Guid OwnerId { get; }
+    int OwnerId { get; }
 
     /// <summary>A new six-digit user code for the owner.</summary>
     string GenerateUserCode();

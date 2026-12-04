@@ -1,6 +1,7 @@
-using System.Globalization;
 using Estoq.Core.Roles;
 using Estoq.Core.Settings;
+using Estoq.Infrastructure.Persistence.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Estoq.App.Services;
 
@@ -17,17 +18,16 @@ public interface IStaffRepository
 
     IReadOnlyList<StaffMember> Members();
 
-    StaffRecord? Find(Guid id);
+    StaffRecord? Find(int id);
 
     StaffRecord? FindByCode(string code);
 
     StaffRecord? FindByEmail(string email);
 
     /// <summary>The person's full name, or an empty string when nobody has this id (rows older than the staff table).</summary>
-    string NameOf(Guid id);
+    string NameOf(int id);
 
     /// <summary>The person's full name from the id text stored in another table; empty when it is blank or unknown.</summary>
-    string NameOf(string id);
 
     /// <summary>True once an owner exists; decides between the setup wizard and sign-in.</summary>
     bool HasOwner { get; }
@@ -36,99 +36,128 @@ public interface IStaffRepository
     void ReplaceMembers(IReadOnlyList<StaffMember> members);
 
     /// <summary>Adds a person, with the password hash when they sign in with an email.</summary>
-    void Add(StaffMember member, string passwordHash);
+    int Add(StaffMember member, string passwordHash);
 
-    void SetPasswordHash(Guid id, string hash);
+    void SetPasswordHash(int id, string hash);
 
-    void SetPhoto(Guid id, string? path);
+    void SetPhoto(int id, string? path);
 }
 
-public sealed class CsvStaffRepository : IStaffRepository
+public sealed class DbStaffRepository(IAppDatabase database) : IStaffRepository
 {
-    public const string FileName = "dummy_staff.csv";
+    public bool HasOwner
+    {
+        get
+        {
+            using var context = database.Open();
+            return context.Users.Any(user => user.Role == "Owner");
+        }
+    }
 
-    private const string Header = "staff_id,full_name,email,user_code,password_hash,role,status,photo_path,created_at,updated_at";
+    public IReadOnlyList<StaffRecord> All()
+    {
+        using var context = database.Open();
+        return [.. context.Users.AsNoTracking().OrderBy(user => user.UserId).AsEnumerable().Select(ToRecord)];
+    }
 
-    public bool HasOwner => All().Any(record => record.Member.Role == UserRole.Owner);
+    public IReadOnlyList<StaffMember> Members() => [.. All().Select(record => record.Member)];
 
-    public IReadOnlyList<StaffRecord> All() => Load().Select(entry => entry.Record).ToList();
+    public StaffRecord? Find(int id)
+    {
+        using var context = database.Open();
+        var user = context.Users.AsNoTracking().FirstOrDefault(u => u.UserId == id);
+        return user is null ? null : ToRecord(user);
+    }
 
-    public IReadOnlyList<StaffMember> Members() => All().Select(record => record.Member).ToList();
+    public StaffRecord? FindByCode(string code)
+    {
+        using var context = database.Open();
+        var user = context.Users.AsNoTracking().FirstOrDefault(u => u.UserCode == code);
+        return user is null ? null : ToRecord(user);
+    }
 
-    public StaffRecord? Find(Guid id) => All().FirstOrDefault(record => record.Member.Id == id);
+    public StaffRecord? FindByEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return null;
+        }
 
-    public StaffRecord? FindByCode(string code) => All().FirstOrDefault(record => record.Member.Code == code);
+        using var context = database.Open();
+        var user = context.Users.AsNoTracking().FirstOrDefault(u => u.Email == email.Trim());
+        return user is null ? null : ToRecord(user);
+    }
 
-    public StaffRecord? FindByEmail(string email) => All().FirstOrDefault(record =>
-        record.Member.Email.Length > 0 && string.Equals(record.Member.Email, email, StringComparison.OrdinalIgnoreCase));
+    public string NameOf(int id) => Find(id)?.Member.Name ?? string.Empty;
 
-    public string NameOf(Guid id) => Find(id)?.Member.Name ?? string.Empty;
-
-    public string NameOf(string id) => Guid.TryParse(id, out var guid) ? NameOf(guid) : string.Empty;
-
+    /// <summary>Saves the list: a member with id 0 is new, any other is updated when something changed.</summary>
     public void ReplaceMembers(IReadOnlyList<StaffMember> members)
     {
-        var stored = Load().ToDictionary(entry => entry.Record.Member.Id);
-        var now = DateTime.Now;
-        Save(members.Select(member =>
+        ArgumentNullException.ThrowIfNull(members);
+        using var context = database.Open();
+        var now = DateTime.UtcNow;
+        var stored = context.Users.ToDictionary(user => user.UserId);
+        foreach (var member in members)
         {
-            stored.TryGetValue(member.Id, out var old);
-            var created = old?.CreatedAt ?? now;
-            var changed = old is null || old.Record.Member != member;
-            return new Entry(new StaffRecord(member, old?.Record.PasswordHash ?? string.Empty, old?.Record.PhotoPath), created, changed ? now : old!.UpdatedAt);
-        }));
-    }
-
-    public void Add(StaffMember member, string passwordHash)
-    {
-        var now = DateTime.Now;
-        Save(Load().Append(new Entry(new StaffRecord(member, passwordHash, null), now, now)));
-    }
-
-    public void SetPasswordHash(Guid id, string hash) => Update(id, record => record with { PasswordHash = hash });
-
-    public void SetPhoto(Guid id, string? path) => Update(id, record => record with { PhotoPath = path });
-
-    private static void Update(Guid id, Func<StaffRecord, StaffRecord> change)
-    {
-        var now = DateTime.Now;
-        Save(Load().Select(entry => entry.Record.Member.Id == id ? entry with { Record = change(entry.Record), UpdatedAt = now } : entry));
-    }
-
-    private static List<Entry> Load()
-    {
-        var result = new List<Entry>();
-        foreach (var row in CsvFile.Read(FileName))
-        {
-            if (!Guid.TryParse(CsvFile.Get(row, "staff_id"), out var id)
-                || !Enum.TryParse<UserRole>(CsvFile.Get(row, "role"), true, out var role)
-                || !Enum.TryParse<AccountStatus>(CsvFile.Get(row, "status"), true, out var status))
+            if (member.Id == 0 || !stored.TryGetValue(member.Id, out var user))
             {
+                context.Users.Add(Apply(new User { CreatedAt = now }, member, now));
                 continue;
             }
 
-            var photo = CsvFile.Get(row, "photo_path");
-            var member = new StaffMember(id, CsvFile.Get(row, "full_name"), CsvFile.Get(row, "email"), CsvFile.Get(row, "user_code"), role, status);
-            result.Add(new Entry(
-                new StaffRecord(member, CsvFile.Get(row, "password_hash"), photo.Length == 0 ? null : photo),
-                CsvFile.TryParseStamp(CsvFile.Get(row, "created_at"), out var created) ? created : DateTime.Now,
-                CsvFile.TryParseStamp(CsvFile.Get(row, "updated_at"), out var updated) ? updated : DateTime.Now));
+            if (ToMember(user) != member)
+            {
+                Apply(user, member, now);
+            }
         }
 
-        return result;
+        context.SaveChanges();
     }
 
-    private static void Save(IEnumerable<Entry> entries) => CsvFile.Write(FileName, Header, entries.Select(entry => CsvFile.Line(
-        entry.Record.Member.Id.ToString("D", CultureInfo.InvariantCulture),
-        entry.Record.Member.Name,
-        entry.Record.Member.Email,
-        entry.Record.Member.Code,
-        entry.Record.PasswordHash,
-        entry.Record.Member.Role.ToString(),
-        entry.Record.Member.Status.ToString(),
-        entry.Record.PhotoPath ?? string.Empty,
-        CsvFile.Stamp(entry.CreatedAt),
-        CsvFile.Stamp(entry.UpdatedAt))));
+    public int Add(StaffMember member, string passwordHash)
+    {
+        using var context = database.Open();
+        var now = DateTime.UtcNow;
+        var user = Apply(new User { CreatedAt = now }, member, now);
+        user.PasswordHash = passwordHash.Length == 0 ? null : passwordHash;
+        context.Users.Add(user);
+        context.SaveChanges();
+        return user.UserId;
+    }
 
-    private sealed record Entry(StaffRecord Record, DateTime CreatedAt, DateTime UpdatedAt);
+    public void SetPasswordHash(int id, string hash) => Update(id, user => user.PasswordHash = hash.Length == 0 ? null : hash);
+
+    public void SetPhoto(int id, string? path) => Update(id, user => user.PhotoPath = path);
+
+    private void Update(int id, Action<User> change)
+    {
+        using var context = database.Open();
+        if (context.Users.Find(id) is { } user)
+        {
+            change(user);
+            user.UpdatedAt = DateTime.UtcNow;
+            context.SaveChanges();
+        }
+    }
+
+    private static User Apply(User user, StaffMember member, DateTime now)
+    {
+        user.FullName = member.Name;
+        user.Email = member.Email.Length == 0 ? null : member.Email;
+        user.UserCode = member.Code;
+        user.Role = member.Role.ToString();
+        user.IsActive = member.Status == AccountStatus.Active;
+        user.UpdatedAt = now;
+        return user;
+    }
+
+    private static StaffMember ToMember(User user) => new(
+        user.UserId,
+        user.FullName,
+        user.Email ?? string.Empty,
+        user.UserCode,
+        Enum.Parse<UserRole>(user.Role),
+        user.IsActive ? AccountStatus.Active : AccountStatus.Inactive);
+
+    private static StaffRecord ToRecord(User user) => new(ToMember(user), user.PasswordHash ?? string.Empty, user.PhotoPath);
 }

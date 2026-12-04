@@ -18,7 +18,7 @@ public sealed partial class SignInViewModel : ObservableObject
     private readonly IUserPreferenceSync _preferences;
     private DispatcherQueueTimer? _lockTimer;
     private bool _isNormalizing;
-    private Guid? _previewedFor;
+    private int? _previewedFor;
     private ThemePreference? _themeBeforePreview;
 
     public SignInViewModel(IAccountService accounts, ISessionService session, ILocalizer localizer, IUserPreferenceSync preferences)

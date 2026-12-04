@@ -819,9 +819,17 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("return_quantity");
 
-                    b.Property<int>("SaleItemId")
+                    b.Property<int?>("SaleItemId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("sale_item_id");
+
+                    b.Property<long>("UnitPrice")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("unit_price");
+
+                    b.Property<int>("VariantId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("variant_id");
 
                     b.HasKey("ReturnItemId")
                         .HasName("pk_return_items");
@@ -831,6 +839,9 @@ namespace Estoq.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SaleItemId")
                         .HasDatabaseName("ix_return_items_sale_item_id");
+
+                    b.HasIndex("VariantId")
+                        .HasDatabaseName("ix_return_items_variant_id");
 
                     b.ToTable("return_items", (string)null);
                 });
@@ -1025,7 +1036,7 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("return_type");
 
-                    b.Property<int>("SaleId")
+                    b.Property<int?>("SaleId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("sale_id");
 
@@ -1499,8 +1510,14 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("SaleItemId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_return_items_sale_item_id");
+
+                    b.HasOne("Estoq.Infrastructure.Persistence.Entities.ProductVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_return_items_variant_id");
                 });
 
             modelBuilder.Entity("Estoq.Infrastructure.Persistence.Entities.Sale", b =>
@@ -1549,7 +1566,6 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("SaleId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_returns_sale_id");
 
                     b.HasOne("Estoq.Infrastructure.Persistence.Entities.User", null)

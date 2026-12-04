@@ -1,0 +1,426 @@
+using Estoq.Core.Products;
+using Estoq.Infrastructure.Persistence;
+using Estoq.Infrastructure.Persistence.Entities;
+using Estoq.Infrastructure.Stock;
+using Microsoft.EntityFrameworkCore;
+
+namespace Estoq.App.Services;
+
+/// <summary>
+/// The Add product pop-up's catalogue on the database: brands, categories, product types, sizes and colours, the products
+/// already there for the duplicate check, and saving or editing a product. A save is one transaction: product, variants and
+/// their opening-stock movements commit together. Variants are never deleted, only switched off.
+/// </summary>
+public sealed class DbCatalogService : ICatalogService
+{
+    private readonly List<ProductTypeInfo> _types;
+    private readonly List<string> _categories;
+    private readonly List<BrandInfo> _brandDetails;
+    private readonly List<SizeInfo> _sizes;
+    private readonly List<ColourInfo> _colours;
+    private readonly List<ExistingProduct> _products = [];
+    private readonly HashSet<string> _skus = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ISettingsService _settings;
+    private readonly ISessionService _session;
+    private readonly IStoreSettingsTable _store;
+    private readonly IAppDatabase _database;
+
+    public DbCatalogService(ISettingsService settings, ISessionService session, IStoreSettingsTable store, IAppDatabase database)
+    {
+        _settings = settings;
+        _session = session;
+        _store = store;
+        _database = database;
+
+        using var context = database.Open();
+        _brandDetails = [.. context.Brands.AsNoTracking().Where(b => b.IsActive).OrderBy(b => b.BrandId)
+            .AsEnumerable().Select(b => new BrandInfo(CatalogQueries.Text(b.BrandId), b.BrandName, b.SkuCode ?? string.Empty, true))];
+        _categories = [.. context.Categories.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.CategoryId).Select(c => c.CategoryName)];
+        _sizes = [.. context.Sizes.AsNoTracking().OrderBy(s => s.SortOrder).ThenBy(s => s.SizeId).AsEnumerable()
+            .Select(s => new SizeInfo(s.SizeName, s.SortOrder, s.ProductTypeId is { } id ? CatalogQueries.Text(id) : string.Empty))];
+        _types = [.. context.ProductTypes.AsNoTracking().OrderBy(t => t.ProductTypeId).AsEnumerable().Select(t => new ProductTypeInfo(
+            t.TypeName,
+            t.RequiresSize ? [.. _sizes.Where(s => s.ProductTypeId == CatalogQueries.Text(t.ProductTypeId)).Select(s => s.Name)] : [],
+            CatalogQueries.Text(t.ProductTypeId)))];
+        _colours = [.. context.Colors.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.ColorId).AsEnumerable()
+            .Select(c => new ColourInfo(c.ColorName, c.HexCode ?? string.Empty, false, c.ColorFamily ?? string.Empty))];
+
+        // SKUs already stored stay unique for new products, and the stored products feed the duplicate check.
+        foreach (var sku in context.ProductVariants.AsNoTracking().Select(v => v.Sku))
+        {
+            _skus.Add(sku);
+        }
+
+        var products = (from p in context.Products.AsNoTracking()
+                        join b in context.Brands.AsNoTracking() on p.BrandId equals b.BrandId
+                        join t in context.ProductTypes.AsNoTracking() on p.ProductTypeId equals t.ProductTypeId
+                        where p.ModelLabel != null && p.ModelLabel != ""
+                        orderby p.ProductId
+                        select new { p.ProductId, Brand = b.BrandName, Type = t.TypeName, p.ModelLabel, p.ProductName }).ToList();
+        _products.AddRange(products.Select(p => new ExistingProduct(
+            CatalogQueries.Text(p.ProductId), new ProductIdentity(p.Brand, p.Type, p.ModelLabel!), p.ProductName)));
+
+        NextBarcodeSequence = (context.ProductVariants.AsNoTracking().Max(v => (int?)v.VariantId) ?? 0) + 1L;
+    }
+
+    public string DefaultCurrencyCode => _settings.GetStore().BaseCurrency;
+
+    public IReadOnlyList<ProductTypeInfo> ProductTypes => _types;
+
+    public IReadOnlyList<string> Categories => _categories;
+
+    public IReadOnlyList<string> Brands => [.. _brandDetails.Where(b => b.IsActive).Select(b => b.Name)];
+
+    public IReadOnlyList<BrandInfo> BrandDetails => _brandDetails;
+
+    public IReadOnlyList<ColourInfo> Colours => _colours;
+
+    public IReadOnlyList<SizeInfo> Sizes => _sizes;
+
+    public IReadOnlyList<ExistingProduct> ExistingProducts => _products;
+
+    public IReadOnlySet<string> TakenSkus => _skus;
+
+    /// <summary>
+    /// The sequence the next variant's internal barcode would get (the barcode is built from the variant id). The id decides in the
+    /// end: a saved variant always gets the barcode of its own id.
+    /// </summary>
+    public long NextBarcodeSequence { get; private set; } = 1;
+
+    public Task<IReadOnlyList<AddedArticle>> SaveAsync(NewProduct product)
+    {
+        ArgumentNullException.ThrowIfNull(product);
+        using var context = _database.Open();
+        using var transaction = context.Database.BeginTransaction();
+
+        var brandId = BrandId(context, product.Brand);
+        var typeId = TypeId(context, product.ProductType);
+        var categoryId = CategoryId(context, product.Category);
+        EnsureVariantChoices(context, typeId, product.Variants);
+
+        var entity = new Product
+        {
+            ProductName = ProductNaming.Clean(product.Name),
+            ModelLabel = ProductNaming.Clean(product.ModelLabel) is { Length: > 0 } model ? model : null,
+            ProductTypeId = typeId,
+            CategoryId = categoryId,
+            BrandId = brandId,
+            Description = product.Description.Length > 0 ? product.Description : null,
+            CostPrice = Scaled.From(product.CostPrice ?? 0m),
+            SellingPrice = Scaled.From(product.SellingPrice),
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+        };
+        context.Products.Add(entity);
+        context.SaveChanges();
+
+        var added = AddVariants(context, entity, product.Variants, product.SupplierBarcode, product.CostPrice, product.SellingPrice, product.Name);
+        context.SaveChanges();
+        transaction.Commit();
+
+        _products.Add(new ExistingProduct(
+            CatalogQueries.Text(entity.ProductId),
+            new ProductIdentity(product.Brand, product.ProductType, product.ModelLabel),
+            product.Name));
+        NextBarcodeSequence = Math.Max(NextBarcodeSequence, (context.ProductVariants.Max(v => (int?)v.VariantId) ?? 0) + 1L);
+        return Task.FromResult<IReadOnlyList<AddedArticle>>(added);
+    }
+
+    public Task UpdateProductAsync(ProductEdit edit)
+    {
+        ArgumentNullException.ThrowIfNull(edit);
+        using var context = _database.Open();
+        using var transaction = context.Database.BeginTransaction();
+
+        var category = ProductNaming.Clean(edit.Category);
+        var brand = ProductNaming.Clean(edit.Brand);
+        var type = ProductNaming.Clean(edit.ProductType);
+        var brandId = BrandId(context, brand);
+        var typeId = TypeId(context, type);
+        var categoryId = CategoryId(context, category);
+
+        var original = new ProductIdentity(edit.OriginalBrand, edit.OriginalProductType, edit.OriginalModelLabel);
+        var knownId = _products.FirstOrDefault(existing => existing.Identity == original)?.Id;
+        var productId = CatalogQueries.Id(knownId);
+        if (productId == 0 && edit.Variants.Count > 0)
+        {
+            productId = context.ProductVariants.AsNoTracking().Where(v => v.VariantId == CatalogQueries.Id(edit.Variants[0].ArticleId))
+                .Select(v => v.ProductId).FirstOrDefault();
+        }
+
+        var product = context.Products.Find(productId) ?? throw new InvalidOperationException("The product does not exist.");
+        var now = DateTime.UtcNow;
+        var userId = AppDatabase.UserKey(_session.CurrentUser?.StaffId ?? 0);
+        var changes = new List<(string Field, string? Old, string? New)>();
+        void Track(string field, string? before, string? after)
+        {
+            if (!string.Equals(before ?? string.Empty, after ?? string.Empty, StringComparison.Ordinal))
+            {
+                changes.Add((field, before, after));
+            }
+        }
+
+        var name = ProductNaming.Clean(edit.Name);
+        var model = ProductNaming.Clean(edit.ModelLabel);
+        Track("Name", product.ProductName, name);
+        Track("ModelLabel", product.ModelLabel, model);
+        Track("Description", product.Description, edit.Description);
+        product.ProductName = name;
+        product.ModelLabel = model.Length > 0 ? model : null;
+        product.Description = edit.Description.Length > 0 ? edit.Description : null;
+        product.BrandId = brandId;
+        product.ProductTypeId = typeId;
+        product.CategoryId = categoryId;
+        product.UpdatedAt = now;
+
+        // Variants are updated in place: SKU and barcode never change, and nothing is deleted.
+        var variants = context.ProductVariants.Where(v => v.ProductId == productId).ToList();
+        var edited = edit.Variants.ToDictionary(v => CatalogQueries.Id(v.ArticleId));
+        var removed = edit.RemovedArticleIds.Select(CatalogQueries.Id).ToHashSet();
+        foreach (var variant in variants)
+        {
+            if (removed.Contains(variant.VariantId))
+            {
+                variant.IsActive = false;
+                variant.UpdatedAt = now;
+                continue;
+            }
+
+            if (!edited.TryGetValue(variant.VariantId, out var change))
+            {
+                continue;
+            }
+
+            Track($"SellingPrice {variant.Sku}", Price(variant.SellingPrice ?? product.SellingPrice), Price(Scaled.From(change.SellingPrice)));
+            variant.SellingPrice = Scaled.From(change.SellingPrice);
+            if (edit.UpdateCost)
+            {
+                Track($"CostPrice {variant.Sku}", Price(variant.CostPrice ?? product.CostPrice), Price(Scaled.From(change.CostPrice ?? 0m)));
+                variant.CostPrice = Scaled.From(change.CostPrice ?? 0m);
+            }
+
+            variant.SupplierBarcode = edit.SupplierBarcode.Length > 0 ? edit.SupplierBarcode : null;
+            variant.UpdatedAt = now;
+        }
+
+        // Variants added in edit mode become new rows, each with its opening stock movement.
+        var newVariants = edit.NewVariants.Where(v => v.OpeningStock > 0).ToList();
+        EnsureVariantChoices(context, typeId, newVariants);
+        context.SaveChanges();
+        AddVariants(context, product, newVariants, edit.SupplierBarcode, null, 0m, name);
+
+        foreach (var (field, before, after) in changes)
+        {
+            context.AuditLogs.Add(new AuditLog
+            {
+                EventType = "product_updated",
+                EntityName = "products",
+                EntityKey = CatalogQueries.Text(productId),
+                FieldName = field,
+                OldValue = before,
+                NewValue = after,
+                UserId = userId,
+                CreatedAt = now,
+            });
+        }
+
+        context.SaveChanges();
+        transaction.Commit();
+
+        // Keep the duplicate check in step with the new brand, product type and model label.
+        var index = _products.FindIndex(existing => existing.Identity == original);
+        if (index >= 0)
+        {
+            _products[index] = _products[index] with { Identity = new ProductIdentity(brand, type, model), Name = name };
+        }
+
+        NextBarcodeSequence = Math.Max(NextBarcodeSequence, (context.ProductVariants.Max(v => (int?)v.VariantId) ?? 0) + 1L);
+        return Task.CompletedTask;
+    }
+
+    private List<AddedArticle> AddVariants(
+        EstoqDbContext context, Product product, IReadOnlyList<NewVariant> variants, string supplierBarcode, decimal? cost, decimal price, string name)
+    {
+        var added = new List<AddedArticle>();
+        var userId = _session.CurrentUser?.StaffId ?? 0;
+        var location = CatalogQueries.DefaultLocationId(context, _store);
+        var now = DateTime.UtcNow;
+
+        // Variants without opening stock are not created, so their SKUs stay free.
+        foreach (var variant in variants.Where(v => v.OpeningStock > 0))
+        {
+            var sizeId = variant.Size is { Length: > 0 } size
+                ? context.Sizes.Where(s => s.ProductTypeId == product.ProductTypeId && s.SizeName == size).Select(s => (int?)s.SizeId).FirstOrDefault()
+                : null;
+            var colourId = variant.Colour is { Length: > 0 } colour
+                ? context.Colors.Where(c => c.ColorName == colour).Select(c => (int?)c.ColorId).FirstOrDefault()
+                : null;
+            var entity = new ProductVariant
+            {
+                ProductId = product.ProductId,
+                SizeId = sizeId,
+                ColorId = colourId,
+                Sku = variant.Sku,
+                SupplierBarcode = supplierBarcode.Length > 0 ? supplierBarcode : null,
+                CostPrice = variant.CostPrice is { } own && Scaled.From(own) != product.CostPrice ? Scaled.From(own) : null,
+                SellingPrice = variant.SellingPrice is { } sell && Scaled.From(sell) != product.SellingPrice ? Scaled.From(sell) : null,
+                CreatedAt = now,
+                UpdatedAt = now,
+            };
+            context.ProductVariants.Add(entity);
+            context.SaveChanges();
+
+            // The internal barcode is derived from the variant's own id.
+            entity.InternalBarcode = InternalBarcode.FromSequence(entity.VariantId);
+            StockLedger.Apply(context, new MovementEntry(
+                entity.VariantId, "add", variant.OpeningStock, now, userId, location,
+                CostPrice: variant.CostPrice is { } c ? Scaled.From(c) : null,
+                SellingPrice: variant.SellingPrice is { } p ? Scaled.From(p) : null));
+            _skus.Add(variant.Sku);
+            added.Add(new AddedArticle(
+                CatalogQueries.Text(entity.VariantId), name, variant.Size, variant.Colour, variant.Sku, variant.OpeningStock,
+                variant.CostPrice ?? cost, variant.SellingPrice ?? price));
+        }
+
+        context.SaveChanges();
+        return added;
+    }
+
+    private int BrandId(EstoqDbContext context, string value)
+    {
+        var name = ProductNaming.Clean(value);
+        var existing = _brandDetails.FirstOrDefault(b => ProductNaming.Key(b.Name) == ProductNaming.Key(name));
+        if (existing is not null)
+        {
+            return CatalogQueries.Id(existing.Id);
+        }
+
+        var brand = new Brand { BrandName = name, SkuCode = CreateSkuCode(name, _brandDetails.Select(b => b.SkuCode)) };
+        context.Brands.Add(brand);
+        context.SaveChanges();
+        _brandDetails.Add(new BrandInfo(CatalogQueries.Text(brand.BrandId), name, brand.SkuCode ?? string.Empty, true));
+        return brand.BrandId;
+    }
+
+    private int? CategoryId(EstoqDbContext context, string value)
+    {
+        var name = ProductNaming.Clean(value);
+        if (name.Length == 0)
+        {
+            return null;
+        }
+
+        var existing = _categories.FirstOrDefault(item => ProductNaming.Key(item) == ProductNaming.Key(name));
+        var stored = context.Categories.Where(c => c.CategoryName == (existing ?? name)).Select(c => (int?)c.CategoryId).FirstOrDefault();
+        if (stored is not null)
+        {
+            return stored;
+        }
+
+        var category = new Category { CategoryName = name };
+        context.Categories.Add(category);
+        context.SaveChanges();
+        _categories.Add(name);
+        return category.CategoryId;
+    }
+
+    private int TypeId(EstoqDbContext context, string value)
+    {
+        var name = ProductNaming.Clean(value);
+        var existing = _types.FirstOrDefault(item => ProductNaming.Key(item.Name) == ProductNaming.Key(name));
+        if (existing is not null)
+        {
+            return CatalogQueries.Id(existing.Id);
+        }
+
+        var codes = context.ProductTypes.Select(t => t.SkuCode).ToList().OfType<string>();
+        var type = new ProductType { TypeName = name, SkuCode = CreateSkuCode(name, codes) };
+        context.ProductTypes.Add(type);
+        context.SaveChanges();
+        _types.Add(new ProductTypeInfo(name, [], CatalogQueries.Text(type.ProductTypeId)));
+        return type.ProductTypeId;
+    }
+
+    /// <summary>Sizes and colours typed in the form that the lists do not have yet are added.</summary>
+    private void EnsureVariantChoices(EstoqDbContext context, int typeId, IReadOnlyList<NewVariant> variants)
+    {
+        var typeText = CatalogQueries.Text(typeId);
+        foreach (var sizeName in variants.Select(v => v.Size).Where(v => !string.IsNullOrWhiteSpace(v))
+                     .Select(v => ProductNaming.Clean(v)).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (_sizes.Any(item => item.ProductTypeId == typeText && ProductNaming.Key(item.Name) == ProductNaming.Key(sizeName)))
+            {
+                continue;
+            }
+
+            var codes = context.Sizes.Select(s => s.SkuCode).ToList().OfType<string>();
+            context.Sizes.Add(new Size
+            {
+                SizeName = sizeName,
+                ProductTypeId = typeId,
+                SkuCode = CreateSkuCode(sizeName, codes),
+                Description = "Custom size",
+                SortOrder = _sizes.Count,
+            });
+            context.SaveChanges();
+            _sizes.Add(new SizeInfo(sizeName, _sizes.Count, typeText));
+            var index = _types.FindIndex(t => t.Id == typeText);
+            if (index >= 0)
+            {
+                _types[index] = _types[index] with { Sizes = [.. _types[index].Sizes, sizeName] };
+            }
+        }
+
+        foreach (var colourName in variants.Select(v => v.Colour).Where(v => !string.IsNullOrWhiteSpace(v))
+                     .Select(v => ProductNaming.Clean(v)).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (_colours.Any(item => ProductNaming.Key(item.Key) == ProductNaming.Key(colourName)))
+            {
+                continue;
+            }
+
+            const string hex = Estoq.App.ViewModels.AddProduct.Swatch.CustomColourHex;
+            var codes = context.Colors.Select(c => c.SkuCode).ToList().OfType<string>();
+            context.Colors.Add(new Color
+            {
+                ColorName = colourName,
+                SkuCode = CreateSkuCode(colourName, codes),
+                HexCode = hex,
+                ColorFamily = "Custom",
+                Finish = "Solid",
+            });
+            context.SaveChanges();
+            _colours.Add(new ColourInfo(colourName, hex, false, "Custom"));
+        }
+    }
+
+    private static string Price(long stored) => Scaled.ToDecimal(stored).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string CreateSkuCode(string name, IEnumerable<string?> existingCodes)
+    {
+        var used = existingCodes.Where(code => !string.IsNullOrEmpty(code)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var letters = new string(name.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
+        var baseCode = words.Length > 1
+            ? string.Concat(words.Take(3).Select(word => char.ToUpperInvariant(word[0])))
+            : letters[..Math.Min(3, letters.Length)];
+        if (baseCode.Length == 0)
+        {
+            baseCode = "BRD";
+        }
+
+        if (!used.Contains(baseCode))
+        {
+            return baseCode;
+        }
+
+        for (var suffix = 2; ; suffix++)
+        {
+            var candidate = $"{baseCode}{suffix}";
+            if (!used.Contains(candidate))
+            {
+                return candidate;
+            }
+        }
+    }
+}

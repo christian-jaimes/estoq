@@ -33,6 +33,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\estoq.Core\estoq.Core.csproj" />
+    <ProjectReference Include="..\estoq.Infrastructure\estoq.Infrastructure.csproj" />
     <!-- Strings are .NET resources read by ILocalizer; keep them out of the app's MRT resource index. -->
     <PRIResource Remove="Resources\*.resx" />
   </ItemGroup>

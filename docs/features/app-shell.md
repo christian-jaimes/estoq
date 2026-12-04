@@ -57,7 +57,7 @@ Each item: icon, text with the figure, detail, relative time, read state (gold d
 
 Toast log (CPT33): every toast is also written as an `Activity` notification, so the bell keeps what happened after the toast is gone (sale completed, product added or updated, adjustment applied, return saved, Settings, staff, discounts, rates, exports, errors). A toast about a record carries a target; clicking its notification marks it read, closes the panel and opens the record: a sale opens Sales with that receipt's detail card, a product add opens Inventory with the product's detail card, and an adjustment or a return opens [[movements]] with its first stock movement selected (target kind `Movement`; a return that wrote no movement falls back to its sale). Returns without a receipt and without movements have no target.
 
-Front end first: `Services/INotificationService` is the source; `CsvNotificationService` keeps the log in `data/dummy_notifications.csv` (no placeholder data; the file starts empty) until the back end exists. View models: `NotificationsViewModel`, `NotificationItemViewModel`. Not built yet: All/Unread filter chips, "View all" and "Settings" footer, grouping by Today and Earlier.
+Front end first: `Services/INotificationService` is the source; `DbNotificationService` reads and writes the `notifications` table in the encrypted SQLite database ([[data-layer]]). View models: `NotificationsViewModel`, `NotificationItemViewModel`. Not built yet: All/Unread filter chips, "View all" and "Settings" footer, grouping by Today and Earlier.
 
 ## Theme
 

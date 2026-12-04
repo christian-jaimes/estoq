@@ -10,13 +10,13 @@ namespace Estoq.App.Services;
 /// store settings table, so the wizard is skipped on the next launch (to see it again, empty <c>dummy_staff.csv</c> down to its header line).
 /// The recovery key format is a placeholder until the encryption spike decides the real one (docs/technical/encryption.md).
 /// </summary>
-public sealed class CsvSetupService : ISetupService
+public sealed class SetupService : ISetupService
 {
     private readonly IAccountService _accounts;
     private readonly IStaffRepository _staff;
     private readonly IStoreSettingsTable _table;
 
-    public CsvSetupService(IAccountService accounts, IStaffRepository staff, IStoreSettingsTable table)
+    public SetupService(IAccountService accounts, IStaffRepository staff, IStoreSettingsTable table)
     {
         _accounts = accounts;
         _staff = staff;
@@ -30,7 +30,7 @@ public sealed class CsvSetupService : ISetupService
 
     public bool IsSetupComplete => _staff.HasOwner && _table.HasStore;
 
-    public Guid OwnerId { get; private set; }
+    public int OwnerId { get; private set; }
 
     public string GenerateUserCode() => UserCode.Generate();
 

@@ -22,29 +22,28 @@ public interface IAccountService
     TimeSpan LockRemaining { get; }
 
     /// <summary>The active person this code or email belongs to, or null. No password check and no lockout count: only used to get their look ready while they type.</summary>
-    Guid? FindStaffId(string identifier);
+    int? FindStaffId(string identifier);
 
     /// <summary>Adds the owner created by the setup wizard and returns the new staff id.</summary>
-    Guid RegisterOwner(string name, string code, string email, string password);
+    int RegisterOwner(string name, string code, string email, string password);
 }
 
-public sealed class CsvAccountService : IAccountService
+public sealed class AccountService : IAccountService
 {
     private readonly IStaffRepository _staff;
     private readonly SignInLockout _lockout = new();
 
-    public CsvAccountService(IStaffRepository staff) => _staff = staff;
+    public AccountService(IStaffRepository staff) => _staff = staff;
 
     public TimeSpan LockRemaining => _lockout.Remaining;
 
-    public Guid RegisterOwner(string name, string code, string email, string password)
+    public int RegisterOwner(string name, string code, string email, string password)
     {
-        var owner = new StaffMember(Guid.CreateVersion7(), name.Trim(), email.Trim(), code, UserRole.Owner, AccountStatus.Active);
-        _staff.Add(owner, PasswordHasher.Hash(password));
-        return owner.Id;
+        var owner = new StaffMember(0, name.Trim(), email.Trim(), code, UserRole.Owner, AccountStatus.Active);
+        return _staff.Add(owner, PasswordHasher.Hash(password));
     }
 
-    public Guid? FindStaffId(string identifier)
+    public int? FindStaffId(string identifier)
     {
         var text = identifier?.Trim() ?? string.Empty;
         var record = SignInRules.Classify(text) == IdentifierKind.Email ? _staff.FindByEmail(text) : _staff.FindByCode(text);

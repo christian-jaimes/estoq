@@ -44,6 +44,7 @@ public partial class App : Microsoft.UI.Xaml.Application
     private static ServiceProvider ConfigureServices()
     {
         var services = new ServiceCollection();
+        services.AddSingleton<IAppDatabase>(AppDatabase.Start());
         services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Information).AddDebug());
 
         services.AddSingleton<INavigationService, NavigationService>();
@@ -59,42 +60,42 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<SkeletonService>());
         services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<IPopupService, PopupService>();
-        services.AddSingleton<INotificationService, CsvNotificationService>();
+        services.AddSingleton<INotificationService, DbNotificationService>();
         services.AddSingleton<NotificationsViewModel>();
-        services.AddSingleton<ICatalogService, CsvCatalogService>();
+        services.AddSingleton<ICatalogService, DbCatalogService>();
         services.AddSingleton<AddProductViewModel>();
         services.AddSingleton<ReturnsViewModel>();
-        services.AddSingleton<IStockAdjustmentService, CsvStockAdjustmentService>();
+        services.AddSingleton<IStockAdjustmentService, DbStockAdjustmentService>();
         services.AddSingleton<StockAdjustmentViewModel>();
         services.AddSingleton<PopupViewModel>();
-        services.AddSingleton<ISaleHistory, CsvSaleHistory>();
-        services.AddSingleton<IPointOfSaleService, CsvPointOfSaleService>();
-        services.AddSingleton<IReturnsService, CsvReturnsService>();
+        services.AddSingleton<ISaleHistory, DbSaleHistory>();
+        services.AddSingleton<IPointOfSaleService, DbPointOfSaleService>();
+        services.AddSingleton<IReturnsService, DbReturnsService>();
         services.AddSingleton<PointOfSaleViewModel>();
         services.AddSingleton<ShellViewModel>();
-        // The low stock threshold now comes from the owner's Store setting (CsvSettingsService implements IStockSettings).
+        // The low stock threshold now comes from the owner's Store setting (SettingsService implements IStockSettings).
         services.AddSingleton<IStockSettings>(sp => (IStockSettings)sp.GetRequiredService<ISettingsService>());
-        services.AddSingleton<IInventoryService, CsvInventoryService>();
+        services.AddSingleton<IInventoryService, DbInventoryService>();
         services.AddSingleton<ICsvExportService, CsvExportService>();
         services.AddSingleton<InventoryViewModel>();
 
         // Setup wizard. The view models are singletons so a language change can rebuild the page without losing input.
         services.AddSingleton<ILocalizer, Localizer>();
         services.AddSingleton<ISessionService, SessionService>();
-        services.AddSingleton<IAccountService, CsvAccountService>();
+        services.AddSingleton<IAccountService, AccountService>();
         services.AddSingleton<ISecuritySettings, SecuritySettings>();
 
         // The dummy data files (data/dummy_*.csv): one repository or store per table, shared by every service that needs it.
-        services.AddSingleton<IStaffRepository, CsvStaffRepository>();
-        services.AddSingleton<IStoreSettingsTable, CsvStoreSettingsTable>();
-        services.AddSingleton<IAuditLog, CsvAuditLog>();
-        services.AddSingleton<IExchangeRateStore, CsvExchangeRateStore>();
-        services.AddSingleton<IUserPreferenceStore, CsvUserPreferenceStore>();
+        services.AddSingleton<IStaffRepository, DbStaffRepository>();
+        services.AddSingleton<IStoreSettingsTable, DbStoreSettingsTable>();
+        services.AddSingleton<IAuditLog, DbAuditLog>();
+        services.AddSingleton<IExchangeRateStore, DbExchangeRateStore>();
+        services.AddSingleton<IUserPreferenceStore, DbUserPreferenceStore>();
         services.AddSingleton<IDisplayFormat, DisplayFormat>();
         services.AddSingleton<IUserPreferenceSync, UserPreferenceSync>();
-        services.AddSingleton<ISaleLedger, CsvSaleLedger>();
+        services.AddSingleton<ISaleLedger, DbSaleLedger>();
         services.AddSingleton<IInactivityMonitor, InactivityMonitor>();
-        services.AddSingleton<ISettingsService, CsvSettingsService>();
+        services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<IRateFeed, ExchangeRateApiFeed>();
         services.AddSingleton<AccountSettingsViewModel>();
         services.AddSingleton<StoreSettingsViewModel>();
@@ -104,14 +105,14 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<ExchangeRatesViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddTransient<SignInViewModel>();
-        services.AddSingleton<ISetupService, CsvSetupService>();
+        services.AddSingleton<ISetupService, SetupService>();
         services.AddSingleton<IClipboardService, ClipboardService>();
         services.AddSingleton<ILogoPickerService, LogoPickerService>();
         services.AddSingleton<IRecoveryKeyPrinter, RecoveryKeyPrinter>();
         services.AddSingleton<IReceiptPrinter, ReceiptPrinter>();
         services.AddSingleton<ISaleReceiptRenderer, SaleReceiptRenderer>();
         services.AddSingleton<ISaleReceiptPrinter, WindowsReceiptPrinter>();
-        services.AddSingleton<IDashboardService, CsvDashboardService>();
+        services.AddSingleton<IDashboardService, DbDashboardService>();
         services.AddSingleton<IReportExportService, ReportExportService>();
         services.AddSingleton<WelcomeStepViewModel>();
         services.AddSingleton<OwnerStepViewModel>();
@@ -119,10 +120,10 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<PreferencesStepViewModel>();
         services.AddSingleton<RecoveryStepViewModel>();
         services.AddSingleton<SetupWizardViewModel>();
-        services.AddSingleton<ISalesService, CsvSalesService>();
+        services.AddSingleton<ISalesService, DbSalesService>();
         services.AddSingleton<IGlobalSearchService, GlobalSearchService>();
         services.AddTransient<SalesViewModel>();
-        services.AddSingleton<IMovementsService, CsvMovementsService>();
+        services.AddSingleton<IMovementsService, DbMovementsService>();
         services.AddSingleton<MovementNavigator>();
         services.AddSingleton<IMovementNavigator>(sp => sp.GetRequiredService<MovementNavigator>());
         services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<MovementNavigator>());

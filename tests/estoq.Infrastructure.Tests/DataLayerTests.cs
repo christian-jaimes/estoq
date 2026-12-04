@@ -152,22 +152,29 @@ public sealed class DataLayerTests : IDisposable
         Assert.Equal(0, _db.Scalar($"SELECT needs_stock_correction FROM product_variants WHERE variant_id = {f.VariantB}"));
     }
 
+    private static NewReturn Return(Fixture f, int? saleId, int variant, int quantity, long refund = 0, IReadOnlyList<NewSaleLine>? exchange = null) => new(
+        saleId, f.UserId, f.Now, "refund", "Wrong size", null, refund, f.LocationId,
+        [new NewReturnLine(variant, quantity, Scaled.From(25m), Scaled.From(10m))],
+        exchange ?? [], 0, 0, 0, []);
+
     [Fact]
     public void Return_restocks_marks_the_sale_and_numbers_itself()
     {
         var f = _db.Seed();
         using var context = _db.Context();
         var sale = SaleWriter.Complete(context, Sale(f, f.VariantA, 2));
-        var itemId = (int)_db.Scalar($"SELECT sale_item_id FROM sale_items WHERE sale_id = {sale.SaleId}");
 
-        var partial = SaleWriter.Return(context, new NewReturn(sale.SaleId, f.UserId, f.Now, "refund", "Wrong size", null, Scaled.From(25m), f.LocationId, [new NewReturnLine(itemId, 1)], []));
+        var partial = SaleWriter.Return(context, Return(f, sale.SaleId, f.VariantA, 1, Scaled.From(25m)));
         Assert.Equal("R-000001", partial.ReturnNumber);
+        Assert.True(partial.FirstMovementId > 0);
         Assert.Equal("Completed", Status(sale.SaleId));
         Assert.Equal(9, _db.Scalar($"SELECT on_hand_quantity FROM product_variants WHERE variant_id = {f.VariantA}"));
+        Assert.Equal(1, _db.Scalar($"SELECT returned_quantity FROM sale_items WHERE sale_id = {sale.SaleId}"));
 
-        SaleWriter.Return(context, new NewReturn(sale.SaleId, f.UserId, f.Now, "refund", null, null, Scaled.From(25m), f.LocationId, [new NewReturnLine(itemId, 1)], []));
+        SaleWriter.Return(context, Return(f, sale.SaleId, f.VariantA, 1, Scaled.From(25m)));
         Assert.Equal("Returned", Status(sale.SaleId));
         Assert.Equal(10, _db.Scalar($"SELECT on_hand_quantity FROM product_variants WHERE variant_id = {f.VariantA}"));
+        Assert.Equal(Scaled.From(50m), _db.Scalar($"SELECT refunded_amount FROM sales WHERE sale_id = {sale.SaleId}"));
     }
 
     [Fact]
@@ -176,12 +183,41 @@ public sealed class DataLayerTests : IDisposable
         var f = _db.Seed();
         using var context = _db.Context();
         var sale = SaleWriter.Complete(context, Sale(f, f.VariantA, 1));
-        var itemId = (int)_db.Scalar($"SELECT sale_item_id FROM sale_items WHERE sale_id = {sale.SaleId}");
 
-        Assert.Throws<InvalidOperationException>(() =>
-            SaleWriter.Return(context, new NewReturn(sale.SaleId, f.UserId, f.Now, "refund", null, null, 0, f.LocationId, [new NewReturnLine(itemId, 2)], [])));
+        Assert.Throws<InvalidOperationException>(() => SaleWriter.Return(context, Return(f, sale.SaleId, f.VariantA, 2)));
         Assert.Equal(0, _db.Scalar("SELECT count(*) FROM returns"));
         Assert.Equal(0, _db.Scalar("SELECT last_value FROM number_counters WHERE counter_name = 'return'"));
+        Assert.Equal(0, _db.Scalar("SELECT returned_quantity FROM sale_items"));
+    }
+
+    [Fact]
+    public void Return_without_a_receipt_restocks_and_is_flagged()
+    {
+        var f = _db.Seed();
+        using var context = _db.Context();
+        var saved = SaleWriter.Return(context, Return(f, null, f.VariantB, 3));
+
+        Assert.Equal("R-000001", saved.ReturnNumber);
+        Assert.Equal(1, _db.Scalar($"SELECT is_no_receipt FROM returns WHERE return_id = {saved.ReturnId}"));
+        Assert.Equal(3, _db.Scalar($"SELECT on_hand_quantity FROM product_variants WHERE variant_id = {f.VariantB}"));
+    }
+
+    [Fact]
+    public void Exchange_items_join_the_original_sale()
+    {
+        var f = _db.Seed();
+        using var context = _db.Context();
+        var sale = SaleWriter.Complete(context, Sale(f, f.VariantA, 1));
+        SaleWriter.Return(context, new NewReturn(
+            sale.SaleId, f.UserId, f.Now, "exchange", null, null, 0, f.LocationId,
+            [new NewReturnLine(f.VariantA, 1, Scaled.From(25m), Scaled.From(10m))],
+            [new NewSaleLine(f.VariantB, 1, Scaled.From(30m), Scaled.From(12m))],
+            Scaled.From(30m), 0, Scaled.From(30m), []));
+
+        Assert.Equal(2, _db.Scalar($"SELECT count(*) FROM sale_items WHERE sale_id = {sale.SaleId}"));
+        Assert.Equal(Scaled.From(55m), _db.Scalar($"SELECT total_amount FROM sales WHERE sale_id = {sale.SaleId}"));
+        Assert.Equal("Completed", Status(sale.SaleId));
+        Assert.Equal(-1, _db.Scalar($"SELECT on_hand_quantity FROM product_variants WHERE variant_id = {f.VariantB}"));
     }
 
     [Fact]
