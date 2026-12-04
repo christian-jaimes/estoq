@@ -10,6 +10,11 @@
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <!-- Frosted glass: AcrylicBrush that blurs in-app content (the stock Microsoft one does not in WinUI 3 desktop apps). Brings Win2D. -->
     <PackageVersion Include="CommunityToolkit.WinUI.Media" Version="8.2.250402" />
+    <!-- Encrypted SQLite (see docs/technical/encryption.md). Not the plain Microsoft.EntityFrameworkCore.Sqlite. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
+    <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3mc" Version="2.1.11" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
     <!-- Tests -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
     <PackageVersion Include="xunit" Version="2.9.3" />
