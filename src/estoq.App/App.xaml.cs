@@ -54,6 +54,9 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<InventoryViewModel>());
         services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<DashboardViewModel>());
         services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<PopupViewModel>());
+        services.AddSingleton<SkeletonService>();
+        services.AddSingleton<ISkeletonService>(sp => sp.GetRequiredService<SkeletonService>());
+        services.AddSingleton<IScreenReset>(sp => sp.GetRequiredService<SkeletonService>());
         services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<IPopupService, PopupService>();
         services.AddSingleton<INotificationService, CsvNotificationService>();

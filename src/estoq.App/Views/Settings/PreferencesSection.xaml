@@ -54,30 +54,6 @@
 
     <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
 
-    <!-- Language -->
-    <StackPanel Spacing="2">
-      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefLanguage')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
-      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefLanguageHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
-    </StackPanel>
-    <Grid ColumnSpacing="16">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" MinWidth="0" />
-        <ColumnDefinition Width="*" MinWidth="0" />
-      </Grid.ColumnDefinitions>
-      <StackPanel Spacing="6">
-        <TextBlock Text="{x:Bind services:Loc.Get('Settings_AppLanguage')}" Style="{StaticResource EqLabelStyle}" />
-        <Border Style="{StaticResource EqComboFieldStyle}">
-          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
-                    SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_AppLanguage')}">
-            <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_English')}" />
-            <ComboBoxItem Content="{x:Bind services:Loc.Get('Language_Spanish')}" />
-          </ComboBox>
-        </Border>
-      </StackPanel>
-    </Grid>
-
-    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
-
     <!-- Date and time -->
     <StackPanel Spacing="2">
       <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefDateTime')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />

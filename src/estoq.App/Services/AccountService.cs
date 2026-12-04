@@ -21,6 +21,9 @@ public interface IAccountService
     /// <summary>Time left before sign-in accepts attempts again; zero when it is open.</summary>
     TimeSpan LockRemaining { get; }
 
+    /// <summary>The active person this code or email belongs to, or null. No password check and no lockout count: only used to get their look ready while they type.</summary>
+    Guid? FindStaffId(string identifier);
+
     /// <summary>Adds the owner created by the setup wizard and returns the new staff id.</summary>
     Guid RegisterOwner(string name, string code, string email, string password);
 }
@@ -39,6 +42,13 @@ public sealed class CsvAccountService : IAccountService
         var owner = new StaffMember(Guid.CreateVersion7(), name.Trim(), email.Trim(), code, UserRole.Owner, AccountStatus.Active);
         _staff.Add(owner, PasswordHasher.Hash(password));
         return owner.Id;
+    }
+
+    public Guid? FindStaffId(string identifier)
+    {
+        var text = identifier?.Trim() ?? string.Empty;
+        var record = SignInRules.Classify(text) == IdentifierKind.Email ? _staff.FindByEmail(text) : _staff.FindByCode(text);
+        return record?.Member is { Status: AccountStatus.Active } member ? member.Id : null;
     }
 
     public SignInResult SignIn(string identifier, string? password)

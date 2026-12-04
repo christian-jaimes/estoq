@@ -37,14 +37,18 @@ public sealed partial class DashboardPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        // The skeleton covers the page while the figures are read (first open after sign-in, or when the last read was slow).
         // The values a page opens with appear at once; only later changes (a filter, a range) animate.
-        Motion.Instantly(() =>
+        Skeleton.Load("dashboard", () =>
         {
-            ViewModel.ResetFilters();
-            ViewModel.Refresh();
-        });
-        FitLegendColumns();
-        PlaceRows();
+            Motion.Instantly(() =>
+            {
+                ViewModel.ResetFilters();
+                ViewModel.Refresh();
+            });
+            FitLegendColumns();
+            PlaceRows();
+        }, PageRoot);
     }
 
     private void OnDateClick(object sender, RoutedEventArgs e) =>

@@ -301,6 +301,20 @@ Work that finishes quickly shows nothing. A spinner that flashes for 100 ms look
 - Texts live in `Strings.resx` (`Busy_*`), EN + ES. Fades are 100 ms; with system animations off the pill just appears.
 - Sign-out clears the pill and every running gate (`IFeedbackService.Reset`).
 
+## Skeleton screens (CPT39)
+
+A screen that is still reading its data shows a placeholder shaped like the finished page instead of a blank area or a frozen window. It extends the loading standard above: nothing for quick work, a placeholder that never blinks for slow work.
+
+- **When:** `Estoq.Core.Feedback.SkeletonPolicy` decides (unit-tested). The first open of a screen after sign-in has no measurement and counts as cold, so it shows the skeleton. Every later open shows it only if the last load took 400 ms or longer (`LoadingGate.DefaultShowAfter`); a quick screen shows nothing. Once shown, it stays at least 500 ms (`DefaultMinimumVisible`). Sign-out forgets the measurements (`SkeletonService` is an `IScreenReset`), so each screen is cold again for the next person.
+- **One control:** `Controls/SkeletonLayer`, a Grid placed over the page content in the same cell, with `Kind` (`List`, `Dashboard`, `Shell`), `KpiCount` and `ColumnCount`. The page runs its data read through `Skeleton.Load("<screen>", () => ..., contentElements)`: the content is hidden, the skeleton fades in (100 ms) and pulses softly (opacity 1 to 0.55 over 900 ms, off when Windows animations are off), the read runs after two painted frames, then the content returns and the skeleton fades out (100 ms). The visuals are built when it is shown and dropped when it hides, so a hidden skeleton costs nothing.
+- **Pieces:** `Controls/SkeletonParts` builds every layout from the same parts: blocks (`EqSkeletonBlockStyle`, `EqSkeletonPillStyle`, token `EqSkeletonBrush`, a translucent warm grey that reads on glass in both themes and high contrast), the real `EqGlassCardStyle` and `EqKpiCardStyle` cards, `KpiRow`, the real table header, footer and banding styles. Rows fill the height they are given. Text never appears in a skeleton except the accessible name "Loading" / "Cargando" (`Skeleton_Loading`).
+- **Where:** Dashboard, Inventory, Sales and Movements (`List` and `Dashboard` kinds), and the shell. Sales and Movements read in `Load()` (called by the page behind the skeleton) rather than in the view model constructor.
+- **Shell:** after sign-in the shell skeleton covers the sidebar, top bar and Dashboard layout until the Dashboard has its figures. The Dashboard loads under it without a skeleton of its own (`ISkeletonService.IsCovered`), so the wait is one placeholder, not two.
+- **Sign-in:** the shell skeleton appears the moment a sign-in is submitted (a complete code, Enter or the button), before the password check and preferences load block the window (`SignInViewModel.BeforeSignIn`, `SkeletonLayer.ShowNowAsync`). The sign-in form is hidden behind it. A wrong code or password, or a lockout, takes it down again (`SignInFailed`, `Dismiss`) and the form shakes as before; on success the shell opens with the same skeleton.
+- **Fast sign-in:** the pop-up forms (point of sale, Add product, Returns, Stock adjustments, Settings and their overlays) are inside `PopupOverlay`, which is `x:Load="False"` in `ShellPage.xaml`. They are built by `EnsurePopupHost` when the first pop-up opens, or in the background about 3 seconds after the shell opens, so they are not part of the sign-in wait. Skeleton cards use plain surfaces (`EqCardStyle`), not frosted glass, so the pulse is cheap. Timings print to Debug Output as `[signin]` and `[skeleton]` lines.
+- **New screen that reads data:** put a `SkeletonLayer` over its content, name the screen, and load through `Skeleton.Load`. Pop-ups and detail cards open instantly from data already in memory and have no skeleton.
+- The read is synchronous on the UI thread, so the skeleton is painted first and the pulse pauses while the read runs; a slow read still blocks the window until it ends. Moving reads off the UI thread is part of the back end phase.
+
 ## Toasts (CPT33)
 
 A save that closes nothing (or closes its pop-up) confirms itself with a toast.
@@ -448,6 +462,7 @@ Hover is the border alone. Selected is hover plus the gold tint. Pressed looks l
 
 - Text lives in `Resources/Strings.resx` (English, neutral) and `Strings.es.resx` (Spanish); keys are `Area_Name`. Every key exists in both files.
 - XAML: `{x:Bind services:Loc.Get('Key')}`, evaluated once when a page is built. View models: `ILocalizer` (`localizer["Key"]`, `Format`), refreshed on `LanguageChanged`.
+- **One language for the whole app (CPT40):** there is no per-person language. The app starts in the store language (`Localizer` reads the remembered store language), sign-in does not change it, and only saving a new Store language in Settings switches it. Settings > Preferences has no Language group. The shell built ahead during sign-in therefore never has to be thrown away for a language mismatch. The `language` column of `dummy_user_preferences` is kept but ignored.
 - A language change rebuilds the page that offers it (the wizard) instead of rebinding every label; screen state lives in singleton view models so nothing is lost.
 - Validation codes from Core map to `Error_<Code>` keys.
 - A missing key shows the key itself, so gaps are visible.

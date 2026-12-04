@@ -562,7 +562,6 @@
   <data name="Settings_PasswordSave" xml:space="preserve"><value>Actualizar contraseña</value></data>
   <data name="Settings_PasswordChanged" xml:space="preserve"><value>Contraseña actualizada.</value></data>
   <data name="Settings_Cancel" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="Settings_AppLanguage" xml:space="preserve"><value>Idioma de la app</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings_ThemeSystem" xml:space="preserve"><value>Seguir Windows</value></data>
   <data name="Settings_ThemeLight" xml:space="preserve"><value>Claro</value></data>
@@ -692,8 +691,6 @@
   <data name="Settings_WeekSaturday" xml:space="preserve"><value>Sábado</value></data>
   <data name="Settings_PrefAppearance" xml:space="preserve"><value>Apariencia</value></data>
   <data name="Settings_PrefAppearanceHint" xml:space="preserve"><value>Cómo se ve la app.</value></data>
-  <data name="Settings_PrefLanguage" xml:space="preserve"><value>Idioma</value></data>
-  <data name="Settings_PrefLanguageHint" xml:space="preserve"><value>El idioma de los menús y mensajes.</value></data>
   <data name="Settings_PrefDateTime" xml:space="preserve"><value>Fecha y hora</value></data>
   <data name="Settings_PrefDateTimeHint" xml:space="preserve"><value>Cómo se escriben las fechas y horas y cuándo empieza la semana.</value></data>
   <data name="Settings_PrefPreviewLabel" xml:space="preserve"><value>Vista previa</value></data>
@@ -788,6 +785,7 @@
   <data name="Toast_DiscountsSaved" xml:space="preserve"><value>Descuentos guardados</value></data>
   <data name="Toast_ProductUpdated" xml:space="preserve"><value>Producto actualizado</value></data>
   <data name="Toast_ExportSaved" xml:space="preserve"><value>Exportación guardada</value></data>
+  <data name="Skeleton_Loading" xml:space="preserve"><value>Cargando</value></data>
   <data name="Busy_Saving" xml:space="preserve"><value>Guardando...</value></data>
   <data name="Popup_Saving" xml:space="preserve"><value>Guardando...</value></data>
   <data name="Toast_AdjustmentApplied" xml:space="preserve"><value>Ajuste de inventario aplicado</value></data>

@@ -334,6 +334,9 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         LogoError = string.Empty;
     }
 
+    /// <summary>The store language last saved (or loaded): the language the whole app follows.</summary>
+    public AppLanguage SavedLanguage => _saved.StoreLanguage;
+
     private StoreProfile BuildProfile() => new(
         StoreName,
         TaxId.Trim(),

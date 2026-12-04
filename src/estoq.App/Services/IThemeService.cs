@@ -21,7 +21,16 @@ public interface IThemeService
     /// <summary>Binds the service to the root element whose RequestedTheme it controls.</summary>
     void Attach(FrameworkElement root);
 
-    void Apply(ThemePreference preference);
+    /// <param name="preference">The theme to show.</param>
+    /// <param name="animate">False switches at once, with no cross-fade (sign-in, where the window already cross-fades to the shell).</param>
+    void Apply(ThemePreference preference, bool animate = true);
+
+    /// <summary>
+    /// Switches to <paramref name="preference"/> with the circular reveal growing from the old look to the look after <paramref name="cover"/> ran (sign-in: the form becomes the
+    /// skeleton, already in the new theme). Completes once the reveal is running (its pictures animate on the compositor, so the UI thread may be busy afterwards). Without a
+    /// reveal (same theme, animations off) it just runs <paramref name="cover"/> and sets the theme.
+    /// </summary>
+    Task SwitchBehindAsync(ThemePreference preference, Func<Task> cover);
 
     /// <summary>Switches between light and dark based on what the user currently sees.</summary>
     void Toggle();

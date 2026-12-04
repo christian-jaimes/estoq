@@ -28,8 +28,11 @@ public sealed partial class InventoryPage : Page
     {
         base.OnNavigatedTo(e);
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-        ViewModel.Activate();
-        _panel.Set(ViewModel.HasDetail, animate: false);
+        Skeleton.Load("inventory", () =>
+        {
+            ViewModel.Activate();
+            _panel.Set(ViewModel.HasDetail, animate: false);
+        }, PageContent);
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)

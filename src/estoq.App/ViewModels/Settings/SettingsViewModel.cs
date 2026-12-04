@@ -198,7 +198,6 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        AppLanguage? language;
         try
         {
             if (Account.IsDirty)
@@ -206,7 +205,10 @@ public sealed partial class SettingsViewModel : ObservableObject
                 Account.Apply();
             }
 
-            language = Preferences.IsDirty ? Preferences.Apply() : null;
+            if (Preferences.IsDirty)
+            {
+                Preferences.Apply();
+            }
         }
         catch
         {
@@ -218,8 +220,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(CanSave));
         OnPropertyChanged(nameof(IsSaved));
 
-        // The language switch rebuilds the screens (the pop-up stays open and keeps its Saved state), so it goes last.
-        if (language is { } chosen)
+        // The store language switch rebuilds the screens (the pop-up stays open and keeps its Saved state), so it goes last.
+        var chosen = Store.SavedLanguage;
+        if (chosen != _localizer.Language)
         {
             _localizer.SetLanguage(chosen);
             _localizer.Remember();

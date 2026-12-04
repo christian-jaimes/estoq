@@ -18,6 +18,8 @@ public sealed partial class SignInViewModel : ObservableObject
     private readonly IUserPreferenceSync _preferences;
     private DispatcherQueueTimer? _lockTimer;
     private bool _isNormalizing;
+    private Guid? _previewedFor;
+    private ThemePreference? _themeBeforePreview;
 
     public SignInViewModel(IAccountService accounts, ISessionService session, ILocalizer localizer, IUserPreferenceSync preferences)
     {
@@ -104,10 +106,14 @@ public sealed partial class SignInViewModel : ObservableObject
             Password = string.Empty;
         }
 
+        // While the email is typed the person's own theme is shown, so the shell and the skeleton are already in it when they press Enter.
+        // Typing animates the switch with the same circular reveal as the theme toggle; submitting never does.
+        PreviewThemeFor(IsEmailMode ? Identifier : string.Empty, animate: true);
+
         // A complete code signs in on its own.
         if (SignInRules.IsCompleteCode(Identifier))
         {
-            Submit();
+            SubmitCommand.Execute(null);
         }
     }
 
@@ -124,10 +130,18 @@ public sealed partial class SignInViewModel : ObservableObject
     [RelayCommand]
     private void TogglePasswordReveal() => IsPasswordRevealed = !IsPasswordRevealed;
 
+    /// <summary>Set by the page: shows the skeleton and returns once it is painted, so it is on screen before the sign-in work blocks the window.</summary>
+    public Func<Task>? BeforeSignIn { get; set; }
+
+    /// <summary>Raised when a sign-in attempt did not succeed (wrong code or password, locked out), so the page can take the skeleton down.</summary>
+    public event EventHandler? SignInFailed;
+
+    private bool _isSigningIn;
+
     [RelayCommand]
-    private void Submit()
+    private async Task SubmitAsync()
     {
-        if (IsLocked)
+        if (IsLocked || _isSigningIn)
         {
             return;
         }
@@ -138,28 +152,103 @@ public sealed partial class SignInViewModel : ObservableObject
             return;
         }
 
-        var result = _accounts.SignIn(Identifier, IsEmailMode ? Password : null);
+        // Read the input first: the form is hidden behind the skeleton while it paints.
+        var identifier = Identifier;
+        var password = IsEmailMode ? Password : null;
+        _isSigningIn = true;
+        try
+        {
+            var paint = BeforeSignIn ?? (() => Task.CompletedTask);
+            var painted = false;
+
+            // A code signs in on the sixth digit, so its theme was not known earlier. The reveal grows from the sign-in form to the skeleton, which is built
+            // behind the old picture already in the new theme. It animates on the compositor, so it keeps playing while the sign-in work below blocks the UI thread.
+            var id = SignInRules.CanSubmit(identifier, "x") ? _accounts.FindStaffId(identifier) : null;
+            if (id is { } staff && id != _previewedFor)
+            {
+                if (_themeBeforePreview is { } before)
+                {
+                    _preferences.RestoreTheme(before);
+                    _themeBeforePreview = null;
+                }
+
+                _previewedFor = id;
+                _themeBeforePreview = await _preferences.PreviewThemeBehindAsync(staff, paint);
+                painted = true;
+            }
+
+            if (!painted)
+            {
+                await _preferences.CoverBehindAsync(paint);
+            }
+
+            SignInWith(identifier, password);
+        }
+        finally
+        {
+            _isSigningIn = false;
+        }
+    }
+
+    private void SignInWith(string identifier, string? password)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var result = _accounts.SignIn(identifier, password);
+        System.Diagnostics.Debug.WriteLine($"[signin] check {watch.ElapsedMilliseconds} ms");
         switch (result.Outcome)
         {
             case SignInOutcome.Success when result.User is { } user:
                 ClearMessage();
                 Password = string.Empty;
+                _previewedFor = null;
+                _themeBeforePreview = null;
 
                 // This person's own theme, language and glass look come back before the shell opens.
                 _preferences.Apply(user.StaffId);
+                System.Diagnostics.Debug.WriteLine($"[signin] preferences applied at {watch.ElapsedMilliseconds} ms");
                 _session.SignIn(user);
+                System.Diagnostics.Debug.WriteLine($"[signin] session started at {watch.ElapsedMilliseconds} ms");
                 SignedIn?.Invoke(this, EventArgs.Empty);
                 break;
             case SignInOutcome.LockedOut:
+                PreviewThemeFor(string.Empty);
+                SignInFailed?.Invoke(this, EventArgs.Empty);
                 FailureAnimationRequested?.Invoke(IsEmailMode);
                 ResetInputAfterFailure();
                 StartLock();
                 break;
             default:
+                PreviewThemeFor(string.Empty);
+                SignInFailed?.Invoke(this, EventArgs.Empty);
                 FailureAnimationRequested?.Invoke(IsEmailMode);
                 ResetInputAfterFailure();
                 ShowError(_localizer["SignIn_Failed"]);
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Shows the theme of the person this code or email belongs to, and puts the previous theme back when it belongs to nobody (or the input is cleared).
+    /// The lookup reads the cached staff table only; it never touches the lockout.
+    /// </summary>
+    private void PreviewThemeFor(string identifier, bool animate = false)
+    {
+        var id = SignInRules.CanSubmit(identifier, "x") ? _accounts.FindStaffId(identifier) : null;
+        if (id == _previewedFor)
+        {
+            return;
+        }
+
+        if (_themeBeforePreview is { } before)
+        {
+            _preferences.RestoreTheme(before, animate);
+            _themeBeforePreview = null;
+        }
+
+        _previewedFor = id;
+        if (id is { } staff)
+        {
+            _themeBeforePreview = _preferences.PreviewTheme(staff, animate);
         }
     }
 

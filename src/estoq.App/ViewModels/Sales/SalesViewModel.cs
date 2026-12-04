@@ -68,12 +68,17 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         _globalSearch = globalSearch;
 
         CanExport = RolePermissions.IsAllowed(_session.Role, Permission.ExportCsv);
-        Reload();
         _localizer.LanguageChanged += OnLanguageChanged;
         _display.Changed += OnDisplayChanged;
 
         // A receipt opened from the top bar search is selected when this page opens, or at once when it is already showing.
         _globalSearch.TargetRequested += OnSearchTargetRequested;
+    }
+
+    /// <summary>Reads the sales and applies a receipt chosen in the top bar search. The page calls it when it opens, behind its skeleton.</summary>
+    public void Load()
+    {
+        Reload();
         ApplyPendingSearchTarget();
     }
 

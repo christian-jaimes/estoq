@@ -235,6 +235,21 @@
     <Setter Property="BorderThickness" Value="0,1,0,0" />
   </Style>
 
+  <!-- Skeleton placeholders (docs/technical/ui-implementation.md, "Skeleton screens"): a quiet block where text, a control or a picture will be. -->
+  <Style x:Key="EqSkeletonBlockStyle" TargetType="Border">
+    <Setter Property="Background" Value="{ThemeResource EqSkeletonBrush}" />
+    <Setter Property="CornerRadius" Value="{StaticResource EqRadiusSm}" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <!-- A button, filter or search field: the same rounded rectangle as the real control (EqRadiusMd), 36 px high. -->
+  <Style x:Key="EqSkeletonPillStyle" TargetType="Border" BasedOn="{StaticResource EqSkeletonBlockStyle}">
+    <Setter Property="CornerRadius" Value="{StaticResource EqRadiusMd}" />
+    <Setter Property="Height" Value="{StaticResource EqControlHeight}" />
+  </Style>
+
   <Style x:Key="EqTableBandStyle" TargetType="Border">
     <Setter Property="Background" Value="{ThemeResource EqBgBrush}" />
     <Setter Property="Opacity" Value="0.55" />
