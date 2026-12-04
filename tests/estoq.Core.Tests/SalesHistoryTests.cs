@@ -220,4 +220,24 @@ public class SalesHistoryTests
         Assert.Equal("\"Receipt\",\"Date\",\"Staff\",\"Method\",\"Status\",\"Items\",\"Total\",\"Tax\"", lines[0]);
         Assert.Equal("\"S-000003\",\"2026-11-27 16:05\",\"'=cmd|x\",\"Cash\",\"Completed\",2,23.20,3.20", lines[1]);
     }
+
+    [Fact]
+    public void Summary_from_database_totals_matches_the_in_memory_figures()
+    {
+        var sales = new[]
+        {
+            Sale("S-000001", new DateTime(2026, 11, 27, 9, 0, 0), unitPrice: 15m),
+            Sale("S-000002", new DateTime(2026, 11, 27, 10, 0, 0), unitPrice: 10m),
+        };
+        var expected = SalesSummary.Of(sales);
+        var summary = SalesSummary.From(
+            sales.Sum(sale => sale.Totals.Total),
+            sales.Length,
+            sales.Sum(sale => sale.ItemCount),
+            sales.Sum(sale => sale.Totals.Tax),
+            sales.Sum(sale => sale.Lines.Sum(line => line.LineCost)));
+
+        Assert.Equal(expected, summary);
+        Assert.Equal(default, SalesSummary.From(0m, 0, 0, 0m, 0m));
+    }
 }

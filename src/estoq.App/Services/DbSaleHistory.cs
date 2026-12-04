@@ -25,12 +25,7 @@ public sealed class DbSaleHistory : ISaleHistory
             return [];
         }
 
-        return _ledger.All()
-            .Where(sale => sale.Status != SaleStatus.Voided && sale.ReceiptNumber.Contains(digits, StringComparison.Ordinal))
-            .OrderByDescending(sale => sale.SoldAt)
-            .Take(max)
-            .Select(ToSettled)
-            .ToList();
+        return [.. _ledger.SearchByNumber(digits, max).Select(ToSettled)];
     }
 
     private static SettledSale ToSettled(LedgerSale sale) => new(

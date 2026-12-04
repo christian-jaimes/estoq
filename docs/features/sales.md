@@ -21,7 +21,7 @@ Visual reference: `7 - sales mockup.png`. Page. Look back at sales, returns and 
 - Starting a return: [[returns-and-voids]].
 - KPI cards count completed sales only, over everything the filters match (not just the visible page); voided and returned sales stay in the list but are not revenue.
 - Date filter: no date filter (all dates) by default, shown as "All dates". The picker offers quick select (Today, This week, This month, This year) and a From/To range with two month calendars. A shortcut applies at once; a typed or picked range is applied by Apply. The flyout never scrolls. Weeks start on Monday. Clear all returns to all dates. There are no period tabs.
-- No pagination: rows load in batches of 25 as the table is scrolled near its end. The footer shows "Showing X of Y sales" on the left. Rows highlight on hover; the open sale is tinted gold.
+- No pagination: rows load in batches of 25 as the table is scrolled near its end, each batch read from the database ([[data-layer]], "Paging"). The footer shows "Showing X of Y sales" on the left; Y and the KPI cards come from SQL aggregates and fill in a moment after the rows (a dash until then). Rows highlight on hover; the open sale is tinted gold.
 - Filters sit in a card toolbar above the table.
 - Sort options: date and time (default, newest first), receipt number, staff, total, items, tax, status, with an ascending/descending toggle. Sorting applies to every filtered sale before rows load on scroll; ties fall back to newest first.
 - Several ticked values in one filter match any of them; different filters combine. Each filter button shows its single value, or "N selected".

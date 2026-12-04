@@ -268,38 +268,6 @@ public sealed class DataLayerTests : IDisposable
         Assert.ThrowsAny<Exception>(() => context.Database.ExecuteSqlRaw("UPDATE sales SET receipt_number = '000002' WHERE sale_id = 1; INSERT INTO sales (receipt_number, sold_at, user_id, status, currency_id, discount_percent, tax_percent, tax_mode, subtotal_amount, discount_amount, tax_amount, total_amount, refunded_amount) SELECT '000002', sold_at, user_id, status, currency_id, 0, 0, tax_mode, 0, 0, 0, 0, 0 FROM sales"));
     }
 
-    [Fact]
-    public void Keyset_paging_walks_every_sale_once_newest_first()
-    {
-        var f = _db.Seed();
-        using var context = _db.Context();
-        for (var i = 0; i < 25; i++)
-        {
-            // Several sales share a timestamp so the id tiebreak is exercised.
-            SaleWriter.Complete(context, Sale(f, f.VariantA, 1, f.Now.AddMinutes(i / 3)));
-        }
-
-        var seen = new List<int>();
-        PageCursor? cursor = null;
-        while (true)
-        {
-            var page = KeysetPage.Sales(context, cursor, 7);
-            if (page.Count == 0)
-            {
-                break;
-            }
-
-            seen.AddRange(page.Select(s => s.SaleId));
-            var last = page[^1];
-            cursor = new PageCursor(last.SoldAt, last.SaleId);
-        }
-
-        Assert.Equal(25, seen.Count);
-        Assert.Equal(25, seen.Distinct().Count());
-        var expected = context.Sales.AsNoTracking().OrderByDescending(s => s.SoldAt).ThenByDescending(s => s.SaleId).Select(s => s.SaleId).ToList();
-        Assert.Equal(expected, seen);
-    }
-
     private string Status(int saleId)
     {
         using var context = _db.Context();

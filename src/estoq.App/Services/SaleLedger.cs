@@ -26,12 +26,13 @@ public sealed record LedgerSale(
     IReadOnlyList<SalePaymentRecord> Payments);
 
 /// <summary>
-/// The saved sales (<c>dummy_sales.csv</c>, <c>dummy_sale_lines.csv</c>, <c>dummy_sale_payments.csv</c>). The Sales page, the Returns search and the
+/// The saved sales. The Sales page, the Returns search and the
 /// till all read and write this one ledger, so a receipt is the same everywhere. The back end replaces it with the sales, sale_items and payments tables.
 /// </summary>
 public interface ISaleLedger
 {
-    IReadOnlyList<LedgerSale> All();
+    /// <summary>The newest sales that are not voided and whose receipt number contains these digits, at most <paramref name="max"/>.</summary>
+    IReadOnlyList<LedgerSale> SearchByNumber(string digits, int max);
 
     /// <summary>The sale with this receipt number, however it is typed (000004, 4, S-000004).</summary>
     LedgerSale? Find(string receiptNumber);
@@ -47,10 +48,15 @@ public interface ISaleLedger
 /// <summary>Reads sales, their lines and payments from the database. Writing happens in the till and returns services, one transaction each.</summary>
 public sealed class DbSaleLedger(IAppDatabase database) : ISaleLedger
 {
-    public IReadOnlyList<LedgerSale> All()
+    public IReadOnlyList<LedgerSale> SearchByNumber(string digits, int max)
     {
         using var context = database.Open();
-        var sales = context.Sales.AsNoTracking().Include(s => s.Items).Include(s => s.Payments).OrderBy(s => s.SaleId).ToList();
+        var sales = context.Sales.AsNoTracking()
+            .Where(s => s.Status != "Voided" && EF.Functions.Like(s.ReceiptNumber, "%" + digits + "%"))
+            .OrderByDescending(s => s.SoldAt).ThenByDescending(s => s.SaleId)
+            .Take(max)
+            .Include(s => s.Items).Include(s => s.Payments)
+            .ToList();
         return Map(context, sales);
     }
 
@@ -62,7 +68,7 @@ public sealed class DbSaleLedger(IAppDatabase database) : ISaleLedger
         return sale is null ? null : Map(context, [sale])[0];
     }
 
-    private static List<LedgerSale> Map(EstoqDbContext context, List<Sale> sales)
+    internal static List<LedgerSale> Map(EstoqDbContext context, List<Sale> sales)
     {
         var ids = sales.SelectMany(s => s.Items).Select(i => i.VariantId).Distinct().ToList();
         var variants = CatalogQueries.Variants(context).Where(row => ids.Contains(row.Variant.VariantId)).ToDictionary(row => row.Id);

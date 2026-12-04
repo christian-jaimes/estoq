@@ -93,13 +93,11 @@ public sealed class GlobalSearchService : IGlobalSearchService
         var hits = new List<SearchHit>();
 
         // Receipts: the same role visibility as the Sales page (a cashier finds only their own sales).
-        var receipts = SalesHistory.Apply(_sales.GetSales(), new SalesFilter(), _session.Role, _session.UserName ?? string.Empty, DateOnly.FromDateTime(DateTime.Today))
-            .Where(sale => sale.ReceiptNumber.Contains(query, StringComparison.OrdinalIgnoreCase))
-            .ToList();
-        var section = _localizer.Format("Search_Section", _localizer["Search_Receipts"], receipts.Count.ToString("N0", culture));
+        var (receipts, receiptTotal) = _sales.FindReceipts(query, limit);
+        var section = _localizer.Format("Search_Section", _localizer["Search_Receipts"], receiptTotal.ToString("N0", culture));
         if (only != SearchHitKind.Product)
         {
-            hits.AddRange(receipts.Take(limit).Select((sale, index) => new SearchHit(
+            hits.AddRange(receipts.Select((sale, index) => new SearchHit(
             SearchHitKind.Receipt,
             sale.ReceiptNumber,
             _localizer.Format("Sales_ReceiptTitle", sale.ReceiptNumber),
@@ -133,7 +131,7 @@ public sealed class GlobalSearchService : IGlobalSearchService
         }));
         }
 
-        return new SearchResultSet(hits, receipts.Count, products.Count);
+        return new SearchResultSet(hits, receiptTotal, products.Count);
     }
 
     public void Open(SearchHit hit)

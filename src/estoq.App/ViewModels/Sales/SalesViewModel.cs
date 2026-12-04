@@ -7,6 +7,7 @@ using Estoq.Core.Feedback;
 using Estoq.App.ViewModels.Returns;
 using Estoq.Core.Roles;
 using Estoq.Core.Sales;
+using Estoq.Infrastructure.Persistence;
 using Estoq.Infrastructure.Sales;
 
 namespace Estoq.App.ViewModels.Sales;
@@ -32,9 +33,15 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     private readonly IGlobalSearchService _globalSearch;
     private readonly ISaleVoidService _voids;
 
-    private IReadOnlyList<SaleRecord> _filtered = [];
+    // Paging state: the query the table shows, the cursor after its last loaded row, whether more rows follow, and how many sales match
+    // in all (known once the aggregates have come back; null while they are running). Rows are read a page at a time, never all at once.
+    private SalesQuery _query = new(new SalesFilter());
+    private PageCursor? _next;
+    private bool _hasMore;
+    private int? _matches;
+    private bool _hasFigures;
+    private int _figuresVersion;
     private DateRange? _dates;
-    private int _shown = BatchSize;
 
     // The ticked values of the multi-select filters (the dropdowns edit these sets), and the sort.
     private readonly HashSet<string> _methods = [];
@@ -94,8 +101,6 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
 
     /// <summary>Export is for managers and owners (docs/product/roles-and-permissions.md).</summary>
     public bool CanExport { get; }
-
-    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
     private string Currency => _sales.BaseCurrency;
 
@@ -237,26 +242,9 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         SearchText = receipt;
         _building = false;
         _dates = null;
-        _shown = BatchSize;
         Reload();
 
-        var index = 0;
-        while (index < _filtered.Count && _filtered[index].ReceiptNumber != receipt)
-        {
-            index++;
-        }
-
-        if (index >= _filtered.Count)
-        {
-            return;
-        }
-
-        if (index >= _shown)
-        {
-            _shown = ((index / BatchSize) + 1) * BatchSize;
-            Reload();
-        }
-
+        // The search left just this receipt (or none, when this person may not see it): it is on the first page.
         Selected = Rows.FirstOrDefault(row => row.ReceiptNumber == receipt);
     }
 
@@ -284,7 +272,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Dates are written again when the person saves a new date or time format in Preferences.</summary>
-    private void OnDisplayChanged(object? sender, EventArgs e) => Reload();
+    private void OnDisplayChanged(object? sender, EventArgs e) => Reload(KeepDepth);
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
@@ -293,6 +281,9 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         Reload();
     }
 
+    /// <summary>The rows to read again so the table keeps its scroll depth (a language, format or status change rewrites the rows already shown).</summary>
+    private int KeepDepth => Math.Max(BatchSize, Rows.Count);
+
     private void OnFilterChanged()
     {
         if (_building)
@@ -300,7 +291,6 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
             return;
         }
 
-        _shown = BatchSize;
         Reload();
     }
 
@@ -314,7 +304,6 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     public void ApplyDates(DateRange? range)
     {
         _dates = range;
-        _shown = BatchSize;
         Reload();
     }
 
@@ -323,8 +312,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     public IReadOnlyList<string> MethodValues => PaymentMethods.All.Select(MethodWord).ToList();
 
     public IReadOnlyList<string> StaffValues =>
-        SalesHistory.Apply(_sales.GetSales(), new SalesFilter(), _session.Role, _session.UserName ?? string.Empty, Today)
-            .Select(sale => sale.Staff)
+        _sales.GetStaffNames()
             .Concat(_staff)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Order(StringComparer.CurrentCultureIgnoreCase)
@@ -377,7 +365,6 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         _building = false;
 
         _dates = null;
-        _shown = BatchSize;
         Reload();
     }
 
@@ -394,30 +381,26 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         PaymentMethods.All.Where(method => _methods.Contains(MethodWord(method))).ToList(),
         _staff.ToList());
 
-    /// <summary>Applies the filters, then rebuilds the KPIs, the page of rows, the pager and the detail panel.</summary>
-    private void Reload()
+    /// <summary>
+    /// Reads the first page the filters match (<paramref name="size"/> rows), then rebuilds the page of rows, the footer and the detail panel.
+    /// The KPI cards and the match count come from SQL aggregates that run off the UI thread and fill in when they are ready.
+    /// </summary>
+    private void Reload(int size = BatchSize)
     {
-        var culture = _localizer.Culture;
-        var filter = BuildFilter();
-        _filtered = SalesHistory.Sort(
-            SalesHistory.Apply(_sales.GetSales(), filter, _session.Role, _session.UserName ?? string.Empty, Today),
-            _sort,
-            _sortDescending);
+        _query = new SalesQuery(BuildFilter(), _sort, _sortDescending);
+        var page = _sales.GetPage(_query, null, 0, size);
+        _next = page.Next;
+        _hasMore = page.HasMore;
+        _matches = null;
 
         MethodLabel = FilterLabel(_methods, "Sales_AllMethods");
         StaffLabel = FilterLabel(_staff, "Sales_AllStaff");
         SortLabel = SortOptions.First(option => option.Value == _sort.ToString()).Label;
-        SortDirectionGlyph = _sortDescending ? "" : "";
+        SortDirectionGlyph = _sortDescending ? "" : "";
         SortDirectionToolTip = _localizer[_sortDescending ? "Sales_SortDescending" : "Sales_SortAscending"];
         HasActiveFilters = _methods.Count > 0 || _staff.Count > 0
             || SearchText.Trim().Length > 0 || _dates is not null;
 
-        // Figures describe everything the filters match, not only the page on screen.
-        var summary = SalesSummary.Of(_filtered);
-        TotalSalesText = CurrencyFormat.Amount(summary.TotalSales, Currency, culture);
-        TransactionsText = summary.Transactions.ToString("N0", culture);
-        ItemsSoldText = summary.ItemsSold.ToString("N0", culture);
-        GrossProfitText = CurrencyFormat.Amount(summary.GrossProfit, Currency, culture);
         ShowGrossProfit = RolePermissions.IsAllowed(_session.Role, Permission.SeeCostsAndMargins);
         DateRangeText = BuildRangeText();
         HasDateFilter = _dates is not null;
@@ -428,7 +411,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         var previouslySelected = Selected?.ReceiptNumber;
         _building = true;
         Rows.Clear();
-        AddRows(0, Math.Min(_shown, _filtered.Count));
+        AddRows(page.Rows);
 
         IsEmpty = Rows.Count == 0;
         // The detail is open only after a click: it stays on the same sale when that sale is still listed, otherwise it closes.
@@ -437,38 +420,78 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         UpdateFooter();
 
         ShowDetail(Selected);
+        _ = RefreshFiguresAsync(_query);
     }
 
-    private void AddRows(int from, int to)
+    /// <summary>
+    /// Figures describe everything the filters match, not only the page on screen. They are aggregates in SQL (slower on the encrypted database),
+    /// so they run on a worker; an answer that arrives after the filters moved on is dropped. Until the first answer the cards show a dash.
+    /// </summary>
+    private async Task RefreshFiguresAsync(SalesQuery query)
     {
-        for (var index = from; index < to; index++)
+        var version = ++_figuresVersion;
+        if (!_hasFigures)
         {
-            Rows.Add(new SaleRowViewModel(_filtered[index], Currency, _localizer, Rows.Count % 2 == 1));
+            TotalSalesText = TransactionsText = ItemsSoldText = GrossProfitText = "—";
+        }
+
+        SalesFigures figures;
+        try
+        {
+            figures = await Task.Run(() => _sales.GetFigures(query));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            return;
+        }
+
+        if (version != _figuresVersion)
+        {
+            return;
+        }
+
+        var culture = _localizer.Culture;
+        var summary = figures.Summary;
+        TotalSalesText = CurrencyFormat.Amount(summary.TotalSales, Currency, culture);
+        TransactionsText = summary.Transactions.ToString("N0", culture);
+        ItemsSoldText = summary.ItemsSold.ToString("N0", culture);
+        GrossProfitText = CurrencyFormat.Amount(summary.GrossProfit, Currency, culture);
+        _hasFigures = true;
+        _matches = figures.Matches;
+        UpdateFooter();
+    }
+
+    private void AddRows(IEnumerable<SaleRecord> sales)
+    {
+        foreach (var sale in sales)
+        {
+            Rows.Add(new SaleRowViewModel(sale, Currency, _localizer, Rows.Count % 2 == 1));
         }
     }
 
     private void UpdateFooter()
     {
         var culture = _localizer.Culture;
-        FooterText = _filtered.Count == 0
+        FooterText = Rows.Count == 0
             ? _localizer["Sales_ShowingNone"]
-            : _localizer.Format("Sales_Showing", Rows.Count.ToString("N0", culture), _filtered.Count.ToString("N0", culture));
+            : _localizer.Format("Sales_Showing", Rows.Count.ToString("N0", culture), _matches?.ToString("N0", culture) ?? "…");
     }
 
     /// <summary>Whether more sales match than the table shows so far.</summary>
-    public bool HasMore => Rows.Count < _filtered.Count;
+    public bool HasMore => _hasMore;
 
-    /// <summary>Adds the next batch of rows (called when the table is scrolled near its end).</summary>
+    /// <summary>Reads and adds the next batch of rows (called when the table is scrolled near its end).</summary>
     public void LoadMore()
     {
-        if (!HasMore)
+        if (!_hasMore)
         {
             return;
         }
 
-        var from = Rows.Count;
-        _shown = Math.Min(from + BatchSize, _filtered.Count);
-        AddRows(from, _shown);
+        var page = _sales.GetPage(_query, _next, Rows.Count, BatchSize);
+        _next = page.Next;
+        _hasMore = page.HasMore;
+        AddRows(page.Rows);
         IsEmpty = Rows.Count == 0;
         UpdateFooter();
     }
@@ -530,11 +553,11 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void NewSale() => _popups.Show(PopupKind.PointOfSale);
 
-    /// <summary>Writes exactly the filtered table (every page) to a CSV file and records the export for the audit log.</summary>
+    /// <summary>Writes exactly the filtered table (every sale the filters match, not only the rows loaded) to a CSV file and records the export for the audit log.</summary>
     [RelayCommand]
     private async Task ExportAsync()
     {
-        if (!CanExport || _filtered.Count == 0)
+        if (!CanExport || Rows.Count == 0)
         {
             return;
         }
@@ -550,11 +573,21 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
             _localizer["Sales_ColTotal"],
             _localizer["Sales_ColTax"],
         };
-        var csv = SalesCsv.Build(
-            _filtered,
+
+        // The words are read here, on the UI thread; the worker only looks them up.
+        var methodWords = Enum.GetValues<PaymentMethod>().ToDictionary(method => method, method => _localizer["Pos_Method_" + method]);
+        var statusWords = Enum.GetValues<SaleStatus>().ToDictionary(status => status, status => _localizer["Sales_Status_" + status]);
+        var query = _query;
+        var exported = 0;
+        var csv = await UserFeedback.RunAsync("Busy_Exporting", () => Task.Run(() => SalesCsv.Build(
+            _sales.Export(query).Select(sale =>
+            {
+                exported++;
+                return sale;
+            }),
             headers,
-            method => _localizer["Pos_Method_" + method],
-            status => _localizer["Sales_Status_" + status]);
+            method => methodWords[method],
+            status => statusWords[status])));
 
         var fileName = await _exporter.SaveAsync(_localizer["Sales_ExportFileName"], csv);
         if (fileName is null)
@@ -562,8 +595,8 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
             return;
         }
 
-        _sales.RecordExport(_filtered.Count);
-        UserFeedback.Show(ToastKind.Success, _localizer.Format("Sales_Exported", _filtered.Count.ToString("N0", _localizer.Culture), fileName));
+        _sales.RecordExport(exported);
+        UserFeedback.Show(ToastKind.Success, _localizer.Format("Sales_Exported", exported.ToString("N0", _localizer.Culture), fileName));
     }
 
     /// <summary>Prints the receipt of the selected sale (F8).</summary>
@@ -714,7 +747,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
                 IsVoidOpen = false;
                 ClearVoidForm();
                 UserFeedback.Success("Sales_VoidedToast", detail: receipt);
-                Reload();
+                Reload(KeepDepth);
                 break;
             case VoidError.ReasonRequired:
                 VoidReasonError = _localizer["Sales_VoidReasonRequired"];

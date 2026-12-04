@@ -886,6 +886,7 @@
   <data name="Settings_SecurityRotateNow" xml:space="preserve"><value>Rotar ahora</value></data>
   <data name="Settings_SecurityFailed" xml:space="preserve"><value>La clave no se cambió. Puede que otra cuenta esté usando la base de datos. Cierra estoq allí e inténtalo de nuevo.</value></data>
   <data name="Busy_RotatingKey" xml:space="preserve"><value>Rotando clave...</value></data>
+  <data name="Busy_Exporting" xml:space="preserve"><value>Preparando exportación...</value></data>
   <data name="Toast_KeyRotated" xml:space="preserve"><value>Clave de la base de datos rotada</value></data>
   <data name="Add_BarcodeOnSave" xml:space="preserve"><value>Se asigna al guardar</value></data>
 </root>
