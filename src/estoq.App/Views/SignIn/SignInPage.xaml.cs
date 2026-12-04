@@ -47,6 +47,8 @@ public sealed partial class SignInPage : Page
     {
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         ViewModel.SignedIn += OnSignedIn;
+        ViewModel.BeforeSignIn = ShowSkeletonAsync;
+        ViewModel.SignInFailed += OnSignInFailed;
         ViewModel.FailureAnimationRequested += OnFailureAnimationRequested;
         _lastEmailMode = ViewModel.IsEmailMode;
         ApplySilk();
@@ -58,9 +60,20 @@ public sealed partial class SignInPage : Page
     {
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         ViewModel.SignedIn -= OnSignedIn;
+        ViewModel.BeforeSignIn = null;
+        ViewModel.SignInFailed -= OnSignInFailed;
         ViewModel.FailureAnimationRequested -= OnFailureAnimationRequested;
         ViewModel.Stop();
     }
+
+    /// <summary>The shell skeleton replaces the form as soon as a sign-in starts; the sidebar is drawn as wide as the shell will open it.</summary>
+    private Task ShowSkeletonAsync()
+    {
+        SignInSkeleton.SidebarWidth = App.Current.Services.GetRequiredService<ShellViewModel>().SidebarWidth;
+        return SignInSkeleton.ShowNowAsync(SignInScrollViewer);
+    }
+
+    private void OnSignInFailed(object? sender, EventArgs e) => SignInSkeleton.Dismiss(SignInScrollViewer);
 
     private void OnSignedIn(object? sender, EventArgs e) =>
         DispatcherQueue.TryEnqueue(BeginShellTransition);
@@ -75,7 +88,8 @@ public sealed partial class SignInPage : Page
         // The window cross-fades from this screen to the shell, so the page itself does not animate out.
         _isTransitioningToShell = true;
         SignInRoot.IsHitTestVisible = false;
-        App.Current.MainWindow?.ShowShell();
+        // The sign-in skeleton and the shell's are the same picture, so there is nothing to cross-fade (and no window snapshot to take).
+        App.Current.MainWindow?.ShowShell(crossFade: SignInSkeleton.Visibility != Visibility.Visible);
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

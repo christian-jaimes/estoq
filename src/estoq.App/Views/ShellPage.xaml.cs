@@ -28,16 +28,16 @@ public sealed partial class ShellPage : Page
         // chip inside the results is not "outside": it filters and the list stays open. handledEventsToo: pages and buttons handle their own clicks.
         FocusRelease.Attach(this);
         ApplySidebarWidth(ViewModel.SidebarWidth);
-        PopupFrame.RenderTransform = new CompositeTransform();
-        PosView.RenderTransform = new CompositeTransform();
         if (PopupState.IsOpen)
         {
-            PopupOverlay.Visibility = Visibility.Visible;
-            PopupOverlay.Opacity = 1;
+            EnsurePopupHost();
         }
 
+        // The window is covered before its first frame, so the real sidebar and top bar never flash before the skeleton.
+        ShellSkeleton.SidebarWidth = ViewModel.SidebarWidth;
+        ShellSkeleton.Cover("shell", SidebarContainer, ContentColumn);
         navigation.Initialize(ContentFrame);
-        Loaded += (_, _) => navigation.NavigateTo(AppRoute.Dashboard);
+        Loaded += (_, _) => OpenFirstScreen(navigation);
         PopupState.PropertyChanged += OnPopupPropertyChanged;
         PopupState.AddProduct.PropertyChanged += OnAddProductPropertyChanged;
         PopupState.Adjustment.PropertyChanged += OnAdjustmentPropertyChanged;
@@ -47,6 +47,28 @@ public sealed partial class ShellPage : Page
     }
 
     private readonly ILocalizer _localizer;
+
+    /// <summary>
+    /// Opens the Dashboard behind the shell skeleton. While it is up the Dashboard loads without a skeleton of its own (it is covered), so the wait
+    /// between sign-in and the first figures is one placeholder, not two in a row.
+    /// </summary>
+    private void OpenFirstScreen(INavigationService navigation)
+    {
+        var skeletons = App.Current.Services.GetRequiredService<ISkeletonService>();
+        ShellSkeleton.Load("shell", () =>
+        {
+            skeletons.IsCovered = ShellSkeleton.Visibility == Visibility.Visible;
+            try
+            {
+                navigation.NavigateTo(AppRoute.Dashboard);
+            }
+            finally
+            {
+                skeletons.IsCovered = false;
+            }
+        }, SidebarContainer, ContentColumn);
+        WarmPopupHostLater();
+    }
     private Storyboard? _sidebarStoryboard;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _sidebarFlipTimer;
 
@@ -207,6 +229,46 @@ public sealed partial class ShellPage : Page
         }
     }
 
+    private bool _popupHostReady;
+
+    /// <summary>
+    /// Builds the pop-up host (see the x:Load note on PopupOverlay in the XAML): the first pop-up to open, or the background warm-up, calls it.
+    /// Safe to call again; only the first call does anything.
+    /// </summary>
+    private void EnsurePopupHost()
+    {
+        if (_popupHostReady)
+        {
+            return;
+        }
+
+        _popupHostReady = true;
+        FindName(nameof(PopupOverlay));
+        PopupFrame.RenderTransform = new CompositeTransform();
+        PosView.RenderTransform = new CompositeTransform();
+        if (PopupState.IsOpen)
+        {
+            PopupOverlay.Visibility = Visibility.Visible;
+            PopupOverlay.Opacity = 1;
+        }
+    }
+
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _warmTimer;
+
+    /// <summary>Builds the pop-up host a few seconds after the shell opens, while nobody is clicking yet, so the first F-key still opens at once.</summary>
+    private void WarmPopupHostLater()
+    {
+        _warmTimer = DispatcherQueue.CreateTimer();
+        _warmTimer.Interval = TimeSpan.FromSeconds(3);
+        _warmTimer.IsRepeating = false;
+        _warmTimer.Tick += (_, _) =>
+        {
+            _warmTimer?.Stop();
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, EnsurePopupHost);
+        };
+        _warmTimer.Start();
+    }
+
     private void OnPopupPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(PopupViewModel.IsOpen))
@@ -214,6 +276,7 @@ public sealed partial class ShellPage : Page
             return;
         }
 
+        EnsurePopupHost();
         AnimatePopup(PopupState.IsOpen);
         if (PopupState.IsOpen)
         {
@@ -391,7 +454,7 @@ public sealed partial class ShellPage : Page
     /// <summary>Moves focus to the adjustment confirmation's main button when it opens, so Enter confirms and Esc steps back.</summary>
     private void OnAdjustmentPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ViewModels.StockAdjustments.StockAdjustmentViewModel.IsReviewOpen) && PopupState.Adjustment.IsReviewOpen)
+        if (_popupHostReady && e.PropertyName == nameof(ViewModels.StockAdjustments.StockAdjustmentViewModel.IsReviewOpen) && PopupState.Adjustment.IsReviewOpen)
         {
             DispatcherQueue.TryEnqueue(() => AdjustReviewPrimaryButton.Focus(FocusState.Programmatic));
         }
@@ -400,7 +463,7 @@ public sealed partial class ShellPage : Page
     /// <summary>Moves focus to the confirmation's main button when it opens, so Enter confirms and Esc steps back.</summary>
     private void OnAddProductPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ViewModels.AddProduct.AddProductViewModel.IsReviewOpen) && PopupState.AddProduct.IsReviewOpen)
+        if (_popupHostReady && e.PropertyName == nameof(ViewModels.AddProduct.AddProductViewModel.IsReviewOpen) && PopupState.AddProduct.IsReviewOpen)
         {
             DispatcherQueue.TryEnqueue(() => AddReviewPrimaryButton.Focus(FocusState.Programmatic));
         }

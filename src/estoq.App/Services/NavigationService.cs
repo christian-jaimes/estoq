@@ -1,6 +1,7 @@
 using Estoq.App.Views;
 using Estoq.App.Views.Movements;
 using Estoq.App.Views.Sales;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -42,7 +43,12 @@ public sealed class NavigationService : INavigationService
         // The built-in entrance slide is long and travels far, which looked harsh. Suppress it and play a soft
         // fade plus a small rise on the new page instead (ease out, inside the screen motion budget).
         _frame.Navigate(page, route, new SuppressNavigationTransitionInfo());
-        PlayEntrance(_frame.Content as UIElement);
+        // Under the shell skeleton the page is not seen yet: no entrance animation to wait out.
+        if (App.Current.Services.GetService<ISkeletonService>() is not { IsCovered: true })
+        {
+            PlayEntrance(_frame.Content as UIElement);
+        }
+
         Current = route;
         Navigated?.Invoke(this, route);
     }

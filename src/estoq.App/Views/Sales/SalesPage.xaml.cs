@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using System.ComponentModel;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Navigation;
 using Microsoft.UI.Xaml.Media;
 
 namespace Estoq.App.Views.Sales;
@@ -19,8 +20,6 @@ public sealed partial class SalesPage : Page
         _panel = new DetailPanelController(DetailPanel, DetailTransform);
 
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-        _panel.Set(ViewModel.HasSelection, animate: false);
-
         // The view model listens for language changes; release it when the page goes away.
         Unloaded += (_, _) =>
         {
@@ -30,6 +29,17 @@ public sealed partial class SalesPage : Page
     }
 
     private readonly DetailPanelController _panel;
+
+    /// <summary>The skeleton covers the page while the rows are read (set up before the first frame, so the empty page never shows); the detail panel starts from the loaded selection.</summary>
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        Skeleton.Load("sales", () =>
+        {
+            ViewModel.Load();
+            _panel.Set(ViewModel.HasSelection, animate: false);
+        }, PageContent);
+    }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

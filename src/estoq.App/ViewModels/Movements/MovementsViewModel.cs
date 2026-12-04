@@ -63,12 +63,17 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         _navigator = navigator;
         _globalSearch = globalSearch;
 
-        Reload();
         _localizer.LanguageChanged += OnLanguageChanged;
         _display.Changed += OnDisplayChanged;
 
         // A movement opened from a notification is selected when this page opens, or at once when it is already showing.
         _navigator.TargetRequested += OnTargetRequested;
+    }
+
+    /// <summary>Reads the movements and applies a movement chosen elsewhere. The page calls it when it opens, behind its skeleton.</summary>
+    public void Load()
+    {
+        Reload();
         ApplyPendingTarget();
     }
 

@@ -151,7 +151,7 @@
     </Grid>
 
     <!-- Content column: window drag strip, top bar, page. Floating top bar sits beside the floating sidebar. -->
-    <Grid Grid.Column="1" Margin="12,0,24,0" RowDefinitions="32,56,*">
+    <Grid x:Name="ContentColumn" Grid.Column="1" Margin="12,0,24,0" RowDefinitions="32,56,*">
       <Grid x:Name="DragRegion" Grid.Row="0" Background="Transparent" />
 
       <!-- Top bar (design system, TopBar): 56 px, surface, bottom border. -->
@@ -348,11 +348,16 @@
 
       <Frame x:Name="ContentFrame" Grid.Row="2" Padding="0,24,0,24" />
     </Grid>
+    <!-- Skeleton of the whole window while the shell and its first screen load after sign-in (ui-implementation.md, "Skeleton screens"). -->
+    <controls:SkeletonLayer x:Name="ShellSkeleton" Grid.ColumnSpan="2" Canvas.ZIndex="12" Kind="Shell" KpiCount="5" />
     <!-- Busy pill and toasts (ui-implementation.md, "Loading states" and "Toasts"): above the pop-up scrim, so a save made inside a pop-up is seen. -->
     <controls:FeedbackHost Grid.ColumnSpan="2" Canvas.ZIndex="20" />
     <!-- Pop-up host for F1 to F4: dimmed scrim over the whole window with the shared pop-up shell centred.
          Clicking the scrim, Esc or Close dismisses it. -->
-    <Grid x:Name="PopupOverlay" Grid.ColumnSpan="2" Canvas.ZIndex="10" Background="{ThemeResource EqScrimBrush}"
+    <!-- x:Load="False": the pop-up forms (point of sale, Add product, Returns, Stock adjustments, Settings and their overlays) are the heaviest part of
+         the shell to build, and none is on screen after sign-in. They are built when the first pop-up opens, or in the background shortly after the
+         first screen is up (EnsurePopupHost), never inside the sign-in wait. -->
+    <Grid x:Name="PopupOverlay" x:Load="False" Grid.ColumnSpan="2" Canvas.ZIndex="10" Background="{ThemeResource EqScrimBrush}"
           Padding="40,56,40,40" Visibility="Collapsed" Opacity="0" Tapped="OnScrimTapped">
       <controls:PopupShell x:Name="PopupFrame" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                            Visibility="{x:Bind PopupState.IsFramed, Mode=OneWay}"

@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Navigation;
 
 namespace Estoq.App.Views.Movements;
 
@@ -17,8 +18,6 @@ public sealed partial class MovementsPage : Page
         _panel = new DetailPanelController(DetailPanel, DetailTransform);
 
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-        _panel.Set(ViewModel.HasSelection, animate: false);
-
         // The view model listens for language changes and navigation requests; release it when the page goes away.
         Unloaded += (_, _) =>
         {
@@ -28,6 +27,17 @@ public sealed partial class MovementsPage : Page
     }
 
     private readonly DetailPanelController _panel;
+
+    /// <summary>The skeleton covers the page while the rows are read (set up before the first frame, so the empty page never shows); the detail panel starts from the loaded selection.</summary>
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        Skeleton.Load("movements", () =>
+        {
+            ViewModel.Load();
+            _panel.Set(ViewModel.HasSelection, animate: false);
+        }, PageContent);
+    }
 
     public MovementsViewModel ViewModel { get; }
 

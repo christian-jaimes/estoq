@@ -11,6 +11,21 @@ public interface IUserPreferenceSync
 {
     /// <summary>Applies the preferences of this person. Called by sign-in just before the session starts.</summary>
     void Apply(Guid staffId);
+
+    /// <summary>Shows this person's saved theme at once, before they sign in, and returns the theme that was showing so it can be put back.</summary>
+    ThemePreference PreviewTheme(Guid staffId, bool animate = false);
+
+    /// <summary>
+    /// Sign-in by code: shows this person's theme with the reveal growing from the sign-in form to what <paramref name="cover"/> puts up (the skeleton), and returns the theme
+    /// that was showing. Completes once the reveal is running.
+    /// </summary>
+    Task<ThemePreference> PreviewThemeBehindAsync(Guid staffId, Func<Task> cover);
+
+    /// <summary>Same reveal as <see cref="PreviewThemeBehindAsync"/> when the theme does not change (same theme, or an email whose theme was shown while typing), so every sign-in looks the same.</summary>
+    Task CoverBehindAsync(Func<Task> cover);
+
+    /// <summary>Puts back the theme <see cref="PreviewTheme"/> replaced (wrong code, other account).</summary>
+    void RestoreTheme(ThemePreference previous, bool animate = false);
 }
 
 public sealed class UserPreferenceSync : IUserPreferenceSync
@@ -35,8 +50,50 @@ public sealed class UserPreferenceSync : IUserPreferenceSync
         _localizer.LanguageChanged += (_, _) =>
         {
             _localizer.Remember();
-            Save(preferences => preferences with { Language = _localizer.Language });
         };
+    }
+
+    public Task CoverBehindAsync(Func<Task> cover) => _theme.SwitchBehindAsync(_theme.Preference, cover);
+
+    public async Task<ThemePreference> PreviewThemeBehindAsync(Guid staffId, Func<Task> cover)
+    {
+        var previous = _theme.Preference;
+        Task running;
+        _applying = true;
+        try
+        {
+            // The preference-changed event fires before the first await, inside this guard.
+            running = _theme.SwitchBehindAsync(_store.Load(staffId).Theme, cover);
+        }
+        finally
+        {
+            _applying = false;
+        }
+
+        await running;
+        return previous;
+    }
+
+    public ThemePreference PreviewTheme(Guid staffId, bool animate = false)
+    {
+        var previous = _theme.Preference;
+        SetThemeQuietly(_store.Load(staffId).Theme, animate);
+        return previous;
+    }
+
+    public void RestoreTheme(ThemePreference previous, bool animate = false) => SetThemeQuietly(previous, animate);
+
+    private void SetThemeQuietly(ThemePreference preference, bool animate)
+    {
+        _applying = true;
+        try
+        {
+            _theme.Apply(preference, animate);
+        }
+        finally
+        {
+            _applying = false;
+        }
     }
 
     public void Apply(Guid staffId)
@@ -47,11 +104,12 @@ public sealed class UserPreferenceSync : IUserPreferenceSync
         {
             GlassBrushes.Apply(preferences.Display);
             _display.Set(preferences.Display);
-            _theme.Apply(preferences.Theme);
+            // At sign-in the window cross-fades to the shell anyway: no second reveal animation on top (it cost almost half a second).
+            _theme.Apply(preferences.Theme, animate: false);
 
-            // Someone who never picked a language reads the store's.
+            // The whole app reads the store's language; there is no per-person language.
             var storeLanguage = Enum.TryParse<AppLanguage>(_table.Value(StoreKeys.StoreLanguage), true, out var language) ? language : _localizer.Language;
-            _localizer.SetLanguage(preferences.Language ?? storeLanguage);
+            _localizer.SetLanguage(storeLanguage);
         }
         finally
         {

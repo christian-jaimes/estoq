@@ -25,7 +25,8 @@
   </Page.Resources>
 
   <!-- Header, KPIs, filters, table; the movement detail floats over them. A click outside the detail closes it. -->
-  <Grid RowDefinitions="Auto,Auto,Auto,*" Background="Transparent" Tapped="OnPageTapped">
+  <Grid>
+  <Grid x:Name="PageContent" RowDefinitions="Auto,Auto,Auto,*" Background="Transparent" Tapped="OnPageTapped">
 
       <!-- Title. -->
       <StackPanel Grid.Row="0" VerticalAlignment="Center" Spacing="2" Margin="0,0,0,20">
@@ -393,5 +394,7 @@
         </StackPanel>
       </Grid>
     </Border>
+  </Grid>
+    <controls:SkeletonLayer x:Name="Skeleton" KpiCount="4" ColumnCount="5" />
   </Grid>
 </Page>

@@ -6,9 +6,9 @@ using Estoq.Core.Setup;
 namespace Estoq.App.ViewModels.Settings;
 
 /// <summary>
-/// The Preferences section: how the app looks and reads for the signed-in person. Language and theme come from their own
-/// services; date format, time format and first day of the week from <see cref="ISettingsService"/>. Open to every role.
-/// Edits stay local until <see cref="Apply"/> (Save changes); language and theme take effect then.
+/// The Preferences section: how the app looks and reads for the signed-in person. Theme comes from its own
+/// service (the language is the store's, set in Store settings); date format, time format and first day of the week from <see cref="ISettingsService"/>. Open to every role.
+/// Edits stay local until <see cref="Apply"/> (Save changes); the theme takes effect then.
 /// </summary>
 public sealed partial class PreferencesViewModel : ObservableObject
 {
@@ -18,7 +18,6 @@ public sealed partial class PreferencesViewModel : ObservableObject
     private readonly ILocalizer _localizer;
     private readonly IThemeService _theme;
     private DisplayPreferences _saved = DisplayPreferences.Default;
-    private int _savedLanguage;
     private int _savedTheme;
     private bool _loading;
     private bool _glassPreviewing;
@@ -35,10 +34,6 @@ public sealed partial class PreferencesViewModel : ObservableObject
 
     /// <summary>The date formats to choose from, each shown with an example.</summary>
     public IReadOnlyList<string> DateOptions { get; }
-
-    /// <summary>0 English, 1 Spanish.</summary>
-    [ObservableProperty]
-    public partial int LanguageIndex { get; set; }
 
     /// <summary>0 System, 1 Light, 2 Dark (same order as <see cref="ThemePreference"/>).</summary>
     [ObservableProperty]
@@ -72,15 +67,13 @@ public sealed partial class PreferencesViewModel : ObservableObject
     public partial string Preview { get; set; } = string.Empty;
 
     public bool IsDirty =>
-        LanguageIndex != _savedLanguage || ThemeIndex != _savedTheme || Current() != _saved;
+        ThemeIndex != _savedTheme || Current() != _saved;
 
     public void Reset()
     {
         _loading = true;
         _saved = _settings.GetPreferences();
-        _savedLanguage = _localizer.Language == AppLanguage.Spanish ? 1 : 0;
         _savedTheme = (int)_theme.Preference;
-        LanguageIndex = _savedLanguage;
         ThemeIndex = _savedTheme;
         DateFormatIndex = (int)_saved.DateFormat;
         TimeFormatIndex = (int)_saved.TimeFormat;
@@ -96,8 +89,8 @@ public sealed partial class PreferencesViewModel : ObservableObject
 
     public void RefreshStrings() => Preview = Current().FormatDateTime(DateTime.Now);
 
-    /// <summary>Saves the preferences, applies the theme and returns the language to switch to (done last, as it rebuilds the screens).</summary>
-    public AppLanguage? Apply()
+    /// <summary>Saves the preferences and applies the theme. The language is the store's, so it is not chosen here.</summary>
+    public void Apply()
     {
         var preferences = Current();
         _settings.SavePreferences(preferences);
@@ -108,14 +101,10 @@ public sealed partial class PreferencesViewModel : ObservableObject
             _theme.Apply((ThemePreference)ThemeIndex);
         }
 
-        var language = LanguageIndex != _savedLanguage ? (LanguageIndex == 1 ? AppLanguage.Spanish : AppLanguage.English) : (AppLanguage?)null;
-
         // What was just saved is the new baseline, so the form is clean and Save changes turns back off.
         _saved = Current();
-        _savedLanguage = LanguageIndex;
         _savedTheme = ThemeIndex;
         OnPropertyChanged(nameof(IsDirty));
-        return language;
     }
 
     private DisplayPreferences Current() => new(
@@ -124,8 +113,6 @@ public sealed partial class PreferencesViewModel : ObservableObject
         (WeekStart)Math.Clamp(WeekStartIndex, 0, 2),
         GlassSettings.Clamp((int)Math.Round(GlassFrost)),
         GlassSettings.Clamp((int)Math.Round(GlassTransparency)));
-
-    partial void OnLanguageIndexChanged(int value) => Changed();
 
     partial void OnThemeIndexChanged(int value) => Changed();
 

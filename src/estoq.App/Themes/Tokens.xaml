@@ -106,6 +106,7 @@
       <SolidColorBrush x:Key="EqChartMutedBrush" Color="#C9C7C0" />
       <x:Double x:Key="EqCardShadowOpacity">0.06</x:Double>
       <SolidColorBrush x:Key="EqScrimBrush" Color="#8C141619" />
+      <SolidColorBrush x:Key="EqSkeletonBrush" Color="#2677736C" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
       <!-- Dark palette (CPT22): warm brown-black surfaces with gold. Roles: bg, surface, elevated, highlighted; text primary/secondary/tertiary/disabled; gold light/primary/dark/strong; borders; feedback. -->
@@ -163,6 +164,7 @@
       <SolidColorBrush x:Key="EqChartMutedBrush" Color="#534838" />
       <x:Double x:Key="EqCardShadowOpacity">0.30</x:Double>
       <SolidColorBrush x:Key="EqScrimBrush" Color="#B3000000" />
+      <SolidColorBrush x:Key="EqSkeletonBrush" Color="#26C0B9AD" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="HighContrast">
       <StaticResource x:Key="EqGoldInk" ResourceKey="SystemColorHighlightColor" />
@@ -200,6 +202,7 @@
       <SolidColorBrush x:Key="EqChart1Brush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqChartMutedBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
       <SolidColorBrush x:Key="EqScrimBrush" Color="#CC000000" />
+      <SolidColorBrush x:Key="EqSkeletonBrush" Color="{ThemeResource SystemColorGrayTextColor}" Opacity="0.4" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

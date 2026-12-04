@@ -76,6 +76,7 @@
   </Page.Resources>
 
   <!-- No scrolling: the page fills the window, and the charts and bottom rows share what the title and KPI rows leave (the cards inside shrink and show fewer rows). -->
+  <Grid>
     <Grid x:Name="PageRoot" RowSpacing="16" Background="Transparent" Tapped="OnPageTapped">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
@@ -262,4 +263,6 @@
         </Border>
       </Grid>
     </Grid>
+    <controls:SkeletonLayer x:Name="Skeleton" Kind="Dashboard" KpiCount="5" />
+  </Grid>
 </Page>

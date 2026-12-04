@@ -39,7 +39,7 @@ public sealed class ThemeService : IThemeService
         SetRequestedTheme(Preference);
     }
 
-    public void Apply(ThemePreference preference)
+    public void Apply(ThemePreference preference, bool animate = true)
     {
         var picked = Preference != preference;
         Preference = preference;
@@ -60,7 +60,7 @@ public sealed class ThemeService : IThemeService
         }
 
         // A soft cross-fade needs a panel to hold the snapshot; otherwise (or with animations off) switch straight away.
-        if (_root is Grid host && !_isFading && new UISettings().AnimationsEnabled && _root.ActualWidth > 0 && _root.ActualHeight > 0)
+        if (animate && _root is Grid host && !_isFading && new UISettings().AnimationsEnabled && _root.ActualWidth > 0 && _root.ActualHeight > 0)
         {
             var origin = RevealOrigin ?? new Point(host.ActualWidth / 2, host.ActualHeight / 2);
             RevealOrigin = null;
@@ -69,6 +69,29 @@ public sealed class ThemeService : IThemeService
         }
 
         _root.RequestedTheme = requested;
+    }
+
+    public async Task SwitchBehindAsync(ThemePreference preference, Func<Task> cover)
+    {
+        var picked = Preference != preference;
+        Preference = preference;
+        if (picked)
+        {
+            PreferenceChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        var requested = ToElementTheme(preference);
+        if (_root is Grid host && !_isFading && new UISettings().AnimationsEnabled && host.ActualWidth > 0 && host.ActualHeight > 0)
+        {
+            await RevealAsync(host, requested, new Point(host.ActualWidth / 2, host.ActualHeight / 2), cover);
+            return;
+        }
+
+        await cover();
+        if (_root is not null)
+        {
+            _root.RequestedTheme = requested;
+        }
     }
 
     private void SetRequestedTheme(ThemePreference preference)
@@ -91,15 +114,24 @@ public sealed class ThemeService : IThemeService
     /// screen covers the window while the theme changes underneath; a picture of the new screen is then revealed through a
     /// circular clip that grows until it covers everything. Any failure falls back to the plain switch.
     /// </summary>
-    private async Task RevealAsync(Grid host, ElementTheme requested, Point origin)
+    private async Task RevealAsync(Grid host, ElementTheme requested, Point origin, Func<Task>? cover = null)
     {
         _isFading = true;
+        var covered = false;
         Image? before = null;
         Image? after = null;
         try
         {
             before = await ScreenSnapshot.CaptureAsync(host);
             host.Children.Add(before);
+
+            // The picture of the old look hides what is built underneath: the cover (skeleton) appears there, then the theme changes.
+            if (cover is not null)
+            {
+                covered = true;
+                await cover();
+            }
+
             host.RequestedTheme = requested;
             await ScreenSnapshot.NextFrameAsync();
 
@@ -147,6 +179,10 @@ public sealed class ThemeService : IThemeService
 
             host.RequestedTheme = requested;
             _isFading = false;
+            if (cover is not null && !covered)
+            {
+                await cover();
+            }
         }
     }
 
