@@ -43,7 +43,8 @@ public sealed record NewReturn(
     long ExchangeSubtotal,
     long ExchangeTax,
     long ExchangeTotal,
-    IReadOnlyList<NewPayment> Refunds);
+    IReadOnlyList<NewPayment> Refunds,
+    IReadOnlyList<NewPayment>? BalancePayments = null);
 
 public sealed record SaleReceipt(int SaleId, string ReceiptNumber);
 

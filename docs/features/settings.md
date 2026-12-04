@@ -12,6 +12,7 @@ Visual reference: `9 - Dark Estoq Account Settings Modal.png`, `10 - Dark EstoQ 
 | Exchange rates | Yes | Yes | Yes | Yes |
 | Discounts | No | Yes | Yes | Yes (CPT21) |
 | Defaults and rules (rest) | No | View | Yes | Proposed ([[open-questions]] Q12) |
+| Security | No | No | Yes | Yes (CPT45) |
 | Data | No | No | Yes | With [[backup]] |
 
 ## Change history
@@ -59,6 +60,10 @@ A table like Staff. Managers and owners edit it; cashiers do not see the section
 ## Defaults and rules (proposed)
 
 Low stock threshold (owners and managers, whole number of units, 0 or more, default 5; one value for every product, read through `IStockSettings`; changing it is audited and the Inventory statuses and counts follow it), Default currency, cashier discount cap (now the Discounts section), configurable POS discount presets (initial defaults: 5 %, 10 %, 15 %, 20 %, 25 %, 30 %), inactivity timeout (default 3 minutes, 1 to 60; owner only; see [[sign-in]]), return window (with no limit), receipt behaviour, default low-stock threshold.
+
+## Security (owner only)
+
+Rotate database key: replaces the key that encrypts the database with a new random one. A confirmation comes first (it explains that estoq must be closed on other Windows accounts and that earlier backups need a new one); then a busy pill, a toast "Database key rotated" and an audit row. Applies at once; not part of Save changes. Failure (database in use) shows a message under the button and keeps the old key. How it works: [[encryption]].
 
 ## Data (with backup)
 

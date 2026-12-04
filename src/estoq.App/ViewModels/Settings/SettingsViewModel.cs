@@ -27,7 +27,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         StoreSettingsViewModel store,
         StaffSettingsViewModel staff,
         DiscountsSettingsViewModel discounts,
-        ExchangeRatesViewModel rates)
+        ExchangeRatesViewModel rates,
+        SecuritySettingsViewModel security)
     {
         _session = session;
         _save.Changed += (_, _) => OnPropertyChanged(nameof(IsSaved));
@@ -38,6 +39,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Staff = staff;
         Discounts = discounts;
         Rates = rates;
+        Security = security;
 
         Sections =
         [
@@ -47,6 +49,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             new SettingsSectionItemViewModel(SettingsSection.Staff, "\uE899"),
             new SettingsSectionItemViewModel(SettingsSection.Discounts, "\uF05B"),
             new SettingsSectionItemViewModel(SettingsSection.ExchangeRates, "\uE8D4"),
+            new SettingsSectionItemViewModel(SettingsSection.Security, "\uE899"),
         ];
 
         Account.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AccountSettingsViewModel.IsDirty)) { Edited(Account.IsDirty); } };
@@ -70,6 +73,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     public DiscountsSettingsViewModel Discounts { get; }
 
     public ExchangeRatesViewModel Rates { get; }
+
+    public SecuritySettingsViewModel Security { get; }
 
     /// <summary>
     /// True from a successful save until something is edited again or the pop-up is reopened. The Save changes button shows its
@@ -99,6 +104,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool IsRates => Selected == SettingsSection.ExchangeRates;
 
+    public bool IsSecurity => Selected == SettingsSection.Security;
+
     /// <summary>Save changes is on only when Account, Preferences or Store has unsaved edits the role may save (Staff, Discounts and Exchange rates apply as they are made).</summary>
     public bool CanSave => Account.IsDirty || Preferences.IsDirty || Rates.IsDirty
         || (SettingsSections.CanOpen(_session.Role, SettingsSection.Store) && Store.IsDirty);
@@ -112,6 +119,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Staff.Reset();
         Discounts.Reset();
         Rates.Reset();
+        Security.Reset();
         _save.Reset();
         RefreshStrings();
         Select(SettingsSection.Account);
@@ -237,6 +245,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _save.Reset();
         Account.ClearForSignOut();
         Staff.ClearForSignOut();
+        Security.Reset();
     }
 
     partial void OnSelectedChanged(SettingsSection value)
@@ -275,6 +284,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(IsStaff));
         OnPropertyChanged(nameof(IsDiscounts));
         OnPropertyChanged(nameof(IsRates));
+        OnPropertyChanged(nameof(IsSecurity));
         OnPropertyChanged(nameof(CanSave));
         OnPropertyChanged(nameof(IsSaved));
     }

@@ -409,7 +409,7 @@
         </ScrollViewer>
 
         <!-- Detail actions: Print receipt (F8 prints wherever focus is on this page) and Return/exchange (opens the returns pop-up with this receipt). -->
-        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
           <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch" KeyboardAcceleratorPlacementMode="Hidden"
                   Command="{x:Bind ViewModel.PrintReceiptCommand}"
                   controls:ShortcutHint.Key="F8" controls:ShortcutHint.Id="sales-print-receipt">
@@ -428,10 +428,45 @@
               <TextBlock Text="{x:Bind services:Loc.Get('Sales_ReturnExchange')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Button>
+          <!-- Void: same day only; a cashier then types a manager's or owner's code (docs/features/returns-and-voids.md). -->
+          <Button Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
+                  Command="{x:Bind ViewModel.VoidSelectedCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE5CD;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+              <TextBlock Text="{x:Bind services:Loc.Get('Sales_Void')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Button>
         </Grid>
       </Grid>
     </Border>
   </Grid>
+    <!-- Void confirmation over the page: reason, and the approval code for a cashier. Nothing is saved until Void sale. -->
+    <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnVoidScrimTapped"
+            Visibility="{x:Bind local:SalesBindings.Visible(ViewModel.IsVoidOpen), Mode=OneWay}">
+      <Border Width="460" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
+              Background="{ThemeResource EqGlassPopupBrush}" Tapped="OnVoidCardTapped">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{x:Bind ViewModel.VoidTitle, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" />
+          <TextBlock Text="{x:Bind services:Loc.Get('Sales_VoidHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+          <controls:EqField Label="{x:Bind services:Loc.Get('Sales_VoidReason')}" IsRequired="True"
+                            PlaceholderText="{x:Bind services:Loc.Get('Sales_VoidReasonHint')}"
+                            Text="{x:Bind ViewModel.VoidReason, Mode=TwoWay}"
+                            ErrorText="{x:Bind ViewModel.VoidReasonError, Mode=OneWay}" />
+          <StackPanel Spacing="6" Visibility="{x:Bind local:SalesBindings.Visible(ViewModel.VoidNeedsCode), Mode=OneWay}">
+            <TextBlock Text="{x:Bind services:Loc.Get('Sales_VoidCodeHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+            <controls:EqField Label="{x:Bind services:Loc.Get('Sales_VoidCode')}" IsRequired="True" IsPassword="True"
+                              Text="{x:Bind ViewModel.VoidCode, Mode=TwoWay}"
+                              ErrorText="{x:Bind ViewModel.VoidCodeError, Mode=OneWay}" />
+          </StackPanel>
+          <TextBlock Text="{x:Bind ViewModel.VoidMessage, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqDangerBrush}"
+                     TextWrapping="Wrap" Visibility="{x:Bind local:SalesBindings.Visible(ViewModel.HasVoidMessage), Mode=OneWay}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Padding="0,8,0,0">
+            <Button Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.CancelVoidCommand}" Content="{x:Bind services:Loc.Get('Common_Cancel')}" />
+            <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.ConfirmVoidCommand}" Content="{x:Bind services:Loc.Get('Sales_VoidConfirm')}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
     <controls:SkeletonLayer x:Name="Skeleton" KpiCount="4" ColumnCount="8" />
   </Grid>
 </Page>

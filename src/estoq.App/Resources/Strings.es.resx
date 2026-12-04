@@ -859,4 +859,33 @@
   <data name="Toast_RatesApiError" xml:space="preserve"><value>No se pudieron obtener las tasas: el servicio devolvió un error.</value></data>
   <data name="Toast_RatesNoCurrencies" xml:space="preserve"><value>Añade primero una moneda para actualizar su tasa.</value></data>
   <data name="Settings_RatesAttribution" xml:space="preserve"><value>Tasas de Exchange Rate API</value></data>
+  <data name="Sales_MenuVoid" xml:space="preserve"><value>Anular venta</value></data>
+  <data name="Sales_Void" xml:space="preserve"><value>Anular venta</value></data>
+  <data name="Sales_VoidTitle" xml:space="preserve"><value>Anular la venta {0}</value></data>
+  <data name="Sales_VoidHint" xml:space="preserve"><value>Cancela la venta completa y devuelve los artículos al inventario. Solo el mismo día. No se puede deshacer.</value></data>
+  <data name="Sales_VoidReason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="Sales_VoidReasonHint" xml:space="preserve"><value>¿Por qué se anula esta venta?</value></data>
+  <data name="Sales_VoidReasonRequired" xml:space="preserve"><value>Escribe un motivo.</value></data>
+  <data name="Sales_VoidCode" xml:space="preserve"><value>Código de aprobación</value></data>
+  <data name="Sales_VoidCodeHint" xml:space="preserve"><value>Un gerente o propietario debe aprobar. Escribe su código de seis dígitos.</value></data>
+  <data name="Sales_VoidCodeRequired" xml:space="preserve"><value>Escribe el código de seis dígitos.</value></data>
+  <data name="Sales_VoidCodeInvalid" xml:space="preserve"><value>Ese código no es válido.</value></data>
+  <data name="Sales_VoidLocked" xml:space="preserve"><value>Demasiados códigos incorrectos. Inténtalo de nuevo en {0} min.</value></data>
+  <data name="Sales_VoidNotAllowed" xml:space="preserve"><value>No puedes anular esta venta.</value></data>
+  <data name="Sales_VoidNotSameDay" xml:space="preserve"><value>Solo se pueden anular las ventas de hoy. Usa una devolución para ventas anteriores.</value></data>
+  <data name="Sales_VoidNotVoidable" xml:space="preserve"><value>Esta venta ya está anulada o devuelta.</value></data>
+  <data name="Sales_VoidNotFound" xml:space="preserve"><value>Venta no encontrada.</value></data>
+  <data name="Sales_VoidConfirm" xml:space="preserve"><value>Anular venta</value></data>
+  <data name="Sales_VoidedToast" xml:space="preserve"><value>Venta anulada</value></data>
+  <data name="Settings_Security_Title" xml:space="preserve"><value>Seguridad</value></data>
+  <data name="Settings_Security_Subtitle" xml:space="preserve"><value>Clave de la base de datos</value></data>
+  <data name="Settings_SecurityKeyTitle" xml:space="preserve"><value>Clave de la base de datos</value></data>
+  <data name="Settings_SecurityHelp" xml:space="preserve"><value>La base de datos está cifrada con una clave guardada en este equipo. Rotarla reemplaza esa clave por una nueva aleatoria y vuelve a cifrar los datos. Hazlo si la clave pudo quedar expuesta.</value></data>
+  <data name="Settings_SecurityRotate" xml:space="preserve"><value>Rotar clave de la base de datos</value></data>
+  <data name="Settings_SecurityConfirm" xml:space="preserve"><value>¿Rotar ahora la clave de la base de datos? Tarda unos segundos. Cierra estoq en cualquier otra cuenta de Windows con sesión abierta y no apagues el equipo mientras tanto. Las copias de seguridad hechas antes de la rotación ya no se pueden leer con la clave nueva; haz una copia nueva después.</value></data>
+  <data name="Settings_SecurityRotateNow" xml:space="preserve"><value>Rotar ahora</value></data>
+  <data name="Settings_SecurityFailed" xml:space="preserve"><value>La clave no se cambió. Puede que otra cuenta esté usando la base de datos. Cierra estoq allí e inténtalo de nuevo.</value></data>
+  <data name="Busy_RotatingKey" xml:space="preserve"><value>Rotando clave...</value></data>
+  <data name="Toast_KeyRotated" xml:space="preserve"><value>Clave de la base de datos rotada</value></data>
+  <data name="Add_BarcodeOnSave" xml:space="preserve"><value>Se asigna al guardar</value></data>
 </root>

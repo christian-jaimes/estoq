@@ -53,6 +53,16 @@ public sealed class DbReturnsService(
             ? new SaleTotals(0m, 0m, 0m, 0m)
             : SaleTotals.Calculate(request.NewItems.Sum(item => item.LineTotal), 0m, profile.TaxRate, profile.TaxMode);
 
+        // The money that changed hands is stored as payment rows of this return: a refund when the store pays out, a payment
+        // when an exchange leaves a balance for the customer. The method is the main tender of the original sale (cash without one).
+        var tender = TenderMethodId(context, saleId);
+        var settleCurrencyId = AppDatabase.CurrencyId(context, request.SettleCurrency);
+        var settleBase = request.Type == ReturnType.Refund ? request.RefundBase : Math.Abs(request.BalanceBase);
+        var payout = request.Type == ReturnType.Refund || request.BalanceBase < 0;
+        List<NewPayment> settlement = settleBase > 0 && request.SettleAmount > 0
+            ? [new NewPayment(tender, settleCurrencyId, Scaled.From(request.SettleAmount), Scaled.From(request.SettleRate), Scaled.From(settleBase))]
+            : [];
+
         var saved = SaleWriter.Return(context, new NewReturn(
             saleId,
             staffId,
@@ -67,7 +77,8 @@ public sealed class DbReturnsService(
             Scaled.From(added.Subtotal),
             Scaled.From(added.Tax),
             Scaled.From(added.Total),
-            []));
+            payout ? settlement : [],
+            payout ? [] : settlement));
 
         if (request.SaleNumber is null)
         {
@@ -82,6 +93,22 @@ public sealed class DbReturnsService(
         }
 
         return new Estoq.App.Services.ReturnReceipt(saved.ReturnNumber, saved.FirstMovementId > 0 ? CatalogQueries.Text((int)saved.FirstMovementId) : string.Empty);
+    }
+
+    /// <summary>The payment method that carried most of the original sale, or cash when there is no sale or no payment.</summary>
+    private static int TenderMethodId(EstoqDbContext context, int? saleId)
+    {
+        if (saleId is { } id)
+        {
+            var main = context.Payments.AsNoTracking().Where(p => p.SaleId == id && p.Direction == "in")
+                .OrderByDescending(p => p.BaseAmount).Select(p => (int?)p.PaymentMethodId).FirstOrDefault();
+            if (main is not null)
+            {
+                return main.Value;
+            }
+        }
+
+        return context.PaymentMethods.AsNoTracking().Where(m => m.MethodCode == "Cash").Select(m => m.PaymentMethodId).First();
     }
 
     internal static string Describe(ReturnReason? reason) => reason switch

@@ -602,7 +602,7 @@
                               <TextBlock Text="{x:Bind Sku}" Style="{StaticResource EqSecondaryStyle}" FontSize="{StaticResource EqFontXs}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                           </StackPanel>
-                          <TextBlock Grid.Column="1" Text="{x:Bind InternalBarcode}" Style="{StaticResource EqSecondaryStyle}"
+                          <TextBlock Grid.Column="1" Text="{x:Bind BarcodeText}" Style="{StaticResource EqSecondaryStyle}"
                                      VerticalAlignment="Center" IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" />
                           <controls:EqField Grid.Column="2" MinWidth="0" VerticalAlignment="Center"
                                             Label="{x:Bind services:Loc.Get('Add_ColCostPrice')}" ShowLabel="False"

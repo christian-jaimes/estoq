@@ -12,6 +12,9 @@ public enum VoidError
     NotAllowed,
     ApprovalRequired,
     ApprovalInvalid,
+
+    /// <summary>Too many wrong approval codes in a row; code entry is locked for a few minutes.</summary>
+    ApprovalLocked,
     ReasonRequired,
     SaleNotFound,
 
@@ -43,6 +46,7 @@ public static class SaleVoider
             {
                 AuthorizationError.ApprovalRequired => VoidError.ApprovalRequired,
                 AuthorizationError.ApprovalInvalid => VoidError.ApprovalInvalid,
+                AuthorizationError.ApprovalLocked => VoidError.ApprovalLocked,
                 _ => VoidError.NotAllowed,
             };
         }

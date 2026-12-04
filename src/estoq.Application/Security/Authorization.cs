@@ -16,10 +16,13 @@ public enum AuthorizationError
 
     /// <summary>A code was given but it does not belong to an active manager or owner.</summary>
     ApprovalInvalid,
+
+    /// <summary>Too many wrong codes in a row; code entry is locked until <see cref="Authorization.LockedUntilUtc"/>.</summary>
+    ApprovalLocked,
 }
 
 /// <summary>The outcome of a permission check. When an approver signed off, they are recorded in <see cref="Approver"/>.</summary>
-public sealed record Authorization(AuthorizationError Error, Approver? Approver = null)
+public sealed record Authorization(AuthorizationError Error, Approver? Approver = null, DateTimeOffset? LockedUntilUtc = null)
 {
     public bool IsAllowed => Error == AuthorizationError.None;
 

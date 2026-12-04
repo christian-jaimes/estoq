@@ -45,7 +45,8 @@ Rules:
 
 - **`ActionGuard.Authorize(actor, permission, approvalCode)`** applies the matrix: Yes allows; Approve needs the code of an active manager or owner (`IApprovalVerifier`, six digits, trimmed); No, Own and View never allow an action. Nobody signed in is refused everything.
 - **Approval** covers one action only and nothing stays signed in. The approver is stored on the sale (`sales.approver_user_id`) and in `audit_logs.approver_user_id`. A cashier's code never approves. A manager or owner acting alone is their own approver.
-- **Voids**: `ISaleVoidService` / `SaleVoider`. Cashiers need an approval code; same calendar day only; reason required; completed sales only. No screen yet.
+- **Voids**: `ISaleVoidService` / `SaleVoider`. Cashiers need an approval code; same calendar day only; reason required; completed sales only. Screen: "Void sale" in the [[sales]] detail card and row menu ([[returns-and-voids]]).
+- **Lockout** (`ActionGuard`): 5 wrong approval codes in a row by the same signed-in person lock code entry for them for 5 minutes, even for a right code. A right code resets the count. State is in memory, per person, and clears when estoq restarts.
 - **Discounts**: list-only. A percentage that is not on for the role is refused; there is no approval path ([[settings]]).
 - **Returns and exchanges**: all roles, no approval; audited. **Stock adjustments**: `AdjustStock` (manager, owner). **Add product** and **edit product** go through `AddProductOrReceiveStock` and `EditProductDetailsAndPrices`. **CSV export** (`ExportCsv`) is checked where the file is written.
 - **Reads**: `ActionGuard.ReadScope` and `CanSeeCosts`. Cashiers see only their own sales and dashboard figures, and receive cost prices, margins and gross-profit inputs as 0 from inventory, sales, movements and dashboard.
@@ -63,6 +64,10 @@ Append-only rows in `audit_logs` (event type, entity, key, field, old value, new
 | `sale_voided` | `SaleWriter.Void` | one, with approver |
 | `sale_returned`, `sale_exchanged` | `SaleWriter.Return` | sale and refund amount |
 | `stock_adjusted` | `AdjustmentWriter.Record` | one per adjustment: type, variants, net quantity, reason |
-| `data_exported` | CSV export | file name and row count |
+| `data_exported` | CSV export, dashboard report export | file name and row count |
+| `approval_denied` | `ActionGuard` | a wrong approval code: person, permission, reason `invalid_code`. The code is never stored |
+| `approval_locked` | `ActionGuard` | the fifth wrong code: person, permission, lock end time (UTC) |
+| `permission_denied` | `ActionGuard` | a role refused an action it has no access to: person, permission, reason `role_not_allowed` |
+| `database_key_rotated` | Settings > Security | who rotated the key (the key is never logged) |
 
-Known gaps (not built): approval-code lockout (a wrong code can be retried), audit of denied attempts, a screen to enter the code for a void, a guard on the dashboard report export. Listed in [[open-questions]] as Q22.
+Denied attempts are written best effort: a failing audit write never changes the refusal. A missing code (the screen asking for one) is not logged. The dashboard report export is guarded and audited like the CSV export (`ExportCsv`).

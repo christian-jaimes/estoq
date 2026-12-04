@@ -7,11 +7,16 @@ namespace Estoq.App.Services;
 public interface ISaleVoidService
 {
     VoidError Void(string receiptNumber, string reason, string? approvalCode);
+
+    /// <summary>How long the signed-in person must wait before typing another approval code, or null when entry is open.</summary>
+    TimeSpan? LockoutRemaining();
 }
 
 public sealed class DbSaleVoidService(
     IAppDatabase database, ActionGuard guard, IActorProvider actors, IStoreSettingsTable store) : ISaleVoidService
 {
+    public TimeSpan? LockoutRemaining() => guard.LockoutRemaining(actors.Current);
+
     public VoidError Void(string receiptNumber, string reason, string? approvalCode)
     {
         using var context = database.Open();

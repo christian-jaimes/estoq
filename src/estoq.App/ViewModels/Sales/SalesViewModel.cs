@@ -7,6 +7,7 @@ using Estoq.Core.Feedback;
 using Estoq.App.ViewModels.Returns;
 using Estoq.Core.Roles;
 using Estoq.Core.Sales;
+using Estoq.Infrastructure.Sales;
 
 namespace Estoq.App.ViewModels.Sales;
 
@@ -29,6 +30,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     private readonly ISaleReceiptRenderer _renderer;
     private readonly ICsvExportService _exporter;
     private readonly IGlobalSearchService _globalSearch;
+    private readonly ISaleVoidService _voids;
 
     private IReadOnlyList<SaleRecord> _filtered = [];
     private DateRange? _dates;
@@ -54,6 +56,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         ISaleReceiptRenderer renderer,
         ICsvExportService exporter,
         IGlobalSearchService globalSearch,
+        ISaleVoidService voids,
         IDisplayFormat display)
     {
         _display = display;
@@ -66,6 +69,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         _renderer = renderer;
         _exporter = exporter;
         _globalSearch = globalSearch;
+        _voids = voids;
 
         CanExport = RolePermissions.IsAllowed(_session.Role, Permission.ExportCsv);
         _localizer.LanguageChanged += OnLanguageChanged;
@@ -271,6 +275,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         }
 
         ReturnSelectedCommand.NotifyCanExecuteChanged();
+        VoidSelectedCommand.NotifyCanExecuteChanged();
 
         if (!_building)
         {
@@ -615,4 +620,138 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
 
     /// <summary>Whether a return is offered for this sale (row menu and detail button).</summary>
     public static bool CanReturn(SaleRowViewModel row) => SalesHistory.CanReturn(row.Sale);
+
+    // Void (docs/features/returns-and-voids.md): a reason always; a cashier also needs a manager's or owner's six-digit code.
+
+    /// <summary>True while the void confirmation is open over the page.</summary>
+    [ObservableProperty]
+    public partial bool IsVoidOpen { get; set; }
+
+    [ObservableProperty]
+    public partial string VoidTitle { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string VoidReason { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string VoidReasonError { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string VoidCode { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string VoidCodeError { get; set; } = string.Empty;
+
+    /// <summary>Shown under the form when the void is refused for a reason that is not a field (not allowed, not same day, locked).</summary>
+    [ObservableProperty]
+    public partial string VoidMessage { get; set; } = string.Empty;
+
+    public bool HasVoidMessage => VoidMessage.Length > 0;
+
+    partial void OnVoidMessageChanged(string value) => OnPropertyChanged(nameof(HasVoidMessage));
+
+    /// <summary>Cashiers type an approval code; managers and owners void on their own.</summary>
+    public bool VoidNeedsCode => RolePermissions.GetAccess(_session.Role, Permission.VoidSale) == Access.Approve;
+
+    private string _voidReceipt = string.Empty;
+
+    /// <summary>Whether a void is offered for this sale: allowed for the role, a completed sale, and sold today.</summary>
+    public bool CanVoid(SaleRowViewModel row) =>
+        RolePermissions.GetAccess(_session.Role, Permission.VoidSale) is Access.Yes or Access.Approve
+        && row.Sale.Status == SaleStatus.Completed
+        && row.Sale.SoldAt.Date == DateTime.Today;
+
+    /// <summary>The detail's Void button: opens the confirmation for the open sale.</summary>
+    [RelayCommand(CanExecute = nameof(CanVoidSelected))]
+    private void VoidSelected()
+    {
+        if (Selected is { } row)
+        {
+            StartVoid(row);
+        }
+    }
+
+    private bool CanVoidSelected() => Selected is { } row && CanVoid(row);
+
+    /// <summary>Opens the void confirmation for a sale with an empty form.</summary>
+    public void StartVoid(SaleRowViewModel row)
+    {
+        if (!CanVoid(row))
+        {
+            return;
+        }
+
+        _voidReceipt = row.ReceiptNumber;
+        VoidTitle = _localizer.Format("Sales_VoidTitle", row.ReceiptNumber);
+        ClearVoidForm();
+        OnPropertyChanged(nameof(VoidNeedsCode));
+        IsVoidOpen = true;
+    }
+
+    [RelayCommand]
+    private void CancelVoid()
+    {
+        IsVoidOpen = false;
+        ClearVoidForm();
+    }
+
+    [RelayCommand]
+    private void ConfirmVoid()
+    {
+        VoidReasonError = VoidReason.Trim().Length == 0 ? _localizer["Sales_VoidReasonRequired"] : string.Empty;
+        VoidCodeError = VoidNeedsCode && VoidCode.Trim().Length != 6 ? _localizer["Sales_VoidCodeRequired"] : string.Empty;
+        VoidMessage = string.Empty;
+        if (VoidReasonError.Length > 0 || VoidCodeError.Length > 0)
+        {
+            return;
+        }
+
+        var result = _voids.Void(_voidReceipt, VoidReason, VoidNeedsCode ? VoidCode : null);
+        switch (result)
+        {
+            case VoidError.None:
+                var receipt = _voidReceipt;
+                IsVoidOpen = false;
+                ClearVoidForm();
+                UserFeedback.Success("Sales_VoidedToast", detail: receipt);
+                Reload();
+                break;
+            case VoidError.ReasonRequired:
+                VoidReasonError = _localizer["Sales_VoidReasonRequired"];
+                break;
+            case VoidError.ApprovalRequired:
+                VoidCodeError = _localizer["Sales_VoidCodeRequired"];
+                break;
+            case VoidError.ApprovalInvalid:
+                VoidCodeError = _localizer["Sales_VoidCodeInvalid"];
+                VoidCode = string.Empty;
+                break;
+            case VoidError.ApprovalLocked:
+                var minutes = Math.Max(1, (int)Math.Ceiling((_voids.LockoutRemaining() ?? TimeSpan.FromMinutes(1)).TotalMinutes));
+                VoidMessage = _localizer.Format("Sales_VoidLocked", minutes.ToString(_localizer.Culture));
+                VoidCode = string.Empty;
+                break;
+            case VoidError.NotSameDay:
+                VoidMessage = _localizer["Sales_VoidNotSameDay"];
+                break;
+            case VoidError.NotVoidable:
+                VoidMessage = _localizer["Sales_VoidNotVoidable"];
+                break;
+            case VoidError.SaleNotFound:
+                VoidMessage = _localizer["Sales_VoidNotFound"];
+                break;
+            default:
+                VoidMessage = _localizer["Sales_VoidNotAllowed"];
+                break;
+        }
+    }
+
+    private void ClearVoidForm()
+    {
+        VoidReason = string.Empty;
+        VoidCode = string.Empty;
+        VoidReasonError = string.Empty;
+        VoidCodeError = string.Empty;
+        VoidMessage = string.Empty;
+    }
 }

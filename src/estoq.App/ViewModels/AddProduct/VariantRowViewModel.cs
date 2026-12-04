@@ -52,6 +52,9 @@ public sealed partial class VariantRowViewModel : ObservableObject
 
     public string InternalBarcode { get; }
 
+    /// <summary>What the table shows: the real barcode of an existing variant, and "Assigned on save" for a new one, because the saved barcode comes from the variant identifier and variants without stock are not saved.</summary>
+    public string BarcodeText => IsLocked ? InternalBarcode : Estoq.App.Services.Loc.Get("Add_BarcodeOnSave");
+
     public string CurrencyCode { get; }
 
     public bool CanSeeCostPrice { get; }

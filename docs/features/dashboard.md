@@ -26,6 +26,8 @@ Amounts in the default currency. Empty states when data is thin.
 | Charts (sales over time, top brands, sales by product type) | No | Yes | Yes |
 | Export report | No | Yes | Yes |
 
+The export is also checked where the file is written (`ExportCsv`, same as the other CSV exports) and audited as `data_exported` with the file name and row count.
+
 Gross profit is hidden from cashiers because it reveals cost. Every figure comes from the same transaction data as [[sales]] so they never disagree.
 
 ## Build status (CPT12)
