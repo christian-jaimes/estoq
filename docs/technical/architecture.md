@@ -6,7 +6,7 @@ Local-first Windows desktop app: WinUI 3, .NET 10, C#, MVVM (CommunityToolkit.Mv
 
 ```text
 estoq.App            WinUI 3 views, view models, navigation, theme, pop-ups, composition root  (Windows only)  BUILT
-estoq.Application    use cases, service interfaces, Result type, permission checks       -> Core          PLANNED
+estoq.Application    permission guard, approvals, audit events (namespace Estoq.UseCases)       -> Core          STARTED (CPT44)
 estoq.Infrastructure SQLite data access, migrations, encryption, paths, logging, backup  -> Core (Application later) STARTED (data layer, [[data-layer]])
 estoq.Core           entities, enums, pure business rules (stock, money, permissions)    -> nothing       STARTED (roles, setup rules)
 tests/*              xUnit per layer; Infrastructure tests use a real SQLite file                         STARTED (estoq.Core.Tests)
@@ -33,7 +33,7 @@ During the front-end phase ([[roadmap]]) each view model depends on an interface
 - **Audit**: sensitive actions, settings changes and staff changes write an append-only audit log entry with old and new values ([[roles-and-permissions]]).
 - **Core rules first**: business rules live in `estoq.Core` as pure, unit-tested code and are built alongside the front end; the sample-data services call them, so screens show real calculations before the database exists.
 - **Atomic operations**: sale, return, void, adjustment and product save each run in one transaction.
-- **Permissions and approval**: checked in application services; approval records the approver ([[roles-and-permissions]]).
+- **Permissions and approval**: every service action goes through `ActionGuard` ([[roles-and-permissions]]); approval is a manager or owner six-digit code, one action at a time, and records the approver.
 - **Money**: `decimal` in code, stored as integers scaled by 10,000; multi-currency with rate snapshots.
 - **Time**: stored UTC, shown local.
 - **Security**: whole database, local backups and images encrypted at rest (SQLite3 Multiple Ciphers, MIT licence, loaded through SQLitePCLRaw; see [[encryption]]). Key generated at setup, protected with Windows DPAPI at machine scope so every Windows account on the PC opens the same database; the recovery key also unlocks it. Keys never logged. No cardholder data stored.

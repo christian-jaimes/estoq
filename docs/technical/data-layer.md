@@ -80,4 +80,4 @@ Create: `dotnet ef migrations add <Name> -p src/estoq.Infrastructure -o Persiste
 - Add-product barcode preview can differ from the saved barcode when variants without stock are dropped (the saved one comes from the real `variant_id`).
 - No rekey routine (needs `journal_mode=DELETE` and the only connection, see [[encryption]]), no backup, no restricted ACL on the key file.
 - MSIX `%ProgramData%` behaviour is unverified.
-- No Application layer yet; services talk to the context directly.
+- Permission checks and audit run through `estoq.Application` (CPT44, [[roles-and-permissions]]); the Db* services still read the context directly.

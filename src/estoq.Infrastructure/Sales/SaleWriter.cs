@@ -1,4 +1,7 @@
+using System.Globalization;
+using Estoq.UseCases.Auditing;
 using Estoq.Core.Movements;
+using Estoq.Infrastructure.Auditing;
 using Estoq.Infrastructure.Persistence;
 using Estoq.Infrastructure.Persistence.Entities;
 using Estoq.Infrastructure.Stock;
@@ -191,6 +194,13 @@ public static class SaleWriter
             sale.Status = sale.Items.Count > 0 && sale.Items.All(i => i.ReturnedQuantity >= i.Quantity) ? "Returned" : "Completed";
         }
 
+        var kind = request.ReturnType == "exchange" ? AuditEvents.SaleExchanged : AuditEvents.SaleReturned;
+        var at = request.CreatedAt.ToUniversalTime();
+        AuditWriter.Add(context,
+        [
+            new AuditEvent(kind, "returns", entity.ReturnNumber, "sale", null, sale?.ReceiptNumber ?? "no receipt", request.UserId, null, at),
+            new AuditEvent(kind, "returns", entity.ReturnNumber, "refund_amount", null, Scaled.ToDecimal(request.RefundAmount).ToString("0.####", CultureInfo.InvariantCulture), request.UserId, null, at),
+        ]);
         context.SaveChanges();
         transaction.Commit();
         return new ReturnReceipt(entity.ReturnId, entity.ReturnNumber, movements.Count > 0 ? movements[0].MovementId : 0);

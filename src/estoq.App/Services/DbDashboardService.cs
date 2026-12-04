@@ -1,13 +1,19 @@
+using Estoq.UseCases.Security;
+using Estoq.Core.Roles;
 using Estoq.Core.Dashboard;
 using Microsoft.EntityFrameworkCore;
 
 namespace Estoq.App.Services;
 
-internal sealed class DbDashboardService(IAppDatabase database) : IDashboardService
+internal sealed class DbDashboardService(IAppDatabase database, IActorProvider actors) : IDashboardService
 {
     public IReadOnlyList<DashboardLine> LoadLines()
     {
         using var context = database.Open();
+        var actor = actors.Current;
+        var scope = ActionGuard.ReadScope(actor, Permission.DashboardFigures);
+        var showCosts = ActionGuard.CanSeeCosts(actor);
+        var actorId = actor.UserId;
         var rows = (from m in context.StockMovements.AsNoTracking()
                     where m.MovementType == "sale" || m.MovementType == "return"
                     join v in context.ProductVariants.AsNoTracking() on m.VariantId equals v.VariantId
@@ -17,6 +23,7 @@ internal sealed class DbDashboardService(IAppDatabase database) : IDashboardServ
                     join sale in context.Sales.AsNoTracking() on m.SaleId equals sale.SaleId into sales
                     from sale in sales.DefaultIfEmpty()
                     join u in context.Users.AsNoTracking() on m.UserId equals u.UserId
+                    where scope == Access.Yes || (scope == Access.Own && u.UserId == actorId)
                     orderby m.CreatedAt, m.MovementId
                     select new
                     {
@@ -39,7 +46,7 @@ internal sealed class DbDashboardService(IAppDatabase database) : IDashboardServ
             row.Staff,
             Math.Abs(row.ChangeQuantity),
             CatalogQueries.Money(row.SellingPrice),
-            CatalogQueries.Money(row.CostPrice),
+            showCosts ? CatalogQueries.Money(row.CostPrice) : 0m,
             row.MovementType == "return"))];
     }
 

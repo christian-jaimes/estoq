@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Use-case rules: permission checks, approvals and audit events. Depends on Core only (docs/technical/architecture.md). -->
+  <PropertyGroup>
+    <RootNamespace>Estoq.UseCases</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\estoq.Core\estoq.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,4 +1,8 @@
 using Estoq.App.Services;
+using Estoq.UseCases.Auditing;
+using Estoq.UseCases.Security;
+using Estoq.Infrastructure.Auditing;
+using Estoq.Infrastructure.Security;
 using Estoq.App.ViewModels;
 using Estoq.App.ViewModels.AddProduct;
 using Estoq.App.ViewModels.Inventory;
@@ -45,6 +49,11 @@ public partial class App : Microsoft.UI.Xaml.Application
     {
         var services = new ServiceCollection();
         services.AddSingleton<IAppDatabase>(AppDatabase.Start());
+        services.AddSingleton<IApprovalVerifier>(sp => new DbApprovalVerifier(sp.GetRequiredService<IAppDatabase>().Open));
+        services.AddSingleton<IAuditWriter>(sp => new AuditWriter(sp.GetRequiredService<IAppDatabase>().Open));
+        services.AddSingleton<ActionGuard>();
+        services.AddSingleton<IActorProvider, SessionActorProvider>();
+        services.AddSingleton<ISaleVoidService, DbSaleVoidService>();
         services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Information).AddDebug());
 
         services.AddSingleton<INavigationService, NavigationService>();

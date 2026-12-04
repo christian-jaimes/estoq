@@ -1,3 +1,4 @@
+using Estoq.UseCases.Security;
 using Estoq.Core.Roles;
 using Estoq.Core.Sales;
 using Estoq.Infrastructure.Persistence;
@@ -13,7 +14,9 @@ public sealed class DbPointOfSaleService(
     ISettingsService settings,
     ISessionService session,
     IStoreSettingsTable store,
-    IAppDatabase database) : IPointOfSaleService
+    IAppDatabase database,
+    ActionGuard guard,
+    IActorProvider actors) : IPointOfSaleService
 {
     public UserRole CurrentRole => session.Role;
 
@@ -80,6 +83,12 @@ public sealed class DbPointOfSaleService(
     public SaleReceipt Complete(SaleRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        guard.Require(actors.Current, Permission.MakeSale);
+        if (DiscountPolicy.Evaluate(actors.Current.Role, request.DiscountPercent, settings.GetDiscounts()) != DiscountDecision.Allowed)
+        {
+            throw new PermissionDeniedException(AuthorizationError.Denied);
+        }
+
         var settlement = PaymentSettlement.Calculate(request.Totals.Total, request.Payments, request.Rates);
         var profile = settings.GetStore();
         var staffId = session.CurrentUser?.StaffId ?? 0;

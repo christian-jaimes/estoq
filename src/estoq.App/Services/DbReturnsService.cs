@@ -1,3 +1,5 @@
+using Estoq.UseCases.Security;
+using Estoq.Core.Roles;
 using Estoq.Core.Returns;
 using Estoq.Core.Sales;
 using Estoq.Infrastructure.Persistence;
@@ -13,7 +15,9 @@ public sealed class DbReturnsService(
     ISessionService session,
     ISettingsService settings,
     IStoreSettingsTable store,
-    IAppDatabase database) : IReturnsService
+    IAppDatabase database,
+    ActionGuard guard,
+    IActorProvider actors) : IReturnsService
 {
     public int? ReturnWindowDays => int.TryParse(store.Value(StoreKeys.ReturnWindowDays), out var days) && days > 0 ? days : null;
 
@@ -24,6 +28,7 @@ public sealed class DbReturnsService(
     public Estoq.App.Services.ReturnReceipt Save(ReturnRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        guard.Require(actors.Current, Permission.ReturnOrExchange);
         var staffId = session.CurrentUser?.StaffId ?? 0;
         var profile = settings.GetStore();
 

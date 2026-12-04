@@ -11,5 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\estoq.Core\estoq.Core.csproj" />
+    <ProjectReference Include="..\estoq.Application\estoq.Application.csproj" />
   </ItemGroup>
 </Project>
