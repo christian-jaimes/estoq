@@ -1,4 +1,7 @@
+using System.Globalization;
+using Estoq.UseCases.Auditing;
 using Estoq.Core.Movements;
+using Estoq.Infrastructure.Auditing;
 using Estoq.Core.Stock;
 using Estoq.Infrastructure.Persistence;
 using Estoq.Infrastructure.Persistence.Entities;
@@ -48,6 +51,14 @@ public static class AdjustmentWriter
                 AdjustmentId: adjustment.AdjustmentId, Description: description));
         }
 
+        AuditWriter.Add(context,
+        [
+            new AuditEvent(
+                AuditEvents.StockAdjusted, "stock_adjustments", adjustment.AdjustmentId.ToString(CultureInfo.InvariantCulture),
+                TypeCode(type), null,
+                $"{lines.Count} variants, net {lines.Sum(line => line.ChangeQuantity):+#;-#;0}" + (string.IsNullOrWhiteSpace(reason) ? string.Empty : $", {reason}"),
+                userId, null, createdAt.ToUniversalTime()),
+        ]);
         context.SaveChanges();
         transaction.Commit();
         return adjustment.AdjustmentId;

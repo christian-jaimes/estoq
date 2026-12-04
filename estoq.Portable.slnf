@@ -2,7 +2,9 @@
   "solution": {
     "path": "estoq.sln",
     "projects": [
+      "src\\estoq.Application\\estoq.Application.csproj",
       "src\\estoq.Core\\estoq.Core.csproj",
+      "tests\\estoq.Application.Tests\\estoq.Application.Tests.csproj",
       "tests\\estoq.Core.Tests\\estoq.Core.Tests.csproj"
     ]
   }

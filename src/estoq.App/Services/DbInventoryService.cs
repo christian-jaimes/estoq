@@ -1,13 +1,15 @@
+using Estoq.UseCases.Security;
 using Estoq.Core.Products;
 using Microsoft.EntityFrameworkCore;
 
 namespace Estoq.App.Services;
 
-public sealed class DbInventoryService(IAppDatabase database) : IInventoryService
+public sealed class DbInventoryService(IAppDatabase database, IActorProvider actors) : IInventoryService
 {
     public IReadOnlyList<InventoryProduct> GetProducts()
     {
         using var context = database.Open();
+        var showCosts = ActionGuard.CanSeeCosts(actors.Current);
 
         // Inactive variants, and variants that never had stock, are not shown.
         var rows = CatalogQueries.Variants(context)
@@ -31,7 +33,7 @@ public sealed class DbInventoryService(IAppDatabase database) : IInventoryServic
                 row.Colour,
                 row.Variant.OnHandQuantity,
                 CatalogQueries.Money(row.SellingPrice),
-                CatalogQueries.Money(row.CostPrice))).ToList();
+                showCosts ? CatalogQueries.Money(row.CostPrice) : 0m)).ToList();
             var name = ProductNaming.GenerateName(first.Brand, first.TypeName, first.Product.ModelLabel);
             result.Add(new InventoryProduct(
                 CatalogQueries.Text(first.Product.ProductId),

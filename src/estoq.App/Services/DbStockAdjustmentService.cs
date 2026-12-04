@@ -1,3 +1,5 @@
+using Estoq.UseCases.Security;
+using Estoq.Core.Roles;
 using Estoq.Core.Stock;
 using Estoq.Infrastructure.Stock;
 using Microsoft.EntityFrameworkCore;
@@ -5,7 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Estoq.App.Services;
 
 public sealed class DbStockAdjustmentService(
-    IAppDatabase database, INotificationService notifications, ISessionService session, IStoreSettingsTable store) : IStockAdjustmentService
+    IAppDatabase database, INotificationService notifications, ISessionService session, IStoreSettingsTable store,
+    ActionGuard guard, IActorProvider actors) : IStockAdjustmentService
 {
     public StockItem? FindByCode(string code)
     {
@@ -56,6 +59,7 @@ public sealed class DbStockAdjustmentService(
     public AdjustmentReceipt Apply(AdjustmentRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        guard.Require(actors.Current, Permission.AdjustStock);
         using var context = database.Open();
 
         var lines = new List<(StockItem Item, int Counted, int Difference)>();

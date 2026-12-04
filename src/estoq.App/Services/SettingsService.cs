@@ -1,3 +1,4 @@
+using Estoq.UseCases.Auditing;
 using System.Globalization;
 using Estoq.Core.Receipts;
 using Estoq.Core.Roles;
@@ -28,6 +29,7 @@ public sealed class SettingsService : ISettingsService, IStockSettings
     private readonly IUserPreferenceStore _preferences;
     private readonly IDisplayFormat _display;
     private readonly IAppDatabase _database;
+    private readonly IAuditWriter _auditEvents;
 
     public SettingsService(
         ISessionService session,
@@ -37,7 +39,8 @@ public sealed class SettingsService : ISettingsService, IStockSettings
         IAuditLog audit,
         IUserPreferenceStore preferences,
         IDisplayFormat display,
-        IAppDatabase database)
+        IAppDatabase database,
+        IAuditWriter auditEvents)
     {
         _session = session;
         _staff = staff;
@@ -47,6 +50,7 @@ public sealed class SettingsService : ISettingsService, IStockSettings
         _preferences = preferences;
         _display = display;
         _database = database;
+        _auditEvents = auditEvents;
     }
 
     public event EventHandler? Changed;
@@ -392,6 +396,8 @@ public sealed class SettingsService : ISettingsService, IStockSettings
         }
 
         _rates.Append(currency, rate, effectiveAt, ActorId);
+        _auditEvents.Write([new AuditEvent(AuditEvents.ExchangeRateSet, "exchange_rates", currency.ToUpperInvariant(), "rate_to_base", null,
+            rate.ToString("0.########", CultureInfo.InvariantCulture), ActorId, null, DateTime.UtcNow)]);
         Changed?.Invoke(this, EventArgs.Empty);
         return true;
     }

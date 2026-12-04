@@ -1,3 +1,5 @@
+using Estoq.UseCases.Security;
+using Estoq.Core.Roles;
 using Estoq.Core.Sales;
 
 namespace Estoq.App.Services;
@@ -11,28 +13,37 @@ public sealed class DbSalesService : ISalesService
     private readonly ISaleLedger _ledger;
     private readonly IStaffRepository _staff;
     private readonly ISettingsService _settings;
+    private readonly IActorProvider _actors;
 
-    public DbSalesService(ISaleLedger ledger, IStaffRepository staff, ISettingsService settings)
+    public DbSalesService(ISaleLedger ledger, IStaffRepository staff, ISettingsService settings, IActorProvider actors)
     {
         _ledger = ledger;
         _staff = staff;
         _settings = settings;
+        _actors = actors;
     }
 
     public string BaseCurrency => _settings.GetStore().BaseCurrency;
 
-    public IReadOnlyList<SaleRecord> GetSales() => _ledger.All()
-        .Select(sale => new SaleRecord(
-            "S-" + sale.ReceiptNumber,
-            sale.SoldAt,
-            _staff.NameOf(sale.StaffId),
-            sale.Status,
-            [.. sale.Lines.Select(line => new SaleLineRecord(line.Name, line.Sku, line.Variant, line.Quantity, line.UnitPrice, line.UnitCost))],
-            sale.DiscountPercent,
-            sale.TaxPercent,
-            sale.Totals,
-            sale.Payments))
-        .ToList();
+    /// <summary>The sales the signed-in person may read: the whole shop for managers and owners, only their own for cashiers, who never get cost prices.</summary>
+    public IReadOnlyList<SaleRecord> GetSales()
+    {
+        var actor = _actors.Current;
+        var scope = ActionGuard.ReadScope(actor, Permission.ViewSalesHistory);
+        var showCosts = ActionGuard.CanSeeCosts(actor);
+        return [.. _ledger.All()
+            .Where(sale => scope == Access.Yes || (scope == Access.Own && sale.StaffId == actor.UserId))
+            .Select(sale => new SaleRecord(
+                "S-" + sale.ReceiptNumber,
+                sale.SoldAt,
+                _staff.NameOf(sale.StaffId),
+                sale.Status,
+                [.. sale.Lines.Select(line => new SaleLineRecord(line.Name, line.Sku, line.Variant, line.Quantity, line.UnitPrice, showCosts ? line.UnitCost : 0m))],
+                sale.DiscountPercent,
+                sale.TaxPercent,
+                sale.Totals,
+                sale.Payments))];
+    }
 
     public IReadOnlyList<string> GetStaffNames() => GetSales()
         .Select(sale => sale.Staff)
@@ -43,6 +54,6 @@ public sealed class DbSalesService : ISalesService
 
     public void RecordExport(int rowCount)
     {
-        // The audit log arrives with the back end (docs/technical/data-model.md); nothing to write yet.
+        // The export itself is guarded and audited where the file is written (CsvExportService).
     }
 }

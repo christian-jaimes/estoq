@@ -38,3 +38,31 @@ Rules:
 - A manager cannot deactivate the owner or change the owner's role.
 - Only the owner can give or change a role. A manager can add cashiers and edit their name and email, but cannot make anyone a manager (`StaffError.RoleChangeOwnerOnly`).
 - An inactive account cannot sign in.
+
+## Enforcement (CPT44)
+
+`estoq.Application` (namespace `Estoq.UseCases`) holds the checks; the `Db*` services call it before touching data, so a hidden or bypassed control still cannot act. A refusal throws `PermissionDeniedException` (or returns a typed error such as `VoidError`); screens show a plain message.
+
+- **`ActionGuard.Authorize(actor, permission, approvalCode)`** applies the matrix: Yes allows; Approve needs the code of an active manager or owner (`IApprovalVerifier`, six digits, trimmed); No, Own and View never allow an action. Nobody signed in is refused everything.
+- **Approval** covers one action only and nothing stays signed in. The approver is stored on the sale (`sales.approver_user_id`) and in `audit_logs.approver_user_id`. A cashier's code never approves. A manager or owner acting alone is their own approver.
+- **Voids**: `ISaleVoidService` / `SaleVoider`. Cashiers need an approval code; same calendar day only; reason required; completed sales only. No screen yet.
+- **Discounts**: list-only. A percentage that is not on for the role is refused; there is no approval path ([[settings]]).
+- **Returns and exchanges**: all roles, no approval; audited. **Stock adjustments**: `AdjustStock` (manager, owner). **Add product** and **edit product** go through `AddProductOrReceiveStock` and `EditProductDetailsAndPrices`. **CSV export** (`ExportCsv`) is checked where the file is written.
+- **Reads**: `ActionGuard.ReadScope` and `CanSeeCosts`. Cashiers see only their own sales and dashboard figures, and receive cost prices, margins and gross-profit inputs as 0 from inventory, sales, movements and dashboard.
+
+### Audit events
+
+Append-only rows in `audit_logs` (event type, entity, key, field, old value, new value, user, approver, time). Written inside the transaction of the action where there is one. History is kept, not shown.
+
+| Event type | Written by | Rows |
+|---|---|---|
+| `setting_changed` | Settings and staff changes (`DbAuditLog`) | one per changed field |
+| `exchange_rate_set` | exchange rate update (also in `exchange_rates`) | one per rate |
+| `product_added` | add product | one |
+| `product_updated` | product edit | one per changed field: name, model, description, brand, type, category, prices, supplier barcode, variant removed |
+| `sale_voided` | `SaleWriter.Void` | one, with approver |
+| `sale_returned`, `sale_exchanged` | `SaleWriter.Return` | sale and refund amount |
+| `stock_adjusted` | `AdjustmentWriter.Record` | one per adjustment: type, variants, net quantity, reason |
+| `data_exported` | CSV export | file name and row count |
+
+Known gaps (not built): approval-code lockout (a wrong code can be retried), audit of denied attempts, a screen to enter the code for a void, a guard on the dashboard report export. Listed in [[open-questions]] as Q22.

@@ -1,0 +1,65 @@
+namespace Estoq.UseCases.Auditing;
+
+/// <summary>Event types written to <c>audit_logs.event_type</c>.</summary>
+public static class AuditEvents
+{
+    public const string SettingChanged = "setting_changed";
+    public const string StaffChanged = "staff_changed";
+    public const string ExchangeRateSet = "exchange_rate_set";
+    public const string ProductAdded = "product_added";
+    public const string ProductUpdated = "product_updated";
+    public const string SaleVoided = "sale_voided";
+    public const string SaleReturned = "sale_returned";
+    public const string SaleExchanged = "sale_exchanged";
+    public const string StockAdjusted = "stock_adjusted";
+    public const string DataExported = "data_exported";
+}
+
+/// <summary>
+/// One row of the append-only audit log: what changed, from what to what, who, who approved and when. History is kept but not shown in the app.
+/// </summary>
+public sealed record AuditEvent(
+    string EventType,
+    string? EntityName,
+    string? EntityKey,
+    string? FieldName,
+    string? OldValue,
+    string? NewValue,
+    int? UserId,
+    int? ApproverUserId,
+    DateTime CreatedAtUtc);
+
+/// <summary>Writes audit events. Implemented over the database; the same rows can also be written inside a business transaction.</summary>
+public interface IAuditWriter
+{
+    void Write(IEnumerable<AuditEvent> events);
+}
+
+/// <summary>Builds one audit event per changed field, the rule for product edits and settings.</summary>
+public static class FieldChanges
+{
+    /// <summary>One event per field whose value differs (null and empty count as equal), in the order of <paramref name="after"/>.</summary>
+    public static IReadOnlyList<AuditEvent> Compare(
+        string eventType,
+        string entityName,
+        string entityKey,
+        IReadOnlyDictionary<string, string?> before,
+        IReadOnlyDictionary<string, string?> after,
+        int? userId,
+        DateTime atUtc)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        var events = new List<AuditEvent>();
+        foreach (var (field, newValue) in after)
+        {
+            before.TryGetValue(field, out var oldValue);
+            if (!string.Equals(oldValue ?? string.Empty, newValue ?? string.Empty, StringComparison.Ordinal))
+            {
+                events.Add(new AuditEvent(eventType, entityName, entityKey, field, oldValue, newValue, userId, null, atUtc));
+            }
+        }
+
+        return events;
+    }
+}

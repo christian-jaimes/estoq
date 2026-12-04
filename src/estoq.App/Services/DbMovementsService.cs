@@ -1,16 +1,18 @@
+using Estoq.UseCases.Security;
 using Estoq.Core.Movements;
 using Estoq.Core.Products;
 using Microsoft.EntityFrameworkCore;
 
 namespace Estoq.App.Services;
 
-public sealed class DbMovementsService(ISettingsService settings, IAppDatabase database) : IMovementsService
+public sealed class DbMovementsService(ISettingsService settings, IAppDatabase database, IActorProvider actors) : IMovementsService
 {
     public string BaseCurrency => settings.GetStore().BaseCurrency;
 
     public IReadOnlyList<MovementRecord> GetMovements()
     {
         using var context = database.Open();
+        var showCosts = ActionGuard.CanSeeCosts(actors.Current);
         var rows = (from m in context.StockMovements.AsNoTracking()
                     join v in context.ProductVariants.AsNoTracking() on m.VariantId equals v.VariantId
                     join p in context.Products.AsNoTracking() on v.ProductId equals p.ProductId
@@ -63,7 +65,7 @@ public sealed class DbMovementsService(ISettingsService settings, IAppDatabase d
                 row.Hex ?? string.Empty,
                 row.m.ChangeQuantity,
                 CatalogQueries.Money(row.m.SellingPrice),
-                CatalogQueries.Money(row.m.CostPrice),
+                showCosts ? CatalogQueries.Money(row.m.CostPrice) : 0m,
                 row.Receipt ?? string.Empty,
                 row.m.MovementDescription ?? string.Empty,
                 row.Staff,

@@ -38,5 +38,5 @@ Full window, dark textured background, gold wordmark, "PRECISION IN EVERY MOVE",
 
 - Five wrong attempts lock sign-in for one minute; each further five double the pause, up to 15 minutes. One lock for the whole screen, never per account. A countdown shows while locked. Rule: `SignInLockout` in Core (curve is a working default, [[open-questions]] R6).
 - Auto log out after inactivity; the owner will set the timeout in [[settings]].
-- A code alone cannot void, refund or adjust stock; those need approval ([[roles-and-permissions]]).
+- A cashier cannot void without a manager or owner entering their own six-digit code; returns and exchanges need no approval; stock adjustments are manager and owner only ([[roles-and-permissions]]).
 - PIN: built later behind a feature flag, off in the MVP. SSO is post-MVP.

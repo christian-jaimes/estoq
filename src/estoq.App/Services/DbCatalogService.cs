@@ -1,3 +1,7 @@
+using Estoq.UseCases.Auditing;
+using Estoq.UseCases.Security;
+using Estoq.Core.Roles;
+using Estoq.Infrastructure.Auditing;
 using Estoq.Core.Products;
 using Estoq.Infrastructure.Persistence;
 using Estoq.Infrastructure.Persistence.Entities;
@@ -24,13 +28,17 @@ public sealed class DbCatalogService : ICatalogService
     private readonly ISessionService _session;
     private readonly IStoreSettingsTable _store;
     private readonly IAppDatabase _database;
+    private readonly ActionGuard _guard;
+    private readonly IActorProvider _actors;
 
-    public DbCatalogService(ISettingsService settings, ISessionService session, IStoreSettingsTable store, IAppDatabase database)
+    public DbCatalogService(ISettingsService settings, ISessionService session, IStoreSettingsTable store, IAppDatabase database, ActionGuard guard, IActorProvider actors)
     {
         _settings = settings;
         _session = session;
         _store = store;
         _database = database;
+        _guard = guard;
+        _actors = actors;
 
         using var context = database.Open();
         _brandDetails = [.. context.Brands.AsNoTracking().Where(b => b.IsActive).OrderBy(b => b.BrandId)
@@ -90,6 +98,7 @@ public sealed class DbCatalogService : ICatalogService
     public Task<IReadOnlyList<AddedArticle>> SaveAsync(NewProduct product)
     {
         ArgumentNullException.ThrowIfNull(product);
+        _guard.Require(_actors.Current, Permission.AddProductOrReceiveStock);
         using var context = _database.Open();
         using var transaction = context.Database.BeginTransaction();
 
@@ -115,6 +124,11 @@ public sealed class DbCatalogService : ICatalogService
         context.SaveChanges();
 
         var added = AddVariants(context, entity, product.Variants, product.SupplierBarcode, product.CostPrice, product.SellingPrice, product.Name);
+        AuditWriter.Add(context,
+        [
+            new AuditEvent(AuditEvents.ProductAdded, "products", CatalogQueries.Text(entity.ProductId), "name", null, entity.ProductName,
+                _actors.Current.UserId, null, DateTime.UtcNow),
+        ]);
         context.SaveChanges();
         transaction.Commit();
 
@@ -129,6 +143,7 @@ public sealed class DbCatalogService : ICatalogService
     public Task UpdateProductAsync(ProductEdit edit)
     {
         ArgumentNullException.ThrowIfNull(edit);
+        _guard.Require(_actors.Current, Permission.EditProductDetailsAndPrices);
         using var context = _database.Open();
         using var transaction = context.Database.BeginTransaction();
 
@@ -165,6 +180,9 @@ public sealed class DbCatalogService : ICatalogService
         Track("Name", product.ProductName, name);
         Track("ModelLabel", product.ModelLabel, model);
         Track("Description", product.Description, edit.Description);
+        Track("Brand", context.Brands.Find(product.BrandId)?.BrandName, brand);
+        Track("ProductType", context.ProductTypes.Find(product.ProductTypeId)?.TypeName, type);
+        Track("Category", product.CategoryId is { } oldCategory ? context.Categories.Find(oldCategory)?.CategoryName : null, category);
         product.ProductName = name;
         product.ModelLabel = model.Length > 0 ? model : null;
         product.Description = edit.Description.Length > 0 ? edit.Description : null;
@@ -181,6 +199,7 @@ public sealed class DbCatalogService : ICatalogService
         {
             if (removed.Contains(variant.VariantId))
             {
+                Track($"IsActive {variant.Sku}", variant.IsActive.ToString(), false.ToString());
                 variant.IsActive = false;
                 variant.UpdatedAt = now;
                 continue;
@@ -199,6 +218,7 @@ public sealed class DbCatalogService : ICatalogService
                 variant.CostPrice = Scaled.From(change.CostPrice ?? 0m);
             }
 
+            Track($"SupplierBarcode {variant.Sku}", variant.SupplierBarcode, edit.SupplierBarcode);
             variant.SupplierBarcode = edit.SupplierBarcode.Length > 0 ? edit.SupplierBarcode : null;
             variant.UpdatedAt = now;
         }
