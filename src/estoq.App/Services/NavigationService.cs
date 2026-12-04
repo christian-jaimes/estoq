@@ -1,4 +1,5 @@
 using Estoq.App.Views;
+using Estoq.App.Views.MasterData;
 using Estoq.App.Views.Movements;
 using Estoq.App.Views.Sales;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,6 +38,7 @@ public sealed class NavigationService : INavigationService
             AppRoute.Sales => typeof(SalesPage),
             AppRoute.Inventory => typeof(InventoryPage),
             AppRoute.Movements => typeof(MovementsPage),
+            AppRoute.MasterData => typeof(MasterDataPage),
             _ => typeof(PlaceholderPage),
         };
 

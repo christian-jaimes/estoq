@@ -16,6 +16,7 @@ public static class RolePermissions
         [Permission.EditProductDetailsAndPrices] = (Access.No, Access.Yes, Access.Yes),
         [Permission.AddVariantsOrReprintLabels] = (Access.Yes, Access.Yes, Access.Yes),
         [Permission.ArchiveOrRestoreProducts] = (Access.No, Access.Yes, Access.Yes),
+        [Permission.ManageMasterData] = (Access.No, Access.Yes, Access.Yes),
         [Permission.AdjustStock] = (Access.No, Access.Yes, Access.Yes),
         [Permission.ReturnOrExchange] = (Access.Yes, Access.Yes, Access.Yes),
         [Permission.VoidSale] = (Access.Approve, Access.Yes, Access.Yes),

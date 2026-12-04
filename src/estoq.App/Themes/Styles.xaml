@@ -91,6 +91,40 @@
     <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
   </Style>
 
+  <!-- KPI card hit area (Inventory filters, Master data bands): transparent button laid over the card, gold border on hover and keyboard focus. -->
+  <Style x:Key="EqKpiSelectButtonStyle" TargetType="Button">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
+    <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Root" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{StaticResource EqRadiusLg}">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
+                    <Setter Target="Root.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldHoverBrush}" />
+                    <Setter Target="Root.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Shared KPI row card (Dashboard, Inventory, Sales); lay cards out in controls:KpiRow. Labels stay on one line. -->
   <Style x:Key="EqKpiCardStyle" TargetType="Border" BasedOn="{StaticResource EqGlassCardStyle}">
     <Setter Property="Padding" Value="16,14" />

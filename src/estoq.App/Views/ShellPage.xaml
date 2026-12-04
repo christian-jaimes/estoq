@@ -67,6 +67,7 @@
               <DataTemplate x:DataType="vm:NavItemViewModel">
                 <RadioButton GroupName="Navigation" Style="{StaticResource EqNavItemStyle}"
                              IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                             Visibility="{x:Bind Visibility, Mode=OneWay}"
                              HorizontalContentAlignment="{x:Bind ItemAlignment, Mode=OneWay}"
                              Padding="{x:Bind ItemPadding, Mode=OneWay}"
                              ToolTipService.ToolTip="{x:Bind Label}"

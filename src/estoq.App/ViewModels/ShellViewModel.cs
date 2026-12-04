@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Estoq.App.Services;
+using Estoq.Core.Roles;
 
 namespace Estoq.App.ViewModels;
 
@@ -40,7 +41,11 @@ public sealed partial class ShellViewModel : ObservableObject, IScreenReset
             new NavItemViewModel(AppRoute.Inventory, "Nav_Inventory", "", OnNavSelected, localizer),
             new NavItemViewModel(AppRoute.Sales, "Nav_Sales", "", OnNavSelected, localizer),
             new NavItemViewModel(AppRoute.Movements, "Nav_Movements", "", OnNavSelected, localizer),
+            new NavItemViewModel(AppRoute.MasterData, "Nav_MasterData", "", OnNavSelected, localizer),
         ];
+        RefreshNavAccess();
+        _session.SignedIn += (_, _) => RefreshNavAccess();
+        _session.SignedOut += (_, _) => RefreshNavAccess();
 
         _navigation.Navigated += (_, route) => SyncSelection(route);
         _theme.Changed += (_, _) => RefreshThemeState();
@@ -54,6 +59,15 @@ public sealed partial class ShellViewModel : ObservableObject, IScreenReset
     }
 
     public ObservableCollection<NavItemViewModel> NavItems { get; }
+
+    /// <summary>Master data is listed only for roles allowed to manage it.</summary>
+    private void RefreshNavAccess()
+    {
+        foreach (var item in NavItems.Where(i => i.Route == AppRoute.MasterData))
+        {
+            item.IsVisible = RolePermissions.IsAllowed(_session.Role, Permission.ManageMasterData);
+        }
+    }
 
     /// <summary>What is typed in the top bar search, the one search that reaches every page (receipts and products).</summary>
     [ObservableProperty]

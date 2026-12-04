@@ -68,7 +68,7 @@ Recommended 2026-12-02 and built that way in the dummy files. Preferences belong
 | | `user_preferences` | user_id (one row per user), app_language, theme, date_format, time_format, first_day_of_week, glass frost and transparency; see "User preferences" above |
 | | `roles`, `permissions`, `role_permissions` | Owner, Manager, Cashier |
 | Store | `store_settings` (one row) | store name, logo, registration number, address, store language, base and default currency, tax rate (default 0 %), discount cap, inactivity timeout, return window, low-stock default, receipt behaviour, backup schedule, is_pin_enabled |
-| Catalogue | `categories`, `brands`, `product_types`, `sizes`, `size_sets`, `colors` | seeded, editable; `is_default`, sort order, colour hex; a product type has an optional size set |
+| Catalogue | `categories`, `brands`, `product_types`, `sizes`, `size_sets`, `colors` | seeded, editable ([[master-data]]); `is_default`, sort order, colour hex; a product type has an optional size set. `product_types` and `sizes` carry `is_active` (migration `MasterDataActiveFlags`); the other three already had it |
 | | `products` | product_id, product_name (generated, editable), model_label, product_type_id, category_id, brand_id, description, is_active, cost and selling price, low_stock_threshold_quantity; unique brand_id + product_type_id + model_label |
 | | `product_variants` | variant_id, product_id, size_id, color_id, sku (unique), internal_barcode (unique), supplier_barcode, price overrides, on_hand_quantity (cached), needs_stock_correction |
 | | `product_images` | image path, sort order |

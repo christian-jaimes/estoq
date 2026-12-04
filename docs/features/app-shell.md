@@ -10,7 +10,7 @@ At launch, before the wizard or the shell: always dark background, gold logo and
 
 Floating, collapsible (240 px, 64 px collapsed). Wordmark (Q mark when collapsed).
 
-- Top: Dashboard, Inventory, Sales, Movements. Active item has a gold fill.
+- Top: Dashboard, Inventory, Sales, Movements, Catalog setup ([[master-data]]; owners and managers only, hidden for cashiers). Active item has a gold fill.
 - Bottom: divider, then Account settings (user avatar, name and role; opens [[settings]]). Expanded: gear icon on the right. Collapsed: only the avatar; the gear appears over it on hover.
 
 Purchasing, Transactions and Analytics in the visual references are not part of the MVP.

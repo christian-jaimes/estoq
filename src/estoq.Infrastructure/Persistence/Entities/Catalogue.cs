@@ -30,6 +30,7 @@ public sealed class ProductType
     public string? Description { get; set; }
     public string? Department { get; set; }
     public bool RequiresSize { get; set; }
+    public bool IsActive { get; set; } = true;
 }
 
 public sealed class Size
@@ -40,6 +41,7 @@ public sealed class Size
     public string? SkuCode { get; set; }
     public string? Description { get; set; }
     public int SortOrder { get; set; }
+    public bool IsActive { get; set; } = true;
 }
 
 public sealed class Color

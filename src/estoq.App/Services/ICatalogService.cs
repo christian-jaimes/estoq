@@ -1,13 +1,13 @@
 namespace Estoq.App.Services;
 
 /// <summary>A kind of product and the sizes it offers. No sizes means a one-size item.</summary>
-public sealed record ProductTypeInfo(string Name, IReadOnlyList<string> Sizes, string Id = "");
+public sealed record ProductTypeInfo(string Name, IReadOnlyList<string> Sizes, string Id = "", bool IsActive = true);
 
 /// <summary>A seeded colour. <see cref="Key"/> is the exact <c>color_name</c> value; <see cref="Hex"/> is the swatch.</summary>
-public sealed record ColourInfo(string Key, string Hex, bool IsQuickPick, string Family = "");
+public sealed record ColourInfo(string Key, string Hex, bool IsQuickPick, string Family = "", bool IsActive = true);
 
 /// <summary>A seeded size from the size master data.</summary>
-public sealed record SizeInfo(string Name, int SortOrder, string ProductTypeId = "");
+public sealed record SizeInfo(string Name, int SortOrder, string ProductTypeId = "", bool IsActive = true);
 
 /// <summary>A brand displayed by the product editor, with optional user-facing code metadata.</summary>
 public sealed record BrandInfo(string Id, string Name, string SkuCode, bool IsActive);
@@ -94,4 +94,7 @@ public interface ICatalogService
 
     /// <summary>Updates the details and prices of an existing product and its variants. Manager and owner only.</summary>
     Task UpdateProductAsync(ProductEdit edit);
+
+    /// <summary>Reads the master data lists again after the Master data page changed them.</summary>
+    void Refresh();
 }

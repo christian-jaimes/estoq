@@ -8,6 +8,10 @@ public static class AuditEvents
     public const string ExchangeRateSet = "exchange_rate_set";
     public const string ProductAdded = "product_added";
     public const string ProductUpdated = "product_updated";
+    public const string MasterDataAdded = "master_data_added";
+    public const string MasterDataUpdated = "master_data_updated";
+    public const string MasterDataDeleted = "master_data_deleted";
+    public const string MasterDataReordered = "master_data_reordered";
     public const string SaleVoided = "sale_voided";
     public const string SaleReturned = "sale_returned";
     public const string SaleExchanged = "sale_exchanged";

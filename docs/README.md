@@ -33,6 +33,7 @@ The [[roadmap]] sets what is built and when and tracks what is done; these docs 
 | [[inventory]] | `6 - inventory mock up.png` |
 | [[sales]] | `7 - sales mockup.png` |
 | [[movements]] | none (follows `6` and `7`) |
+| [[master-data]] (Catalog setup) | none |
 | [[dashboard]] | `8 - Estoq Analytics Dashboard Overview.png` |
 | [[settings]] (Account, Store, Staff, Exchange rates) | `9`, `10`, `11` |
 | [[backup]] (extra feature) | none |
