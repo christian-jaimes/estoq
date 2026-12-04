@@ -859,4 +859,33 @@
   <data name="Toast_RatesApiError" xml:space="preserve"><value>Could not fetch rates: the rate service returned an error.</value></data>
   <data name="Toast_RatesNoCurrencies" xml:space="preserve"><value>Add a currency first to refresh its rate.</value></data>
   <data name="Settings_RatesAttribution" xml:space="preserve"><value>Rates by Exchange Rate API</value></data>
+  <data name="Sales_MenuVoid" xml:space="preserve"><value>Void sale</value></data>
+  <data name="Sales_Void" xml:space="preserve"><value>Void sale</value></data>
+  <data name="Sales_VoidTitle" xml:space="preserve"><value>Void sale {0}</value></data>
+  <data name="Sales_VoidHint" xml:space="preserve"><value>Cancels the whole sale and puts the items back in stock. Same day only. This cannot be undone.</value></data>
+  <data name="Sales_VoidReason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Sales_VoidReasonHint" xml:space="preserve"><value>Why is this sale being voided?</value></data>
+  <data name="Sales_VoidReasonRequired" xml:space="preserve"><value>Enter a reason.</value></data>
+  <data name="Sales_VoidCode" xml:space="preserve"><value>Approval code</value></data>
+  <data name="Sales_VoidCodeHint" xml:space="preserve"><value>A manager or owner must approve. Enter their six-digit code.</value></data>
+  <data name="Sales_VoidCodeRequired" xml:space="preserve"><value>Enter the six-digit code.</value></data>
+  <data name="Sales_VoidCodeInvalid" xml:space="preserve"><value>That code is not valid.</value></data>
+  <data name="Sales_VoidLocked" xml:space="preserve"><value>Too many wrong codes. Try again in {0} min.</value></data>
+  <data name="Sales_VoidNotAllowed" xml:space="preserve"><value>You cannot void this sale.</value></data>
+  <data name="Sales_VoidNotSameDay" xml:space="preserve"><value>Only today's sales can be voided. Use a return for older sales.</value></data>
+  <data name="Sales_VoidNotVoidable" xml:space="preserve"><value>This sale is already voided or returned.</value></data>
+  <data name="Sales_VoidNotFound" xml:space="preserve"><value>Sale not found.</value></data>
+  <data name="Sales_VoidConfirm" xml:space="preserve"><value>Void sale</value></data>
+  <data name="Sales_VoidedToast" xml:space="preserve"><value>Sale voided</value></data>
+  <data name="Settings_Security_Title" xml:space="preserve"><value>Security</value></data>
+  <data name="Settings_Security_Subtitle" xml:space="preserve"><value>Database key</value></data>
+  <data name="Settings_SecurityKeyTitle" xml:space="preserve"><value>Database key</value></data>
+  <data name="Settings_SecurityHelp" xml:space="preserve"><value>The database is encrypted with a key stored on this computer. Rotating it replaces that key with a new random one and re-encrypts the data. Do this if the key may have been exposed.</value></data>
+  <data name="Settings_SecurityRotate" xml:space="preserve"><value>Rotate database key</value></data>
+  <data name="Settings_SecurityConfirm" xml:space="preserve"><value>Rotate the database key now? It takes a few seconds. Close estoq on any other signed-in Windows account first, and do not turn the computer off meanwhile. Backups made before the rotation can no longer be read with the new key, so make a new backup afterwards.</value></data>
+  <data name="Settings_SecurityRotateNow" xml:space="preserve"><value>Rotate now</value></data>
+  <data name="Settings_SecurityFailed" xml:space="preserve"><value>The key was not changed. The database may be in use by another account. Close estoq there and try again.</value></data>
+  <data name="Busy_RotatingKey" xml:space="preserve"><value>Rotating key...</value></data>
+  <data name="Toast_KeyRotated" xml:space="preserve"><value>Database key rotated</value></data>
+  <data name="Add_BarcodeOnSave" xml:space="preserve"><value>Assigned on save</value></data>
 </root>

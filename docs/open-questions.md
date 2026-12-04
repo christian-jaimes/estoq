@@ -13,7 +13,6 @@ Mockups are a visual reference only; features are specified in these docs. A moc
 | Q21 | Owner password rules: the setup wizard asks for a password and confirmation but no rule is specified | At least 8 characters, no other rule (`SetupRules.MinPasswordLength`) | [[setup-wizard]], [[sign-in]] |
 | Q15 | `.gitignore` excludes `branding/`, which on Windows also ignores `Branding/` | Unknown; confirm whether intentional | repo |
 | Q16 | Complete Sale key: POS mockup shows F2, which opens Add product | Ctrl+Enter completes the sale | [[point-of-sale]] |
-| Q22 | Permission and audit gaps left by CPT44: lockout for wrong approval codes, audit of denied attempts, void screen with code entry, guard on the dashboard report export | Wrong codes can be retried; denied attempts are not logged; voids have a service but no screen; the report export is open to all roles that see the dashboard | [[roles-and-permissions]] |
 
 ## Deferred (to be decided later)
 

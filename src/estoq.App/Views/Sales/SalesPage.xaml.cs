@@ -98,6 +98,11 @@ public sealed partial class SalesPage : Page
     private void OnStaffClick(object sender, RoutedEventArgs e) =>
         FilterFlyouts.ShowMultiSelect((FrameworkElement)sender, ViewModel.StaffValues, ViewModel.SelectedStaff, ViewModel.FiltersChanged);
 
+    /// <summary>A click on the dimmed area behind the void confirmation closes it.</summary>
+    private void OnVoidScrimTapped(object sender, TappedRoutedEventArgs e) => ViewModel.CancelVoidCommand.Execute(null);
+
+    private void OnVoidCardTapped(object sender, TappedRoutedEventArgs e) => e.Handled = true;
+
     private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 1);
 
     private void OnRowPointerExited(object sender, PointerRoutedEventArgs e) => TableRowHover.Set(sender, 0);
@@ -117,6 +122,7 @@ public sealed partial class SalesPage : Page
         menu.Items.Add(MenuItem("Sales_MenuPrint", "", () => _ = ViewModel.PrintReceiptOfAsync(row), isEnabled: true));
         menu.Items.Add(new MenuFlyoutSeparator());
         menu.Items.Add(MenuItem("Sales_MenuReturn", "", () => ViewModel.StartReturn(row), SalesViewModel.CanReturn(row)));
+        menu.Items.Add(MenuItem("Sales_MenuVoid", "", () => ViewModel.StartVoid(row), ViewModel.CanVoid(row)));
         menu.ShowAt(anchor);
     }
 

@@ -146,6 +146,28 @@ public sealed class PermissionsAndAuditTests : IDisposable
     }
 
     [Fact]
+    public void Cashier_is_locked_out_after_wrong_void_codes_and_the_attempts_are_audited()
+    {
+        var (f, managerId, cashierId, _) = Setup();
+        var guard = new ActionGuard(new DbApprovalVerifier(_db.Context), new AuditWriter(_db.Context));
+        var receipt = ReceiptOf(f);
+        var cashier = new Actor(cashierId, "Cam", UserRole.Cashier);
+        using var context = _db.Context();
+
+        for (var i = 0; i < ActionGuard.MaxWrongCodes - 1; i++)
+        {
+            Assert.Equal(VoidError.ApprovalInvalid, SaleVoider.Void(context, guard, cashier, receipt, "x", "999999", f.Now.ToLocalTime(), f.LocationId));
+        }
+
+        Assert.Equal(VoidError.ApprovalLocked, SaleVoider.Void(context, guard, cashier, receipt, "x", "999999", f.Now.ToLocalTime(), f.LocationId));
+        Assert.Equal(VoidError.ApprovalLocked, SaleVoider.Void(context, guard, cashier, receipt, "x", "482913", f.Now.ToLocalTime(), f.LocationId));
+        Assert.Equal("Completed", SaleStatus(receipt));
+        Assert.Equal(ActionGuard.MaxWrongCodes, _db.Scalar("SELECT count(*) FROM audit_logs WHERE event_type = 'approval_denied'"));
+        Assert.Equal(1, _db.Scalar("SELECT count(*) FROM audit_logs WHERE event_type = 'approval_locked'"));
+        Assert.Equal(0, _db.Scalar("SELECT count(*) FROM audit_logs WHERE new_value LIKE '%999999%' OR new_value LIKE '%482913%'"));
+    }
+
+    [Fact]
     public void Return_and_adjustment_write_audit_entries_in_their_transaction()
     {
         var (f, _, _, _) = Setup();
@@ -160,6 +182,29 @@ public sealed class PermissionsAndAuditTests : IDisposable
         Assert.Equal(2, _db.Scalar("SELECT count(*) FROM audit_logs WHERE event_type = 'sale_returned'"));
         Assert.Equal(25, _db.Scalar("SELECT cast(new_value AS integer) FROM audit_logs WHERE event_type = 'sale_returned' AND field_name = 'refund_amount'"));
         Assert.Equal(1, _db.Scalar($"SELECT count(*) FROM audit_logs WHERE event_type = 'stock_adjusted' AND entity_key = '{adjustment}' AND user_id = {f.UserId}"));
+    }
+
+    [Fact]
+    public void Return_stores_the_refund_and_the_exchange_balance_as_payment_rows()
+    {
+        var (f, _, _, _) = Setup();
+        using var context = _db.Context();
+        var sale = SaleWriter.Complete(context, Sale(f, f.VariantA, 2));
+        var payment = new NewPayment(1, f.CurrencyId, Scaled.From(25m), Scaled.Factor, Scaled.From(25m));
+        var refund = SaleWriter.Return(context, new NewReturn(
+            sale.SaleId, f.UserId, f.Now, "refund", null, null, Scaled.From(25m), f.LocationId,
+            [new NewReturnLine(f.VariantA, 1, Scaled.From(25m), Scaled.From(10m))], [], 0, 0, 0, [payment]));
+        var exchange = SaleWriter.Return(context, new NewReturn(
+            sale.SaleId, f.UserId, f.Now, "exchange", null, null, Scaled.From(25m), f.LocationId,
+            [new NewReturnLine(f.VariantA, 1, Scaled.From(25m), Scaled.From(10m))],
+            [new NewSaleLine(f.VariantB, 1, Scaled.From(30m), Scaled.From(12m))], Scaled.From(30m), 0, Scaled.From(30m),
+            [], [new NewPayment(1, f.CurrencyId, Scaled.From(5m), Scaled.Factor, Scaled.From(5m))]));
+
+        Assert.Equal(1, _db.Scalar($"SELECT count(*) FROM payments WHERE return_id = {refund.ReturnId} AND direction = 'refund' AND sale_id IS NULL"));
+        Assert.Equal(Scaled.From(25m), _db.Scalar($"SELECT base_amount FROM payments WHERE return_id = {refund.ReturnId}"));
+        Assert.Equal(1, _db.Scalar($"SELECT count(*) FROM payments WHERE return_id = {exchange.ReturnId} AND direction = 'in'"));
+        // The sale keeps only its own payment.
+        Assert.Equal(1, _db.Scalar($"SELECT count(*) FROM payments WHERE sale_id = {sale.SaleId}"));
     }
 
     [Fact]

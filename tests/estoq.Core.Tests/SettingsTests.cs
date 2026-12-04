@@ -12,10 +12,17 @@ public class SettingsSectionsTests
         Assert.Equal([SettingsSection.Account, SettingsSection.Preferences, SettingsSection.ExchangeRates], SettingsSections.Available(UserRole.Cashier));
 
     [Theory]
-    [InlineData(UserRole.Manager)]
-    [InlineData(UserRole.Owner)]
-    public void ManagerAndOwnerSeeEverything(UserRole role) =>
-        Assert.Equal(6, SettingsSections.Available(role).Count);
+    [InlineData(UserRole.Manager, 6)]
+    [InlineData(UserRole.Owner, 7)]
+    public void ManagerSeesAllButSecurityAndOwnerSeesEverything(UserRole role, int count) =>
+        Assert.Equal(count, SettingsSections.Available(role).Count);
+
+    [Theory]
+    [InlineData(UserRole.Cashier, false)]
+    [InlineData(UserRole.Manager, false)]
+    [InlineData(UserRole.Owner, true)]
+    public void OnlyTheOwnerOpensSecurity(UserRole role, bool canOpen) =>
+        Assert.Equal(canOpen, SettingsSections.CanOpen(role, SettingsSection.Security));
 
     [Theory]
     [InlineData(UserRole.Cashier, false)]

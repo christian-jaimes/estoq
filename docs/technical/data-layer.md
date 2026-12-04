@@ -64,6 +64,10 @@ Differences from the plan in [[data-model]]: roles stay a checked text column on
 
 Performance ([[encryption]]): index-driven queries cost about 1.5x to 2.5x of plain SQLite and are fine on any thread; full-table aggregates are about 5x slower, so run them off the UI thread behind a loading state, or read date-bounded data.
 
+## Return payments
+
+A return stores the money that changed hands as `payments` rows with `return_id` set and `sale_id` null: direction `refund` when the store pays out, `in` when an exchange leaves a balance for the customer. The method is the main tender of the original sale (cash for a return without a receipt); the currency, amount and rate are the settle line chosen in the pop-up. The sale's own payments are untouched.
+
 ## Development import
 
 `DummyDataImporter` loads `data/dummy_*.csv` into an empty database, assigns integer ids, converts local times to UTC and recomputes `after_quantity` and `on_hand_quantity` from the movements. It also raises the receipt and return counters so new numbers continue after the imported ones. It is a development and test tool, not a release feature. Return line items are not in the CSV files, so imported returns have no `return_items`.
@@ -75,9 +79,7 @@ Create: `dotnet ef migrations add <Name> -p src/estoq.Infrastructure -o Persiste
 ## Known gaps
 
 - Not run in the real app yet: first-run key creation, sign-in, till, returns, adjustments, add product. The `Db*` services have no automated tests.
-- Sales and Movements load all rows; `KeysetPage` helpers exist but no paging UI uses them.
-- Return refunds are not stored as payment rows (same as the old CSV behaviour).
-- Add-product barcode preview can differ from the saved barcode when variants without stock are dropped (the saved one comes from the real `variant_id`).
-- No rekey routine (needs `journal_mode=DELETE` and the only connection, see [[encryption]]), no backup, no restricted ACL on the key file.
+- Sales and Movements read all matching rows into memory and the page adds them to the table on scroll; only the display is lazy. `KeysetPage` helpers exist but the services do not use them yet (filters, search, sort and the KPI figures still run over the full list).
+- No backup yet ([[backup]]).
 - MSIX `%ProgramData%` behaviour is unverified.
 - Permission checks and audit run through `estoq.Application` (CPT44, [[roles-and-permissions]]); the Db* services still read the context directly.

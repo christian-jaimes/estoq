@@ -111,6 +111,8 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<StaffSettingsViewModel>();
         services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<DiscountsSettingsViewModel>();
+        services.AddSingleton<SecuritySettingsViewModel>();
+        services.AddSingleton<IKeyRotationService, KeyRotationService>();
         services.AddSingleton<ExchangeRatesViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddTransient<SignInViewModel>();

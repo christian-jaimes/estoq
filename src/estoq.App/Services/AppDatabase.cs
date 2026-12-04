@@ -10,6 +10,9 @@ namespace Estoq.App.Services;
 public interface IAppDatabase
 {
     EstoqDbContext Open();
+
+    /// <summary>Replaces the database key. Needs every other use of the database to be finished; throws <c>KeyRotationException</c> when it cannot.</summary>
+    void RotateKey();
 }
 
 /// <summary>
@@ -26,7 +29,11 @@ public sealed class AppDatabase : IAppDatabase
     public static string DataFolder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "estoq");
 
+    public static DatabaseKeyStore KeyStore { get; } = new(DataFolder);
+
     public EstoqDbContext Open() => _database.CreateContext();
+
+    public void RotateKey() => _database.RotateKey(KeyStore);
 
     public static AppDatabase Start()
     {

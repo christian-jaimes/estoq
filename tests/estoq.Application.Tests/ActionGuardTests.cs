@@ -88,7 +88,7 @@ public sealed class ActionGuardTests
     public void Unknown_code_or_a_cashiers_code_does_not_approve()
     {
         var cashier = As(UserRole.Cashier);
-        Assert.Equal(AuthorizationError.ApprovalInvalid, Guard().Authorize(cashier, Permission.VoidSale, "000000").Error);
+        Assert.Equal(AuthorizationError.ApprovalInvalid, Guard().Authorize(cashier, Permission.VoidSale, "135790").Error);
         Assert.Equal(AuthorizationError.ApprovalInvalid, Guard().Authorize(cashier, Permission.VoidSale, "570146").Error);
     }
 
@@ -97,6 +97,116 @@ public sealed class ActionGuardTests
     {
         Assert.True(Guard().Authorize(As(UserRole.Manager), Permission.VoidSale).IsAllowed);
         Assert.Null(Guard().Authorize(As(UserRole.Owner), Permission.VoidSale).Approver);
+    }
+
+    private sealed class ManualClock(DateTimeOffset start) : TimeProvider
+    {
+        private DateTimeOffset _now = start;
+
+        public override DateTimeOffset GetUtcNow() => _now;
+
+        public void Advance(TimeSpan by) => _now += by;
+    }
+
+    private sealed class RecordingAudit : IAuditWriter
+    {
+        public List<AuditEvent> Events { get; } = [];
+
+        public void Write(IEnumerable<AuditEvent> events) => Events.AddRange(events);
+    }
+
+    private static (ActionGuard Guard, ManualClock Clock, RecordingAudit Audit) AuditedGuard()
+    {
+        var clock = new ManualClock(new DateTimeOffset(2026, 12, 4, 10, 0, 0, TimeSpan.Zero));
+        var audit = new RecordingAudit();
+        var guard = new ActionGuard(new FakeVerifier(("482913", Manager), ("570146", CashierAsApprover)), audit, clock);
+        return (guard, clock, audit);
+    }
+
+    private static void WrongCodes(ActionGuard guard, Actor actor, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            Assert.Equal(AuthorizationError.ApprovalInvalid, guard.Authorize(actor, Permission.VoidSale, "135790").Error);
+        }
+    }
+
+    [Fact]
+    public void Fifth_wrong_code_in_a_row_locks_code_entry_even_for_a_right_code()
+    {
+        var (guard, _, _) = AuditedGuard();
+        var cashier = As(UserRole.Cashier);
+
+        WrongCodes(guard, cashier, ActionGuard.MaxWrongCodes - 1);
+        var locking = guard.Authorize(cashier, Permission.VoidSale, "135790");
+        Assert.Equal(AuthorizationError.ApprovalLocked, locking.Error);
+        Assert.NotNull(locking.LockedUntilUtc);
+
+        Assert.Equal(AuthorizationError.ApprovalLocked, guard.Authorize(cashier, Permission.VoidSale, "482913").Error);
+        Assert.NotNull(guard.LockoutRemaining(cashier));
+    }
+
+    [Fact]
+    public void Lockout_ends_after_five_minutes_and_is_per_person()
+    {
+        var (guard, clock, _) = AuditedGuard();
+        var cashier = As(UserRole.Cashier);
+        var otherCashier = new Actor(4, "Other", UserRole.Cashier);
+
+        WrongCodes(guard, cashier, ActionGuard.MaxWrongCodes - 1);
+        guard.Authorize(cashier, Permission.VoidSale, "135790");
+
+        Assert.True(guard.Authorize(otherCashier, Permission.VoidSale, "482913").IsAllowed);
+
+        clock.Advance(ActionGuard.LockoutDuration - TimeSpan.FromSeconds(1));
+        Assert.Equal(AuthorizationError.ApprovalLocked, guard.Authorize(cashier, Permission.VoidSale, "482913").Error);
+
+        clock.Advance(TimeSpan.FromSeconds(2));
+        Assert.Null(guard.LockoutRemaining(cashier));
+        Assert.True(guard.Authorize(cashier, Permission.VoidSale, "482913").IsAllowed);
+    }
+
+    [Fact]
+    public void A_right_code_resets_the_wrong_code_count()
+    {
+        var (guard, _, _) = AuditedGuard();
+        var cashier = As(UserRole.Cashier);
+
+        WrongCodes(guard, cashier, ActionGuard.MaxWrongCodes - 1);
+        Assert.True(guard.Authorize(cashier, Permission.VoidSale, "482913").IsAllowed);
+        WrongCodes(guard, cashier, ActionGuard.MaxWrongCodes - 1);
+        Assert.Null(guard.LockoutRemaining(cashier));
+    }
+
+    [Fact]
+    public void Denied_attempts_are_audited_without_the_code()
+    {
+        var (guard, _, audit) = AuditedGuard();
+        var cashier = As(UserRole.Cashier);
+
+        guard.Authorize(cashier, Permission.AdjustStock, "482913");
+        WrongCodes(guard, cashier, ActionGuard.MaxWrongCodes - 1);
+        guard.Authorize(cashier, Permission.VoidSale, "135790");
+
+        Assert.Equal(1, audit.Events.Count(e => e.EventType == AuditEvents.PermissionDenied));
+        Assert.Equal(ActionGuard.MaxWrongCodes, audit.Events.Count(e => e.EventType == AuditEvents.ApprovalDenied));
+        Assert.Equal(1, audit.Events.Count(e => e.EventType == AuditEvents.ApprovalLocked));
+        Assert.All(audit.Events, e => Assert.Equal(cashier.UserId, e.UserId));
+        Assert.DoesNotContain(audit.Events, e => e.NewValue is not null && e.NewValue.Contains("482913", StringComparison.Ordinal));
+        Assert.DoesNotContain(audit.Events, e => e.NewValue is not null && e.NewValue.Contains("135790", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_failing_audit_never_changes_the_answer()
+    {
+        var guard = new ActionGuard(new FakeVerifier(), new ThrowingAudit());
+        Assert.Equal(AuthorizationError.Denied, guard.Authorize(As(UserRole.Cashier), Permission.AdjustStock).Error);
+        Assert.Equal(AuthorizationError.ApprovalInvalid, guard.Authorize(As(UserRole.Cashier), Permission.VoidSale, "135790").Error);
+    }
+
+    private sealed class ThrowingAudit : IAuditWriter
+    {
+        public void Write(IEnumerable<AuditEvent> events) => throw new InvalidOperationException("disk full");
     }
 
     [Fact]

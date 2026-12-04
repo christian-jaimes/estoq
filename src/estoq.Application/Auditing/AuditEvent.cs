@@ -13,6 +13,10 @@ public static class AuditEvents
     public const string SaleExchanged = "sale_exchanged";
     public const string StockAdjusted = "stock_adjusted";
     public const string DataExported = "data_exported";
+    public const string ApprovalDenied = "approval_denied";
+    public const string ApprovalLocked = "approval_locked";
+    public const string PermissionDenied = "permission_denied";
+    public const string DatabaseKeyRotated = "database_key_rotated";
 }
 
 /// <summary>

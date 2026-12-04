@@ -147,6 +147,14 @@ public static class SaleWriter
             context.Payments.Add(refund);
         }
 
+        // The balance a customer pays on an exchange comes in against the same return.
+        foreach (var payment in request.BalancePayments ?? [])
+        {
+            var received = ToPayment(payment, "in");
+            received.ReturnId = entity.ReturnId;
+            context.Payments.Add(received);
+        }
+
         var movements = new List<StockMovement>();
         foreach (var returned in request.Lines)
         {

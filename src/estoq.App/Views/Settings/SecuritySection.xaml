@@ -1,0 +1,33 @@
+<UserControl
+    x:Class="Estoq.App.Views.Settings.SecuritySection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:services="using:Estoq.App.Services">
+
+  <!-- Security (owner only): rotate the database key. Asks to confirm first; applies at once. -->
+  <StackPanel Spacing="16">
+    <StackPanel Spacing="6">
+      <TextBlock Text="{x:Bind services:Loc.Get('Settings_SecurityKeyTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="16" />
+      <TextBlock Text="{x:Bind services:Loc.Get('Settings_SecurityHelp')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.AskCommand}"
+            Visibility="{x:Bind ViewModel.IsNotConfirming, Mode=OneWay}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <FontIcon Glyph="&#xE899;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_SecurityRotate')}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+
+    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.IsConfirming, Mode=OneWay}">
+      <TextBlock Text="{x:Bind services:Loc.Get('Settings_SecurityConfirm')}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.CancelCommand}" Content="{x:Bind services:Loc.Get('Common_Cancel')}" />
+        <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.RotateCommand}" Content="{x:Bind services:Loc.Get('Settings_SecurityRotateNow')}" />
+      </StackPanel>
+    </StackPanel>
+
+    <TextBlock Text="{x:Bind ViewModel.ErrorText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqDangerBrush}" TextWrapping="Wrap"
+               Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}" />
+  </StackPanel>
+</UserControl>
