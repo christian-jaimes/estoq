@@ -22,7 +22,7 @@ public sealed partial class StaffRowViewModel : ObservableObject
 
     public StaffMember Member { get; }
 
-    public Guid Id => Member.Id;
+    public int Id => Member.Id;
 
     public string Name => Member.Name;
 
@@ -60,7 +60,7 @@ public sealed partial class StaffSettingsViewModel : ObservableObject
     private readonly ISettingsService _settings;
     private readonly ISessionService _session;
     private readonly ILocalizer _localizer;
-    private Guid? _editingId;
+    private int? _editingId;
 
     public StaffSettingsViewModel(ISettingsService settings, ISessionService session, ILocalizer localizer)
     {

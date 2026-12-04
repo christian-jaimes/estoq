@@ -33,7 +33,7 @@ Finish signs the owner in and opens the [[dashboard]].
 
 Full-window page, not a pop-up (`Views/Setup/SetupWizardPage`; one user control per step, one view model per step, `SetupWizardViewModel` drives them). Launch shows it while `ISetupService.IsSetupComplete` is false.
 
-- `CsvSetupService` validates with the Core rules, adds the owner to `data/dummy_staff.csv` and writes the store profile to `data/dummy_store_settings.csv`, so the wizard shows only while there is no owner or no store name (empty `dummy_staff.csv` down to its header line to run it again). Its recovery key format is a placeholder ([[encryption]]).
+- `SetupService` validates with the Core rules, adds the owner to `users` and writes the store profile to `store_settings`, so the wizard shows only while there is no owner or no store name (start with env `ESTOQ_SEED=0` on a fresh database to run it; see [[data-layer]]). Its recovery key format is a placeholder ([[encryption]]).
 - Language: the choice on Welcome applies at once. Static labels are read when a page is built, so the page is rebuilt on a language change; entered values live in the view models and survive. Strings: [[ui-implementation]] (Localisation).
 - Copy uses the clipboard without history or sync for the recovery key. Print opens the Windows print dialog with the key on one page; if it cannot start, the screen says so and asks the owner to write the key down.
 - The logo is validated (PNG or JPG, 2 MB) and previewed; it is not copied anywhere until the back end exists.

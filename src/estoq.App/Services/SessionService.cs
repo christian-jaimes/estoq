@@ -3,7 +3,7 @@ using Estoq.Core.Roles;
 namespace Estoq.App.Services;
 
 /// <summary>The signed-in person: full name, role and the id of their row in the staff table.</summary>
-public sealed record SessionUser(string Name, UserRole Role, Guid StaffId = default);
+public sealed record SessionUser(string Name, UserRole Role, int StaffId = default);
 
 public enum SignOutReason
 {

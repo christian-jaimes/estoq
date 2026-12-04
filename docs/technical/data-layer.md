@@ -1,6 +1,6 @@
 # Data layer
 
-SQLite through EF Core, encrypted from the first migration ([[encryption]]). Project `src/estoq.Infrastructure`, tests `tests/estoq.Infrastructure.Tests`. Built in CPT42; the screens still read the CSV services ([[data-model]]) and switch over in a later step. Decision 33 in [[decisions]].
+SQLite through EF Core, encrypted from the first migration ([[encryption]]). Project `src/estoq.Infrastructure`, tests `tests/estoq.Infrastructure.Tests`. Built in CPT42; every screen reads and writes it since CPT43 (`Db*` services in `src/estoq.App/Services`, opened through `IAppDatabase`). The CSV data services are gone; `data/dummy_*.csv` stay only as Debug seed data and test fixtures, and `CsvExportService` is the user-facing export. Debug builds seed an empty database from the fixtures; set env `ESTOQ_SEED=0` to start empty and see the setup wizard. To reset the dev database delete `%ProgramData%\estoq\`. Decision 33 in [[decisions]].
 
 ## Identifier scheme
 
@@ -72,4 +72,12 @@ Performance ([[encryption]]): index-driven queries cost about 1.5x to 2.5x of pl
 
 Create: `dotnet ef migrations add <Name> -p src/estoq.Infrastructure -o Persistence/Migrations` (the design-time factory needs no key). The initial migration also seeds the eight payment methods and the two counters, and creates the append-only triggers by hand: keep them when regenerating.
 
-Not built yet: the rekey routine (needs `journal_mode=DELETE` and the only connection, see [[encryption]]), backup, restricted ACL on the key file, the app switch from CSV services, and the Application layer.
+## Known gaps
+
+- Not run in the real app yet: first-run key creation, sign-in, till, returns, adjustments, add product. The `Db*` services have no automated tests.
+- Sales and Movements load all rows; `KeysetPage` helpers exist but no paging UI uses them.
+- Return refunds are not stored as payment rows (same as the old CSV behaviour).
+- Add-product barcode preview can differ from the saved barcode when variants without stock are dropped (the saved one comes from the real `variant_id`).
+- No rekey routine (needs `journal_mode=DELETE` and the only connection, see [[encryption]]), no backup, no restricted ACL on the key file.
+- MSIX `%ProgramData%` behaviour is unverified.
+- No Application layer yet; services talk to the context directly.

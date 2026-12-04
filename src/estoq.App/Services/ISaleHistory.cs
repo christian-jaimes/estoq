@@ -22,13 +22,4 @@ public interface ISaleHistory
 
     /// <summary>The sales whose receipt number contains the typed digits, newest first, at most <paramref name="max"/> (the Returns receipt search).</summary>
     IReadOnlyList<SettledSale> Search(string text, int max);
-
-    /// <summary>
-    /// Adds the new items of an exchange to the sale they were exchanged on, so they can be returned or exchanged later under the same
-    /// receipt number. The sale's subtotal and total grow by what the new items cost.
-    /// </summary>
-    void AddItems(string receiptNumber, IReadOnlyList<CartLine> items);
-
-    /// <summary>Counts the returned units and the refund against the sale so a second return cannot exceed it.</summary>
-    void ApplyReturn(string receiptNumber, IReadOnlyList<ReturnedLine> returned, decimal refund);
 }

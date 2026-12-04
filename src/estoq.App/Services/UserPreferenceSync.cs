@@ -10,16 +10,16 @@ namespace Estoq.App.Services;
 public interface IUserPreferenceSync
 {
     /// <summary>Applies the preferences of this person. Called by sign-in just before the session starts.</summary>
-    void Apply(Guid staffId);
+    void Apply(int staffId);
 
     /// <summary>Shows this person's saved theme at once, before they sign in, and returns the theme that was showing so it can be put back.</summary>
-    ThemePreference PreviewTheme(Guid staffId, bool animate = false);
+    ThemePreference PreviewTheme(int staffId, bool animate = false);
 
     /// <summary>
     /// Sign-in by code: shows this person's theme with the reveal growing from the sign-in form to what <paramref name="cover"/> puts up (the skeleton), and returns the theme
     /// that was showing. Completes once the reveal is running.
     /// </summary>
-    Task<ThemePreference> PreviewThemeBehindAsync(Guid staffId, Func<Task> cover);
+    Task<ThemePreference> PreviewThemeBehindAsync(int staffId, Func<Task> cover);
 
     /// <summary>Same reveal as <see cref="PreviewThemeBehindAsync"/> when the theme does not change (same theme, or an email whose theme was shown while typing), so every sign-in looks the same.</summary>
     Task CoverBehindAsync(Func<Task> cover);
@@ -55,7 +55,7 @@ public sealed class UserPreferenceSync : IUserPreferenceSync
 
     public Task CoverBehindAsync(Func<Task> cover) => _theme.SwitchBehindAsync(_theme.Preference, cover);
 
-    public async Task<ThemePreference> PreviewThemeBehindAsync(Guid staffId, Func<Task> cover)
+    public async Task<ThemePreference> PreviewThemeBehindAsync(int staffId, Func<Task> cover)
     {
         var previous = _theme.Preference;
         Task running;
@@ -74,7 +74,7 @@ public sealed class UserPreferenceSync : IUserPreferenceSync
         return previous;
     }
 
-    public ThemePreference PreviewTheme(Guid staffId, bool animate = false)
+    public ThemePreference PreviewTheme(int staffId, bool animate = false)
     {
         var previous = _theme.Preference;
         SetThemeQuietly(_store.Load(staffId).Theme, animate);
@@ -96,7 +96,7 @@ public sealed class UserPreferenceSync : IUserPreferenceSync
         }
     }
 
-    public void Apply(Guid staffId)
+    public void Apply(int staffId)
     {
         var preferences = _store.Load(staffId);
         _applying = true;
@@ -119,7 +119,7 @@ public sealed class UserPreferenceSync : IUserPreferenceSync
 
     private void Save(Func<UserPreferences, UserPreferences> change)
     {
-        if (_applying || _session.CurrentUser is not { StaffId: var id } || id == Guid.Empty)
+        if (_applying || _session.CurrentUser is not { StaffId: var id } || id == 0)
         {
             return;
         }

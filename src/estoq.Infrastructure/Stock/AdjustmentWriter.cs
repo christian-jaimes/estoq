@@ -18,7 +18,8 @@ public static class AdjustmentWriter
         int userId,
         DateTime createdAt,
         int? locationId,
-        IReadOnlyList<AdjustmentEntry> lines)
+        IReadOnlyList<AdjustmentEntry> lines,
+        string? description = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(lines);
@@ -44,7 +45,7 @@ public static class AdjustmentWriter
         {
             StockLedger.Apply(context, new MovementEntry(
                 line.VariantId, movementType, line.ChangeQuantity, createdAt, userId, locationId,
-                AdjustmentId: adjustment.AdjustmentId));
+                AdjustmentId: adjustment.AdjustmentId, Description: description));
         }
 
         context.SaveChanges();

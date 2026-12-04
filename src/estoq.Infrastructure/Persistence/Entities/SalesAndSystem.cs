@@ -55,7 +55,8 @@ public sealed class SaleReturn
 {
     public int ReturnId { get; set; }
     public string ReturnNumber { get; set; } = "";
-    public int SaleId { get; set; }
+    /// <summary>The original sale; null for a return without a receipt.</summary>
+    public int? SaleId { get; set; }
     public int UserId { get; set; }
     public string ReturnType { get; set; } = "refund";
     public string? Reason { get; set; }
@@ -70,8 +71,11 @@ public sealed class ReturnItem
 {
     public int ReturnItemId { get; set; }
     public int ReturnId { get; set; }
-    public int SaleItemId { get; set; }
+    public int VariantId { get; set; }
+    /// <summary>The sold line this returns; null for a return without a receipt.</summary>
+    public int? SaleItemId { get; set; }
     public int ReturnQuantity { get; set; }
+    public long UnitPrice { get; set; }
 }
 
 /// <summary>Append-only log of audited changes. Database triggers reject updates and deletes.</summary>

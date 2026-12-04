@@ -459,7 +459,7 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                     return_id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     return_number = table.Column<string>(type: "TEXT", nullable: false),
-                    sale_id = table.Column<int>(type: "INTEGER", nullable: false),
+                    sale_id = table.Column<int>(type: "INTEGER", nullable: true),
                     user_id = table.Column<int>(type: "INTEGER", nullable: false),
                     return_type = table.Column<string>(type: "TEXT", nullable: false),
                     reason = table.Column<string>(type: "TEXT", nullable: true),
@@ -676,8 +676,10 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                     return_item_id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     return_id = table.Column<int>(type: "INTEGER", nullable: false),
-                    sale_item_id = table.Column<int>(type: "INTEGER", nullable: false),
-                    return_quantity = table.Column<int>(type: "INTEGER", nullable: false)
+                    variant_id = table.Column<int>(type: "INTEGER", nullable: false),
+                    sale_item_id = table.Column<int>(type: "INTEGER", nullable: true),
+                    return_quantity = table.Column<int>(type: "INTEGER", nullable: false),
+                    unit_price = table.Column<long>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -693,6 +695,12 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         column: x => x.sale_item_id,
                         principalTable: "sale_items",
                         principalColumn: "sale_item_id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_return_items_variant_id",
+                        column: x => x.variant_id,
+                        principalTable: "product_variants",
+                        principalColumn: "variant_id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -896,6 +904,11 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                 name: "ix_return_items_sale_item_id",
                 table: "return_items",
                 column: "sale_item_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_return_items_variant_id",
+                table: "return_items",
+                column: "variant_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_returns_sale_id",

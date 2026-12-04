@@ -22,10 +22,15 @@ public sealed record NewSale(
     IReadOnlyList<NewSaleLine> Lines,
     IReadOnlyList<NewPayment> Payments);
 
-public sealed record NewReturnLine(int SaleItemId, int Quantity);
+/// <summary>A unit coming back. For a sale-based return it is matched to the sold line with the same variant.</summary>
+public sealed record NewReturnLine(int VariantId, int Quantity, long UnitPrice, long UnitCost);
 
+/// <summary>
+/// A refund or exchange. <c>SaleId</c> is null for a return without a receipt. Exchange items are added to the original sale
+/// (or booked as stock out when there is none); the three delta amounts are what they add to that sale's totals.
+/// </summary>
 public sealed record NewReturn(
-    int SaleId,
+    int? SaleId,
     int UserId,
     DateTime CreatedAt,
     string ReturnType,
@@ -34,8 +39,12 @@ public sealed record NewReturn(
     long RefundAmount,
     int? LocationId,
     IReadOnlyList<NewReturnLine> Lines,
+    IReadOnlyList<NewSaleLine> ExchangeItems,
+    long ExchangeSubtotal,
+    long ExchangeTax,
+    long ExchangeTotal,
     IReadOnlyList<NewPayment> Refunds);
 
 public sealed record SaleReceipt(int SaleId, string ReceiptNumber);
 
-public sealed record ReturnReceipt(int ReturnId, string ReturnNumber);
+public sealed record ReturnReceipt(int ReturnId, string ReturnNumber, long FirstMovementId);

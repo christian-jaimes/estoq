@@ -102,8 +102,8 @@ public class StoreRulesTests
 public class StaffDirectoryTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 28, 10, 0, 0, TimeSpan.Zero);
-    private static readonly StaffMember Owner = new(Guid.NewGuid(), "Carlos", "c@shop.com", "100200", UserRole.Owner, AccountStatus.Active);
-    private static readonly StaffMember Cashier = new(Guid.NewGuid(), "Luis", "", "570146", UserRole.Cashier, AccountStatus.Active);
+    private static readonly StaffMember Owner = new(1, "Carlos", "c@shop.com", "100200", UserRole.Owner, AccountStatus.Active);
+    private static readonly StaffMember Cashier = new(2, "Luis", "", "570146", UserRole.Cashier, AccountStatus.Active);
 
     private static StaffDirectory Directory(params string[] codes)
     {
@@ -242,7 +242,7 @@ public class StaffDirectoryTests
 
     [Fact]
     public void UnknownMemberIsNotFound() =>
-        Assert.Equal(StaffError.NotFound, Directory().SetStatus(UserRole.Owner, "C", Now, Guid.NewGuid(), AccountStatus.Inactive, out _));
+        Assert.Equal(StaffError.NotFound, Directory().SetStatus(UserRole.Owner, "C", Now, 999, AccountStatus.Inactive, out _));
 }
 
 public class ExchangeRateBookTests

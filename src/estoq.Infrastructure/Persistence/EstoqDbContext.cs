@@ -293,6 +293,7 @@ public sealed class EstoqDbContext(DbContextOptions<EstoqDbContext> options) : D
             e.HasKey(x => x.ReturnItemId);
             e.HasIndex(x => x.ReturnId);
             e.HasOne<SaleItem>().WithMany().HasForeignKey(x => x.SaleItemId);
+            e.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.VariantId);
         });
 
         b.Entity<AuditLog>(e =>

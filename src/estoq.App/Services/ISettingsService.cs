@@ -65,11 +65,11 @@ public interface ISettingsService
 
     StaffError AddStaff(string name, string? email, UserRole role, out StaffMember? added);
 
-    StaffError EditStaff(Guid id, string name, string? email, UserRole role);
+    StaffError EditStaff(int id, string name, string? email, UserRole role);
 
-    StaffError SetStaffStatus(Guid id, AccountStatus status);
+    StaffError SetStaffStatus(int id, AccountStatus status);
 
-    StaffError RegenerateStaffCode(Guid id);
+    StaffError RegenerateStaffCode(int id);
 
     /// <summary>The base currency first, then every accepted currency, each with the rate in force now.</summary>
     IReadOnlyList<CurrentRate> CurrentRates();

@@ -77,35 +77,61 @@ public static class SaleWriter
         ArgumentNullException.ThrowIfNull(request);
 
         using var transaction = context.Database.BeginTransaction();
-        var sale = context.Sales.Include(s => s.Items).FirstOrDefault(s => s.SaleId == request.SaleId)
-            ?? throw new InvalidOperationException($"Sale {request.SaleId} does not exist.");
-        if (sale.Status == "Voided")
+        Sale? sale = null;
+        if (request.SaleId is { } saleId)
         {
-            throw new InvalidOperationException("A voided sale cannot be returned.");
+            sale = context.Sales.Include(s => s.Items).FirstOrDefault(s => s.SaleId == saleId)
+                ?? throw new InvalidOperationException($"Sale {saleId} does not exist.");
+            if (sale.Status == "Voided")
+            {
+                throw new InvalidOperationException("A voided sale cannot be returned.");
+            }
         }
 
         var entity = new SaleReturn
         {
             ReturnNumber = NumberSequence.NextReturn(context),
-            SaleId = sale.SaleId,
+            SaleId = sale?.SaleId,
             UserId = request.UserId,
             ReturnType = request.ReturnType,
             Reason = request.Reason,
             Note = request.Note,
             RefundAmount = request.RefundAmount,
+            IsNoReceipt = sale is null,
             CreatedAt = request.CreatedAt,
         };
         foreach (var returned in request.Lines)
         {
-            var item = sale.Items.FirstOrDefault(i => i.SaleItemId == returned.SaleItemId)
-                ?? throw new InvalidOperationException($"Line {returned.SaleItemId} is not part of sale {sale.SaleId}.");
-            if (returned.Quantity <= 0 || item.ReturnedQuantity + returned.Quantity > item.Quantity)
+            if (returned.Quantity <= 0)
             {
-                throw new InvalidOperationException("More units returned than were sold.");
+                throw new InvalidOperationException("A returned line needs a positive quantity.");
             }
 
-            item.ReturnedQuantity += returned.Quantity;
-            entity.Items.Add(new ReturnItem { SaleItemId = item.SaleItemId, ReturnQuantity = returned.Quantity });
+            SaleItem? item = null;
+            if (sale is not null)
+            {
+                var remaining = returned.Quantity;
+                foreach (var candidate in sale.Items.Where(i => i.VariantId == returned.VariantId))
+                {
+                    var take = Math.Min(remaining, candidate.Quantity - candidate.ReturnedQuantity);
+                    candidate.ReturnedQuantity += take;
+                    remaining -= take;
+                    item ??= candidate;
+                }
+
+                if (remaining > 0)
+                {
+                    throw new InvalidOperationException("More units returned than were sold.");
+                }
+            }
+
+            entity.Items.Add(new ReturnItem
+            {
+                VariantId = returned.VariantId,
+                SaleItemId = item?.SaleItemId,
+                ReturnQuantity = returned.Quantity,
+                UnitPrice = returned.UnitPrice,
+            });
         }
 
         context.Returns.Add(entity);
@@ -118,24 +144,56 @@ public static class SaleWriter
             context.Payments.Add(refund);
         }
 
+        var movements = new List<StockMovement>();
         foreach (var returned in request.Lines)
         {
-            var item = sale.Items.First(i => i.SaleItemId == returned.SaleItemId);
-            StockLedger.Apply(context, new MovementEntry(
-                item.VariantId, MovementKinds.Code(MovementKind.Return), returned.Quantity, request.CreatedAt, request.UserId,
-                request.LocationId, SaleId: sale.SaleId, ReturnId: entity.ReturnId,
-                CostPrice: item.UnitCost, SellingPrice: item.UnitPrice));
+            movements.Add(StockLedger.Apply(context, new MovementEntry(
+                returned.VariantId, MovementKinds.Code(MovementKind.Return), returned.Quantity, request.CreatedAt, request.UserId,
+                request.LocationId, SaleId: sale?.SaleId, ReturnId: entity.ReturnId,
+                Description: request.Reason, CostPrice: returned.UnitCost, SellingPrice: returned.UnitPrice)));
         }
 
-        sale.RefundedAmount += request.RefundAmount;
-        if (sale.Items.All(i => i.ReturnedQuantity == i.Quantity))
+        // Exchange items join the original sale, so they can be returned or exchanged later like any item of it.
+        foreach (var added in request.ExchangeItems)
         {
-            sale.Status = "Returned";
+            if (sale is not null)
+            {
+                var existing = sale.Items.FirstOrDefault(i => i.VariantId == added.VariantId && i.UnitPrice == added.UnitPrice);
+                if (existing is not null)
+                {
+                    existing.Quantity += added.Quantity;
+                }
+                else
+                {
+                    sale.Items.Add(new SaleItem
+                    {
+                        LineNumber = sale.Items.Count == 0 ? 1 : sale.Items.Max(i => i.LineNumber) + 1,
+                        VariantId = added.VariantId,
+                        Quantity = added.Quantity,
+                        UnitPrice = added.UnitPrice,
+                        UnitCost = added.UnitCost,
+                    });
+                }
+            }
+
+            movements.Add(StockLedger.Apply(context, new MovementEntry(
+                added.VariantId, MovementKinds.Code(MovementKind.Sale), -added.Quantity, request.CreatedAt, request.UserId,
+                request.LocationId, SaleId: sale?.SaleId, ReturnId: entity.ReturnId,
+                CostPrice: added.UnitCost, SellingPrice: added.UnitPrice)));
+        }
+
+        if (sale is not null)
+        {
+            sale.RefundedAmount += request.RefundAmount;
+            sale.SubtotalAmount += request.ExchangeSubtotal;
+            sale.TaxAmount += request.ExchangeTax;
+            sale.TotalAmount += request.ExchangeTotal;
+            sale.Status = sale.Items.Count > 0 && sale.Items.All(i => i.ReturnedQuantity >= i.Quantity) ? "Returned" : "Completed";
         }
 
         context.SaveChanges();
         transaction.Commit();
-        return new ReturnReceipt(entity.ReturnId, entity.ReturnNumber);
+        return new ReturnReceipt(entity.ReturnId, entity.ReturnNumber, movements.Count > 0 ? movements[0].MovementId : 0);
     }
 
     /// <summary>Voids a sale and puts every unreturned unit back on the shelf. The voided sale stays in the history.</summary>

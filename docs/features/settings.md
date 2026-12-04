@@ -66,7 +66,7 @@ Backup schedule and Google Drive connection, back up now, last successful backup
 
 ## Build status (CPT13, dummy data files)
 
-Built: the pop-up with the section list (only the sections the role may open), Account, Store, Staff and Exchange rates, plus the History list (owner and manager, Store and Staff). Rules are in `estoq.Core/Settings` with unit tests (`SettingsTests`): section access, audit diff, store validation, staff directory (one owner, manager cannot touch the owner, unique codes), append-only exchange rate book. `ISettingsService` (`CsvSettingsService`, on the dummy data files, see [[data-model]]) saves every change to its file and writes an audit entry for it; staff and passwords are the same rows sign-in checks, and each person's preferences are their own row.
+Built: the pop-up with the section list (only the sections the role may open), Account, Store, Staff and Exchange rates, plus the History list (owner and manager, Store and Staff). Rules are in `estoq.Core/Settings` with unit tests (`SettingsTests`): section access, audit diff, store validation, staff directory (one owner, manager cannot touch the owner, unique codes), append-only exchange rate book. `ISettingsService` (`SettingsService`, on the encrypted SQLite database, see [[data-layer]]) saves every change and writes an audit entry for it; staff and passwords are the same rows sign-in checks, and each person's preferences are their own row.
 
 - Account and Store edits wait for "Save changes"; the app language and theme apply on save. Staff and Exchange rates apply as they are made and are audited at once.
 - Store holds the owner-only automatic log out time (1 to 60 minutes, `ISecuritySettings`); it is audited as a Store change.

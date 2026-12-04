@@ -5,6 +5,9 @@ using Estoq.Core.Sales;
 using Estoq.Core.Settings;
 using Estoq.Core.Setup;
 using Estoq.Core.SignIn;
+using Estoq.Infrastructure.Persistence;
+using Estoq.Infrastructure.Persistence.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Estoq.App.Services;
 
@@ -14,11 +17,8 @@ namespace Estoq.App.Services;
 /// (append-only), discounts are <c>dummy_discount.csv</c>, each person's preferences are a row of <c>dummy_user_preferences.csv</c> and the audit trail is
 /// <c>dummy_audit_log.csv</c>. Everything is read fresh and saved at once, so changes survive a restart.
 /// </summary>
-public sealed class CsvSettingsService : ISettingsService, IStockSettings
+public sealed class SettingsService : ISettingsService, IStockSettings
 {
-    private const string DiscountFile = "dummy_discount.csv";
-    private const string DiscountHeader = "discount,update_at,is_active,cashier_enabled,manager_enabled,owner_enabled";
-    private const string DiscountDateFormat = "dd-MM-yy";
 
     private readonly ISessionService _session;
     private readonly IStaffRepository _staff;
@@ -27,15 +27,17 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
     private readonly IAuditLog _audit;
     private readonly IUserPreferenceStore _preferences;
     private readonly IDisplayFormat _display;
+    private readonly IAppDatabase _database;
 
-    public CsvSettingsService(
+    public SettingsService(
         ISessionService session,
         IStaffRepository staff,
         IStoreSettingsTable table,
         IExchangeRateStore rates,
         IAuditLog audit,
         IUserPreferenceStore preferences,
-        IDisplayFormat display)
+        IDisplayFormat display,
+        IAppDatabase database)
     {
         _session = session;
         _staff = staff;
@@ -44,6 +46,7 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
         _audit = audit;
         _preferences = preferences;
         _display = display;
+        _database = database;
     }
 
     public event EventHandler? Changed;
@@ -61,7 +64,7 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
 
     private UserRole ActorRole => _session.Role;
 
-    private Guid ActorId => _session.CurrentUser?.StaffId ?? Guid.Empty;
+    private int ActorId => _session.CurrentUser?.StaffId ?? 0;
 
     public AccountProfile GetAccount()
     {
@@ -232,13 +235,9 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
 
     public DiscountSettings GetDiscounts()
     {
-        var options = CsvFile.Read(DiscountFile)
-            .Select(row => new DiscountOption(
-                CsvFile.Decimal(CsvFile.Get(row, "discount")),
-                CsvFile.Flag(CsvFile.Get(row, "is_active")),
-                CsvFile.Flag(CsvFile.Get(row, "cashier_enabled")),
-                CsvFile.Flag(CsvFile.Get(row, "manager_enabled")),
-                CsvFile.Flag(CsvFile.Get(row, "owner_enabled"))))
+        using var context = _database.Open();
+        var options = context.Discounts.AsNoTracking().AsEnumerable()
+            .Select(row => new DiscountOption(Scaled.ToDecimal(row.DiscountPercent), row.IsActive, row.IsCashierEnabled, row.IsManagerEnabled, row.IsOwnerEnabled))
             .Where(option => DiscountSettings.IsValidOption(option.Percent))
             .OrderBy(option => option.Percent)
             .ToList();
@@ -262,19 +261,35 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
         // A removed percentage has no entry in the new list, so it is recorded here.
         changes.AddRange(before.Where(pair => !after.ContainsKey(pair.Key))
             .Select(pair => new SettingChange(SettingsSection.Discounts, pair.Key, pair.Value, "Removed", ActorName, now)));
+
         if (changes.Count > 0)
         {
-            // Each row keeps the date it was last changed; unchanged rows keep the old one.
-            var dates = CsvFile.Read(DiscountFile).ToDictionary(row => CsvFile.Decimal(CsvFile.Get(row, "discount")), row => CsvFile.Get(row, "update_at"));
-            var today = DateTime.Now.ToString(DiscountDateFormat, CultureInfo.InvariantCulture);
-            CsvFile.Write(DiscountFile, DiscountHeader, settings.Options.OrderBy(option => option.Percent).Select(option =>
+            // Each row keeps the time it was last changed; unchanged rows keep the old one.
+            using var context = _database.Open();
+            var rows = context.Discounts.ToList();
+            var wanted = settings.Options.ToDictionary(option => Scaled.From(option.Percent));
+            context.Discounts.RemoveRange(rows.Where(row => !wanted.ContainsKey(row.DiscountPercent)));
+            foreach (var (percent, option) in wanted)
             {
-                var unchanged = saved.Options.Any(old => old == option);
-                return CsvFile.Line(
-                    CsvFile.Number(option.Percent),
-                    unchanged && dates.TryGetValue(option.Percent, out var date) && date.Length > 0 ? date : today,
-                    Flag(option.IsActive), Flag(option.Cashier), Flag(option.Manager), Flag(option.Owner));
-            }));
+                var row = rows.FirstOrDefault(r => r.DiscountPercent == percent);
+                if (row is null)
+                {
+                    row = new Discount { DiscountPercent = percent };
+                    context.Discounts.Add(row);
+                }
+                else if (saved.Options.Any(old => old == option))
+                {
+                    continue;
+                }
+
+                row.IsActive = option.IsActive;
+                row.IsCashierEnabled = option.Cashier;
+                row.IsManagerEnabled = option.Manager;
+                row.IsOwnerEnabled = option.Owner;
+                row.UpdatedAt = DateTime.UtcNow;
+            }
+
+            context.SaveChanges();
             Record(changes);
             Changed?.Invoke(this, EventArgs.Empty);
         }
@@ -290,7 +305,7 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
         return error;
     }
 
-    public StaffError EditStaff(Guid id, string name, string? email, UserRole role)
+    public StaffError EditStaff(int id, string name, string? email, UserRole role)
     {
         var directory = StaffList();
         var error = directory.Edit(ActorRole, ActorName, DateTimeOffset.Now, id, name, email, role, out var audit);
@@ -298,7 +313,7 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
         return error;
     }
 
-    public StaffError SetStaffStatus(Guid id, AccountStatus status)
+    public StaffError SetStaffStatus(int id, AccountStatus status)
     {
         var directory = StaffList();
         var error = directory.SetStatus(ActorRole, ActorName, DateTimeOffset.Now, id, status, out var audit);
@@ -306,7 +321,7 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
         return error;
     }
 
-    public StaffError RegenerateStaffCode(Guid id)
+    public StaffError RegenerateStaffCode(int id)
     {
         var directory = StaffList();
         var error = directory.RegenerateCode(ActorRole, ActorName, DateTimeOffset.Now, id, out var audit);
@@ -385,8 +400,6 @@ public sealed class CsvSettingsService : ISettingsService, IStockSettings
         SettingsSections.CanSeeHistory(ActorRole)
             ? _audit.Read(section).OrderByDescending(change => change.At).ToList()
             : [];
-
-    private static string Flag(bool value) => value ? "TRUE" : "FALSE";
 
     private static Dictionary<string, string> Fields(AccountProfile profile) => new()
     {

@@ -1,73 +1,75 @@
 using System.Globalization;
 using Estoq.Core.Settings;
 using Estoq.Core.Setup;
+using Estoq.Infrastructure.Persistence;
+using Estoq.Infrastructure.Persistence.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Estoq.App.Services;
 
-/// <summary>
-/// The store's own settings as one key and value per row (<c>dummy_store_settings.csv</c>): name, address, currencies, tax, low-stock
-/// threshold, inactivity timeout, return window, receipt printer, default location. A key that is missing reads as the caller's fallback.
-/// </summary>
+/// <summary>The store-wide key/value settings (the <c>store_settings</c> table). Reads are cached until the next save.</summary>
 public interface IStoreSettingsTable
 {
     string Value(string key, string fallback = "");
 
-    /// <summary>Saves the values in one write, stamping each with the time and the person who changed it.</summary>
-    void Save(IReadOnlyDictionary<string, string> values, Guid staffId);
+    void Save(IReadOnlyDictionary<string, string> values, int staffId);
 
-    void Save(string key, string value, Guid staffId) => Save(new Dictionary<string, string> { [key] = value }, staffId);
+    void Save(string key, string value, int staffId) => Save(new Dictionary<string, string> { [key] = value }, staffId);
 
-    /// <summary>True once the setup wizard (or a hand-made file) has stored a store name.</summary>
+    /// <summary>True once the store has a name, which the setup wizard sets.</summary>
     bool HasStore { get; }
 }
 
-public sealed class CsvStoreSettingsTable : IStoreSettingsTable
+public sealed class DbStoreSettingsTable(IAppDatabase database) : IStoreSettingsTable
 {
-    public const string FileName = "dummy_store_settings.csv";
-
-    private const string Header = "setting_key,setting_value,updated_at,staff_id";
+    private readonly object _gate = new();
+    private Dictionary<string, string>? _cache;
 
     public bool HasStore => Value(StoreKeys.Name).Length > 0;
 
     public string Value(string key, string fallback = "")
     {
-        foreach (var row in CsvFile.Read(FileName))
+        lock (_gate)
         {
-            if (string.Equals(CsvFile.Get(row, "setting_key"), key, StringComparison.OrdinalIgnoreCase))
-            {
-                var value = CsvFile.Get(row, "setting_value");
-                return value.Length > 0 ? value : fallback;
-            }
+            _cache ??= Load();
+            return _cache.TryGetValue(key, out var value) && value.Length > 0 ? value : fallback;
         }
-
-        return fallback;
     }
 
-    public void Save(IReadOnlyDictionary<string, string> values, Guid staffId)
+    public void Save(IReadOnlyDictionary<string, string> values, int staffId)
     {
-        var rows = CsvFile.Read(FileName)
-            .Select(row => (Key: CsvFile.Get(row, "setting_key"), Value: CsvFile.Get(row, "setting_value"), At: CsvFile.Get(row, "updated_at"), Who: CsvFile.Get(row, "staff_id")))
-            .ToList();
-        var now = CsvFile.Stamp(DateTime.Now);
-        var who = staffId == Guid.Empty ? string.Empty : staffId.ToString("D", CultureInfo.InvariantCulture);
-        foreach (var (key, value) in values)
+        ArgumentNullException.ThrowIfNull(values);
+        lock (_gate)
         {
-            var index = rows.FindIndex(row => string.Equals(row.Key, key, StringComparison.OrdinalIgnoreCase));
-            if (index >= 0)
+            using var context = database.Open();
+            var now = DateTime.UtcNow;
+            foreach (var (key, value) in values)
             {
-                rows[index] = (rows[index].Key, value, now, who);
+                var row = context.StoreSettings.Find(key);
+                if (row is null)
+                {
+                    context.StoreSettings.Add(new StoreSetting { SettingKey = key, SettingValue = value, UpdatedAt = now, UserId = AppDatabase.UserKey(staffId) });
+                }
+                else
+                {
+                    row.SettingValue = value;
+                    row.UpdatedAt = now;
+                    row.UserId = AppDatabase.UserKey(staffId);
+                }
             }
-            else
-            {
-                rows.Add((key, value, now, who));
-            }
-        }
 
-        CsvFile.Write(FileName, Header, rows.Select(row => CsvFile.Line(row.Key, row.Value, row.At, row.Who)));
+            context.SaveChanges();
+            _cache = null;
+        }
+    }
+
+    private Dictionary<string, string> Load()
+    {
+        using var context = database.Open();
+        return context.StoreSettings.AsNoTracking().ToDictionary(row => row.SettingKey, row => row.SettingValue, StringComparer.OrdinalIgnoreCase);
     }
 }
 
-/// <summary>The keys of <c>dummy_store_settings.csv</c>.</summary>
 public static class StoreKeys
 {
     public const string Name = "store_name";
@@ -100,107 +102,103 @@ public interface IAuditLog
     IReadOnlyList<SettingChange> Read(SettingsSection section);
 }
 
-public sealed class CsvAuditLog : IAuditLog
+/// <summary>Settings and staff changes in <c>audit_logs</c> (append-only). The actor is whoever is signed in.</summary>
+public sealed class DbAuditLog(IAppDatabase database, ISessionService session) : IAuditLog
 {
-    public const string FileName = "dummy_audit_log.csv";
-
     public void Append(IEnumerable<SettingChange> changes)
     {
-        var lines = changes.Select(change => CsvFile.Line(
-            Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture)[..12],
-            change.Section.ToString(),
-            change.Field,
-            change.OldValue ?? string.Empty,
-            change.NewValue ?? string.Empty,
-            change.User,
-            CsvFile.Stamp(change.At))).ToList();
-        if (lines.Count == 0)
+        ArgumentNullException.ThrowIfNull(changes);
+        var list = changes.ToList();
+        if (list.Count == 0)
         {
             return;
         }
 
-        if (!CsvFile.Exists(FileName))
+        using var context = database.Open();
+        var actor = AppDatabase.UserKey(session.CurrentUser?.StaffId ?? 0);
+        foreach (var change in list)
         {
-            CsvFile.Write(FileName, "audit_log_id,section,field_name,old_value,new_value,staff_name,created_at", []);
+            context.AuditLogs.Add(new AuditLog
+            {
+                EventType = "setting_changed",
+                EntityName = change.Section.ToString(),
+                FieldName = change.Field,
+                OldValue = change.OldValue,
+                NewValue = change.NewValue,
+                UserId = actor,
+                CreatedAt = change.At.UtcDateTime,
+            });
         }
 
-        CsvFile.Append(FileName, lines);
+        context.SaveChanges();
     }
 
-    public IReadOnlyList<SettingChange> Read(SettingsSection section) => CsvFile.Read(FileName)
-        .Where(row => string.Equals(CsvFile.Get(row, "section"), section.ToString(), StringComparison.OrdinalIgnoreCase))
-        .Select(row => new SettingChange(
+    public IReadOnlyList<SettingChange> Read(SettingsSection section)
+    {
+        using var context = database.Open();
+        var name = section.ToString();
+        var rows = (from log in context.AuditLogs.AsNoTracking()
+                    where log.EventType == "setting_changed" && log.EntityName == name
+                    join user in context.Users.AsNoTracking() on log.UserId equals user.UserId into users
+                    from user in users.DefaultIfEmpty()
+                    orderby log.CreatedAt descending, log.AuditLogId descending
+                    select new { log, Who = user == null ? string.Empty : user.FullName }).ToList();
+        return [.. rows.Select(row => new SettingChange(
             section,
-            CsvFile.Get(row, "field_name"),
-            CsvFile.Get(row, "old_value"),
-            CsvFile.Get(row, "new_value"),
-            CsvFile.Get(row, "staff_name"),
-            CsvFile.TryParseStamp(CsvFile.Get(row, "created_at"), out var at) ? new DateTimeOffset(at) : DateTimeOffset.MinValue))
-        .ToList();
+            row.log.FieldName ?? string.Empty,
+            row.log.OldValue,
+            row.log.NewValue,
+            row.Who,
+            new DateTimeOffset(AppDatabase.Local(row.log.CreatedAt))))];
+    }
 }
 
-/// <summary>Every exchange rate ever recorded (<c>dummy_exchange_rates.csv</c>). Append-only: a new rate is a new row, never an overwrite.</summary>
 public interface IExchangeRateStore
 {
-    /// <summary>The book of every recorded rate, in the order they were recorded.</summary>
     ExchangeRateBook Load(string baseCurrency);
 
-    void Append(string currency, decimal rate, DateTimeOffset effectiveAt, Guid staffId);
+    void Append(string currency, decimal rate, DateTimeOffset effectiveAt, int staffId);
 }
 
-public sealed class CsvExchangeRateStore : IExchangeRateStore
+public sealed class DbExchangeRateStore(IAppDatabase database) : IExchangeRateStore
 {
-    public const string FileName = "dummy_exchange_rates.csv";
-
-    private readonly IStaffRepository _staff;
-
-    public CsvExchangeRateStore(IStaffRepository staff) => _staff = staff;
-
     public ExchangeRateBook Load(string baseCurrency)
     {
         var book = new ExchangeRateBook(baseCurrency);
-        foreach (var row in CsvFile.Read(FileName))
+        using var context = database.Open();
+        var rows = (from rate in context.ExchangeRates.AsNoTracking()
+                    join currency in context.Currencies.AsNoTracking() on rate.CurrencyId equals currency.CurrencyId
+                    join user in context.Users.AsNoTracking() on rate.UserId equals user.UserId
+                    orderby rate.RateId
+                    select new { rate, currency.CurrencyCode, Who = user.FullName }).ToList();
+        foreach (var row in rows)
         {
-            if (CsvFile.TryParseStamp(CsvFile.Get(row, "effective_at"), out var effective))
-            {
-                var recorded = CsvFile.TryParseStamp(CsvFile.Get(row, "created_at"), out var created) ? created : effective;
-                book.Append(CsvFile.Get(row, "currency"), CsvFile.Decimal(CsvFile.Get(row, "rate_to_base")), new DateTimeOffset(effective),
-                    _staff.NameOf(CsvFile.Get(row, "staff_id")), new DateTimeOffset(recorded));
-            }
+            book.Append(
+                row.CurrencyCode,
+                Scaled.ToDecimal(row.rate.RateToBase),
+                new DateTimeOffset(AppDatabase.Local(row.rate.EffectiveAt)),
+                row.Who,
+                new DateTimeOffset(AppDatabase.Local(row.rate.CreatedAt)));
         }
 
         return book;
     }
 
-    public void Append(string currency, decimal rate, DateTimeOffset effectiveAt, Guid staffId)
+    public void Append(string currency, decimal rate, DateTimeOffset effectiveAt, int staffId)
     {
-        if (!CsvFile.Exists(FileName))
+        using var context = database.Open();
+        context.ExchangeRates.Add(new ExchangeRate
         {
-            CsvFile.Write(FileName, "rate_id,currency,rate_to_base,effective_at,staff_id,created_at", []);
-        }
-
-        var next = CsvFile.Read(FileName)
-            .Select(row => CsvFile.Get(row, "rate_id"))
-            .Where(id => id.StartsWith("RATE-", StringComparison.OrdinalIgnoreCase))
-            .Select(id => int.TryParse(id.AsSpan(5), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0)
-            .DefaultIfEmpty(0).Max() + 1;
-        CsvFile.Append(FileName,
-        [
-            CsvFile.Line(
-                $"RATE-{next:D4}",
-                currency.ToUpperInvariant(),
-                CsvFile.Number(rate),
-                CsvFile.Stamp(effectiveAt),
-                staffId == Guid.Empty ? string.Empty : staffId.ToString("D", CultureInfo.InvariantCulture),
-                CsvFile.Stamp(DateTimeOffset.Now)),
-        ]);
+            CurrencyId = AppDatabase.CurrencyId(context, currency),
+            RateToBase = Scaled.From(rate),
+            EffectiveAt = effectiveAt.UtcDateTime,
+            UserId = staffId,
+            CreatedAt = DateTime.UtcNow,
+        });
+        context.SaveChanges();
     }
 }
 
-/// <summary>
-/// What each person chose for how the app looks and reads: language, theme, date and time format, first day of the week and the glass look.
-/// One row per person (<c>dummy_user_preferences.csv</c>, keyed by staff id), so people sharing a laptop each keep their own.
-/// </summary>
 public sealed record UserPreferences(DisplayPreferences Display, AppLanguage? Language, ThemePreference Theme)
 {
     /// <summary>What a person gets before saving anything: the default formats, the store language and the system theme.</summary>
@@ -209,27 +207,23 @@ public sealed record UserPreferences(DisplayPreferences Display, AppLanguage? La
 
 public interface IUserPreferenceStore
 {
-    /// <summary>The person's saved preferences, or <see cref="UserPreferences.Default"/> when they have none (or <paramref name="staffId"/> is empty).</summary>
-    UserPreferences Load(Guid staffId);
+    UserPreferences Load(int staffId);
 
-    void Save(Guid staffId, UserPreferences preferences);
+    void Save(int staffId, UserPreferences preferences);
 }
 
-public sealed class CsvUserPreferenceStore : IUserPreferenceStore
+/// <summary>One <c>user_preferences</c> row per person; no row means the defaults (docs/technical/data-model.md).</summary>
+public sealed class DbUserPreferenceStore(IAppDatabase database) : IUserPreferenceStore
 {
-    public const string FileName = "dummy_user_preferences.csv";
-
-    private const string Header = "staff_id,language,theme,date_format,time_format,first_day_of_week,glass_frost_percent,glass_transparency_percent,updated_at";
-
-    public UserPreferences Load(Guid staffId)
+    public UserPreferences Load(int staffId)
     {
-        if (staffId == Guid.Empty)
+        if (staffId == 0)
         {
             return UserPreferences.Default;
         }
 
-        var key = staffId.ToString("D", CultureInfo.InvariantCulture);
-        var row = CsvFile.Read(FileName).FirstOrDefault(r => string.Equals(CsvFile.Get(r, "staff_id"), key, StringComparison.OrdinalIgnoreCase));
+        using var context = database.Open();
+        var row = context.UserPreferences.AsNoTracking().FirstOrDefault(p => p.UserId == staffId);
         if (row is null)
         {
             return UserPreferences.Default;
@@ -237,48 +231,44 @@ public sealed class CsvUserPreferenceStore : IUserPreferenceStore
 
         var fallback = DisplayPreferences.Default;
         var display = new DisplayPreferences(
-            Enum.GetValues<DateFormatChoice>().FirstOrDefault(c => DisplayPreferences.PatternOf(c) == CsvFile.Get(row, "date_format"), fallback.DateFormat),
-            Enum.GetValues<TimeFormatChoice>().FirstOrDefault(c => DisplayPreferences.PatternOf(c) == CsvFile.Get(row, "time_format"), fallback.TimeFormat),
-            Enum.TryParse<WeekStart>(CsvFile.Get(row, "first_day_of_week"), true, out var week) ? week : fallback.FirstDayOfWeek,
-            Percent(row, "glass_frost_percent", fallback.GlassFrostPercent),
-            Percent(row, "glass_transparency_percent", fallback.GlassTransparencyPercent));
-        AppLanguage? language = CsvFile.Get(row, "language").ToLowerInvariant() switch
+            Enum.GetValues<DateFormatChoice>().FirstOrDefault(c => DisplayPreferences.PatternOf(c) == row.DateFormat, fallback.DateFormat),
+            Enum.GetValues<TimeFormatChoice>().FirstOrDefault(c => DisplayPreferences.PatternOf(c) == row.TimeFormat, fallback.TimeFormat),
+            Enum.TryParse<WeekStart>(row.FirstDayOfWeek, true, out var week) ? week : fallback.FirstDayOfWeek,
+            Math.Clamp(row.GlassFrostPercent, 0, 100),
+            Math.Clamp(row.GlassTransparencyPercent, 0, 100));
+        AppLanguage? language = row.AppLanguage.ToLowerInvariant() switch
         {
             "en" => AppLanguage.English,
             "es" => AppLanguage.Spanish,
             _ => null,
         };
-        return new UserPreferences(display, language, Enum.TryParse<ThemePreference>(CsvFile.Get(row, "theme"), true, out var theme) ? theme : ThemePreference.System);
+        return new UserPreferences(display, language, Enum.TryParse<ThemePreference>(row.Theme, true, out var theme) ? theme : ThemePreference.System);
     }
 
-    public void Save(Guid staffId, UserPreferences preferences)
+    public void Save(int staffId, UserPreferences preferences)
     {
-        if (staffId == Guid.Empty)
+        ArgumentNullException.ThrowIfNull(preferences);
+        if (staffId == 0)
         {
             return;
         }
 
-        var key = staffId.ToString("D", CultureInfo.InvariantCulture);
-        var kept = CsvFile.Read(FileName)
-            .Where(row => !string.Equals(CsvFile.Get(row, "staff_id"), key, StringComparison.OrdinalIgnoreCase))
-            .Select(row => CsvFile.Line(
-                CsvFile.Get(row, "staff_id"), CsvFile.Get(row, "language"), CsvFile.Get(row, "theme"), CsvFile.Get(row, "date_format"),
-                CsvFile.Get(row, "time_format"), CsvFile.Get(row, "first_day_of_week"), CsvFile.Get(row, "glass_frost_percent"),
-                CsvFile.Get(row, "glass_transparency_percent"), CsvFile.Get(row, "updated_at")))
-            .ToList();
-        kept.Add(CsvFile.Line(
-            key,
-            preferences.Language switch { AppLanguage.English => "en", AppLanguage.Spanish => "es", _ => string.Empty },
-            preferences.Theme.ToString(),
-            DisplayPreferences.PatternOf(preferences.Display.DateFormat),
-            DisplayPreferences.PatternOf(preferences.Display.TimeFormat),
-            preferences.Display.FirstDayOfWeek.ToString(),
-            preferences.Display.GlassFrostPercent.ToString(CultureInfo.InvariantCulture),
-            preferences.Display.GlassTransparencyPercent.ToString(CultureInfo.InvariantCulture),
-            CsvFile.Stamp(DateTime.Now)));
-        CsvFile.Write(FileName, Header, kept);
-    }
+        using var context = database.Open();
+        var row = context.UserPreferences.Find(staffId);
+        if (row is null)
+        {
+            row = new UserPreference { UserId = staffId };
+            context.UserPreferences.Add(row);
+        }
 
-    private static int Percent(IReadOnlyDictionary<string, string> row, string column, int fallback) =>
-        int.TryParse(CsvFile.Get(row, column), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? Math.Clamp(value, 0, 100) : fallback;
+        row.AppLanguage = preferences.Language switch { AppLanguage.English => "en", AppLanguage.Spanish => "es", _ => string.Empty };
+        row.Theme = preferences.Theme.ToString();
+        row.DateFormat = DisplayPreferences.PatternOf(preferences.Display.DateFormat);
+        row.TimeFormat = DisplayPreferences.PatternOf(preferences.Display.TimeFormat);
+        row.FirstDayOfWeek = preferences.Display.FirstDayOfWeek.ToString();
+        row.GlassFrostPercent = preferences.Display.GlassFrostPercent;
+        row.GlassTransparencyPercent = preferences.Display.GlassTransparencyPercent;
+        row.UpdatedAt = DateTime.UtcNow;
+        context.SaveChanges();
+    }
 }

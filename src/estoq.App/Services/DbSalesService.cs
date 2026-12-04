@@ -6,13 +6,13 @@ namespace Estoq.App.Services;
 /// The saved sales the Sales page lists, read from the sale ledger (<c>dummy_sales.csv</c>, <c>dummy_sale_lines.csv</c>, <c>dummy_sale_payments.csv</c>).
 /// The till adds to the same ledger and Returns updates it, so the page always shows what really happened. Staff names come from the staff table.
 /// </summary>
-public sealed class CsvSalesService : ISalesService
+public sealed class DbSalesService : ISalesService
 {
     private readonly ISaleLedger _ledger;
     private readonly IStaffRepository _staff;
     private readonly ISettingsService _settings;
 
-    public CsvSalesService(ISaleLedger ledger, IStaffRepository staff, ISettingsService settings)
+    public DbSalesService(ISaleLedger ledger, IStaffRepository staff, ISettingsService settings)
     {
         _ledger = ledger;
         _staff = staff;

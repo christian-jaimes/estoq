@@ -49,7 +49,7 @@ public sealed class StaffDirectory
 
     public IReadOnlyList<StaffMember> Members => _members;
 
-    public StaffMember? Find(Guid id) => _members.FirstOrDefault(member => member.Id == id);
+    public StaffMember? Find(int id) => _members.FirstOrDefault(member => member.Id == id);
 
     /// <summary>
     /// Adds a staff member with a fresh unique code. Managers and owners may add; a manager can only add cashiers,
@@ -81,7 +81,7 @@ public sealed class StaffDirectory
             return invalid;
         }
 
-        added = new StaffMember(Guid.NewGuid(), name.Trim(), email?.Trim() ?? string.Empty, UniqueCode(), role, AccountStatus.Active);
+        added = new StaffMember(0, name.Trim(), email?.Trim() ?? string.Empty, UniqueCode(), role, AccountStatus.Active);
         _members.Add(added);
         audit = [Entry(user, at, "Added", null, Describe(added))];
         return StaffError.None;
@@ -91,7 +91,7 @@ public sealed class StaffDirectory
     /// Changes name, email and role. The owner's role cannot change, only the owner may edit the owner, and only the owner
     /// may change anyone's role (a manager cannot promote a cashier).
     /// </summary>
-    public StaffError Edit(UserRole actor, string user, DateTimeOffset at, Guid id, string name, string? email, UserRole role,
+    public StaffError Edit(UserRole actor, string user, DateTimeOffset at, int id, string name, string? email, UserRole role,
         out IReadOnlyList<SettingChange> audit)
     {
         audit = [];
@@ -145,7 +145,7 @@ public sealed class StaffDirectory
     }
 
     /// <summary>Activates or deactivates an account. Nobody can deactivate the owner through a manager.</summary>
-    public StaffError SetStatus(UserRole actor, string user, DateTimeOffset at, Guid id, AccountStatus status,
+    public StaffError SetStatus(UserRole actor, string user, DateTimeOffset at, int id, AccountStatus status,
         out IReadOnlyList<SettingChange> audit)
     {
         audit = [];
@@ -170,7 +170,7 @@ public sealed class StaffDirectory
     }
 
     /// <summary>Replaces the sign-in code. The old and new codes are audited masked, never in full.</summary>
-    public StaffError RegenerateCode(UserRole actor, string user, DateTimeOffset at, Guid id,
+    public StaffError RegenerateCode(UserRole actor, string user, DateTimeOffset at, int id,
         out IReadOnlyList<SettingChange> audit)
     {
         audit = [];
