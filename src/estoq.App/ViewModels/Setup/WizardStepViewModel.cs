@@ -23,6 +23,9 @@ public abstract partial class WizardStepViewModel : ObservableObject
     /// <summary>Errors show only after the owner tries to leave the step, then follow edits live.</summary>
     protected bool ShowErrors { get; private set; }
 
+    [ObservableProperty]
+    public partial int ShakeVersion { get; set; }
+
     public int Number { get; set; }
 
     public string NumberText => Number.ToString(CultureInfo.InvariantCulture);
@@ -49,7 +52,14 @@ public abstract partial class WizardStepViewModel : ObservableObject
     public bool Validate()
     {
         ShowErrors = true;
-        return Evaluate();
+        var valid = Evaluate();
+        if (!valid)
+        {
+            // Fields that show an error shake once (EqField.ShakeTrigger).
+            ShakeVersion++;
+        }
+
+        return valid;
     }
 
     /// <summary>Called each time the step becomes the current one.</summary>

@@ -21,12 +21,12 @@
 
     <!-- Logo and the two lead fields. -->
     <StackPanel Grid.Row="0" Grid.Column="0" Spacing="8">
-      <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Height="168" Padding="0"
+      <Button HorizontalAlignment="Left" HorizontalContentAlignment="Stretch" Width="240" Height="168" Padding="0"
               Background="{ThemeResource EqSurfaceBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
               CornerRadius="{StaticResource EqRadiusLg}" Command="{x:Bind ViewModel.PickLogoCommand}"
               AutomationProperties.Name="{x:Bind ViewModel.LogoButtonText, Mode=OneWay}">
         <Grid>
-          <Image Source="{x:Bind ViewModel.LogoPreview, Mode=OneWay}" Stretch="Uniform" Margin="12"
+          <Image Source="{x:Bind ViewModel.LogoPreview, Mode=OneWay}" Stretch="Uniform" Margin="12" Width="216" Height="144"
                  Visibility="{x:Bind ViewModel.HasLogo, Mode=OneWay}" />
           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="4"
                       Visibility="{x:Bind ViewModel.HasNoLogo, Mode=OneWay}">
@@ -50,7 +50,7 @@
     <StackPanel Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Spacing="20">
       <controls:EqField Label="{x:Bind services:Loc.Get('Store_Name')}" IsRequired="True"
                         Text="{x:Bind ViewModel.StoreName, Mode=TwoWay}"
-                        ErrorText="{x:Bind ViewModel.StoreNameError, Mode=OneWay}" />
+                        ErrorText="{x:Bind ViewModel.StoreNameError, Mode=OneWay}" ShakeTrigger="{x:Bind ViewModel.ShakeVersion, Mode=OneWay}" />
       <controls:EqField Label="{x:Bind services:Loc.Get('Store_TaxId')}" IsOptional="True"
                         Text="{x:Bind ViewModel.TaxId, Mode=TwoWay}" />
     </StackPanel>
@@ -77,7 +77,7 @@
 
     <controls:EqField Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Label="{x:Bind services:Loc.Get('Store_Email')}"
                       IsOptional="True" Text="{x:Bind ViewModel.Email, Mode=TwoWay}"
-                      ErrorText="{x:Bind ViewModel.EmailError, Mode=OneWay}" />
+                      ErrorText="{x:Bind ViewModel.EmailError, Mode=OneWay}" ShakeTrigger="{x:Bind ViewModel.ShakeVersion, Mode=OneWay}" />
 
     <!-- Store language: starts as the Welcome choice; used on receipts and labels. -->
     <StackPanel Grid.Row="3" Grid.Column="2" Spacing="6">
