@@ -7,6 +7,7 @@ public enum QuickRange
     ThisWeek,
     ThisMonth,
     ThisYear,
+    Last30Days,
 }
 
 /// <summary>A range of days, both ends included. <see cref="Create"/> puts the ends in order, so From is never after To.</summary>
@@ -30,6 +31,8 @@ public readonly record struct DateRange(DateOnly From, DateOnly To)
                 return new DateRange(first, first.AddMonths(1).AddDays(-1));
             case QuickRange.ThisYear:
                 return new DateRange(new DateOnly(today.Year, 1, 1), new DateOnly(today.Year, 12, 31));
+            case QuickRange.Last30Days:
+                return new DateRange(today.AddDays(-29), today);
             default:
                 return new DateRange(today, today);
         }

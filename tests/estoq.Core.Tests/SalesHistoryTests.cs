@@ -34,6 +34,15 @@ public class SalesHistoryTests
     private static string Receipts(IEnumerable<SaleRecord> sales) => string.Join(",", sales.Select(sale => sale.ReceiptNumber));
 
     [Fact]
+    public void Last30DaysEndsToday()
+    {
+        var range = DateRange.Of(QuickRange.Last30Days, Today);
+        Assert.Equal(Today, range.To);
+        Assert.Equal(30, range.To.DayNumber - range.From.DayNumber + 1);
+        Assert.Equal(QuickRange.Last30Days, DateRange.Match(range, Today));
+    }
+
+    [Fact]
     public void WeekStartsOnMondayAndRunsSevenDays()
     {
         var week = DateRange.Of(QuickRange.ThisWeek, Today);
