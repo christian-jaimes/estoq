@@ -48,11 +48,15 @@ public sealed record MovementQuery(
 /// </summary>
 public static class MovementQueries
 {
-    public static IQueryable<MovementLine> Lines(EstoqDbContext context)
+    public static IQueryable<MovementLine> Lines(EstoqDbContext context) =>
+        Lines(context, context.StockMovements.AsNoTracking());
+
+    /// <summary>The table's lines for the movements in <paramref name="movements"/> (already filtered), with the names joined on.</summary>
+    private static IQueryable<MovementLine> Lines(EstoqDbContext context, IQueryable<StockMovement> movements)
     {
         ArgumentNullException.ThrowIfNull(context);
         var known = Enum.GetValues<MovementKind>().Select(MovementKinds.Code).ToList();
-        return from m in context.StockMovements.AsNoTracking()
+        return from m in movements
                where known.Contains(m.MovementType)
                join v in context.ProductVariants.AsNoTracking() on m.VariantId equals v.VariantId
                join p in context.Products.AsNoTracking() on v.ProductId equals p.ProductId
@@ -84,59 +88,16 @@ public static class MovementQueries
                };
     }
 
-    public static IQueryable<MovementLine> Filtered(EstoqDbContext context, MovementFilter filter)
-    {
-        ArgumentNullException.ThrowIfNull(filter);
-        var lines = Lines(context);
-
-        if (filter.Dates is { } dates)
-        {
-            var (from, until) = QueryParts.Bounds(dates);
-            lines = lines.Where(r => r.Movement.CreatedAt >= from && r.Movement.CreatedAt < until);
-        }
-
-        if (filter.Kinds is { Count: > 0 } kinds)
-        {
-            var codes = kinds.Select(MovementKinds.Code).ToList();
-            lines = lines.Where(r => codes.Contains(r.Movement.MovementType));
-        }
-
-        if (filter.StaffNames is { Count: > 0 } staff)
-        {
-            var names = staff.ToList();
-            lines = lines.Where(r => names.Contains(r.Staff));
-        }
-
-        if (filter.Text?.Trim() is { Length: > 0 } text)
-        {
-            var pattern = QueryParts.Contains(text);
-#pragma warning disable CA1305 // The expression becomes CAST(id AS TEXT) in SQL; no culture is involved.
-            lines = lines.Where(r =>
-                EF.Functions.Like(r.Movement.MovementId.ToString(), pattern, QueryParts.LikeEscape)
-                || EF.Functions.Like(r.ProductName, pattern, QueryParts.LikeEscape)
-                || EF.Functions.Like(r.Brand + " " + r.Type + ", " + r.ModelLabel, pattern, QueryParts.LikeEscape)
-                || EF.Functions.Like(r.Sku, pattern, QueryParts.LikeEscape)
-                || EF.Functions.Like(r.Size, pattern, QueryParts.LikeEscape)
-                || EF.Functions.Like(r.Colour, pattern, QueryParts.LikeEscape)
-                || EF.Functions.Like(r.Receipt, pattern, QueryParts.LikeEscape)
-                || EF.Functions.Like(r.Movement.MovementDescription, pattern, QueryParts.LikeEscape)
-                || EF.Functions.Like(r.Staff, pattern, QueryParts.LikeEscape));
-        }
-
-        return lines;
-    }
+    public static IQueryable<MovementLine> Filtered(EstoqDbContext context, MovementFilter filter) =>
+        Lines(context, FilteredMovements(context, filter));
 
     private static IQueryable<MovementLine> Ordered(IQueryable<MovementLine> lines, MovementQuery query)
     {
         var descending = query.Descending;
         switch (query.Sort)
         {
-            case MovementSort.Type:
-                return Then(Order(lines, TypeRank(query.KindOrder ?? Enum.GetValues<MovementKind>()), descending));
             case MovementSort.Product:
                 return Then(Order(lines, r => EF.Functions.Collate(r.ProductName, "NOCASE"), descending));
-            case MovementSort.Quantity:
-                return Then(Order(lines, r => r.Movement.ChangeQuantity, descending));
             case MovementSort.Reference:
                 return Then(Order(lines, r => r.Receipt ?? string.Empty, descending));
             case MovementSort.Staff:
@@ -154,10 +115,10 @@ public static class MovementQueries
     }
 
     /// <summary>The position of a movement's type in the order the words read, as a SQL CASE over the type code.</summary>
-    private static Expression<Func<MovementLine, int>> TypeRank(IReadOnlyList<MovementKind> order)
+    private static Expression<Func<StockMovement, int>> TypeRank(IReadOnlyList<MovementKind> order)
     {
-        var line = Expression.Parameter(typeof(MovementLine), "r");
-        var code = Expression.Property(Expression.Property(line, nameof(MovementLine.Movement)), nameof(StockMovement.MovementType));
+        var movement = Expression.Parameter(typeof(StockMovement), "m");
+        var code = Expression.Property(movement, nameof(StockMovement.MovementType));
         Expression rank = Expression.Constant(order.Count);
         for (var index = order.Count - 1; index >= 0; index--)
         {
@@ -167,7 +128,7 @@ public static class MovementQueries
                 rank);
         }
 
-        return Expression.Lambda<Func<MovementLine, int>>(rank, line);
+        return Expression.Lambda<Func<StockMovement, int>>(rank, movement);
     }
 
     /// <summary>
@@ -176,30 +137,202 @@ public static class MovementQueries
     /// </summary>
     public static PageResult<MovementLine> Page(EstoqDbContext context, MovementQuery query, PageCursor? after, int offset, int size)
     {
-        var lines = Filtered(context, query.Filter);
+        var movements = FilteredMovements(context, query.Filter);
         var byDate = query.Sort == MovementSort.Date;
         if (byDate && after is { } cursor)
         {
-            lines = query.Descending
-                ? lines.Where(r => r.Movement.CreatedAt < cursor.At || (r.Movement.CreatedAt == cursor.At && r.Movement.MovementId < cursor.Id))
-                : lines.Where(r => r.Movement.CreatedAt > cursor.At || (r.Movement.CreatedAt == cursor.At && r.Movement.MovementId < cursor.Id));
+            movements = query.Descending
+                ? movements.Where(m => m.CreatedAt < cursor.At || (m.CreatedAt == cursor.At && m.MovementId < cursor.Id))
+                : movements.Where(m => m.CreatedAt > cursor.At || (m.CreatedAt == cursor.At && m.MovementId < cursor.Id));
         }
 
-        return QueryParts.Read(Ordered(lines, query), byDate ? 0 : offset, size, r => new PageCursor(r.Movement.CreatedAt, r.Movement.MovementId));
+        // Sorts by a name need the joined columns for every candidate row; the others pick the page's movements from the movements table alone.
+        if (query.Sort is MovementSort.Product or MovementSort.Reference or MovementSort.Staff)
+        {
+            return QueryParts.Read(Ordered(Lines(context, movements), query), offset, size, r => new PageCursor(r.Movement.CreatedAt, r.Movement.MovementId));
+        }
+
+        var picked = OrderedMovements(movements, query).Skip(byDate ? 0 : offset).Take(size + 1).ToList();
+        var hasMore = picked.Count > size;
+        if (hasMore)
+        {
+            picked.RemoveAt(picked.Count - 1);
+        }
+
+        var rows = Describe(context, picked);
+        return new PageResult<MovementLine>(rows, hasMore, picked.Count == 0 ? null : new PageCursor(picked[^1].CreatedAt, picked[^1].MovementId));
     }
 
-    public static int Count(EstoqDbContext context, MovementFilter filter) => Filtered(context, filter).Count();
+    /// <summary>
+    /// Adds the names to a page of movements with a few small lookups by primary key (variants, sales, people, locations) instead of one wide
+    /// join: the planner joined the whole movements table first when the page's movements came in as a filter.
+    /// </summary>
+    private static List<MovementLine> Describe(EstoqDbContext context, List<StockMovement> movements)
+    {
+        if (movements.Count == 0)
+        {
+            return [];
+        }
+
+        var variantIds = movements.Select(m => m.VariantId).Distinct().ToList();
+        var variants = (from v in context.ProductVariants.AsNoTracking()
+                        where variantIds.Contains(v.VariantId)
+                        join p in context.Products.AsNoTracking() on v.ProductId equals p.ProductId
+                        join b in context.Brands.AsNoTracking() on p.BrandId equals b.BrandId
+                        join t in context.ProductTypes.AsNoTracking() on p.ProductTypeId equals t.ProductTypeId
+                        join s in context.Sizes.AsNoTracking() on v.SizeId equals s.SizeId into sizes
+                        from s in sizes.DefaultIfEmpty()
+                        join k in context.Colors.AsNoTracking() on v.ColorId equals k.ColorId into colours
+                        from k in colours.DefaultIfEmpty()
+                        select new
+                        {
+                            v.VariantId,
+                            v.Sku,
+                            p.ProductName,
+                            p.ModelLabel,
+                            Brand = b.BrandName,
+                            Type = t.TypeName,
+                            Size = s == null ? null : s.SizeName,
+                            Colour = k == null ? null : k.ColorName,
+                            Hex = k == null ? null : k.HexCode,
+                        }).ToDictionary(row => row.VariantId);
+        var saleIds = movements.Where(m => m.SaleId != null).Select(m => m.SaleId!.Value).Distinct().ToList();
+        var receipts = saleIds.Count == 0
+            ? []
+            : context.Sales.AsNoTracking().Where(sale => saleIds.Contains(sale.SaleId)).Select(sale => new { sale.SaleId, sale.ReceiptNumber })
+                .ToDictionary(sale => sale.SaleId, sale => sale.ReceiptNumber);
+        var userIds = movements.Select(m => m.UserId).Distinct().ToList();
+        var staff = context.Users.AsNoTracking().Where(u => userIds.Contains(u.UserId)).Select(u => new { u.UserId, u.FullName }).ToDictionary(u => u.UserId, u => u.FullName);
+        var locationIds = movements.Where(m => m.LocationId != null).Select(m => m.LocationId!.Value).Distinct().ToList();
+        var locations = locationIds.Count == 0
+            ? []
+            : context.Locations.AsNoTracking().Where(l => locationIds.Contains(l.LocationId)).Select(l => new { l.LocationId, l.LocationCode })
+                .ToDictionary(l => l.LocationId, l => l.LocationCode);
+
+        var lines = new List<MovementLine>(movements.Count);
+        foreach (var m in movements)
+        {
+            if (!variants.TryGetValue(m.VariantId, out var v) || !staff.TryGetValue(m.UserId, out var name))
+            {
+                continue;
+            }
+
+            lines.Add(new MovementLine
+            {
+                Movement = m,
+                Sku = v.Sku,
+                ProductName = v.ProductName,
+                ModelLabel = v.ModelLabel,
+                Brand = v.Brand,
+                Type = v.Type,
+                Size = v.Size,
+                Colour = v.Colour,
+                Hex = v.Hex,
+                Receipt = m.SaleId is { } saleId && receipts.TryGetValue(saleId, out var receipt) ? receipt : null,
+                Staff = name,
+                Location = m.LocationId is { } locationId && locations.TryGetValue(locationId, out var code) ? code : null,
+            });
+        }
+
+        return lines;
+    }
+
+    private static IOrderedQueryable<StockMovement> OrderedMovements(IQueryable<StockMovement> movements, MovementQuery query)
+    {
+        var descending = query.Descending;
+        switch (query.Sort)
+        {
+            case MovementSort.Type:
+                var rank = TypeRank(query.KindOrder ?? Enum.GetValues<MovementKind>());
+                return Then(descending ? movements.OrderByDescending(rank) : movements.OrderBy(rank));
+            case MovementSort.Quantity:
+                return Then(descending ? movements.OrderByDescending(m => m.ChangeQuantity) : movements.OrderBy(m => m.ChangeQuantity));
+            default:
+                return (descending ? movements.OrderByDescending(m => m.CreatedAt) : movements.OrderBy(m => m.CreatedAt))
+                    .ThenByDescending(m => m.MovementId);
+        }
+
+        static IOrderedQueryable<StockMovement> Then(IOrderedQueryable<StockMovement> ordered) =>
+            ordered.ThenByDescending(m => m.CreatedAt).ThenByDescending(m => m.MovementId);
+    }
+
+    /// <summary>
+    /// The movements the filters match, read from the movements table alone. Every filter is a test on the movement's own columns: the text
+    /// is first matched where it lives (catalogue, receipts, staff: a few tens of thousands of rows) into variant, sale and person ids, and the
+    /// movements are then found through their indexes. The page, the figures and the count all start here and join names on only afterwards.
+    /// </summary>
+    private static IQueryable<StockMovement> FilteredMovements(EstoqDbContext context, MovementFilter filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        var movements = context.StockMovements.AsNoTracking();
+        if (filter.Dates is { } dates)
+        {
+            var (from, until) = QueryParts.Bounds(dates);
+            movements = movements.Where(m => m.CreatedAt >= from && m.CreatedAt < until);
+        }
+
+        if (filter.Kinds is { Count: > 0 } kinds)
+        {
+            var codes = kinds.Select(MovementKinds.Code).ToList();
+            movements = movements.Where(m => codes.Contains(m.MovementType));
+        }
+
+        if (filter.StaffNames is { Count: > 0 } staff)
+        {
+            var names = staff.ToList();
+            var staffIds = context.Users.AsNoTracking().Where(u => names.Contains(u.FullName)).Select(u => u.UserId).ToList();
+            movements = movements.Where(m => staffIds.Contains(m.UserId));
+        }
+
+        if (filter.Text?.Trim() is { Length: > 0 } text)
+        {
+            var pattern = QueryParts.Contains(text);
+            var variantIds = (from v in context.ProductVariants.AsNoTracking()
+                              join p in context.Products.AsNoTracking() on v.ProductId equals p.ProductId
+                              join b in context.Brands.AsNoTracking() on p.BrandId equals b.BrandId
+                              join t in context.ProductTypes.AsNoTracking() on p.ProductTypeId equals t.ProductTypeId
+                              join s in context.Sizes.AsNoTracking() on v.SizeId equals s.SizeId into sizes
+                              from s in sizes.DefaultIfEmpty()
+                              join k in context.Colors.AsNoTracking() on v.ColorId equals k.ColorId into colours
+                              from k in colours.DefaultIfEmpty()
+                              where EF.Functions.Like(p.ProductName, pattern, QueryParts.LikeEscape)
+                                  || EF.Functions.Like(b.BrandName + " " + t.TypeName + ", " + p.ModelLabel, pattern, QueryParts.LikeEscape)
+                                  || EF.Functions.Like(v.Sku, pattern, QueryParts.LikeEscape)
+                                  || EF.Functions.Like(s.SizeName, pattern, QueryParts.LikeEscape)
+                                  || EF.Functions.Like(k.ColorName, pattern, QueryParts.LikeEscape)
+                              select v.VariantId).ToList();
+            var saleIds = context.Sales.AsNoTracking()
+                .Where(sale => EF.Functions.Like(sale.ReceiptNumber, pattern, QueryParts.LikeEscape))
+                .Select(sale => (int?)sale.SaleId).ToList();
+            var userIds = context.Users.AsNoTracking()
+                .Where(u => EF.Functions.Like(u.FullName, pattern, QueryParts.LikeEscape))
+                .Select(u => u.UserId).ToList();
+            // A movement number is matched whole: "1042" finds movement 1042 (substring matching of numbers could only scan every movement).
+            long? movementId = long.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : null;
+            movements = movements.Where(m =>
+                variantIds.Contains(m.VariantId)
+                || saleIds.Contains(m.SaleId)
+                || userIds.Contains(m.UserId)
+                || m.MovementId == movementId
+                || EF.Functions.Like(m.MovementDescription, pattern, QueryParts.LikeEscape));
+        }
+
+        return movements;
+    }
+
+    public static int Count(EstoqDbContext context, MovementFilter filter) =>
+        FilteredMovements(context, filter).Count();
 
     /// <summary>The KPI figures over everything the filters match: aggregates in SQL, never a sum over loaded rows.</summary>
     public static MovementSummary Summary(EstoqDbContext context, MovementFilter filter)
     {
-        var totals = Filtered(context, filter)
+        var totals = FilteredMovements(context, filter)
             .GroupBy(_ => 1)
             .Select(g => new
             {
                 Count = g.Count(),
-                In = g.Sum(r => r.Movement.ChangeQuantity > 0 ? r.Movement.ChangeQuantity : 0),
-                Out = g.Sum(r => r.Movement.ChangeQuantity < 0 ? -r.Movement.ChangeQuantity : 0),
+                In = g.Sum(m => m.ChangeQuantity > 0 ? m.ChangeQuantity : 0),
+                Out = g.Sum(m => m.ChangeQuantity < 0 ? -m.ChangeQuantity : 0),
             })
             .FirstOrDefault();
         return totals is null ? default : new MovementSummary(totals.Count, totals.In, totals.Out, totals.In - totals.Out);

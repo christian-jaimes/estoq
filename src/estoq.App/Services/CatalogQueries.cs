@@ -6,17 +6,27 @@ using Microsoft.EntityFrameworkCore;
 namespace Estoq.App.Services;
 
 /// <summary>A variant with everything the screens show about it.</summary>
-internal sealed record VariantRow(
-    ProductVariant Variant,
-    Product Product,
-    string Brand,
-    string? Supplier,
-    string TypeName,
-    string? Category,
-    string? Size,
-    string? Colour,
-    string? Hex)
+internal sealed class VariantRow
 {
+    // An object initialiser (not a constructor) so a Where over a row can reach Variant, Product and the rest: EF Core translates member access through initialisers only.
+    public required ProductVariant Variant { get; init; }
+
+    public required Product Product { get; init; }
+
+    public required string Brand { get; init; }
+
+    public string? Supplier { get; init; }
+
+    public required string TypeName { get; init; }
+
+    public string? Category { get; init; }
+
+    public string? Size { get; init; }
+
+    public string? Colour { get; init; }
+
+    public string? Hex { get; init; }
+
     public int Id => Variant.VariantId;
 
     public string ArticleId => Variant.VariantId.ToString(CultureInfo.InvariantCulture);
@@ -45,16 +55,18 @@ internal static class CatalogQueries
         from s in sizes.DefaultIfEmpty()
         join k in context.Colors.AsNoTracking() on v.ColorId equals k.ColorId into colours
         from k in colours.DefaultIfEmpty()
-        select new VariantRow(
-            v,
-            p,
-            b.BrandName,
-            b.DefaultSupplier,
-            t.TypeName,
-            c == null ? null : c.CategoryName,
-            s == null ? null : s.SizeName,
-            k == null ? null : k.ColorName,
-            k == null ? null : k.HexCode);
+        select new VariantRow
+        {
+            Variant = v,
+            Product = p,
+            Brand = b.BrandName,
+            Supplier = b.DefaultSupplier,
+            TypeName = t.TypeName,
+            Category = c == null ? null : c.CategoryName,
+            Size = s == null ? null : s.SizeName,
+            Colour = k == null ? null : k.ColorName,
+            Hex = k == null ? null : k.HexCode,
+        };
 
     /// <summary>The integer id behind an article id text (screens hold ids as opaque text), or 0 when it is not one.</summary>
     public static int Id(string? articleId) =>

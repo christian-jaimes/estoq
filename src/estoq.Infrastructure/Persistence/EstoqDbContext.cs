@@ -183,6 +183,9 @@ public sealed class EstoqDbContext(DbContextOptions<EstoqDbContext> options) : D
             e.HasKey(x => x.MovementId);
             e.HasIndex(x => new { x.VariantId, x.CreatedAt });
             e.HasIndex(x => x.CreatedAt);
+            // The Movements page filters by type or by person and pages by date: these keep those filters on an index at millions of rows.
+            e.HasIndex(x => new { x.MovementType, x.CreatedAt });
+            e.HasIndex(x => new { x.UserId, x.CreatedAt });
             e.HasIndex(x => x.SaleId);
             e.HasIndex(x => x.AdjustmentId);
             e.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.VariantId);

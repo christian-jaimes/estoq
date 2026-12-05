@@ -49,14 +49,19 @@ public static class SalesQueries
         if (filter.Text?.Trim() is { Length: > 0 } text)
         {
             var pattern = QueryParts.Contains(text);
-            var variantIds = context.ProductVariants
-                .Where(v => EF.Functions.Like(v.Sku, pattern, QueryParts.LikeEscape)
-                    || context.Products.Any(p => p.ProductId == v.ProductId && EF.Functions.Like(p.ProductName, pattern, QueryParts.LikeEscape)))
-                .Select(v => v.VariantId);
+            // The text is matched where it lives (catalogue, staff: a few tens of thousands of rows) into id lists; the sales are then found through
+            // their own index and the items' variant index, not by testing five correlated lookups on every sale.
+            var variantIds = (from v in context.ProductVariants.AsNoTracking()
+                              join p in context.Products.AsNoTracking() on v.ProductId equals p.ProductId
+                              where EF.Functions.Like(v.Sku, pattern, QueryParts.LikeEscape) || EF.Functions.Like(p.ProductName, pattern, QueryParts.LikeEscape)
+                              select v.VariantId).ToList();
+            var userIds = context.Users.AsNoTracking()
+                .Where(u => EF.Functions.Like(u.FullName, pattern, QueryParts.LikeEscape))
+                .Select(u => u.UserId).ToList();
             sales = sales.Where(s =>
                 EF.Functions.Like("S-" + s.ReceiptNumber, pattern, QueryParts.LikeEscape)
-                || context.Users.Any(u => u.UserId == s.UserId && EF.Functions.Like(u.FullName, pattern, QueryParts.LikeEscape))
-                || s.Items.Any(i => variantIds.Contains(i.VariantId)));
+                || userIds.Contains(s.UserId)
+                || context.SaleItems.Any(i => i.SaleId == s.SaleId && variantIds.Contains(i.VariantId)));
         }
 
         return sales;

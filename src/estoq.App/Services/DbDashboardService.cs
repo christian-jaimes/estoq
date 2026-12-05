@@ -7,24 +7,47 @@ namespace Estoq.App.Services;
 
 internal sealed class DbDashboardService(IAppDatabase database, IActorProvider actors) : IDashboardService
 {
-    public IReadOnlyList<DashboardLine> LoadLines()
+    private static readonly TimeSpan CacheLife = TimeSpan.FromSeconds(60);
+
+    private readonly object _gate = new();
+    private (DatePeriod? Window, int Actor, Access Scope, long Version, DateTime At, IReadOnlyList<DashboardLine> Lines)? _cache;
+
+    public IReadOnlyList<DashboardLine> LoadLines(DatePeriod? window = null)
     {
         using var context = database.Open();
         var actor = actors.Current;
         var scope = ActionGuard.ReadScope(actor, Permission.DashboardFigures);
         var showCosts = ActionGuard.CanSeeCosts(actor);
         var actorId = actor.UserId;
-        var rows = (from m in context.StockMovements.AsNoTracking()
-                    where m.MovementType == "sale" || m.MovementType == "return"
-                    join v in context.ProductVariants.AsNoTracking() on m.VariantId equals v.VariantId
-                    join p in context.Products.AsNoTracking() on v.ProductId equals p.ProductId
-                    join b in context.Brands.AsNoTracking() on p.BrandId equals b.BrandId
-                    join t in context.ProductTypes.AsNoTracking() on p.ProductTypeId equals t.ProductTypeId
+
+        // Every filter click on the dashboard asks again for the same period; the newest movement id says whether anything was recorded since.
+        var version = context.StockMovements.AsNoTracking().Max(m => (long?)m.MovementId) ?? 0;
+        lock (_gate)
+        {
+            if (_cache is { } hit && hit.Window == window && hit.Actor == actorId && hit.Scope == scope && hit.Version == version && DateTime.UtcNow - hit.At < CacheLife)
+            {
+                return hit.Lines;
+            }
+        }
+
+        var movements = context.StockMovements.AsNoTracking().Where(m => m.MovementType == "sale" || m.MovementType == "return");
+        if (window is { } days)
+        {
+            // Local days to the stored UTC range, so the index on created_at narrows the read.
+            var from = DateTime.SpecifyKind(days.Start.ToDateTime(TimeOnly.MinValue), DateTimeKind.Local).ToUniversalTime();
+            var until = DateTime.SpecifyKind(days.End.AddDays(1).ToDateTime(TimeOnly.MinValue), DateTimeKind.Local).ToUniversalTime();
+            movements = movements.Where(m => m.CreatedAt >= from && m.CreatedAt < until);
+        }
+
+        if (scope == Access.Own)
+        {
+            movements = movements.Where(m => m.UserId == actorId);
+        }
+
+        // The movement rows come with only their receipt joined; brand, type and staff name are looked up in memory, which reads far faster than joining five tables per row.
+        var rows = (from m in movements
                     join sale in context.Sales.AsNoTracking() on m.SaleId equals sale.SaleId into sales
                     from sale in sales.DefaultIfEmpty()
-                    join u in context.Users.AsNoTracking() on m.UserId equals u.UserId
-                    where scope == Access.Yes || (scope == Access.Own && u.UserId == actorId)
-                    orderby m.CreatedAt, m.MovementId
                     select new
                     {
                         m.MovementId,
@@ -33,30 +56,39 @@ internal sealed class DbDashboardService(IAppDatabase database, IActorProvider a
                         m.ChangeQuantity,
                         m.SellingPrice,
                         m.CostPrice,
-                        Brand = b.BrandName,
-                        Type = t.TypeName,
+                        m.VariantId,
+                        m.UserId,
                         Receipt = sale == null ? null : sale.ReceiptNumber,
-                        Staff = u.FullName,
                     }).ToList();
-        return [.. rows.Select(row => new DashboardLine(
+        var names = rows.Count == 0
+            ? []
+            : (from v in context.ProductVariants.AsNoTracking()
+               join p in context.Products.AsNoTracking() on v.ProductId equals p.ProductId
+               join b in context.Brands.AsNoTracking() on p.BrandId equals b.BrandId
+               join t in context.ProductTypes.AsNoTracking() on p.ProductTypeId equals t.ProductTypeId
+               select new { v.VariantId, Brand = b.BrandName, Type = t.TypeName }).ToDictionary(item => item.VariantId, item => (item.Brand, item.Type));
+        var staff = context.Users.AsNoTracking().ToDictionary(u => u.UserId, u => u.FullName);
+        IReadOnlyList<DashboardLine> lines = [.. rows.Select(row => new DashboardLine(
             row.Receipt is { Length: > 0 } receipt ? receipt : CatalogQueries.Text((int)row.MovementId),
             AppDatabase.Local(row.CreatedAt),
-            row.Brand,
-            row.Type,
-            row.Staff,
+            names[row.VariantId].Brand,
+            names[row.VariantId].Type,
+            staff[row.UserId],
             Math.Abs(row.ChangeQuantity),
             CatalogQueries.Money(row.SellingPrice),
             showCosts ? CatalogQueries.Money(row.CostPrice) : 0m,
             row.MovementType == "return"))];
+        lock (_gate)
+        {
+            _cache = (window, actorId, scope, version, DateTime.UtcNow, lines);
+        }
+
+        return lines;
     }
 
-    public IReadOnlyList<StockOnHand> LoadStock()
+    public int CountLowStock(int threshold)
     {
         using var context = database.Open();
-        return [.. CatalogQueries.Variants(context)
-            .Where(row => row.Variant.IsActive)
-            .Select(row => new { row.Variant.VariantId, row.Product.ProductName, row.Variant.Sku, row.Variant.OnHandQuantity })
-            .AsEnumerable()
-            .Select(row => new StockOnHand(CatalogQueries.Text(row.VariantId), row.ProductName, row.Sku, Math.Max(0, row.OnHandQuantity)))];
+        return context.ProductVariants.AsNoTracking().Count(v => v.IsActive && v.OnHandQuantity > 0 && v.OnHandQuantity <= threshold);
     }
 }
