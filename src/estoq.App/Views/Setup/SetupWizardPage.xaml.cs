@@ -34,6 +34,20 @@ public sealed partial class SetupWizardPage : Page
     }
 
     /// <summary>Static labels are read when a page is built, so a language change builds the page again. Entered values live in the view models.</summary>
+    private const double ContentMaxWidth = 960;
+    private const double ContentMinSide = 56;
+
+    /// <summary>Keeps the form block at most 960 px wide and centered in the space right of the rail.</summary>
+    private void OnContentColumnSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var side = Math.Max(ContentMinSide, (e.NewSize.Width - ContentMaxWidth) / 2);
+        var padding = ContentColumn.Padding;
+        if (Math.Abs(padding.Left - side) > 0.5)
+        {
+            ContentColumn.Padding = new Thickness(side, padding.Top, side, padding.Bottom);
+        }
+    }
+
     private void OnLanguageApplied(object? sender, EventArgs e) =>
         DispatcherQueue.TryEnqueue(() => App.Current.MainWindow?.ShowSetup(crossFade: false));
 

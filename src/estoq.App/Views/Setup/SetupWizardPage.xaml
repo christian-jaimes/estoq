@@ -92,7 +92,8 @@
     </Grid>
 
     <!-- Right: progress, heading, the current step, then Back and Next. -->
-    <Grid Grid.Column="1" Padding="56,56,56,28" RowSpacing="20">
+    <!-- The column's side padding is set in code (SizeChanged) so the 960 px content block is truly centered. -->
+    <Grid x:Name="ContentColumn" Grid.Column="1" Padding="56,56,56,28" RowSpacing="20" SizeChanged="OnContentColumnSizeChanged">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
@@ -100,14 +101,14 @@
         <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
 
-      <StackPanel Grid.Row="0" Spacing="8" MaxWidth="960" HorizontalAlignment="Stretch">
+      <StackPanel Grid.Row="0" Spacing="8">
         <TextBlock Text="{x:Bind ViewModel.StepOfText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" />
         <ProgressBar Minimum="0" Maximum="{x:Bind ViewModel.ProgressMaximum, Mode=OneWay}"
                      Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}" Height="6"
                      CornerRadius="3" Foreground="{ThemeResource EqGoldBrush}" Background="{ThemeResource EqBorderBrush}" />
       </StackPanel>
 
-      <StackPanel Grid.Row="1" Spacing="6" MaxWidth="960" HorizontalAlignment="Stretch">
+      <StackPanel Grid.Row="1" Spacing="6">
         <TextBlock Text="{x:Bind ViewModel.Current.Heading, Mode=OneWay}" Style="{StaticResource EqPageTitleStyle}"
                    FontSize="30" TextWrapping="Wrap" />
         <TextBlock Text="{x:Bind ViewModel.Current.Description, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}"
@@ -115,7 +116,7 @@
       </StackPanel>
 
       <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid MaxWidth="960" HorizontalAlignment="Stretch" Padding="0,4,16,16">
+        <Grid HorizontalAlignment="Stretch" Padding="0,4,16,16">
           <setup:WelcomeStepView Visibility="{x:Bind ViewModel.IsWelcomeStep, Mode=OneWay}" />
           <setup:OwnerStepView Visibility="{x:Bind ViewModel.IsOwnerStep, Mode=OneWay}" />
           <setup:StoreStepView Visibility="{x:Bind ViewModel.IsStoreStep, Mode=OneWay}" />
@@ -124,7 +125,7 @@
         </Grid>
       </ScrollViewer>
 
-      <Grid Grid.Row="3" MaxWidth="960" HorizontalAlignment="Stretch" RowSpacing="12">
+      <Grid Grid.Row="3" RowSpacing="12">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />

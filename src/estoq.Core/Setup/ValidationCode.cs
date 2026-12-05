@@ -10,6 +10,7 @@ public enum ValidationCode
     Required,
     InvalidEmail,
     PasswordTooShort,
+    PasswordTooWeak,
     PasswordMismatch,
     InvalidTaxRate,
     InvalidCurrency,
