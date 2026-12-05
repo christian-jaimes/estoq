@@ -30,16 +30,28 @@ public sealed class DbPointOfSaleService(
         return new SaleSettings(rates, [profile.BaseCurrency, .. profile.AcceptedCurrencies], profile.TaxRate, profile.TaxMode, settings.GetDiscounts());
     }
 
+    private (DateTime At, IReadOnlyDictionary<PaymentMethod, int> Usage)? _usage;
+
     public IReadOnlyDictionary<PaymentMethod, int> GetPaymentMethodUsage()
     {
+        // Only the order of the payment buttons depends on it, so a count a few minutes old is as good as a fresh one (counting every payment took seconds).
+        if (_usage is { } hit && DateTime.UtcNow - hit.At < TimeSpan.FromMinutes(10))
+        {
+            return hit.Usage;
+        }
+
         using var context = database.Open();
-        var counts = (from payment in context.Payments.AsNoTracking()
-                      where payment.SaleId != null
-                      join method in context.PaymentMethods.AsNoTracking() on payment.PaymentMethodId equals method.PaymentMethodId
-                      group payment by method.MethodCode into g
-                      select new { Code = g.Key, Count = g.Count() }).ToList()
-            .ToDictionary(item => item.Code, item => item.Count, StringComparer.OrdinalIgnoreCase);
-        return PaymentMethods.All.ToDictionary(method => method, method => counts.GetValueOrDefault(method.ToString()));
+        var counts = context.Payments.AsNoTracking()
+            .Where(payment => payment.SaleId != null)
+            .GroupBy(payment => payment.PaymentMethodId)
+            .Select(g => new { MethodId = g.Key, Count = g.Count() })
+            .ToList();
+        var codes = context.PaymentMethods.AsNoTracking().ToDictionary(method => method.PaymentMethodId, method => method.MethodCode);
+        var byCode = counts.Where(item => codes.ContainsKey(item.MethodId))
+            .ToDictionary(item => codes[item.MethodId], item => item.Count, StringComparer.OrdinalIgnoreCase);
+        var usage = PaymentMethods.All.ToDictionary(method => method, method => byCode.GetValueOrDefault(method.ToString()));
+        _usage = (DateTime.UtcNow, usage);
+        return usage;
     }
 
     public SaleVariant? FindByCode(string code)

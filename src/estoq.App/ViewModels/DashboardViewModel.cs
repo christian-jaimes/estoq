@@ -183,16 +183,24 @@ public sealed partial class DashboardViewModel : ObservableObject, IScreenReset
         var currency = _currency = till.Rates.BaseCurrency;
         var rate = till.TaxRate;
         var mode = till.TaxMode;
-        var allLines = _data.LoadLines();
+        // Only the period on screen and the one before it are read (everything when no range is picked), so years of history never slow the page.
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        DatePeriod? window = null;
+        if (_dates is { } shown)
+        {
+            var shownPeriod = DatePeriod.From(shown, today);
+            window = new DatePeriod(shownPeriod.Previous().Start, shownPeriod.End);
+        }
+
+        var allLines = _data.LoadLines(window);
         if (_access.OwnFiguresOnly)
         {
             allLines = DashboardCalculator.OwnedBy(allLines, _session.UserName ?? string.Empty);
         }
 
-        var stock = _data.LoadStock();
+        var lowStock = _data.CountLowStock(LowStock.DefaultThreshold);
 
         // The period never depends on the filters, so picking something does not move the axis.
-        var today = DateOnly.FromDateTime(DateTime.Today);
         var period = _dates is { } picked
             ? DatePeriod.From(picked, today)
             : new DatePeriod(allLines.Count == 0 ? today : DateOnly.FromDateTime(allLines.Min(line => line.At)), today);
@@ -257,7 +265,7 @@ public sealed partial class DashboardViewModel : ObservableObject, IScreenReset
             ShowBrands([]);
         }
 
-        AddLowStockToReport(stock);
+        AddLowStockToReport(lowStock);
         BuildTypes(_types, currency, culture);
     }
 
@@ -599,8 +607,8 @@ public sealed partial class DashboardViewModel : ObservableObject, IScreenReset
     }
 
     /// <summary>The CSV report keeps the count of low articles (there is no low-stock card any more).</summary>
-    private void AddLowStockToReport(IReadOnlyList<StockOnHand> stock) =>
-        _report.Add((_localizer["Dash_ReportSection_Stock"], _localizer["Dash_LowStockTitle"], LowStock.Items(stock).Count.ToString(CultureInfo.InvariantCulture)));
+    private void AddLowStockToReport(int lowStock) =>
+        _report.Add((_localizer["Dash_ReportSection_Stock"], _localizer["Dash_LowStockTitle"], lowStock.ToString(CultureInfo.InvariantCulture)));
 
     /// <summary>The sales by product type: the ten biggest types, the rest folded into "Other types". Charts only, so a cashier's report has none.</summary>
     private void BuildTypes(IReadOnlyList<TypeShare> types, string currency, CultureInfo culture)

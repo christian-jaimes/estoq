@@ -39,7 +39,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     private int? _matches;
     private bool _hasFigures;
     private int _figuresVersion;
-    private DateRange? _dates;
+    private DateRange? _dates = DefaultDates();
 
     // The ticked values of the multi-select filters (the dropdowns edit these sets), and the sort.
     private readonly HashSet<string> _kinds = [];
@@ -88,6 +88,9 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
 
     /// <summary>The language of the dates shown.</summary>
     public CultureInfo Culture => _localizer.Culture;
+
+    /// <summary>The range the page opens with and "Clear all" returns to: the last 30 days.</summary>
+    private static DateRange DefaultDates() => DateRange.Of(QuickRange.Last30Days, DateOnly.FromDateTime(DateTime.Today));
 
     /// <summary>The date range the table is limited to, or null for all dates.</summary>
     public DateRange? Dates => _dates;
@@ -463,7 +466,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         SearchText = string.Empty;
         _building = false;
 
-        _dates = null;
+        _dates = DefaultDates();
         Reload();
     }
 
@@ -497,7 +500,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         SortLabel = SortOptions.First(option => option.Value == _sort.ToString()).Label;
         SortDirectionGlyph = _sortDescending ? "" : "";
         SortDirectionToolTip = _localizer[_sortDescending ? "Movements_SortDescending" : "Movements_SortAscending"];
-        HasActiveFilters = _kinds.Count > 0 || _staff.Count > 0 || SearchText.Trim().Length > 0 || _dates is not null;
+        HasActiveFilters = _kinds.Count > 0 || _staff.Count > 0 || SearchText.Trim().Length > 0 || _dates != DefaultDates();
         ShowCost = RolePermissions.IsAllowed(_session.Role, Permission.SeeCostsAndMargins);
         CanExport = RolePermissions.IsAllowed(_session.Role, Permission.ExportCsv);
 

@@ -355,6 +355,7 @@
   <data name="Sales_QuickWeek" xml:space="preserve"><value>Esta semana</value></data>
   <data name="Sales_QuickMonth" xml:space="preserve"><value>Este mes</value></data>
   <data name="Sales_QuickYear" xml:space="preserve"><value>Este año</value></data>
+  <data name="Sales_QuickLast30" xml:space="preserve"><value>Últimos 30 días</value></data>
   <data name="Sales_Apply" xml:space="preserve"><value>Aplicar</value></data>
   <data name="Sales_DateLabel" xml:space="preserve"><value>Fecha: {0} – {1}</value></data>
   <data name="Sales_PreviousMonth" xml:space="preserve"><value>Mes anterior</value></data>

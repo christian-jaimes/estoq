@@ -41,7 +41,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     private int? _matches;
     private bool _hasFigures;
     private int _figuresVersion;
-    private DateRange? _dates;
+    private DateRange? _dates = DefaultDates();
 
     // The ticked values of the multi-select filters (the dropdowns edit these sets), and the sort.
     private readonly HashSet<string> _methods = [];
@@ -297,6 +297,9 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     /// <summary>The language of the dates shown.</summary>
     public CultureInfo Culture => _localizer.Culture;
 
+    /// <summary>The range the page opens with and "Clear all" returns to: the last 30 days.</summary>
+    private static DateRange DefaultDates() => DateRange.Of(QuickRange.Last30Days, DateOnly.FromDateTime(DateTime.Today));
+
     /// <summary>The date range the table is limited to, or null for all dates.</summary>
     public DateRange? Dates => _dates;
 
@@ -364,7 +367,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         SearchText = string.Empty;
         _building = false;
 
-        _dates = null;
+        _dates = DefaultDates();
         Reload();
     }
 
@@ -399,7 +402,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         SortDirectionGlyph = _sortDescending ? "" : "";
         SortDirectionToolTip = _localizer[_sortDescending ? "Sales_SortDescending" : "Sales_SortAscending"];
         HasActiveFilters = _methods.Count > 0 || _staff.Count > 0
-            || SearchText.Trim().Length > 0 || _dates is not null;
+            || SearchText.Trim().Length > 0 || _dates != DefaultDates();
 
         ShowGrossProfit = RolePermissions.IsAllowed(_session.Role, Permission.SeeCostsAndMargins);
         DateRangeText = BuildRangeText();

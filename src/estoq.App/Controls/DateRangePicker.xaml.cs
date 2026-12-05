@@ -105,6 +105,7 @@ public sealed partial class DateRangePicker : UserControl
             (QuickRange.ThisWeek, "Sales_QuickWeek"),
             (QuickRange.ThisMonth, "Sales_QuickMonth"),
             (QuickRange.ThisYear, "Sales_QuickYear"),
+            (QuickRange.Last30Days, "Sales_QuickLast30"),
         })
         {
             var content = new Grid { ColumnSpacing = 12, Padding = new Thickness(12, 0, 8, 0) };

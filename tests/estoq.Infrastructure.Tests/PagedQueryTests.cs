@@ -222,6 +222,10 @@ public sealed class PagedQueryTests : IDisposable
         Assert.Equal(4, MovementQueries.Count(context, new MovementFilter(Text: "shirt")));
         Assert.Equal(2, MovementQueries.Count(context, new MovementFilter(Text: "CASEY")));
         Assert.Equal(0, MovementQueries.Count(context, new MovementFilter(Text: "%")));
+        var secondReceipt = context.Sales.Single(s => s.SaleId == _saleIds[1]).ReceiptNumber;
+        Assert.Equal(1, MovementQueries.Count(context, new MovementFilter(Text: secondReceipt)));
+        Assert.Single(MovementQueries.Page(context, new MovementQuery(new MovementFilter(Text: secondReceipt)), null, 0, 10).Rows);
+        Assert.Equal(2, MovementQueries.Count(context, new MovementFilter(Text: "casey", Kinds: [MovementKind.Sale])));
 
         var day1 = LocalDay(_f.Now.AddDays(1));
         Assert.Equal(2, MovementQueries.Count(context, new MovementFilter(Dates: new DateRange(day1, day1))));

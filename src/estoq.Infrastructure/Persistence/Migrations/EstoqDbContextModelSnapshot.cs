@@ -1230,8 +1230,11 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                     b.HasIndex("SaleId")
                         .HasDatabaseName("ix_stock_movements_sale_id");
 
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_stock_movements_user_id");
+                    b.HasIndex("MovementType", "CreatedAt")
+                        .HasDatabaseName("ix_stock_movements_movement_type_created_at");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_stock_movements_user_id_created_at");
 
                     b.HasIndex("VariantId", "CreatedAt")
                         .HasDatabaseName("ix_stock_movements_variant_id_created_at");

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Development tool: fills the local encrypted database with a large store and times the queries (docs/technical/speed-check.md). Never commits a database. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <NoWarn>$(NoWarn);CA1812;CA1303;CA1305;CA1031;CA2100;CA1859</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The very service code the app runs, linked so the timings measure it, not a copy. -->
+    <Compile Include="..\..\src\estoq.App\Services\CatalogQueries.cs" Link="App\CatalogQueries.cs" />
+    <Compile Include="..\..\src\estoq.App\Services\DbInventoryService.cs" Link="App\DbInventoryService.cs" />
+    <Compile Include="..\..\src\estoq.App\Services\DbDashboardService.cs" Link="App\DbDashboardService.cs" />
+    <Compile Include="..\..\src\estoq.App\Services\IInventoryService.cs" Link="App\IInventoryService.cs" />
+    <Compile Include="..\..\src\estoq.App\Services\IDashboardService.cs" Link="App\IDashboardService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\estoq.Infrastructure\estoq.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

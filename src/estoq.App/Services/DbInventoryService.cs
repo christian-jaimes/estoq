@@ -1,25 +1,92 @@
 using Estoq.UseCases.Security;
 using Estoq.Core.Products;
+using Estoq.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace Estoq.App.Services;
 
 public sealed class DbInventoryService(IAppDatabase database, IActorProvider actors) : IInventoryService
 {
+    // A full read happens at most this often (so a renamed brand or colour shows); in between only the products a sale or edit touched are read again.
+    private static readonly TimeSpan FullLife = TimeSpan.FromMinutes(5);
+
+    private readonly object _gate = new();
+    private Snapshot? _cache;
+
+    private sealed record Snapshot(bool Costs, DateTime Stamp, int VariantCount, DateTime FullAt, Dictionary<string, InventoryProduct> Products);
+
     public IReadOnlyList<InventoryProduct> GetProducts()
     {
         using var context = database.Open();
         var showCosts = ActionGuard.CanSeeCosts(actors.Current);
 
+        // The page and the top-bar search both read the whole catalogue. Stock changes stamp the variant (StockLedger), so two cheap lookups tell whether
+        // anything changed; when something did, only the products involved are read again instead of all of them.
+        var variantStamp = context.ProductVariants.AsNoTracking().OrderByDescending(v => v.UpdatedAt).Select(v => v.UpdatedAt).FirstOrDefault();
+        var productStamp = context.Products.AsNoTracking().OrderByDescending(p => p.UpdatedAt).Select(p => p.UpdatedAt).FirstOrDefault();
+        var stamp = variantStamp > productStamp ? variantStamp : productStamp;
+        var count = context.ProductVariants.AsNoTracking().Count();
+
+        Snapshot? previous;
+        lock (_gate)
+        {
+            previous = _cache;
+        }
+
+        if (previous is not null && previous.Costs == showCosts && DateTime.UtcNow - previous.FullAt < FullLife && count >= previous.VariantCount)
+        {
+            if (previous.Stamp == stamp && previous.VariantCount == count)
+            {
+                return Ordered(previous.Products);
+            }
+
+            var changed = context.ProductVariants.AsNoTracking().Where(v => v.UpdatedAt > previous.Stamp).Select(v => v.ProductId)
+                .Union(context.Products.AsNoTracking().Where(p => p.UpdatedAt > previous.Stamp).Select(p => p.ProductId))
+                .ToList();
+            var products = new Dictionary<string, InventoryProduct>(previous.Products);
+            foreach (var id in changed)
+            {
+                products.Remove(CatalogQueries.Text(id));
+            }
+
+            foreach (var product in Load(context, showCosts, changed))
+            {
+                products[product.Id] = product;
+            }
+
+            Store(new Snapshot(showCosts, stamp, count, previous.FullAt, products));
+            return Ordered(products);
+        }
+
+        var all = Load(context, showCosts, null).ToDictionary(product => product.Id);
+        Store(new Snapshot(showCosts, stamp, count, DateTime.UtcNow, all));
+        return Ordered(all);
+    }
+
+    private void Store(Snapshot snapshot)
+    {
+        lock (_gate)
+        {
+            _cache = snapshot;
+        }
+    }
+
+    private static List<InventoryProduct> Ordered(Dictionary<string, InventoryProduct> products) =>
+        [.. products.Values.OrderBy(product => CatalogQueries.Id(product.Id))];
+
+    private static List<InventoryProduct> Load(EstoqDbContext context, bool showCosts, IReadOnlyCollection<int>? productIds)
+    {
         // Inactive variants, and variants that never had stock, are not shown.
-        var rows = CatalogQueries.Variants(context)
+        var candidates = CatalogQueries.Variants(context);
+        if (productIds is not null)
+        {
+            candidates = candidates.Where(row => productIds.Contains(row.Product.ProductId));
+        }
+
+        var rows = candidates
             .Where(row => row.Variant.IsActive && context.StockMovements.Any(m => m.VariantId == row.Variant.VariantId))
             .OrderBy(row => row.Product.ProductId).ThenBy(row => row.Variant.VariantId)
             .ToList();
-        var lastMovement = context.StockMovements.AsNoTracking()
-            .GroupBy(m => m.VariantId)
-            .Select(group => new { VariantId = group.Key, At = group.Max(m => m.CreatedAt) })
-            .ToDictionary(item => item.VariantId, item => item.At);
 
         var result = new List<InventoryProduct>();
         foreach (var group in rows.GroupBy(row => row.Product.ProductId))
@@ -44,7 +111,7 @@ public sealed class DbInventoryService(IAppDatabase database, IActorProvider act
                 first.Supplier ?? string.Empty,
                 first.TypeName,
                 first.Product.ModelLabel ?? string.Empty,
-                AppDatabase.Local(group.Select(row => lastMovement.GetValueOrDefault(row.Id)).Max()),
+                AppDatabase.Local(group.Select(row => row.Variant.UpdatedAt).Max()),
                 variants,
                 first.Product.Description ?? string.Empty,
                 first.Variant.SupplierBarcode ?? string.Empty));
