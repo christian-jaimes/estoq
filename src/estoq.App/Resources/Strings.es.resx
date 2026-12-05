@@ -253,7 +253,7 @@
   <data name="Notif_BackupStale_Title" xml:space="preserve"><value>El último respaldo fue hace {0} días</value></data>
   <data name="Notif_BackupStale_Detail" xml:space="preserve"><value>Haz un respaldo desde Ajustes.</value></data>
   <data name="Notif_BackupFailed_Title" xml:space="preserve"><value>El respaldo falló</value></data>
-  <data name="Notif_BackupFailed_Detail" xml:space="preserve"><value>No se pudo acceder a la carpeta de respaldo.</value></data>
+  <data name="Notif_BackupFailed_Detail" xml:space="preserve"><value>Revise Ajustes &gt; Datos.</value></data>
   <data name="Page_Inventory_Message" xml:space="preserve"><value>La página de inventario se construye según la hoja de ruta.</value></data>
   <data name="Page_Sales_Message" xml:space="preserve"><value>La página de ventas se construye según la hoja de ruta.</value></data>
   <data name="Shell_TipSale" xml:space="preserve"><value>Nueva venta (F1)</value></data>
@@ -888,6 +888,66 @@
   <data name="Settings_SecurityConfirm" xml:space="preserve"><value>¿Rotar ahora la clave de la base de datos? Tarda unos segundos. Cierra estoq en cualquier otra cuenta de Windows con sesión abierta y no apagues el equipo mientras tanto. Las copias de seguridad hechas antes de la rotación ya no se pueden leer con la clave nueva; haz una copia nueva después.</value></data>
   <data name="Settings_SecurityRotateNow" xml:space="preserve"><value>Rotar ahora</value></data>
   <data name="Settings_SecurityFailed" xml:space="preserve"><value>La clave no se cambió. Puede que otra cuenta esté usando la base de datos. Cierra estoq allí e inténtalo de nuevo.</value></data>
+  <data name="Settings_Data_Title" xml:space="preserve"><value>Datos</value></data>
+  <data name="Settings_Data_Subtitle" xml:space="preserve"><value>Copia de seguridad y restauración</value></data>
+  <data name="Settings_DataNotConfigured" xml:space="preserve"><value>El inicio de sesión de Google Drive no está configurado en esta versión, así que las copias solo se guardan en este equipo. Consulte docs/features/backup.md para añadir un id de cliente de Google.</value></data>
+  <data name="Settings_DataKeyTitle" xml:space="preserve"><value>Clave de recuperación de las copias</value></data>
+  <data name="Settings_DataKeyHelp" xml:space="preserve"><value>Las copias se cifran con una clave creada a partir de su clave de recuperación, para poder abrirlas en un equipo nuevo. Cree la clave para activar las copias. Se muestra una sola vez.</value></data>
+  <data name="Settings_DataKeyCreate" xml:space="preserve"><value>Crear clave de recuperación</value></data>
+  <data name="Settings_DataKeyWarning" xml:space="preserve"><value>Guarde esta clave en un lugar seguro, no en este equipo. Sin ella no se puede abrir una copia en otro equipo. No se puede volver a mostrar.</value></data>
+  <data name="Settings_DataKeyStored" xml:space="preserve"><value>Ya la guardé</value></data>
+  <data name="Settings_DataDriveTitle" xml:space="preserve"><value>Google Drive</value></data>
+  <data name="Settings_DataDriveHelp" xml:space="preserve"><value>Las copias se cifran en este equipo antes de subirse a una carpeta oculta que solo estoq puede ver. Siempre se guarda también una copia en este equipo.</value></data>
+  <data name="Settings_DataConnect" xml:space="preserve"><value>Conectar Google Drive</value></data>
+  <data name="Settings_DataDisconnect" xml:space="preserve"><value>Desconectar</value></data>
+  <data name="Settings_DataConnected" xml:space="preserve"><value>Conectado a Google Drive</value></data>
+  <data name="Settings_DataConnectedAs" xml:space="preserve"><value>Conectado como {0}</value></data>
+  <data name="Settings_DataNotConnected" xml:space="preserve"><value>Sin conectar. Las copias solo se guardan en este equipo.</value></data>
+  <data name="Settings_DataConnectFailed" xml:space="preserve"><value>No se conectó Google Drive. Inténtelo de nuevo y apruebe la solicitud en el navegador.</value></data>
+  <data name="Settings_DataScheduleTitle" xml:space="preserve"><value>Programación</value></data>
+  <data name="Settings_DataSchedule" xml:space="preserve"><value>Copiar</value></data>
+  <data name="Settings_DataDaily" xml:space="preserve"><value>Cada día</value></data>
+  <data name="Settings_DataWeekly" xml:space="preserve"><value>Cada semana</value></data>
+  <data name="Settings_DataMonthly" xml:space="preserve"><value>Cada mes</value></data>
+  <data name="Settings_DataBackUpNow" xml:space="preserve"><value>Copiar ahora</value></data>
+  <data name="Settings_DataLastCloud" xml:space="preserve"><value>Última copia en Google Drive: {0}</value></data>
+  <data name="Settings_DataLastLocal" xml:space="preserve"><value>Última copia en este equipo: {0}</value></data>
+  <data name="Settings_DataNever" xml:space="preserve"><value>Aún no hay copias. La primera se hará en breve.</value></data>
+  <data name="Settings_DataProblemOffline" xml:space="preserve"><value>No se pudo conectar con Google Drive. La copia queda en este equipo y se subirá cuando vuelva la conexión.</value></data>
+  <data name="Settings_DataProblemAuth" xml:space="preserve"><value>Google Drive necesita que vuelva a conectarlo.</value></data>
+  <data name="Settings_DataProblemFailed" xml:space="preserve"><value>La última copia falló. Pruebe Copiar ahora y compruebe que hay espacio libre en el disco.</value></data>
+  <data name="Settings_DataListTitle" xml:space="preserve"><value>Copias</value></data>
+  <data name="Settings_DataListOffline" xml:space="preserve"><value>No se pudo conectar con Google Drive, así que solo se muestran las copias de este equipo.</value></data>
+  <data name="Settings_DataColDate" xml:space="preserve"><value>Fecha y hora</value></data>
+  <data name="Settings_DataColSize" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="Settings_DataColPlace" xml:space="preserve"><value>Guardada en</value></data>
+  <data name="Settings_DataPlaceBoth" xml:space="preserve"><value>Este equipo y Google Drive</value></data>
+  <data name="Settings_DataPlaceDrive" xml:space="preserve"><value>Google Drive</value></data>
+  <data name="Settings_DataPlaceLocal" xml:space="preserve"><value>Este equipo</value></data>
+  <data name="Settings_DataEmptyTitle" xml:space="preserve"><value>Aún no hay copias</value></data>
+  <data name="Settings_DataEmpty" xml:space="preserve"><value>Las copias aparecerán aquí después de la primera.</value></data>
+  <data name="Settings_DataRestore" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="Settings_DataRestoreTitle" xml:space="preserve"><value>¿Restaurar la copia del {0}?</value></data>
+  <data name="Settings_DataRestoreWarning" xml:space="preserve"><value>Esto reemplaza todos los datos actuales por los de la copia. Antes se guarda una copia de seguridad de los datos actuales, y estoq se reinicia cuando la restauración esté lista.</value></data>
+  <data name="Settings_DataRestoreRecoveryKey" xml:space="preserve"><value>Clave de recuperación (solo para una copia hecha en otro equipo)</value></data>
+  <data name="Settings_DataRestoreCode" xml:space="preserve"><value>Su código de 6 dígitos</value></data>
+  <data name="Settings_DataRestoreNow" xml:space="preserve"><value>Restaurar ahora</value></data>
+  <data name="Settings_DataRestoreBadCode" xml:space="preserve"><value>Ese código no es el del propietario. Inténtelo de nuevo.</value></data>
+  <data name="Settings_DataRestoreLocked" xml:space="preserve"><value>Demasiados códigos incorrectos. Espere un minuto e inténtelo de nuevo.</value></data>
+  <data name="Settings_DataRestoreNewer" xml:space="preserve"><value>Esta copia la hizo una versión más reciente de estoq. Actualice estoq primero.</value></data>
+  <data name="Settings_DataRestoreDamaged" xml:space="preserve"><value>Esta copia está dañada y no se puede restaurar.</value></data>
+  <data name="Settings_DataRestoreCannotOpen" xml:space="preserve"><value>No se pudo abrir la copia. Si se hizo en otro equipo, escriba la clave de recuperación; si no, el archivo puede estar dañado.</value></data>
+  <data name="Settings_DataRestoreDownload" xml:space="preserve"><value>No se pudo descargar la copia. Compruebe la conexión e inténtelo de nuevo.</value></data>
+  <data name="Busy_ConnectingDrive" xml:space="preserve"><value>Esperando el inicio de sesión de Google...</value></data>
+  <data name="Busy_BackingUp" xml:space="preserve"><value>Haciendo la copia...</value></data>
+  <data name="Busy_Restoring" xml:space="preserve"><value>Preparando la restauración...</value></data>
+  <data name="Toast_BackupScheduleSaved" xml:space="preserve"><value>Programación de copias guardada</value></data>
+  <data name="Toast_BackupKeyCreated" xml:space="preserve"><value>Clave de recuperación creada</value></data>
+  <data name="Toast_DriveConnected" xml:space="preserve"><value>Google Drive conectado</value></data>
+  <data name="Toast_DriveDisconnected" xml:space="preserve"><value>Google Drive desconectado</value></data>
+  <data name="Toast_BackupFailed" xml:space="preserve"><value>La copia falló</value></data>
+  <data name="Toast_BackupLocalOnly" xml:space="preserve"><value>Copia hecha en este equipo. No se pudo conectar con Google Drive.</value></data>
+  <data name="Toast_BackupDone" xml:space="preserve"><value>Copia completada</value></data>
   <data name="Busy_RotatingKey" xml:space="preserve"><value>Rotando clave...</value></data>
   <data name="Busy_Exporting" xml:space="preserve"><value>Preparando exportación...</value></data>
   <data name="Toast_KeyRotated" xml:space="preserve"><value>Clave de la base de datos rotada</value></data>
@@ -993,4 +1053,55 @@
   <data name="Toast_MasterOn" xml:space="preserve"><value>Activado: {0}</value></data>
   <data name="Toast_MasterOff" xml:space="preserve"><value>Desactivado: {0}</value></data>
   <data name="Toast_MasterOrder" xml:space="preserve"><value>Orden de tallas guardado</value></data>
+  <data name="Settings_DataDelete" xml:space="preserve"><value>Eliminar copia de seguridad</value></data>
+  <data name="Settings_DataDeleteTitle" xml:space="preserve"><value>¿Eliminar la copia de seguridad del {0}?</value></data>
+  <data name="Settings_DataDeleteLocal" xml:space="preserve"><value>Se eliminará la copia de este equipo. Esta acción no se puede deshacer.</value></data>
+  <data name="Settings_DataDeleteDrive" xml:space="preserve"><value>Se eliminará la copia de Google Drive. Esta acción no se puede deshacer.</value></data>
+  <data name="Settings_DataDeleteBoth" xml:space="preserve"><value>Se eliminarán las copias de este equipo y de Google Drive. Esta acción no se puede deshacer.</value></data>
+  <data name="Settings_DataDeleteNow" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Busy_DeletingBackup" xml:space="preserve"><value>Eliminando copia de seguridad...</value></data>
+  <data name="Toast_BackupDeleted" xml:space="preserve"><value>Copia de seguridad eliminada</value></data>
+  <data name="Toast_BackupDeleteDrive" xml:space="preserve"><value>No se pudo eliminar la copia de Google Drive. Revisa la conexión e inténtalo de nuevo.</value></data>
+  <data name="Toast_BackupDeleteDenied" xml:space="preserve"><value>Solo el propietario puede eliminar copias de seguridad</value></data>
+  <data name="Heat_Month1" xml:space="preserve"><value>ene</value></data>
+  <data name="Heat_Month2" xml:space="preserve"><value>feb</value></data>
+  <data name="Heat_Month3" xml:space="preserve"><value>mar</value></data>
+  <data name="Heat_Month4" xml:space="preserve"><value>abr</value></data>
+  <data name="Heat_Month5" xml:space="preserve"><value>may</value></data>
+  <data name="Heat_Month6" xml:space="preserve"><value>jun</value></data>
+  <data name="Heat_Month7" xml:space="preserve"><value>jul</value></data>
+  <data name="Heat_Month8" xml:space="preserve"><value>ago</value></data>
+  <data name="Heat_Month9" xml:space="preserve"><value>sep</value></data>
+  <data name="Heat_Month10" xml:space="preserve"><value>oct</value></data>
+  <data name="Heat_Month11" xml:space="preserve"><value>nov</value></data>
+  <data name="Heat_Month12" xml:space="preserve"><value>dic</value></data>
+  <data name="Heat_Day0" xml:space="preserve"><value>Dom</value></data>
+  <data name="Heat_Day1" xml:space="preserve"><value>Lun</value></data>
+  <data name="Heat_Day2" xml:space="preserve"><value>Mar</value></data>
+  <data name="Heat_Day3" xml:space="preserve"><value>Mié</value></data>
+  <data name="Heat_Day4" xml:space="preserve"><value>Jue</value></data>
+  <data name="Heat_Day5" xml:space="preserve"><value>Vie</value></data>
+  <data name="Heat_Day6" xml:space="preserve"><value>Sáb</value></data>
+  <data name="Settings_DataHeatTitle" xml:space="preserve"><value>Historial de copias</value></data>
+  <data name="Settings_DataHeatSummary" xml:space="preserve"><value>Copia hecha en {0} de los últimos {1} días</value></data>
+  <data name="Settings_DataHeatNone" xml:space="preserve"><value>{0}: sin copia</value></data>
+  <data name="Settings_DataKeepTitle" xml:space="preserve"><value>Configuración de copias</value></data>
+  <data name="Settings_DataKeepLocal" xml:space="preserve"><value>Copia local</value></data>
+  <data name="Settings_DataKeepCloud" xml:space="preserve"><value>Copia en línea</value></data>
+  <data name="Settings_DataKeepCount" xml:space="preserve"><value>Conservar las últimas {0}</value></data>
+  <data name="Toast_BackupRetentionSaved" xml:space="preserve"><value>Configuración de copias guardada</value></data>
+  <data name="Settings_DataAuto" xml:space="preserve"><value>Copias automáticas</value></data>
+  <data name="Toast_BackupsOn" xml:space="preserve"><value>Copias activadas</value></data>
+  <data name="Toast_BackupsOff" xml:space="preserve"><value>Copias desactivadas</value></data>
+  <data name="Settings_DataHeatDrive" xml:space="preserve"><value>{0}: {1} copia(s), en Google Drive</value></data>
+  <data name="Settings_DataHeatLocal" xml:space="preserve"><value>{0}: {1} copia(s), solo en este equipo (sin conexión)</value></data>
+  <data name="Settings_DataLegendNone" xml:space="preserve"><value>Sin copia</value></data>
+  <data name="Settings_DataLegendLocal" xml:space="preserve"><value>Solo en este equipo (sin conexión)</value></data>
+  <data name="Settings_DataLegendDrive" xml:space="preserve"><value>También en Google Drive (en línea)</value></data>
+  <data name="Settings_DataTipSchedule" xml:space="preserve"><value>Con qué frecuencia se hace una copia automática. También puedes hacer una copia en cualquier momento con Copiar ahora.</value></data>
+  <data name="Settings_DataTipLocal" xml:space="preserve"><value>Cuántas copias se conservan en este equipo. Las más antiguas que superen este número se eliminan después de la próxima copia.</value></data>
+  <data name="Settings_DataTipCloud" xml:space="preserve"><value>Cuántas copias se conservan en Google Drive (requiere Google Drive conectado). Las más antiguas que superen este número se eliminan después de la próxima subida.</value></data>
+  <data name="Settings_DataColDuration" xml:space="preserve"><value>Duración</value></data>
+  <data name="Settings_DataSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Settings_DataMinutes" xml:space="preserve"><value>{0} min {1} s</value></data>
 </root>

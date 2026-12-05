@@ -1,4 +1,5 @@
 using System.Data.Common;
+using Estoq.Infrastructure.Backup;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -9,17 +10,19 @@ namespace Estoq.Infrastructure.Persistence;
 /// Opens the encrypted database: initialises the SQLite provider once, builds the connection string with the key,
 /// applies the connection pragmas on every open and runs the migrations.
 /// </summary>
-public sealed class EstoqDatabase
+public sealed class EstoqDatabase : IBackupSource
 {
     private static readonly Lock InitLock = new();
     private static bool _initialised;
 
     private readonly Lock _rotation = new();
     private DbContextOptions<EstoqDbContext> _options;
+    private string _key;
 
-    private EstoqDatabase(string path, DbContextOptions<EstoqDbContext> options)
+    private EstoqDatabase(string path, string key, DbContextOptions<EstoqDbContext> options)
     {
         Path = path;
+        _key = key;
         _options = options;
     }
 
@@ -44,7 +47,7 @@ public sealed class EstoqDatabase
             .UseSqlite(ConnectionString(path, key, pooling))
             .AddInterceptors(new ConnectionPragmas())
             .Options;
-        var database = new EstoqDatabase(path, options);
+        var database = new EstoqDatabase(path, key, options);
         using var context = database.CreateContext();
         context.Database.Migrate();
         return database;
@@ -98,6 +101,9 @@ public sealed class EstoqDatabase
         {
             var current = keyStore.Read();
             var next = Security.DatabaseKeyStore.NewKey();
+
+            // A restore staged with the old key would not open with the new one, so it is dropped (the owner chooses it again).
+            DeleteWithSidecars(StagedRestorePath(Path));
             ReleaseConnections();
             keyStore.Stage(next);
             try
@@ -132,6 +138,7 @@ public sealed class EstoqDatabase
             }
 
             keyStore.Commit();
+            _key = next;
             _options = BuildOptions(Path, next, pooling: true);
         }
     }
@@ -144,6 +151,175 @@ public sealed class EstoqDatabase
     }
 
     public EstoqDbContext CreateContext() => new(_options);
+
+    /// <summary>
+    /// Writes a consistent copy of the live database to <paramref name="destinationPath"/>, encrypted with <paramref name="destinationKey"/> instead of the
+    /// database key (docs/features/backup.md). Uses SQLite's online backup API, never a file copy, so it is safe while the app writes (WAL).
+    /// The copy is first made with the database key (the proven path), then rekeyed. An existing file at the destination is replaced.
+    /// </summary>
+    public void BackupTo(string destinationPath, string destinationKey, IProgress<double>? progress = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
+        ArgumentException.ThrowIfNullOrEmpty(destinationKey);
+        lock (_rotation)
+        {
+            var folder = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(destinationPath));
+            if (!string.IsNullOrEmpty(folder))
+            {
+                Directory.CreateDirectory(folder);
+            }
+
+            DeleteWithSidecars(destinationPath);
+            using (var source = new SqliteConnection(ConnectionString(Path, _key, pooling: false)))
+            using (var copy = new SqliteConnection(ConnectionString(destinationPath, _key, pooling: false)))
+            {
+                source.Open();
+                copy.Open();
+                CopyPages(source, copy, progress);
+            }
+
+            Rekey(destinationPath, _key, destinationKey);
+        }
+    }
+
+    /// <summary>
+    /// Prepares a restore: checks the backup opens with <paramref name="backupKey"/> and is complete, then writes it next to the database re-encrypted
+    /// with the database key as <see cref="StagedRestoreName"/>. Nothing live changes; <see cref="ApplyStagedRestore"/> swaps it in at the next start.
+    /// </summary>
+    /// <exception cref="BackupException">The file cannot be opened with the key, is damaged, or was made by a newer estoq.</exception>
+    public void StageRestore(string backupPath, string backupKey)
+    {
+        lock (_rotation)
+        {
+            var staged = StagedRestorePath(Path);
+            var temporary = staged + ".tmp";
+            DeleteWithSidecars(temporary);
+            File.Copy(backupPath, temporary, overwrite: true);
+            try
+            {
+                var check = BackupVerifier.Check(temporary, backupKey);
+                if (check != BackupCheck.Ok)
+                {
+                    throw new BackupException(check);
+                }
+
+                Rekey(temporary, backupKey, _key);
+                if (!CanOpen(temporary, _key))
+                {
+                    throw new BackupException(BackupCheck.CannotOpen);
+                }
+
+                DeleteWithSidecars(staged);
+                File.Move(temporary, staged);
+            }
+            finally
+            {
+                DeleteWithSidecars(temporary);
+            }
+        }
+    }
+
+    /// <summary>The file a staged restore waits in, beside the database.</summary>
+    public const string StagedRestoreName = "estoq.db.restore";
+
+    public static string StagedRestorePath(string databasePath) =>
+        System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(databasePath))!, StagedRestoreName);
+
+    /// <summary>
+    /// Swaps a staged restore in. Call it at start-up before the database is opened. The replaced database is kept as <c>estoq.db.before-restore</c>.
+    /// Returns true when a restore was applied.
+    /// </summary>
+    public static bool ApplyStagedRestore(string databasePath)
+    {
+        var staged = StagedRestorePath(databasePath);
+        if (!File.Exists(staged))
+        {
+            return false;
+        }
+
+        var previous = databasePath + ".before-restore";
+        ReleaseConnections();
+        try
+        {
+            if (File.Exists(databasePath))
+            {
+                File.Move(databasePath, previous, overwrite: true);
+            }
+
+            File.Delete(databasePath + "-wal");
+            File.Delete(databasePath + "-shm");
+            File.Move(staged, databasePath);
+            return true;
+        }
+        catch (IOException)
+        {
+            // Put the old database back and leave the staged file for the next start.
+            if (!File.Exists(databasePath) && File.Exists(previous))
+            {
+                File.Move(previous, databasePath);
+            }
+
+            return false;
+        }
+    }
+
+    // SQLite's online backup in steps of 256 pages, so progress can be reported (the same API as SqliteConnection.BackupDatabase, which gives none).
+    private static void CopyPages(SqliteConnection source, SqliteConnection destination, IProgress<double>? progress)
+    {
+        var backup = SQLitePCL.raw.sqlite3_backup_init(destination.Handle, "main", source.Handle, "main");
+        if (backup is null || backup.IsInvalid)
+        {
+            throw new BackupException("The backup could not be started.");
+        }
+
+        try
+        {
+            var best = 0d;
+            int result;
+            do
+            {
+                result = SQLitePCL.raw.sqlite3_backup_step(backup, 256);
+                var total = SQLitePCL.raw.sqlite3_backup_pagecount(backup);
+                if (total > 0)
+                {
+                    // A write by the app restarts the copy from the first page; progress never goes backwards.
+                    best = Math.Max(best, (total - SQLitePCL.raw.sqlite3_backup_remaining(backup)) / (double)total);
+                    progress?.Report(best);
+                }
+
+                if (result is SQLitePCL.raw.SQLITE_BUSY or SQLitePCL.raw.SQLITE_LOCKED)
+                {
+                    Thread.Sleep(50);
+                }
+            }
+            while (result is SQLitePCL.raw.SQLITE_OK or SQLitePCL.raw.SQLITE_BUSY or SQLitePCL.raw.SQLITE_LOCKED);
+
+            if (result != SQLitePCL.raw.SQLITE_DONE)
+            {
+                throw new BackupException("The backup could not be completed.");
+            }
+        }
+        finally
+        {
+            _ = SQLitePCL.raw.sqlite3_backup_finish(backup);
+        }
+    }
+
+    private static void Rekey(string path, string currentKey, string newKey)
+    {
+        using var connection = new SqliteConnection(ConnectionString(path, currentKey, pooling: false));
+        connection.Open();
+        Run(connection, "PRAGMA wal_checkpoint(TRUNCATE)");
+        Run(connection, "PRAGMA journal_mode=DELETE");
+        Run(connection, $"PRAGMA rekey = '{newKey}'");
+    }
+
+    private static void DeleteWithSidecars(string path)
+    {
+        File.Delete(path);
+        File.Delete(path + "-wal");
+        File.Delete(path + "-shm");
+    }
 
     /// <summary>Releases pooled connections so the file can be copied, backed up or deleted.</summary>
     public static void ReleaseConnections() => SqliteConnection.ClearAllPools();

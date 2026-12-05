@@ -14,7 +14,7 @@ Left rail: gold logo and wordmark (the gold lockup in both themes), "Setup Wizar
 | 2 | Owner information | Full name, email (required), password and confirmation (at least 8 characters, [[open-questions]] Q21), generated six-digit user code (shown, copyable) |
 | 3 | Store information | Logo (PNG or JPG, max 2 MB), store name (required), registration number / tax ID, address, city, postal code, country, phone and email (optional), store language (English or Spanish; starts as the Welcome choice, adjustable here) |
 | 4 | Preferences | Base and default currency (one dropdown of every currency; USD unless changed), also-accepted currencies (search by code or name, picked currencies appear as removable chips; none by default; the base is always accepted), sales tax rate (default 0 %, 0 to 100, up to two decimals, comma or dot) with a toggle: tax not included (default) or included in prices |
-| 5 | Recovery key | Shown once the account and store are set up. Explains that it is the only way to recover owner access and encrypted data, and must be kept in a secure place (printed or written down, not on this computer). Print and copy buttons; a confirmation tick ("I have stored my recovery key safely") enables Finish |
+| 5 | Recovery key | Shown once the account and store are set up. Explains that it is the only way to recover owner access and encrypted data, and must be kept in a secure place (printed or written down, not on this computer). Print and copy buttons; the key is real: the backup key is derived from it ([[backup]]); a confirmation tick ("I have stored my recovery key safely") enables Finish |
 
 Finish signs the owner in and opens the [[dashboard]].
 

@@ -1,0 +1,367 @@
+using System.Diagnostics;
+using System.Globalization;
+using Estoq.Core.Backup;
+using Estoq.Core.Roles;
+using Estoq.Infrastructure.Backup;
+using Estoq.UseCases.Auditing;
+using Estoq.UseCases.Security;
+using Microsoft.UI.Dispatching;
+using Microsoft.Windows.AppLifecycle;
+
+namespace Estoq.App.Services;
+
+/// <summary>
+/// Backup and restore for the owner (docs/features/backup.md): the recovery key, the Google Drive connection, the schedule, "Back up now" and
+/// restore. Owns the background schedule too. Every method that changes something is owner only and audited.
+/// </summary>
+public interface IBackupManager
+{
+    /// <summary>False when this build has no Google client id; Connect is then disabled.</summary>
+    bool IsDriveConfigured { get; }
+
+    bool IsDriveConnected { get; }
+
+    string AccountEmail { get; }
+
+    /// <summary>True once a recovery key has been created, which turns backups on.</summary>
+    bool HasRecoveryKey { get; }
+
+    BackupSchedule Schedule { get; }
+
+    DateTime? LastLocalUtc { get; }
+
+    DateTime? LastCloudUtc { get; }
+
+    /// <summary>When each successful backup was made (UTC), for about a year.</summary>
+    IReadOnlyList<DateTime> BackupHistoryUtc { get; }
+
+    /// <summary>The subset of <see cref="BackupHistoryUtc"/> that reached Google Drive.</summary>
+    IReadOnlyList<DateTime> CloudBackupHistoryUtc { get; }
+
+    /// <summary>Empty, or one of <see cref="BackupErrors"/>.</summary>
+    string LastError { get; }
+
+    event EventHandler? Changed;
+
+    /// <summary>Creates the recovery key (new random key; backups from now on are encrypted with a key derived from it) and returns it to be shown once.</summary>
+    string CreateRecoveryKey();
+
+    void SetSchedule(BackupSchedule schedule);
+
+    /// <summary>The on/off switch: false stops automatic backups and their notices. Existing backups stay and can still be restored.</summary>
+    bool IsEnabled { get; }
+
+    void SetEnabled(bool enabled);
+
+    /// <summary>How many backups are kept on this computer and on Google Drive.</summary>
+    int LocalKeep { get; }
+
+    int CloudKeep { get; }
+
+    /// <summary>Changes how many backups are kept. Older ones beyond the new number are removed after the next backup, not at once.</summary>
+    void SetRetention(int localKeep, int cloudKeep);
+
+    Task ConnectAsync();
+
+    void Disconnect();
+
+    /// <param name="progress">Receives 0 to 1 while the backup runs.</param>
+    Task<BackupOutcome> BackUpNowAsync(IProgress<double>? progress = null);
+
+    Task<BackupListing> ListAsync();
+
+    /// <summary>Stages the restore and restarts estoq. Needs the owner's code, and the recovery key when the backup came from another computer.</summary>
+    /// <exception cref="PermissionDeniedException">The code is not the owner's.</exception>
+    /// <exception cref="BackupException">The backup cannot be opened or is damaged.</exception>
+    Task RestoreAsync(BackupEntry entry, string? recoveryKey, string ownerCode);
+
+    /// <summary>Removes the backup from this computer and from Google Drive (owner only).</summary>
+    /// <exception cref="DriveUnavailableException">The copy on Google Drive could not be removed because it cannot be reached.</exception>
+    Task DeleteBackupAsync(BackupEntry entry);
+
+    /// <summary>Starts the background schedule. Call once, on the UI thread, at start-up.</summary>
+    void Start();
+}
+
+public sealed class BackupManager(
+    BackupService service,
+    IBackupKeyStore keys,
+    BackupStateStore state,
+    IDriveStorage drive,
+    ActionGuard guard,
+    IActorProvider actors,
+    IAuditWriter audit,
+    IApprovalVerifier approvals,
+    INotificationService notifications) : IBackupManager
+{
+    private const int CodeAttempts = 5;
+    private static readonly TimeSpan CodeLock = TimeSpan.FromMinutes(1);
+
+    private DispatcherQueue? _ui;
+    private int _wrongCodes;
+    private DateTime _lockedUntilUtc;
+
+    public bool IsDriveConfigured => drive.IsConfigured;
+
+    public bool IsDriveConnected => drive.IsConnected;
+
+    public string AccountEmail => drive.AccountEmail ?? string.Empty;
+
+    public bool HasRecoveryKey => keys.Exists;
+
+    public BackupSchedule Schedule => state.Load().Schedule;
+
+    public DateTime? LastLocalUtc => state.Load().LastLocalUtc;
+
+    public DateTime? LastCloudUtc => state.Load().LastCloudUtc;
+
+    public IReadOnlyList<DateTime> BackupHistoryUtc => [.. state.Load().History];
+
+    public IReadOnlyList<DateTime> CloudBackupHistoryUtc => [.. state.Load().CloudHistory];
+
+    public string LastError => state.Load().LastError;
+
+    public event EventHandler? Changed;
+
+    public string CreateRecoveryKey()
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        var key = RecoveryKey.Generate();
+        keys.Establish(key);
+        state.Update(s => s.EnabledUtc ??= DateTime.UtcNow);
+        Record(AuditEvents.BackupKeyCreated, "backup", "recovery_key", null, null);
+        RaiseChanged();
+        return key;
+    }
+
+    public bool IsEnabled => state.Load().Enabled;
+
+    public void SetEnabled(bool enabled)
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        if (state.Load().Enabled == enabled)
+        {
+            return;
+        }
+
+        state.Update(s => s.Enabled = enabled);
+        Record(AuditEvents.BackupEnabledChanged, "backup", "enabled", (!enabled).ToString(), enabled.ToString());
+        RaiseChanged();
+    }
+
+    public int LocalKeep => BackupRules.Nearest(BackupRules.LocalChoices, state.Load().LocalKeep);
+
+    public int CloudKeep => BackupRules.Nearest(BackupRules.CloudChoices, state.Load().CloudKeep);
+
+    public void SetRetention(int localKeep, int cloudKeep)
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        var newLocal = BackupRules.Nearest(BackupRules.LocalChoices, localKeep);
+        var newCloud = BackupRules.Nearest(BackupRules.CloudChoices, cloudKeep);
+        var (oldLocal, oldCloud) = (LocalKeep, CloudKeep);
+        if (oldLocal == newLocal && oldCloud == newCloud)
+        {
+            return;
+        }
+
+        state.Update(s =>
+        {
+            s.LocalKeep = newLocal;
+            s.CloudKeep = newCloud;
+        });
+        if (oldLocal != newLocal)
+        {
+            Record(AuditEvents.BackupRetentionChanged, "backup", "local_keep", oldLocal.ToString(CultureInfo.InvariantCulture), newLocal.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (oldCloud != newCloud)
+        {
+            Record(AuditEvents.BackupRetentionChanged, "backup", "cloud_keep", oldCloud.ToString(CultureInfo.InvariantCulture), newCloud.ToString(CultureInfo.InvariantCulture));
+        }
+
+        RaiseChanged();
+    }
+
+    public void SetSchedule(BackupSchedule schedule)
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        var old = state.Load().Schedule;
+        if (old == schedule)
+        {
+            return;
+        }
+
+        state.Update(s => s.Schedule = schedule);
+        Record(AuditEvents.BackupScheduleChanged, "backup", "schedule", old.ToString(), schedule.ToString());
+        RaiseChanged();
+    }
+
+    public async Task ConnectAsync()
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        await drive.ConnectAsync(OpenBrowser, CancellationToken.None);
+        Record(AuditEvents.DriveConnected, "backup", "google_drive", null, null);
+        state.Update(s => s.LastError = string.Empty);
+        RaiseChanged();
+
+        // The first upload goes out right away when a local backup already exists.
+        _ = await service.UploadPendingAsync(CancellationToken.None);
+        RaiseChanged();
+    }
+
+    public void Disconnect()
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        drive.Disconnect();
+        state.Update(s => s.LastError = string.Empty);
+        Record(AuditEvents.DriveDisconnected, "backup", "google_drive", null, null);
+        RaiseChanged();
+    }
+
+    public async Task<BackupOutcome> BackUpNowAsync(IProgress<double>? progress = null)
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        var outcome = await service.RunAsync(CancellationToken.None, progress);
+        RaiseChanged();
+        return outcome;
+    }
+
+    public async Task<BackupListing> ListAsync()
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        return await service.ListAsync(CancellationToken.None);
+    }
+
+    public async Task RestoreAsync(BackupEntry entry, string? recoveryKey, string ownerCode)
+    {
+        var actor = actors.Current;
+        guard.Require(actor, Permission.SettingsData);
+        VerifyOwnerCode(ownerCode, actor);
+
+        await service.RestoreAsync(entry, recoveryKey, CancellationToken.None);
+        Record(AuditEvents.BackupRestored, "backup", entry.Name, null, entry.CreatedUtc.ToString("o", CultureInfo.InvariantCulture));
+        RestartApp();
+    }
+
+    public async Task DeleteBackupAsync(BackupEntry entry)
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        await service.DeleteAsync(entry, CancellationToken.None);
+        Record(AuditEvents.BackupDeleted, "backup", entry.Name, null, entry.CreatedUtc.ToString("o", CultureInfo.InvariantCulture));
+        RaiseChanged();
+    }
+
+    public void Start()
+    {
+        _ui = DispatcherQueue.GetForCurrentThread();
+        _ = Task.Run(RunScheduleAsync);
+    }
+
+    private void VerifyOwnerCode(string code, Actor actor)
+    {
+        if (DateTime.UtcNow < _lockedUntilUtc)
+        {
+            throw new PermissionDeniedException(AuthorizationError.ApprovalLocked);
+        }
+
+        var approver = approvals.Verify(code);
+        if (approver is null || approver.Role != UserRole.Owner)
+        {
+            if (++_wrongCodes >= CodeAttempts)
+            {
+                _wrongCodes = 0;
+                _lockedUntilUtc = DateTime.UtcNow + CodeLock;
+            }
+
+            audit.Write([new AuditEvent(AuditEvents.BackupRestoreDenied, "backup", "restore", null, null, "wrong code", actor.UserId, null, DateTime.UtcNow)]);
+            throw new PermissionDeniedException(AuthorizationError.ApprovalInvalid);
+        }
+
+        _wrongCodes = 0;
+    }
+
+    // Runs for as long as the app is open: a first look after 30 seconds, then every 10 minutes.
+    private async Task RunScheduleAsync()
+    {
+        await Task.Delay(TimeSpan.FromSeconds(30));
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(10));
+        do
+        {
+            try
+            {
+                await TickAsync();
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                // The schedule must never take the app down; the next tick tries again.
+                Debug.WriteLine($"Backup tick failed: {error.GetType().Name}");
+            }
+        }
+        while (await timer.WaitForNextTickAsync());
+    }
+
+    private async Task TickAsync()
+    {
+        if (!keys.Exists || !state.Load().Enabled)
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var current = state.Load();
+        if (BackupRules.IsDue(current.LastLocalUtc, current.Schedule, now))
+        {
+            var outcome = await service.RunAsync(CancellationToken.None);
+            if ((!outcome.LocalDone || outcome.Error == BackupErrors.Auth) && (current.FailedNoticeUtc is null || now - current.FailedNoticeUtc.Value >= TimeSpan.FromDays(1)))
+            {
+                state.Update(s => s.FailedNoticeUtc = now);
+                Notify(NotificationKind.BackupFailed, [], []);
+            }
+        }
+        else if (drive.IsConnected)
+        {
+            _ = await service.UploadPendingAsync(CancellationToken.None);
+        }
+
+        current = state.Load();
+        var last = drive.IsConnected ? current.LastCloudUtc : current.LastLocalUtc;
+        var enabled = current.EnabledUtc ?? now;
+        if (BackupRules.IsStale(last, enabled, current.Schedule, now) && (current.StaleNoticeUtc is null || now - current.StaleNoticeUtc.Value >= TimeSpan.FromDays(1)))
+        {
+            state.Update(s => s.StaleNoticeUtc = now);
+            Notify(NotificationKind.BackupStale, [BackupRules.DaysSince(last, enabled, now).ToString(CultureInfo.InvariantCulture)], []);
+        }
+
+        RaiseChanged();
+    }
+
+    private void Notify(NotificationKind kind, IReadOnlyList<string> title, IReadOnlyList<string> detail) =>
+        OnUi(() => notifications.Add(new AppNotification(Guid.NewGuid().ToString("N")[..12], kind, title, detail, DateTimeOffset.Now, false)));
+
+    private void RaiseChanged() => OnUi(() => Changed?.Invoke(this, EventArgs.Empty));
+
+    private void OnUi(Action action)
+    {
+        if (_ui is null || _ui.HasThreadAccess)
+        {
+            action();
+        }
+        else
+        {
+            _ = _ui.TryEnqueue(() => action());
+        }
+    }
+
+    private void Record(string eventType, string entity, string key, string? oldValue, string? newValue) =>
+        audit.Write([new AuditEvent(eventType, entity, key, null, oldValue, newValue, actors.Current.UserId, null, DateTime.UtcNow)]);
+
+    private static void OpenBrowser(Uri address) =>
+        Process.Start(new ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+
+    // The staged restore is swapped in at start-up, so the app restarts now; if it cannot restart itself it closes and asks to be opened again.
+    private static void RestartApp()
+    {
+        _ = AppInstance.Restart(string.Empty);
+        Microsoft.UI.Xaml.Application.Current.Exit();
+    }
+}

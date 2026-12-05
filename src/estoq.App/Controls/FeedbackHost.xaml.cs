@@ -25,6 +25,8 @@ public sealed partial class FeedbackHost : UserControl
 
     public static Microsoft.UI.Xaml.Visibility ShownVisibility(bool visible) => visible ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
 
+    public static Microsoft.UI.Xaml.Visibility HiddenVisibility(bool visible) => visible ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
+
     private void OnDismissClick(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: long id })

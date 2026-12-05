@@ -24,8 +24,23 @@
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <ProgressRing Width="22" Height="22" IsActive="{x:Bind Feedback.IsBusyVisible, Mode=OneWay}" Foreground="{ThemeResource EqGoldBrush}" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{x:Bind Feedback.BusyText, Mode=OneWay}" Foreground="{ThemeResource EqTextBrush}" FontSize="{StaticResource EqFontMd}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <!-- The spinner, unless the work reports its progress; then a bar with the percentage under the text. -->
+        <ProgressRing Width="22" Height="22" IsActive="{x:Bind Feedback.IsBusyVisible, Mode=OneWay}" Foreground="{ThemeResource EqGoldBrush}" VerticalAlignment="Center"
+                      Visibility="{x:Bind local:FeedbackHost.HiddenVisibility(Feedback.HasProgress), Mode=OneWay}" />
+        <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{x:Bind Feedback.BusyText, Mode=OneWay}" Foreground="{ThemeResource EqTextBrush}" FontSize="{StaticResource EqFontMd}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{x:Bind Feedback.ProgressText, Mode=OneWay}" Foreground="{ThemeResource EqTextSecondaryBrush}" FontSize="{StaticResource EqFontMd}" VerticalAlignment="Center"
+                       Visibility="{x:Bind local:FeedbackHost.ShownVisibility(Feedback.HasProgress), Mode=OneWay}" />
+          </Grid>
+          <ProgressBar Minimum="0" Maximum="100" Value="{x:Bind Feedback.Progress, Mode=OneWay}" Height="6" CornerRadius="3"
+                       Foreground="{ThemeResource EqGoldBrush}" Background="{ThemeResource EqBorderBrush}"
+                       Visibility="{x:Bind local:FeedbackHost.ShownVisibility(Feedback.HasProgress), Mode=OneWay}" />
+        </StackPanel>
       </Grid>
     </Border>
 

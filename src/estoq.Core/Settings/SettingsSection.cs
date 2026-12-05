@@ -12,8 +12,11 @@ public enum SettingsSection
     ExchangeRates,
     Discounts,
 
-    /// <summary>Owner only: the database key (rotation). Backups join it later.</summary>
+    /// <summary>Owner only: the database key (rotation).</summary>
     Security,
+
+    /// <summary>Owner only: backup and restore (docs/features/backup.md).</summary>
+    Data,
 }
 
 /// <summary>Which sections each role may open. Mirrors the Settings rows of the permission matrix.</summary>
@@ -28,6 +31,7 @@ public static class SettingsSections
         SettingsSection.ExchangeRates => RolePermissions.IsAllowed(role, Permission.UpdateExchangeRates),
         SettingsSection.Discounts => role is UserRole.Owner or UserRole.Manager,
         SettingsSection.Security => RolePermissions.IsAllowed(role, Permission.SettingsData),
+        SettingsSection.Data => RolePermissions.IsAllowed(role, Permission.SettingsData),
         _ => false,
     };
 

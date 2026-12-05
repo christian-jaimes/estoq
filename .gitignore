@@ -16,3 +16,9 @@ devref/
 branding/
 claude.md
 .env
+# Google OAuth client for Drive backup: never commit (template: google-oauth.template.json)
+google-oauth.json
+*.estoqbak
+google.token
+backup.key
+backup.salt

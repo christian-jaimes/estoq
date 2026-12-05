@@ -40,6 +40,21 @@ public interface IFeedbackService : System.ComponentModel.INotifyPropertyChanged
 
     Task<T> RunAsync<T>(string busyText, Func<Task<T>> work);
 
+    /// <summary>
+    /// Like <see cref="RunAsync{T}"/> for work that knows how far along it is: the busy pill shows a progress bar and a percentage instead of the spinner.
+    /// The work reports a fraction from 0 to 1; reports arrive on the UI thread.
+    /// </summary>
+    Task<T> RunWithProgressAsync<T>(string busyText, Func<IProgress<double>, Task<T>> work);
+
+    /// <summary>True while the busy pill shows a progress bar (<see cref="Progress"/>) in place of the spinner.</summary>
+    bool HasProgress { get; }
+
+    /// <summary>Progress of the running work, 0 to 100.</summary>
+    double Progress { get; }
+
+    /// <summary>Progress as text, for example "42 %".</summary>
+    string ProgressText { get; }
+
     /// <summary>A loading gate on the shared timer, for a control that shows its own spinner (a button) instead of the busy pill.</summary>
     LoadingGate CreateGate();
 
@@ -94,6 +109,16 @@ public sealed partial class FeedbackService : ObservableObject, IFeedbackService
     [ObservableProperty]
     public partial string BusyText { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial bool HasProgress { get; set; }
+
+    [ObservableProperty]
+    public partial double Progress { get; set; }
+
+    public string ProgressText => Progress.ToString("0", System.Globalization.CultureInfo.CurrentCulture) + " %";
+
+    partial void OnProgressChanged(double value) => OnPropertyChanged(nameof(ProgressText));
+
     public void Show(ToastKind kind, string message)
     {
         var toast = _queue.Show(kind, message);
@@ -120,11 +145,33 @@ public sealed partial class FeedbackService : ObservableObject, IFeedbackService
         }
     }
 
+    public async Task<T> RunWithProgressAsync<T>(string busyText, Func<IProgress<double>, Task<T>> work)
+    {
+        BusyText = busyText;
+        Progress = 0;
+        HasProgress = true;
+
+        // Created here, on the UI thread, so every report lands on it.
+        var report = new Progress<double>(fraction => Progress = Math.Clamp(fraction, 0d, 1d) * 100);
+        try
+        {
+            using (_gate.Begin())
+            {
+                return await work(report);
+            }
+        }
+        finally
+        {
+            HasProgress = false;
+        }
+    }
+
     public LoadingGate CreateGate() => new(_scheduler, () => DateTimeOffset.UtcNow);
 
     public void Reset()
     {
         _gate.Reset();
+        HasProgress = false;
         _queue.Clear();
     }
 
@@ -176,4 +223,7 @@ public static class UserFeedback
     public static Task RunAsync(string busyTextKey, Func<Task> work) => Service.RunAsync(Loc.Get(busyTextKey), work);
 
     public static Task<T> RunAsync<T>(string busyTextKey, Func<Task<T>> work) => Service.RunAsync(Loc.Get(busyTextKey), work);
+
+    /// <summary>Long work that reports progress (0 to 1): the busy pill shows a progress bar.</summary>
+    public static Task<T> RunWithProgressAsync<T>(string busyTextKey, Func<IProgress<double>, Task<T>> work) => Service.RunWithProgressAsync(Loc.Get(busyTextKey), work);
 }

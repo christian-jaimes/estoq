@@ -27,8 +27,8 @@ Mockups are a visual reference only; features are specified in these docs. A moc
 | R1 | Label printer model and label size | [[label-printing]] |
 | R2 | Receipt printer and receipt layout (maybe the same device) | [[point-of-sale]] back end |
 | R3 | Encryption spike: library chosen (SQLite3 Multiple Ciphers); prove versions, migrations, backup and speed with the checklist in [[encryption]] | Back end, before real data is written |
-| R4 | Google verification for the Drive app data scope (long lead time) | [[backup]] |
-| R5 | Restore on a new computer with no internet | [[backup]] |
+| R4 | Google consent screen: published "In production" with the privacy policy link (`PRIVACY.md`); Google may ask for a branding review (home page on a domain the owner controls). Confirm sign-in works for accounts outside the project | [[backup]] |
+| R5 | Restore on a new computer with no internet: works from a local backup file in the Backups folder plus the recovery key; restoring from Drive needs a connection. Wizard shortcut for restoring is not built | [[backup]] |
 | R6 | Lockout growth curve (working default: 1 minute after five failures, doubling each further five, max 15 minutes; inactivity timeout decided: 3 minutes) | [[sign-in]] back end |
 | R7 | Expected scale (default 10,000 variants, 100,000 sales) | Back end performance tests |
 | R8 | Code signing certificate for MSIX | Release |

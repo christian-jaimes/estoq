@@ -393,6 +393,9 @@
       <!-- Settings > Staff: add or edit dialog, dimming the whole pop-up (header and footer included). -->
       <settings:StaffEditorDialog Visibility="{x:Bind PopupState.IsSettings, Mode=OneWay}" />
 
+      <!-- Settings > Data: delete-backup confirmation, over the whole pop-up. -->
+      <settings:BackupDeleteDialog Visibility="{x:Bind PopupState.IsSettings, Mode=OneWay}" />
+
     <!-- Add product confirmation over the whole pop-up (header and footer included): the summary first (nothing saved yet),
          then, after Confirm, a check and "Add another product". Same button morph as the point of sale ("Confirm button morph" in ui-implementation.md). -->
     <Border x:Name="AddReviewOverlay" Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"

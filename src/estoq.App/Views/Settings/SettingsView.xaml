@@ -115,6 +115,7 @@
             <local:DiscountsSection Visibility="{x:Bind ViewModel.IsDiscounts, Mode=OneWay}" />
             <local:RatesSection Visibility="{x:Bind ViewModel.IsRates, Mode=OneWay}" />
             <local:SecuritySection Visibility="{x:Bind ViewModel.IsSecurity, Mode=OneWay}" />
+            <local:DataSection Visibility="{x:Bind ViewModel.IsData, Mode=OneWay}" />
           </Grid>
         </ScrollViewer>
 

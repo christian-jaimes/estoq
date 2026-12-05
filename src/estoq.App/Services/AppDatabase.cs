@@ -1,3 +1,4 @@
+using Estoq.Infrastructure.Backup;
 using Estoq.Infrastructure.Persistence;
 using Estoq.Infrastructure.Persistence.Entities;
 using Estoq.Infrastructure.Security;
@@ -10,6 +11,9 @@ namespace Estoq.App.Services;
 public interface IAppDatabase
 {
     EstoqDbContext Open();
+
+    /// <summary>The database as the backup service uses it (online backup, staged restore).</summary>
+    IBackupSource BackupSource { get; }
 
     /// <summary>Replaces the database key. Needs every other use of the database to be finished; throws <c>KeyRotationException</c> when it cannot.</summary>
     void RotateKey();
@@ -33,12 +37,18 @@ public sealed class AppDatabase : IAppDatabase
 
     public EstoqDbContext Open() => _database.CreateContext();
 
+    public IBackupSource BackupSource => _database;
+
     public void RotateKey() => _database.RotateKey(KeyStore);
 
     public static AppDatabase Start()
     {
+        var path = Path.Combine(DataFolder, "Data", "estoq.db");
+
+        // A restore chosen in Settings > Data waits as a staged file; it is swapped in here, before the database is opened.
+        EstoqDatabase.ApplyStagedRestore(path);
         var key = new DatabaseKeyStore(DataFolder).GetOrCreate();
-        var database = EstoqDatabase.Open(Path.Combine(DataFolder, "Data", "estoq.db"), key);
+        var database = EstoqDatabase.Open(path, key);
         var app = new AppDatabase(database);
 #if DEBUG
         app.SeedFixturesWhenEmpty();

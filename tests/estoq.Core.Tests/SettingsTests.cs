@@ -13,7 +13,7 @@ public class SettingsSectionsTests
 
     [Theory]
     [InlineData(UserRole.Manager, 6)]
-    [InlineData(UserRole.Owner, 7)]
+    [InlineData(UserRole.Owner, 8)]
     public void ManagerSeesAllButSecurityAndOwnerSeesEverything(UserRole role, int count) =>
         Assert.Equal(count, SettingsSections.Available(role).Count);
 
@@ -23,6 +23,13 @@ public class SettingsSectionsTests
     [InlineData(UserRole.Owner, true)]
     public void OnlyTheOwnerOpensSecurity(UserRole role, bool canOpen) =>
         Assert.Equal(canOpen, SettingsSections.CanOpen(role, SettingsSection.Security));
+
+    [Theory]
+    [InlineData(UserRole.Cashier, false)]
+    [InlineData(UserRole.Manager, false)]
+    [InlineData(UserRole.Owner, true)]
+    public void OnlyTheOwnerOpensData(UserRole role, bool canOpen) =>
+        Assert.Equal(canOpen, SettingsSections.CanOpen(role, SettingsSection.Data));
 
     [Theory]
     [InlineData(UserRole.Cashier, false)]
