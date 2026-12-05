@@ -1,32 +1,30 @@
-using System.Security.Cryptography;
-using System.Text;
+using Estoq.Core.Backup;
 using Estoq.Core.Settings;
 using Estoq.Core.Setup;
+using Estoq.Infrastructure.Backup;
 
 namespace Estoq.App.Services;
 
 /// <summary>
 /// First-run setup on the dummy data files: validates with the Core rules, adds the owner to the staff table and writes the store profile to the
 /// store settings table, so the wizard is skipped on the next launch (to see it again, empty <c>dummy_staff.csv</c> down to its header line).
-/// The recovery key format is a placeholder until the encryption spike decides the real one (docs/technical/encryption.md).
 /// </summary>
 public sealed class SetupService : ISetupService
 {
     private readonly IAccountService _accounts;
     private readonly IStaffRepository _staff;
     private readonly IStoreSettingsTable _table;
+    private readonly IBackupKeyStore _backupKeys;
+    private readonly BackupStateStore _backupState;
 
-    public SetupService(IAccountService accounts, IStaffRepository staff, IStoreSettingsTable table)
+    public SetupService(IAccountService accounts, IStaffRepository staff, IStoreSettingsTable table, IBackupKeyStore backupKeys, BackupStateStore backupState)
     {
         _accounts = accounts;
         _staff = staff;
         _table = table;
+        _backupKeys = backupKeys;
+        _backupState = backupState;
     }
-
-    // No 0, 1, I, O: easy to read from paper.
-    private const string KeyAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    private const int KeyGroups = 6;
-    private const int KeyGroupLength = 4;
 
     public bool IsSetupComplete => _staff.HasOwner && _table.HasStore;
 
@@ -34,23 +32,16 @@ public sealed class SetupService : ISetupService
 
     public string GenerateUserCode() => UserCode.Generate();
 
+    /// <summary>
+    /// A new recovery key. It is real: the backup key is derived from it and kept on this computer (DPAPI), so every backup from now on opens with this
+    /// key, also on a new computer. The key itself is never stored. Backups start with the first run of the schedule.
+    /// </summary>
     public string GenerateRecoveryKey()
     {
-        var key = new StringBuilder();
-        for (var group = 0; group < KeyGroups; group++)
-        {
-            if (group > 0)
-            {
-                key.Append('-');
-            }
-
-            for (var i = 0; i < KeyGroupLength; i++)
-            {
-                key.Append(KeyAlphabet[RandomNumberGenerator.GetInt32(KeyAlphabet.Length)]);
-            }
-        }
-
-        return key.ToString();
+        var key = RecoveryKey.Generate();
+        _backupKeys.Establish(key);
+        _backupState.Update(s => s.EnabledUtc = DateTime.UtcNow);
+        return key;
     }
 
     public Task<ValidationCode> CompleteAsync(SetupRequest request, string ownerPassword)

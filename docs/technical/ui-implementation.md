@@ -297,6 +297,7 @@ Work that finishes quickly shows nothing. A spinner that flashes for 100 ms look
 - Two indicators, both fed by `IFeedbackService` (`Services/FeedbackService.cs`):
   - **Busy toast** (`Controls/FeedbackHost`, `BusyPill`): same card as a result toast in the top-right column (below the top bar), with the gold `ProgressRing` in the icon slot and a short text ("Saving..."). It never blocks input; the action guards itself against a second run. Use `UserFeedback.RunAsync("Busy_Saving", () => ...)` around genuinely long async work (catalog saves today).
   - **Button spinner** (`PopupShell.IsPrimaryBusy`): the pop-up's primary button, from its own gate (`IFeedbackService.CreateGate()`).
+- **Progress bar**: work that knows how far along it is (the backup) uses `UserFeedback.RunWithProgressAsync` and reports a fraction from 0 to 1; the busy toast then shows a 6 px gold bar and a percentage in place of the spinner (`IFeedbackService.HasProgress`, `Progress`). Reports reach the UI thread; the 400 ms delay and 500 ms minimum still apply.
 - Do not wrap a file picker or print dialog: the pill would run while the person decides. Wrap only the part that writes or reads.
 - Texts live in `Strings.resx` (`Busy_*`), EN + ES. Fades are 100 ms; with system animations off the pill just appears.
 - Sign-out clears the pill and every running gate (`IFeedbackService.Reset`).

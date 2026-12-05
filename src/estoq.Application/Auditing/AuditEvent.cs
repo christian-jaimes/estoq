@@ -21,6 +21,15 @@ public static class AuditEvents
     public const string ApprovalLocked = "approval_locked";
     public const string PermissionDenied = "permission_denied";
     public const string DatabaseKeyRotated = "database_key_rotated";
+    public const string BackupKeyCreated = "backup_key_created";
+    public const string BackupScheduleChanged = "backup_schedule_changed";
+    public const string BackupEnabledChanged = "backup_enabled_changed";
+    public const string BackupRetentionChanged = "backup_retention_changed";
+    public const string DriveConnected = "drive_connected";
+    public const string DriveDisconnected = "drive_disconnected";
+    public const string BackupRestored = "backup_restored";
+    public const string BackupDeleted = "backup_deleted";
+    public const string BackupRestoreDenied = "backup_restore_denied";
 }
 
 /// <summary>

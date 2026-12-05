@@ -1,0 +1,27 @@
+<UserControl
+    x:Class="Estoq.App.Views.Settings.BackupDeleteDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:services="using:Estoq.App.Services">
+
+  <!-- Delete a backup: a centred card over a scrim that covers the Settings pop-up (same pattern as the staff dialog). Clicking the scrim or Esc cancels.
+       The Tapped handlers stop the click from reaching the pop-up's own scrim, which would close all of Settings. -->
+  <Grid Background="{ThemeResource EqScrimBrush}" CornerRadius="{StaticResource EqRadiusXl}" Padding="24"
+        Visibility="{x:Bind ViewModel.IsDeleting, Mode=OneWay}" Tapped="OnScrimTapped">
+    <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="460"
+            HorizontalAlignment="Center" VerticalAlignment="Center" Tapped="OnCardTapped" KeyboardAcceleratorPlacementMode="Hidden"
+            Background="{ThemeResource EqGlassPopupBrush}">
+      <Border.KeyboardAccelerators>
+        <KeyboardAccelerator Key="Escape" ScopeOwner="{x:Bind DialogCard}" Invoked="OnEscape" />
+      </Border.KeyboardAccelerators>
+      <StackPanel Spacing="12">
+        <TextBlock Text="{x:Bind ViewModel.DeleteTitle, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Bind ViewModel.DeleteWarning, Mode=OneWay}" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.CancelDeleteCommand}" Content="{x:Bind services:Loc.Get('Common_Cancel')}" />
+          <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.DeleteCommand}" Content="{x:Bind services:Loc.Get('Settings_DataDeleteNow')}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -43,6 +43,9 @@
     <Content Include="Assets\**\*.png" />
     <Content Include="Assets\**\*.jpg" />
     <Content Include="Assets\Fonts\*.ttf" />
+    <!-- The Google client id for Drive backup. Not in git (see google-oauth.template.json); copied beside the app only when the file exists. -->
+    <Content Include="..\..\google-oauth.json" Link="google-oauth.json" Condition="Exists('..\..\google-oauth.json')"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\data\dummy_article.csv" Link="data\dummy_article.csv"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\data\dummy_stock_movements.csv" Link="data\dummy_stock_movements.csv"

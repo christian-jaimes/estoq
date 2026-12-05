@@ -253,7 +253,7 @@
   <data name="Notif_BackupStale_Title" xml:space="preserve"><value>The last backup was {0} days ago</value></data>
   <data name="Notif_BackupStale_Detail" xml:space="preserve"><value>Back up from Settings.</value></data>
   <data name="Notif_BackupFailed_Title" xml:space="preserve"><value>The backup failed</value></data>
-  <data name="Notif_BackupFailed_Detail" xml:space="preserve"><value>The backup folder could not be reached.</value></data>
+  <data name="Notif_BackupFailed_Detail" xml:space="preserve"><value>Check Settings &gt; Data.</value></data>
   <data name="Page_Inventory_Message" xml:space="preserve"><value>The inventory page is built per the roadmap.</value></data>
   <data name="Page_Sales_Message" xml:space="preserve"><value>The sales page is built per the roadmap.</value></data>
   <data name="Shell_TipSale" xml:space="preserve"><value>New sale (F1)</value></data>
@@ -888,6 +888,66 @@
   <data name="Settings_SecurityConfirm" xml:space="preserve"><value>Rotate the database key now? It takes a few seconds. Close estoq on any other signed-in Windows account first, and do not turn the computer off meanwhile. Backups made before the rotation can no longer be read with the new key, so make a new backup afterwards.</value></data>
   <data name="Settings_SecurityRotateNow" xml:space="preserve"><value>Rotate now</value></data>
   <data name="Settings_SecurityFailed" xml:space="preserve"><value>The key was not changed. The database may be in use by another account. Close estoq there and try again.</value></data>
+  <data name="Settings_Data_Title" xml:space="preserve"><value>Data</value></data>
+  <data name="Settings_Data_Subtitle" xml:space="preserve"><value>Backup and restore</value></data>
+  <data name="Settings_DataNotConfigured" xml:space="preserve"><value>Google Drive sign-in is not set up in this build, so backups stay on this computer only. See docs/features/backup.md for how to add a Google client id.</value></data>
+  <data name="Settings_DataKeyTitle" xml:space="preserve"><value>Backup recovery key</value></data>
+  <data name="Settings_DataKeyHelp" xml:space="preserve"><value>Backups are encrypted with a key made from your recovery key, so they can be opened on a new computer. Create the key to turn backups on. It is shown once.</value></data>
+  <data name="Settings_DataKeyCreate" xml:space="preserve"><value>Create recovery key</value></data>
+  <data name="Settings_DataKeyWarning" xml:space="preserve"><value>Keep this key in a secure place, not on this computer. Without it, a backup cannot be opened on another computer. It cannot be shown again.</value></data>
+  <data name="Settings_DataKeyStored" xml:space="preserve"><value>I have stored it</value></data>
+  <data name="Settings_DataDriveTitle" xml:space="preserve"><value>Google Drive</value></data>
+  <data name="Settings_DataDriveHelp" xml:space="preserve"><value>Backups are encrypted on this computer before they are uploaded to a hidden folder that only estoq can see. A copy is always kept on this computer too.</value></data>
+  <data name="Settings_DataConnect" xml:space="preserve"><value>Connect Google Drive</value></data>
+  <data name="Settings_DataDisconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Settings_DataConnected" xml:space="preserve"><value>Connected to Google Drive</value></data>
+  <data name="Settings_DataConnectedAs" xml:space="preserve"><value>Connected as {0}</value></data>
+  <data name="Settings_DataNotConnected" xml:space="preserve"><value>Not connected. Backups are kept on this computer only.</value></data>
+  <data name="Settings_DataConnectFailed" xml:space="preserve"><value>Google Drive was not connected. Try again and approve the request in your browser.</value></data>
+  <data name="Settings_DataScheduleTitle" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Settings_DataSchedule" xml:space="preserve"><value>Back up</value></data>
+  <data name="Settings_DataDaily" xml:space="preserve"><value>Daily</value></data>
+  <data name="Settings_DataWeekly" xml:space="preserve"><value>Weekly</value></data>
+  <data name="Settings_DataMonthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Settings_DataBackUpNow" xml:space="preserve"><value>Back up now</value></data>
+  <data name="Settings_DataLastCloud" xml:space="preserve"><value>Last backup on Google Drive: {0}</value></data>
+  <data name="Settings_DataLastLocal" xml:space="preserve"><value>Last backup on this computer: {0}</value></data>
+  <data name="Settings_DataNever" xml:space="preserve"><value>No backup yet. The first one runs shortly.</value></data>
+  <data name="Settings_DataProblemOffline" xml:space="preserve"><value>Google Drive could not be reached. The backup is kept on this computer and will be uploaded when the connection returns.</value></data>
+  <data name="Settings_DataProblemAuth" xml:space="preserve"><value>Google Drive needs you to connect again.</value></data>
+  <data name="Settings_DataProblemFailed" xml:space="preserve"><value>The last backup failed. Try Back up now, and check there is free disk space.</value></data>
+  <data name="Settings_DataListTitle" xml:space="preserve"><value>Backups</value></data>
+  <data name="Settings_DataListOffline" xml:space="preserve"><value>Google Drive could not be reached, so only the backups on this computer are listed.</value></data>
+  <data name="Settings_DataColDate" xml:space="preserve"><value>Date and time</value></data>
+  <data name="Settings_DataColSize" xml:space="preserve"><value>Size</value></data>
+  <data name="Settings_DataColPlace" xml:space="preserve"><value>Kept on</value></data>
+  <data name="Settings_DataPlaceBoth" xml:space="preserve"><value>This computer and Google Drive</value></data>
+  <data name="Settings_DataPlaceDrive" xml:space="preserve"><value>Google Drive</value></data>
+  <data name="Settings_DataPlaceLocal" xml:space="preserve"><value>This computer</value></data>
+  <data name="Settings_DataEmptyTitle" xml:space="preserve"><value>No backups yet</value></data>
+  <data name="Settings_DataEmpty" xml:space="preserve"><value>Backups appear here after the first run.</value></data>
+  <data name="Settings_DataRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Settings_DataRestoreTitle" xml:space="preserve"><value>Restore the backup from {0}?</value></data>
+  <data name="Settings_DataRestoreWarning" xml:space="preserve"><value>This replaces all current data with the backup. A safety copy of the current data is saved first, and estoq restarts when the restore is ready.</value></data>
+  <data name="Settings_DataRestoreRecoveryKey" xml:space="preserve"><value>Recovery key (only for a backup made on another computer)</value></data>
+  <data name="Settings_DataRestoreCode" xml:space="preserve"><value>Your 6-digit code</value></data>
+  <data name="Settings_DataRestoreNow" xml:space="preserve"><value>Restore now</value></data>
+  <data name="Settings_DataRestoreBadCode" xml:space="preserve"><value>That code is not the owner's. Try again.</value></data>
+  <data name="Settings_DataRestoreLocked" xml:space="preserve"><value>Too many wrong codes. Wait a minute and try again.</value></data>
+  <data name="Settings_DataRestoreNewer" xml:space="preserve"><value>This backup was made by a newer version of estoq. Update estoq first.</value></data>
+  <data name="Settings_DataRestoreDamaged" xml:space="preserve"><value>This backup is damaged and cannot be restored.</value></data>
+  <data name="Settings_DataRestoreCannotOpen" xml:space="preserve"><value>The backup could not be opened. If it was made on another computer, enter the recovery key; otherwise the file may be damaged.</value></data>
+  <data name="Settings_DataRestoreDownload" xml:space="preserve"><value>The backup could not be downloaded. Check the connection and try again.</value></data>
+  <data name="Busy_ConnectingDrive" xml:space="preserve"><value>Waiting for Google sign-in...</value></data>
+  <data name="Busy_BackingUp" xml:space="preserve"><value>Backing up...</value></data>
+  <data name="Busy_Restoring" xml:space="preserve"><value>Preparing restore...</value></data>
+  <data name="Toast_BackupScheduleSaved" xml:space="preserve"><value>Backup schedule saved</value></data>
+  <data name="Toast_BackupKeyCreated" xml:space="preserve"><value>Recovery key created</value></data>
+  <data name="Toast_DriveConnected" xml:space="preserve"><value>Google Drive connected</value></data>
+  <data name="Toast_DriveDisconnected" xml:space="preserve"><value>Google Drive disconnected</value></data>
+  <data name="Toast_BackupFailed" xml:space="preserve"><value>The backup failed</value></data>
+  <data name="Toast_BackupLocalOnly" xml:space="preserve"><value>Backed up on this computer. Google Drive could not be reached.</value></data>
+  <data name="Toast_BackupDone" xml:space="preserve"><value>Backup complete</value></data>
   <data name="Busy_RotatingKey" xml:space="preserve"><value>Rotating key...</value></data>
   <data name="Busy_Exporting" xml:space="preserve"><value>Preparing export...</value></data>
   <data name="Toast_KeyRotated" xml:space="preserve"><value>Database key rotated</value></data>
@@ -993,4 +1053,55 @@
   <data name="Toast_MasterOn" xml:space="preserve"><value>Switched on: {0}</value></data>
   <data name="Toast_MasterOff" xml:space="preserve"><value>Switched off: {0}</value></data>
   <data name="Toast_MasterOrder" xml:space="preserve"><value>Size order saved</value></data>
+  <data name="Settings_DataDelete" xml:space="preserve"><value>Delete backup</value></data>
+  <data name="Settings_DataDeleteTitle" xml:space="preserve"><value>Delete the backup from {0}?</value></data>
+  <data name="Settings_DataDeleteLocal" xml:space="preserve"><value>The copy on this computer will be deleted. This cannot be undone.</value></data>
+  <data name="Settings_DataDeleteDrive" xml:space="preserve"><value>The copy on Google Drive will be deleted. This cannot be undone.</value></data>
+  <data name="Settings_DataDeleteBoth" xml:space="preserve"><value>The copies on this computer and on Google Drive will be deleted. This cannot be undone.</value></data>
+  <data name="Settings_DataDeleteNow" xml:space="preserve"><value>Delete</value></data>
+  <data name="Busy_DeletingBackup" xml:space="preserve"><value>Deleting backup...</value></data>
+  <data name="Toast_BackupDeleted" xml:space="preserve"><value>Backup deleted</value></data>
+  <data name="Toast_BackupDeleteDrive" xml:space="preserve"><value>The copy on Google Drive could not be deleted. Check the connection and try again.</value></data>
+  <data name="Toast_BackupDeleteDenied" xml:space="preserve"><value>Only the owner can delete backups</value></data>
+  <data name="Heat_Month1" xml:space="preserve"><value>Jan</value></data>
+  <data name="Heat_Month2" xml:space="preserve"><value>Feb</value></data>
+  <data name="Heat_Month3" xml:space="preserve"><value>Mar</value></data>
+  <data name="Heat_Month4" xml:space="preserve"><value>Apr</value></data>
+  <data name="Heat_Month5" xml:space="preserve"><value>May</value></data>
+  <data name="Heat_Month6" xml:space="preserve"><value>Jun</value></data>
+  <data name="Heat_Month7" xml:space="preserve"><value>Jul</value></data>
+  <data name="Heat_Month8" xml:space="preserve"><value>Aug</value></data>
+  <data name="Heat_Month9" xml:space="preserve"><value>Sep</value></data>
+  <data name="Heat_Month10" xml:space="preserve"><value>Oct</value></data>
+  <data name="Heat_Month11" xml:space="preserve"><value>Nov</value></data>
+  <data name="Heat_Month12" xml:space="preserve"><value>Dec</value></data>
+  <data name="Heat_Day0" xml:space="preserve"><value>Sun</value></data>
+  <data name="Heat_Day1" xml:space="preserve"><value>Mon</value></data>
+  <data name="Heat_Day2" xml:space="preserve"><value>Tue</value></data>
+  <data name="Heat_Day3" xml:space="preserve"><value>Wed</value></data>
+  <data name="Heat_Day4" xml:space="preserve"><value>Thu</value></data>
+  <data name="Heat_Day5" xml:space="preserve"><value>Fri</value></data>
+  <data name="Heat_Day6" xml:space="preserve"><value>Sat</value></data>
+  <data name="Settings_DataHeatTitle" xml:space="preserve"><value>Backup history</value></data>
+  <data name="Settings_DataHeatSummary" xml:space="preserve"><value>Backed up on {0} of the last {1} days</value></data>
+  <data name="Settings_DataHeatNone" xml:space="preserve"><value>{0}: no backup</value></data>
+  <data name="Settings_DataKeepTitle" xml:space="preserve"><value>Backup configuration</value></data>
+  <data name="Settings_DataKeepLocal" xml:space="preserve"><value>Back up locally</value></data>
+  <data name="Settings_DataKeepCloud" xml:space="preserve"><value>Back up online</value></data>
+  <data name="Settings_DataKeepCount" xml:space="preserve"><value>Keep the last {0}</value></data>
+  <data name="Toast_BackupRetentionSaved" xml:space="preserve"><value>Backup configuration saved</value></data>
+  <data name="Settings_DataAuto" xml:space="preserve"><value>Automatic backups</value></data>
+  <data name="Toast_BackupsOn" xml:space="preserve"><value>Backups turned on</value></data>
+  <data name="Toast_BackupsOff" xml:space="preserve"><value>Backups turned off</value></data>
+  <data name="Settings_DataHeatDrive" xml:space="preserve"><value>{0}: {1} backup(s), on Google Drive</value></data>
+  <data name="Settings_DataHeatLocal" xml:space="preserve"><value>{0}: {1} backup(s), on this computer only (offline)</value></data>
+  <data name="Settings_DataLegendNone" xml:space="preserve"><value>No backup</value></data>
+  <data name="Settings_DataLegendLocal" xml:space="preserve"><value>This computer only (offline)</value></data>
+  <data name="Settings_DataLegendDrive" xml:space="preserve"><value>Also on Google Drive (online)</value></data>
+  <data name="Settings_DataTipSchedule" xml:space="preserve"><value>How often a backup is made automatically. You can also back up at any time with Back up now.</value></data>
+  <data name="Settings_DataTipLocal" xml:space="preserve"><value>How many backups stay on this computer. The oldest ones beyond this number are deleted after the next backup.</value></data>
+  <data name="Settings_DataTipCloud" xml:space="preserve"><value>How many backups stay on Google Drive (needs Google Drive connected). The oldest ones beyond this number are deleted after the next upload.</value></data>
+  <data name="Settings_DataColDuration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Settings_DataSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Settings_DataMinutes" xml:space="preserve"><value>{0} min {1} s</value></data>
 </root>

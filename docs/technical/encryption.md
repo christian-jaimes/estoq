@@ -37,7 +37,7 @@ Default cipher: the library default (ChaCha20-Poly1305). SQLCipher-format files 
 - Stored on disk only protected by Windows DPAPI at machine scope (`DataProtectionScope.LocalMachine`), so every Windows account on the PC opens the same database ([[decisions]] 4). The key file lives in `%ProgramData%\estoq` with restricted file permissions.
 - The key file `database.key` is writable only by SYSTEM, Administrators and the account that created it; every other account can read it (decision 4). Inherited permissions are removed, and an existing file is tightened on the next start.
 - The recovery key (shown once at setup) can also unlock the database; it is the master backup of the key.
-- Cloud backups use a key derived from the recovery key, so a backup restores on a new computer.
+- Backups (local and Google Drive) use a separate backup key derived from the recovery key (PBKDF2-SHA256, 600,000 rounds, random salt). Only the derived key is kept on the computer (DPAPI, `backup.key`), with the salt beside it (`backup.salt`); the recovery key is never stored. A backup therefore opens on a new computer when the owner types the recovery key, and rotating the database key does not affect backups ([[backup]]).
 - Losing both the recovery key and the Windows installation makes data unrecoverable. The wizard says so plainly.
 
 ## Key rotation
@@ -48,7 +48,7 @@ Owner only: Settings > Security > Rotate database key, with a confirmation first
 2. On one unpooled connection: `wal_checkpoint(TRUNCATE)`, `journal_mode=DELETE` (refused when another connection is open), `PRAGMA rekey`.
 3. Open the file with the new key. Only then `database.key.next` replaces `database.key`; the running app switches to the new key and WAL returns on the next connection.
 
-A failure before the rekey keeps the old key (the staged file is dropped). If estoq stops between the rekey and the key file swap, `DatabaseKeyStore.Recover` runs at the next start: the staged key is promoted only when the database opens with it and not with the current one. Backups made before a rotation cannot be read with the new key; take a new backup afterwards. Other Windows accounts with estoq open block the rotation (`KeyRotationException`). The recovery key is separate and unchanged.
+A failure before the rekey keeps the old key (the staged file is dropped). If estoq stops between the rekey and the key file swap, `DatabaseKeyStore.Recover` runs at the next start: the staged key is promoted only when the database opens with it and not with the current one. A restore staged before the rotation is dropped. Backups are not affected (they use the backup key). Other Windows accounts with estoq open block the rotation (`KeyRotationException`). The recovery key is separate and unchanged.
 
 ## Open source rules
 

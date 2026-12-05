@@ -2,6 +2,7 @@ using Estoq.App.Services;
 using Estoq.UseCases.Auditing;
 using Estoq.UseCases.Security;
 using Estoq.Infrastructure.Auditing;
+using Estoq.Infrastructure.Backup;
 using Estoq.Infrastructure.Security;
 using Estoq.App.ViewModels;
 using Estoq.App.ViewModels.AddProduct;
@@ -53,6 +54,21 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IApprovalVerifier>(sp => new DbApprovalVerifier(sp.GetRequiredService<IAppDatabase>().Open));
         services.AddSingleton<IAuditWriter>(sp => new AuditWriter(sp.GetRequiredService<IAppDatabase>().Open));
         services.AddSingleton<ActionGuard>();
+
+        // Backup and restore (docs/features/backup.md). The backup key and the Google sign-in sit under DPAPI in the data folder; the Google client id
+        // comes from the environment or google-oauth.json, never from the source.
+        services.AddSingleton(new BackupKeyStore(AppDatabase.DataFolder));
+        services.AddSingleton<IBackupKeyStore>(sp => sp.GetRequiredService<BackupKeyStore>());
+        services.AddSingleton(new BackupStateStore(AppDatabase.DataFolder));
+        services.AddSingleton(GoogleOAuthConfig.Load([AppContext.BaseDirectory, AppDatabase.DataFolder]));
+        services.AddSingleton(new DriveTokenStore(AppDatabase.DataFolder));
+        services.AddSingleton<IDriveStorage>(sp => new GoogleDriveStorage(
+            new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, sp.GetRequiredService<GoogleOAuthConfig>(), sp.GetRequiredService<DriveTokenStore>()));
+        services.AddSingleton(sp => new BackupService(
+            sp.GetRequiredService<IAppDatabase>().BackupSource, sp.GetRequiredService<IBackupKeyStore>(), sp.GetRequiredService<IDriveStorage>(),
+            sp.GetRequiredService<BackupStateStore>(), Path.Combine(AppDatabase.DataFolder, "Backups"), TimeProvider.System));
+        services.AddSingleton<IBackupManager, BackupManager>();
+        services.AddSingleton<DataSettingsViewModel>();
         services.AddSingleton<IActorProvider, SessionActorProvider>();
         services.AddSingleton<ISaleVoidService, DbSaleVoidService>();
         services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Information).AddDebug());
@@ -158,6 +174,9 @@ public partial class App : Microsoft.UI.Xaml.Application
 
         // Each person's saved theme and language are applied at sign-in and saved when they change; the service must exist from the start.
         _ = Services.GetRequiredService<IUserPreferenceSync>();
+
+        // The backup schedule runs in the background for as long as the app is open (first look after 30 seconds).
+        Services.GetRequiredService<IBackupManager>().Start();
 
         // Frosted glass strength (Settings > Preferences): applied now and whenever the preferences change.
         var settings = Services.GetRequiredService<ISettingsService>();

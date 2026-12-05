@@ -61,7 +61,7 @@ Build each rule before or with the first screen that needs it.
 
 ### Extra features
 
-- [ ] Scheduled Google Drive backup and restore ([[backup]])
+- [x] Scheduled Google Drive backup and restore ([[backup]]) (CPT50; to be checked on Windows with a real Google account)
 
 ## Status notes
 
