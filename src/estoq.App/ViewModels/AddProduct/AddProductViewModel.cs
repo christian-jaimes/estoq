@@ -321,7 +321,7 @@ public sealed partial class AddProductViewModel : ObservableObject
         _pendingRows = [];
         CompletedItems.Clear();
 
-        Fill(ProductTypeNames, _catalog.ProductTypes.Select(t => t.Name));
+        Fill(ProductTypeNames, _catalog.ProductTypes.Where(t => t.IsActive).Select(t => t.Name));
         Fill(CategoryNames, _catalog.Categories);
         Fill(BrandNames, _catalog.Brands);
         FillSuggestions(FilteredProductTypes, ProductTypeNames);
@@ -1174,9 +1174,9 @@ public sealed partial class AddProductViewModel : ObservableObject
         var typeSizes = typeInfo?.Sizes ?? (string.IsNullOrWhiteSpace(ProductType) ? new[] { "XS", "S", "M", "L", "XL" } : Array.Empty<string>());
         var typeSizeKeys = typeSizes.Select(ProductNaming.Key).ToHashSet(StringComparer.Ordinal);
         Sizes.Clear();
-        foreach (var size in _catalog.Sizes.Where(item => typeInfo is null
+        foreach (var size in _catalog.Sizes.Where(item => item.IsActive && (typeInfo is null
                     ? string.IsNullOrWhiteSpace(ProductType) && item.ProductTypeId.Length == 0
-                    : item.ProductTypeId == typeInfo.Id)
+                    : item.ProductTypeId == typeInfo.Id))
                 .OrderBy(item => item.SortOrder))
         {
             var isProductTypeSize = typeSizeKeys.Contains(ProductNaming.Key(size.Name));
@@ -1194,7 +1194,7 @@ public sealed partial class AddProductViewModel : ObservableObject
         }
 
         Colours.Clear();
-        foreach (var colour in _catalog.Colours)
+        foreach (var colour in _catalog.Colours.Where(item => item.IsActive))
         {
             var colourKey = ProductNaming.Key(colour.Key);
             var isDefault = colourKey is "WHITE" or "BLACK" or "NAVY" or "EMERALD GREEN" or "CHERRY RED"

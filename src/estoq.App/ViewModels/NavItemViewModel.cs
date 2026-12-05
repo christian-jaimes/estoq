@@ -22,6 +22,13 @@ public sealed partial class NavItemViewModel : ObservableObject
 
     public AppRoute Route { get; }
 
+    /// <summary>False hides the entry from roles that may not open the page (Master data is for owners and managers).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Visibility))]
+    public partial bool IsVisible { get; set; } = true;
+
+    public Visibility Visibility => IsVisible ? Visibility.Visible : Visibility.Collapsed;
+
     public string Label => _localizer[_labelKey];
 
     /// <summary>Re-reads the label after a language change.</summary>

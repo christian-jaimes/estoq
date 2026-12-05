@@ -684,6 +684,10 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("description");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("is_active");
+
                     b.Property<bool>("RequiresSize")
                         .HasColumnType("INTEGER")
                         .HasColumnName("requires_size");
@@ -1073,6 +1077,10 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("TEXT")
                         .HasColumnName("description");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("is_active");
 
                     b.Property<int?>("ProductTypeId")
                         .HasColumnType("INTEGER")

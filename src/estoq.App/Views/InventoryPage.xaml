@@ -8,42 +8,6 @@
     xmlns:vm="using:Estoq.App.ViewModels.Inventory"
     Foreground="{ThemeResource EqTextBrush}">
 
-  <Page.Resources>
-    <!-- KPI card hit area: transparent button laid over the card, gold border on hover and keyboard focus. -->
-    <Style x:Key="InvKpiButtonStyle" TargetType="Button">
-      <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="VerticalAlignment" Value="Stretch" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource EqGoldInkBrush}" />
-      <Setter Property="FocusVisualPrimaryThickness" Value="2" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="Root" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{StaticResource EqRadiusLg}">
-              <VisualStateManager.VisualStateGroups>
-                <VisualStateGroup x:Name="CommonStates">
-                  <VisualState x:Name="Normal" />
-                  <VisualState x:Name="PointerOver">
-                    <VisualState.Setters>
-                      <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
-                      <Setter Target="Root.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                  <VisualState x:Name="Pressed">
-                    <VisualState.Setters>
-                      <Setter Target="Root.BorderBrush" Value="{ThemeResource EqGoldHoverBrush}" />
-                      <Setter Target="Root.BorderThickness" Value="{StaticResource EqStateBorderThickness}" />
-                    </VisualState.Setters>
-                  </VisualState>
-                </VisualStateGroup>
-              </VisualStateManager.VisualStateGroups>
-            </Border>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-  </Page.Resources>
 
   <Grid>
   <Grid x:Name="PageContent" RowDefinitions="Auto,Auto,*" RowSpacing="16" Background="Transparent" Tapped="OnPageTapped">
@@ -80,7 +44,7 @@
             </StackPanel>
           </Grid>
         </Border>
-        <Button Style="{StaticResource InvKpiButtonStyle}" Command="{x:Bind ViewModel.ShowAllCommand}"
+        <Button Style="{StaticResource EqKpiSelectButtonStyle}" Command="{x:Bind ViewModel.ShowAllCommand}"
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Inventory_KpiProducts')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_KpiFilterHint')}" />
       </Grid>
@@ -96,7 +60,7 @@
             </StackPanel>
           </Grid>
         </Border>
-        <Button Style="{StaticResource InvKpiButtonStyle}" Command="{x:Bind ViewModel.ShowAllCommand}"
+        <Button Style="{StaticResource EqKpiSelectButtonStyle}" Command="{x:Bind ViewModel.ShowAllCommand}"
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Inventory_KpiVariants')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_KpiFilterHint')}" />
       </Grid>
@@ -112,7 +76,7 @@
             </StackPanel>
           </Grid>
         </Border>
-        <Button Style="{StaticResource InvKpiButtonStyle}" Command="{x:Bind ViewModel.FilterInStockCommand}"
+        <Button Style="{StaticResource EqKpiSelectButtonStyle}" Command="{x:Bind ViewModel.FilterInStockCommand}"
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Inventory_KpiInStock')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_KpiFilterHint')}" />
         <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" Background="{ThemeResource EqSelectedOverlayBrush}" IsHitTestVisible="False"
@@ -130,7 +94,7 @@
             </StackPanel>
           </Grid>
         </Border>
-        <Button Style="{StaticResource InvKpiButtonStyle}" Command="{x:Bind ViewModel.FilterLowCommand}"
+        <Button Style="{StaticResource EqKpiSelectButtonStyle}" Command="{x:Bind ViewModel.FilterLowCommand}"
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Inventory_KpiLow')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_KpiFilterHint')}" />
         <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" Background="{ThemeResource EqSelectedOverlayBrush}" IsHitTestVisible="False"
@@ -148,7 +112,7 @@
             </StackPanel>
           </Grid>
         </Border>
-        <Button Style="{StaticResource InvKpiButtonStyle}" Command="{x:Bind ViewModel.FilterOutCommand}"
+        <Button Style="{StaticResource EqKpiSelectButtonStyle}" Command="{x:Bind ViewModel.FilterOutCommand}"
                 AutomationProperties.Name="{x:Bind services:Loc.Get('Inventory_KpiOut')}"
                 ToolTipService.ToolTip="{x:Bind services:Loc.Get('Inventory_KpiFilterHint')}" />
         <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}" Background="{ThemeResource EqSelectedOverlayBrush}" IsHitTestVisible="False"

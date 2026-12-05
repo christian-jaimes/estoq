@@ -17,11 +17,11 @@ namespace Estoq.App.Services;
 /// </summary>
 public sealed class DbCatalogService : ICatalogService
 {
-    private readonly List<ProductTypeInfo> _types;
-    private readonly List<string> _categories;
-    private readonly List<BrandInfo> _brandDetails;
-    private readonly List<SizeInfo> _sizes;
-    private readonly List<ColourInfo> _colours;
+    private List<ProductTypeInfo> _types = [];
+    private List<string> _categories = [];
+    private List<BrandInfo> _brandDetails = [];
+    private List<SizeInfo> _sizes = [];
+    private List<ColourInfo> _colours = [];
     private readonly List<ExistingProduct> _products = [];
     private readonly HashSet<string> _skus = new(StringComparer.OrdinalIgnoreCase);
     private readonly ISettingsService _settings;
@@ -39,19 +39,29 @@ public sealed class DbCatalogService : ICatalogService
         _database = database;
         _guard = guard;
         _actors = actors;
+        Refresh();
+    }
 
-        using var context = database.Open();
+    /// <summary>Reads every list again (after master data changed on the Master data page).</summary>
+    public void Refresh()
+    {
+        _products.Clear();
+        _skus.Clear();
+        using var context = _database.Open();
         _brandDetails = [.. context.Brands.AsNoTracking().Where(b => b.IsActive).OrderBy(b => b.BrandId)
             .AsEnumerable().Select(b => new BrandInfo(CatalogQueries.Text(b.BrandId), b.BrandName, b.SkuCode ?? string.Empty, true))];
         _categories = [.. context.Categories.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.CategoryId).Select(c => c.CategoryName)];
+        // Product types, sizes and colours keep their switched-off rows (marked inactive) so existing products still find their swatch and
+        // order; the pickers of the Add product form offer only the active ones.
         _sizes = [.. context.Sizes.AsNoTracking().OrderBy(s => s.SortOrder).ThenBy(s => s.SizeId).AsEnumerable()
-            .Select(s => new SizeInfo(s.SizeName, s.SortOrder, s.ProductTypeId is { } id ? CatalogQueries.Text(id) : string.Empty))];
+            .Select(s => new SizeInfo(s.SizeName, s.SortOrder, s.ProductTypeId is { } id ? CatalogQueries.Text(id) : string.Empty, s.IsActive))];
         _types = [.. context.ProductTypes.AsNoTracking().OrderBy(t => t.ProductTypeId).AsEnumerable().Select(t => new ProductTypeInfo(
             t.TypeName,
-            t.RequiresSize ? [.. _sizes.Where(s => s.ProductTypeId == CatalogQueries.Text(t.ProductTypeId)).Select(s => s.Name)] : [],
-            CatalogQueries.Text(t.ProductTypeId)))];
-        _colours = [.. context.Colors.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.ColorId).AsEnumerable()
-            .Select(c => new ColourInfo(c.ColorName, c.HexCode ?? string.Empty, false, c.ColorFamily ?? string.Empty))];
+            t.RequiresSize ? [.. _sizes.Where(s => s.IsActive && s.ProductTypeId == CatalogQueries.Text(t.ProductTypeId)).Select(s => s.Name)] : [],
+            CatalogQueries.Text(t.ProductTypeId),
+            t.IsActive))];
+        _colours = [.. context.Colors.AsNoTracking().OrderBy(c => c.ColorId).AsEnumerable()
+            .Select(c => new ColourInfo(c.ColorName, c.HexCode ?? string.Empty, false, c.ColorFamily ?? string.Empty, c.IsActive))];
 
         // SKUs already stored stay unique for new products, and the stored products feed the duplicate check.
         foreach (var sku in context.ProductVariants.AsNoTracking().Select(v => v.Sku))
@@ -315,8 +325,18 @@ public sealed class DbCatalogService : ICatalogService
             return CatalogQueries.Id(existing.Id);
         }
 
-        var brand = new Brand { BrandName = name, SkuCode = CreateSkuCode(name, _brandDetails.Select(b => b.SkuCode)) };
-        context.Brands.Add(brand);
+        // A brand switched off on the Master data page comes back when someone enters it again.
+        var brand = context.Brands.FirstOrDefault(b => b.BrandName == name);
+        if (brand is null)
+        {
+            brand = new Brand { BrandName = name, SkuCode = CreateSkuCode(name, _brandDetails.Select(b => b.SkuCode)) };
+            context.Brands.Add(brand);
+        }
+        else
+        {
+            brand.IsActive = true;
+        }
+
         context.SaveChanges();
         _brandDetails.Add(new BrandInfo(CatalogQueries.Text(brand.BrandId), name, brand.SkuCode ?? string.Empty, true));
         return brand.BrandId;
@@ -331,10 +351,17 @@ public sealed class DbCatalogService : ICatalogService
         }
 
         var existing = _categories.FirstOrDefault(item => ProductNaming.Key(item) == ProductNaming.Key(name));
-        var stored = context.Categories.Where(c => c.CategoryName == (existing ?? name)).Select(c => (int?)c.CategoryId).FirstOrDefault();
-        if (stored is not null)
+        var found = context.Categories.FirstOrDefault(c => c.CategoryName == (existing ?? name));
+        if (found is not null)
         {
-            return stored;
+            if (!found.IsActive)
+            {
+                found.IsActive = true;
+                context.SaveChanges();
+                _categories.Add(found.CategoryName);
+            }
+
+            return found.CategoryId;
         }
 
         var category = new Category { CategoryName = name };
@@ -350,6 +377,13 @@ public sealed class DbCatalogService : ICatalogService
         var existing = _types.FirstOrDefault(item => ProductNaming.Key(item.Name) == ProductNaming.Key(name));
         if (existing is not null)
         {
+            if (!existing.IsActive)
+            {
+                context.ProductTypes.Single(t => t.ProductTypeId == CatalogQueries.Id(existing.Id)).IsActive = true;
+                context.SaveChanges();
+                _types[_types.IndexOf(existing)] = existing with { IsActive = true };
+            }
+
             return CatalogQueries.Id(existing.Id);
         }
 
@@ -416,31 +450,5 @@ public sealed class DbCatalogService : ICatalogService
 
     private static string Price(long stored) => Scaled.ToDecimal(stored).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
 
-    private static string CreateSkuCode(string name, IEnumerable<string?> existingCodes)
-    {
-        var used = existingCodes.Where(code => !string.IsNullOrEmpty(code)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var letters = new string(name.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
-        var baseCode = words.Length > 1
-            ? string.Concat(words.Take(3).Select(word => char.ToUpperInvariant(word[0])))
-            : letters[..Math.Min(3, letters.Length)];
-        if (baseCode.Length == 0)
-        {
-            baseCode = "BRD";
-        }
-
-        if (!used.Contains(baseCode))
-        {
-            return baseCode;
-        }
-
-        for (var suffix = 2; ; suffix++)
-        {
-            var candidate = $"{baseCode}{suffix}";
-            if (!used.Contains(candidate))
-            {
-                return candidate;
-            }
-        }
-    }
+    private static string CreateSkuCode(string name, IEnumerable<string?> existingCodes) => Estoq.Core.MasterData.MasterDataRules.GenerateCode(name, existingCodes);
 }

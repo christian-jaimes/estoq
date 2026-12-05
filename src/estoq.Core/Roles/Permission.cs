@@ -13,6 +13,7 @@ public enum Permission
     EditProductDetailsAndPrices,
     AddVariantsOrReprintLabels,
     ArchiveOrRestoreProducts,
+    ManageMasterData,
     AdjustStock,
     ReturnOrExchange,
     VoidSale,

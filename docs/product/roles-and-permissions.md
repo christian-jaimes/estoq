@@ -24,6 +24,7 @@ Legend: Yes, No, Own (own records only), Approve (a manager or owner signs in on
 | View sales history | Own | Whole shop | Whole shop |
 | Export CSV | No | Yes | Yes |
 | Update exchange rates | Yes | Yes | Yes |
+| Master data page: edit, deactivate, delete, reorder ([[master-data]]) | No | Yes | Yes |
 | Settings: Account | Yes | Yes | Yes |
 | Settings: Store, Staff | No | Yes | Yes |
 | Settings: Defaults and rules | No | View | Yes |
@@ -64,6 +65,7 @@ Append-only rows in `audit_logs` (event type, entity, key, field, old value, new
 | `sale_voided` | `SaleWriter.Void` | one, with approver |
 | `sale_returned`, `sale_exchanged` | `SaleWriter.Return` | sale and refund amount |
 | `stock_adjusted` | `AdjustmentWriter.Record` | one per adjustment: type, variants, net quantity, reason |
+| `master_data_added`, `master_data_updated`, `master_data_deleted`, `master_data_reordered` | `MasterDataStore` ([[master-data]]) | one per field changed (updated) or one per record (added, deleted); reordered logs the size and direction |
 | `data_exported` | CSV export, dashboard report export | file name and row count |
 | `approval_denied` | `ActionGuard` | a wrong approval code: person, permission, reason `invalid_code`. The code is never stored |
 | `approval_locked` | `ActionGuard` | the fifth wrong code: person, permission, lock end time (UTC) |

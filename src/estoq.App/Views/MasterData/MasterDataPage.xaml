@@ -1,0 +1,310 @@
+<Page
+    x:Class="Estoq.App.Views.MasterData.MasterDataPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Estoq.App.Views.MasterData"
+    xmlns:views="using:Estoq.App.Views"
+    xmlns:vm="using:Estoq.App.ViewModels.MasterData"
+    xmlns:services="using:Estoq.App.Services"
+    xmlns:controls="using:Estoq.App.Controls"
+    Foreground="{ThemeResource EqTextBrush}">
+
+  <!-- Header, selector bands, filters, table; the record detail floats over them and the edit pop-up covers the page.
+       A click outside the detail closes it. -->
+  <Grid>
+  <Grid x:Name="PageContent" RowDefinitions="Auto,Auto,Auto,*" Background="Transparent" Tapped="OnPageTapped">
+
+    <!-- Title and the Add button of the selected kind. -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,0,20">
+      <StackPanel VerticalAlignment="Center" Spacing="2">
+        <TextBlock Text="{x:Bind services:Loc.Get('MasterData_Title')}" Style="{StaticResource EqPageTitleStyle}" />
+        <TextBlock Text="{x:Bind services:Loc.Get('MasterData_Subtitle')}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+      <Button Grid.Column="1" Style="{StaticResource EqPrimaryButtonStyle}" VerticalAlignment="Center" Command="{x:Bind ViewModel.AddCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <FontIcon Glyph="&#xE145;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+          <TextBlock Text="{x:Bind ViewModel.AddText, Mode=OneWay}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <!-- Selector bands: one per kind. The selected band keeps the gold border and tint (Button and selector states). -->
+    <ItemsControl Grid.Row="1" IsTabStop="False" Margin="0,0,0,20" ItemsSource="{x:Bind ViewModel.Bands}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <controls:KpiRow />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:MasterBandViewModel">
+          <Grid>
+            <Border Style="{StaticResource EqKpiCardStyle}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Width="44" Height="44" CornerRadius="{StaticResource EqRadiusLg}" Background="{ThemeResource EqSurfaceElevatedBrush}" VerticalAlignment="Center">
+                  <FontIcon Glyph="{x:Bind Glyph}" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" Foreground="{ThemeResource EqGoldInkBrush}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{x:Bind Label, Mode=OneWay}" Style="{StaticResource EqKpiLabelStyle}" />
+                  <TextBlock Text="{x:Bind CountText, Mode=OneWay}" Style="{StaticResource EqKpiValueStyle}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Button Style="{StaticResource EqKpiSelectButtonStyle}" Click="OnBandClick"
+                    AutomationProperties.Name="{x:Bind Label, Mode=OneWay}"
+                    ToolTipService.ToolTip="{x:Bind CountToolTip, Mode=OneWay}" />
+            <Border Style="{StaticResource EqCardStyle}" Padding="0" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}"
+                    Background="{ThemeResource EqSelectedOverlayBrush}" IsHitTestVisible="False"
+                    Visibility="{x:Bind local:MasterDataBindings.Visible(IsSelected), Mode=OneWay}" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- Toolbar (same order as every list page): sort | filters | search | clear all. -->
+    <Border Grid.Row="2" Style="{StaticResource EqGlassCardStyle}" Padding="12,10" Margin="0,0,0,16">
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <Button Grid.Column="0" Style="{StaticResource EqFilterButtonStyle}" Width="172" Click="OnSortClick"
+                AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_SortBy')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('MasterData_SortBy')}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <FontIcon Glyph="&#xE152;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SortLabel, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <FontIcon Grid.Column="2" Glyph="&#xE313;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
+          </Grid>
+        </Button>
+        <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" Width="40" MinWidth="0" Padding="0"
+                Command="{x:Bind ViewModel.ToggleSortDirectionCommand}"
+                ToolTipService.ToolTip="{x:Bind ViewModel.SortDirectionToolTip, Mode=OneWay}"
+                AutomationProperties.Name="{x:Bind ViewModel.SortDirectionToolTip, Mode=OneWay}">
+          <FontIcon Glyph="{x:Bind ViewModel.SortDirectionGlyph, Mode=OneWay}" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+        </Button>
+
+        <Border Grid.Column="2" Width="1" Height="24" Background="{ThemeResource EqBorderBrush}" Margin="4,0" VerticalAlignment="Center" />
+
+        <Button Grid.Column="3" Style="{StaticResource EqFilterButtonStyle}" Width="176" Click="OnStatusClick"
+                AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_Col_Status')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('MasterData_Col_Status')}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{x:Bind ViewModel.StatusLabel, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <FontIcon Grid.Column="1" Glyph="&#xE313;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
+          </Grid>
+        </Button>
+        <!-- Sizes only: filter by product type. -->
+        <Button Grid.Column="4" Style="{StaticResource EqFilterButtonStyle}" Width="220" Click="OnParentClick"
+                Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.ShowParentFilter), Mode=OneWay}"
+                AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_Col_ProductType')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('MasterData_Col_ProductType')}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{x:Bind ViewModel.ParentFilterLabel, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <FontIcon Grid.Column="1" Glyph="&#xE313;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" VerticalAlignment="Center" />
+          </Grid>
+        </Button>
+        <Border Grid.Column="5" Width="1" Height="24" Background="{ThemeResource EqBorderBrush}" Margin="4,0" VerticalAlignment="Center" />
+
+        <TextBox Grid.Column="6" MinWidth="140" Style="{StaticResource EqSearchTextBoxStyle}"
+                 PlaceholderText="{x:Bind services:Loc.Get('MasterData_Search')}"
+                 Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_Search')}" />
+
+        <HyperlinkButton Grid.Column="7" Content="{x:Bind services:Loc.Get('MasterData_ClearAll')}" Style="{StaticResource EqLinkButtonStyle}" VerticalAlignment="Center"
+                         Command="{x:Bind ViewModel.ClearFiltersCommand}"
+                         Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.HasActiveFilters), Mode=OneWay}" />
+      </Grid>
+    </Border>
+
+    <!-- Table card (docs/technical/ui-implementation.md, "Full-bleed table in a card"): header, scrolling rows loaded on scroll, footer.
+         The columns after the name change with the selected kind (headers and widths come from the shared layout). -->
+    <Border Grid.Row="3" Style="{StaticResource EqGlassCardStyle}" Padding="0">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="0">
+
+        <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}" Padding="20,0,20,0" CornerRadius="12,12,0,0" ColumnSpacing="8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="200" />
+            <ColumnDefinition Width="{x:Bind ViewModel.Layout.WidthA, Mode=OneWay}" />
+            <ColumnDefinition Width="{x:Bind ViewModel.Layout.WidthB, Mode=OneWay}" />
+            <ColumnDefinition Width="{x:Bind ViewModel.Layout.WidthC, Mode=OneWay}" />
+            <ColumnDefinition Width="110" />
+            <ColumnDefinition Width="120" />
+            <ColumnDefinition Width="120" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('MasterData_Col_Name')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+          <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Layout.HeaderA, Mode=OneWay}" Style="{StaticResource EqTableHeaderTextStyle}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.Layout.HeaderB, Mode=OneWay}" Style="{StaticResource EqTableHeaderTextStyle}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="3" Text="{x:Bind ViewModel.Layout.HeaderC, Mode=OneWay}" Style="{StaticResource EqTableHeaderTextStyle}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="4" Text="{x:Bind ViewModel.Layout.HeaderLinked, Mode=OneWay}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
+          <TextBlock Grid.Column="5" Text="{x:Bind services:Loc.Get('MasterData_Col_Status')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+        </Grid>
+
+        <ScrollViewer x:Name="TableScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      ViewChanged="OnTableViewChanged" SizeChanged="OnTableSizeChanged">
+          <Grid>
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Rows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MasterRowViewModel">
+                  <Grid MinHeight="56" Background="Transparent" Style="{StaticResource EqTableRowStyle}" Tapped="OnRowTapped" DoubleTapped="OnRowDoubleTapped"
+                        PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
+                    <Border Style="{StaticResource EqTableBandStyle}"
+                            Visibility="{x:Bind local:MasterDataBindings.Visible(IsAlternateRow)}" />
+                    <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                      <Border.OpacityTransition>
+                        <ScalarTransition Duration="0:0:0.1" />
+                      </Border.OpacityTransition>
+                    </Border>
+                    <Border Background="{ThemeResource EqGoldTintBrush}" IsHitTestVisible="False"
+                            Visibility="{x:Bind local:MasterDataBindings.Visible(IsSelected), Mode=OneWay}" />
+                    <Grid Padding="20,8,20,8" ColumnSpacing="8">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="200" />
+                        <ColumnDefinition Width="{x:Bind Layout.WidthA, Mode=OneWay}" />
+                        <ColumnDefinition Width="{x:Bind Layout.WidthB, Mode=OneWay}" />
+                        <ColumnDefinition Width="{x:Bind Layout.WidthC, Mode=OneWay}" />
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="120" />
+                        <ColumnDefinition Width="120" />
+                      </Grid.ColumnDefinitions>
+
+                      <!-- Name, with the colour swatch in front for colors. -->
+                      <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Ellipse Width="24" Height="24" VerticalAlignment="Center"
+                                 Fill="{x:Bind views:InventoryBindings.SwatchFill(Hex)}"
+                                 Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                                 Visibility="{x:Bind local:MasterDataBindings.Visible(HasSwatch)}" />
+                        <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{x:Bind CellA}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{x:Bind CellB}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="3" Text="{x:Bind CellC}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="4" Text="{x:Bind LinkedText}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                      <controls:StatusBadge Grid.Column="5" Kind="{x:Bind StatusKind}" Text="{x:Bind StatusText}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+
+                      <!-- Actions: arrows for sizes (only while sorted by Order), then the delete icon. -->
+                      <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind local:MasterDataBindings.Visible(Layout.ShowOrder), Mode=OneWay}">
+                          <Button Style="{StaticResource EqPlainIconButtonStyle}" Width="32" Height="32" Click="OnMoveUpClick"
+                                  Opacity="{x:Bind local:MasterDataBindings.DimUnlessEnabled(CanMoveUp), Mode=OneWay}"
+                                  AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_MoveUp')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('MasterData_MoveUp')}">
+                            <FontIcon Glyph="&#xE5D8;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+                          </Button>
+                          <Button Style="{StaticResource EqPlainIconButtonStyle}" Width="32" Height="32" Click="OnMoveDownClick"
+                                  Opacity="{x:Bind local:MasterDataBindings.DimUnlessEnabled(CanMoveDown), Mode=OneWay}"
+                                  AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_MoveDown')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('MasterData_MoveDown')}">
+                            <FontIcon Glyph="&#xE5DB;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+                          </Button>
+                        </StackPanel>
+                        <Button Style="{StaticResource EqPlainIconButtonStyle}" Width="32" Height="32" Click="OnRemoveClick"
+                                Opacity="{x:Bind local:MasterDataBindings.DimUnlessAllowed(CanRemove)}"
+                                AutomationProperties.Name="{x:Bind RemoveToolTip}" ToolTipService.ToolTip="{x:Bind RemoveToolTip}">
+                          <FontIcon Glyph="&#xE872;" Style="{StaticResource EqDeleteIconStyle}" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Nothing to list -->
+            <controls:EmptyState Margin="0,40" Glyph="{x:Bind ViewModel.EmptyGlyph, Mode=OneWay}"
+                                 Title="{x:Bind services:Loc.Get('MasterData_EmptyTitle')}" Hint="{x:Bind services:Loc.Get('MasterData_Empty')}"
+                                 Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.IsEmpty), Mode=OneWay}" />
+          </Grid>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" Style="{StaticResource EqTableFooterStyle}">
+          <TextBlock Text="{x:Bind ViewModel.FooterText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center"
+                     TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- Record detail: only after a row is clicked, floating over the table (same behaviour as the other detail cards). A click on another row updates it; a click outside closes it. -->
+    <Border x:Name="DetailPanel" Grid.Row="0" Grid.RowSpan="4" Style="{StaticResource EqDetailPanelStyle}">
+      <Border.RenderTransform>
+        <CompositeTransform x:Name="DetailTransform" />
+      </Border.RenderTransform>
+      <Grid RowDefinitions="*,Auto" RowSpacing="16">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,16,0">
+          <StackPanel Spacing="16">
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{x:Bind ViewModel.DetailKindText, Mode=OneWay}" Style="{StaticResource EqCaptionStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.DetailName, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="22" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Style="{StaticResource EqPlainIconButtonStyle}" VerticalAlignment="Top"
+                      Command="{x:Bind ViewModel.CloseDetailCommand}"
+                      AutomationProperties.Name="{x:Bind services:Loc.Get('Popup_Close')}"
+                      ToolTipService.ToolTip="{x:Bind services:Loc.Get('Popup_Close')}">
+                <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" />
+              </Button>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Ellipse Width="32" Height="32" VerticalAlignment="Center"
+                       Fill="{x:Bind views:InventoryBindings.SwatchFill(ViewModel.DetailHex), Mode=OneWay}"
+                       Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                       Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.DetailHasSwatch), Mode=OneWay}" />
+              <controls:StatusBadge Kind="{x:Bind ViewModel.DetailStatusKind, Mode=OneWay}" Text="{x:Bind ViewModel.DetailStatusText, Mode=OneWay}" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+            <ItemsControl ItemsSource="{x:Bind ViewModel.DetailLines}" IsTabStop="False">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="10" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MasterDetailLine">
+                  <Grid ColumnDefinitions="140,*" ColumnSpacing="12">
+                    <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind Value}" TextWrapping="Wrap" HorizontalAlignment="Right" TextAlignment="Right" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+            <!-- What uses it: removal is blocked while this is not empty. -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="{x:Bind services:Loc.Get('MasterData_UsedBy')}" Style="{StaticResource EqCaptionStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.DetailUsageText, Mode=OneWay}" TextWrapping="Wrap" FontFamily="{StaticResource EqUiFontSemiBold}" />
+            </StackPanel>
+            <TextBlock Text="{x:Bind ViewModel.DetailRenameNote}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Bind ViewModel.DetailSwitchOffNote}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+          <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.EditSelectedCommand}"
+                  Content="{x:Bind services:Loc.Get('MasterData_Edit')}" />
+          <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.ToggleSelectedActiveCommand}"
+                  Content="{x:Bind ViewModel.DetailToggleText, Mode=OneWay}" />
+          <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch" Click="OnDetailRemoveClick"
+                  Opacity="{x:Bind local:MasterDataBindings.DimUnlessAllowed(ViewModel.DetailCanRemove), Mode=OneWay}"
+                  ToolTipService.ToolTip="{x:Bind ViewModel.DetailRemoveToolTip, Mode=OneWay}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE872;" Style="{StaticResource EqDeleteIconStyle}" />
+              <TextBlock Text="{x:Bind services:Loc.Get('MasterData_Delete')}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+
+    <!-- Add and edit pop-up, over the whole page. -->
+    <local:MasterEditorDialog Canvas.ZIndex="3" />
+    <controls:SkeletonLayer x:Name="Skeleton" KpiCount="5" ColumnCount="5" />
+  </Grid>
+</Page>

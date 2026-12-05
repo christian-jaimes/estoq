@@ -889,4 +889,105 @@
   <data name="Busy_Exporting" xml:space="preserve"><value>Preparing export...</value></data>
   <data name="Toast_KeyRotated" xml:space="preserve"><value>Database key rotated</value></data>
   <data name="Add_BarcodeOnSave" xml:space="preserve"><value>Assigned on save</value></data>
+  <data name="Nav_MasterData" xml:space="preserve"><value>Catalog setup</value></data>
+  <data name="MasterData_Title" xml:space="preserve"><value>Catalog setup</value></data>
+  <data name="MasterData_Subtitle" xml:space="preserve"><value>Product types, brands, categories, colors and sizes used by your products</value></data>
+  <data name="MasterData_Band_ProductTypes" xml:space="preserve"><value>Product types</value></data>
+  <data name="MasterData_Band_Brands" xml:space="preserve"><value>Brands</value></data>
+  <data name="MasterData_Band_Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="MasterData_Band_Colors" xml:space="preserve"><value>Colors</value></data>
+  <data name="MasterData_Band_Sizes" xml:space="preserve"><value>Sizes</value></data>
+  <data name="MasterData_BandActive" xml:space="preserve"><value>{0} active</value></data>
+  <data name="MasterData_BandActiveF" xml:space="preserve"><value>{0} active</value></data>
+  <data name="MasterData_Add_ProductTypes" xml:space="preserve"><value>Add product type</value></data>
+  <data name="MasterData_Add_Brands" xml:space="preserve"><value>Add brand</value></data>
+  <data name="MasterData_Add_Categories" xml:space="preserve"><value>Add category</value></data>
+  <data name="MasterData_Add_Colors" xml:space="preserve"><value>Add color</value></data>
+  <data name="MasterData_Add_Sizes" xml:space="preserve"><value>Add size</value></data>
+  <data name="MasterData_Edit_ProductTypes" xml:space="preserve"><value>Edit product type</value></data>
+  <data name="MasterData_Edit_Brands" xml:space="preserve"><value>Edit brand</value></data>
+  <data name="MasterData_Edit_Categories" xml:space="preserve"><value>Edit category</value></data>
+  <data name="MasterData_Edit_Colors" xml:space="preserve"><value>Edit color</value></data>
+  <data name="MasterData_Edit_Sizes" xml:space="preserve"><value>Edit size</value></data>
+  <data name="MasterData_Search" xml:space="preserve"><value>Search by name or code</value></data>
+  <data name="MasterData_SortBy" xml:space="preserve"><value>Sort by</value></data>
+  <data name="MasterData_SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="MasterData_SortLinked" xml:space="preserve"><value>Most used</value></data>
+  <data name="MasterData_SortStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="MasterData_SortOrder" xml:space="preserve"><value>Order</value></data>
+  <data name="MasterData_AllStatuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="MasterData_AllProductTypes" xml:space="preserve"><value>All product types</value></data>
+  <data name="MasterData_FilterSelected" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="MasterData_ClearAll" xml:space="preserve"><value>Clear all</value></data>
+  <data name="MasterData_Col_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="MasterData_Col_Code" xml:space="preserve"><value>Code</value></data>
+  <data name="MasterData_Col_Department" xml:space="preserve"><value>Department</value></data>
+  <data name="MasterData_Col_DefaultCategory" xml:space="preserve"><value>Default category</value></data>
+  <data name="MasterData_Col_Country" xml:space="preserve"><value>Country</value></data>
+  <data name="MasterData_Col_PriceTier" xml:space="preserve"><value>Price tier</value></data>
+  <data name="MasterData_Col_Slug" xml:space="preserve"><value>Alias</value></data>
+  <data name="MasterData_Col_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="MasterData_Col_Hex" xml:space="preserve"><value>Hex</value></data>
+  <data name="MasterData_Col_Family" xml:space="preserve"><value>Family</value></data>
+  <data name="MasterData_Col_Finish" xml:space="preserve"><value>Finish</value></data>
+  <data name="MasterData_Col_ProductType" xml:space="preserve"><value>Product type</value></data>
+  <data name="MasterData_Col_Order" xml:space="preserve"><value>Order</value></data>
+  <data name="MasterData_Col_Products" xml:space="preserve"><value>Products</value></data>
+  <data name="MasterData_Col_Variants" xml:space="preserve"><value>Variants</value></data>
+  <data name="MasterData_Col_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="MasterData_Col_Supplier" xml:space="preserve"><value>Default supplier</value></data>
+  <data name="MasterData_Col_Website" xml:space="preserve"><value>Website</value></data>
+  <data name="MasterData_Col_RequiresSize" xml:space="preserve"><value>Requires size</value></data>
+  <data name="MasterData_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="MasterData_No" xml:space="preserve"><value>No</value></data>
+  <data name="MasterData_None" xml:space="preserve"><value>None</value></data>
+  <data name="MasterData_Showing" xml:space="preserve"><value>Showing {0} of {1}</value></data>
+  <data name="MasterData_ShowingNone" xml:space="preserve"><value>Nothing to show</value></data>
+  <data name="MasterData_EmptyTitle" xml:space="preserve"><value>Nothing here yet</value></data>
+  <data name="MasterData_Empty" xml:space="preserve"><value>Add one with the button above, or change the filters.</value></data>
+  <data name="MasterData_UsedBy" xml:space="preserve"><value>Used by</value></data>
+  <data name="MasterData_Usage_None" xml:space="preserve"><value>Not used yet</value></data>
+  <data name="MasterData_Usage_Product_One" xml:space="preserve"><value>1 product</value></data>
+  <data name="MasterData_Usage_Product_Many" xml:space="preserve"><value>{0} products</value></data>
+  <data name="MasterData_Usage_Variant_One" xml:space="preserve"><value>1 variant</value></data>
+  <data name="MasterData_Usage_Variant_Many" xml:space="preserve"><value>{0} variants</value></data>
+  <data name="MasterData_Usage_Size_One" xml:space="preserve"><value>1 size</value></data>
+  <data name="MasterData_Usage_Size_Many" xml:space="preserve"><value>{0} sizes</value></data>
+  <data name="MasterData_Usage_Type_One" xml:space="preserve"><value>1 product type</value></data>
+  <data name="MasterData_Usage_Type_Many" xml:space="preserve"><value>{0} product types</value></data>
+  <data name="MasterData_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="MasterData_SwitchOff" xml:space="preserve"><value>Switch off</value></data>
+  <data name="MasterData_SwitchOn" xml:space="preserve"><value>Switch on</value></data>
+  <data name="MasterData_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="MasterData_DeleteBlocked" xml:space="preserve"><value>Can't delete: used by {0}. Switch it off instead.</value></data>
+  <data name="MasterData_DeleteTitle" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="MasterData_DeleteBody" xml:space="preserve"><value>This can't be undone.</value></data>
+  <data name="MasterData_RenameNote" xml:space="preserve"><value>Renaming changes the name shown on products, in Inventory and in Movements.</value></data>
+  <data name="MasterData_SwitchOffNote" xml:space="preserve"><value>Switched-off items are hidden from the Add product form. Existing products keep them.</value></data>
+  <data name="MasterData_MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="MasterData_MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="MasterData_IsActive" xml:space="preserve"><value>Active</value></data>
+  <data name="MasterData_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="MasterData_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="MasterData_CodeHint" xml:space="preserve"><value>Used when SKUs are generated. Leave empty to generate it.</value></data>
+  <data name="MasterData_HexPlaceholder" xml:space="preserve"><value>#RRGGBB</value></data>
+  <data name="MasterData_PickColor" xml:space="preserve"><value>Pick a color</value></data>
+  <data name="MasterData_SizeOrderHint" xml:space="preserve"><value>New sizes go last. Rearrange them with the arrows in the table.</value></data>
+  <data name="MasterData_Err_NameRequired" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="MasterData_Err_NameTooLong" xml:space="preserve"><value>Use {0} characters or fewer.</value></data>
+  <data name="MasterData_Err_CodeInvalid" xml:space="preserve"><value>Use up to {0} letters or digits.</value></data>
+  <data name="MasterData_Err_HexInvalid" xml:space="preserve"><value>Enter a color like #1A2B3C.</value></data>
+  <data name="MasterData_Err_ParentRequired" xml:space="preserve"><value>Choose a product type.</value></data>
+  <data name="MasterData_Err_WebsiteInvalid" xml:space="preserve"><value>Enter a valid website.</value></data>
+  <data name="MasterData_Err_NameTaken" xml:space="preserve"><value>That name already exists.</value></data>
+  <data name="MasterData_Err_CodeTaken" xml:space="preserve"><value>That code is already used.</value></data>
+  <data name="MasterData_Err_NotFound" xml:space="preserve"><value>This record no longer exists.</value></data>
+  <data name="MasterData_Err_InUse" xml:space="preserve"><value>Still in use. Switch it off instead.</value></data>
+  <data name="MasterData_Err_Denied" xml:space="preserve"><value>You can't change catalog setup.</value></data>
+  <data name="Toast_MasterAdded" xml:space="preserve"><value>Added: {0}</value></data>
+  <data name="Toast_MasterSaved" xml:space="preserve"><value>Saved: {0}</value></data>
+  <data name="Toast_MasterDeleted" xml:space="preserve"><value>Deleted: {0}</value></data>
+  <data name="Toast_MasterOn" xml:space="preserve"><value>Switched on: {0}</value></data>
+  <data name="Toast_MasterOff" xml:space="preserve"><value>Switched off: {0}</value></data>
+  <data name="Toast_MasterOrder" xml:space="preserve"><value>Size order saved</value></data>
 </root>
