@@ -33,6 +33,9 @@ public interface IMasterDataService
     /// <summary>One record with its counts, or null when it no longer exists.</summary>
     MasterRecord? Get(MasterKind kind, int id);
 
+    /// <summary>How many products and articles show the record's name, read from the database (for the rename confirmation).</summary>
+    MasterRenameImpact RenameImpact(MasterKind kind, int id);
+
     /// <summary>Adds or updates a record. Returns the error (name or code taken, invalid value) instead of throwing for what the person typed.</summary>
     MasterSaveResult Save(MasterDraft draft);
 

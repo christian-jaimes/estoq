@@ -88,6 +88,29 @@ public static class MasterDataStore
         };
     }
 
+    /// <summary>How many products and articles (variants) use the record, so a rename can say what it will change.</summary>
+    public static MasterRenameImpact RenameImpact(EstoqDbContext context, MasterKind kind, int id)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var products = context.Products.AsNoTracking();
+        var variants = context.ProductVariants.AsNoTracking();
+        return kind switch
+        {
+            MasterKind.ProductTypes => Impact(products.Where(p => p.ProductTypeId == id), variants),
+            MasterKind.Brands => Impact(products.Where(p => p.BrandId == id), variants),
+            MasterKind.Categories => Impact(products.Where(p => p.CategoryId == id), variants),
+            MasterKind.Colors => ImpactOf(variants.Where(v => v.ColorId == id)),
+            MasterKind.Sizes => ImpactOf(variants.Where(v => v.SizeId == id)),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
+    }
+
+    private static MasterRenameImpact Impact(IQueryable<Product> products, IQueryable<ProductVariant> variants) =>
+        new(products.Count(), variants.Count(v => products.Any(p => p.ProductId == v.ProductId)));
+
+    private static MasterRenameImpact ImpactOf(IQueryable<ProductVariant> variants) =>
+        new(variants.Select(v => v.ProductId).Distinct().Count(), variants.Count());
+
     /// <summary>One record with its counts, or null when it does not exist.</summary>
     public static MasterRecord? Get(EstoqDbContext context, MasterKind kind, int id)
     {

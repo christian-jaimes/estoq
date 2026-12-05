@@ -1025,6 +1025,12 @@
   <data name="MasterData_DeleteBlocked" xml:space="preserve"><value>Can't delete: used by {0}. Switch it off instead.</value></data>
   <data name="MasterData_DeleteTitle" xml:space="preserve"><value>Delete {0}?</value></data>
   <data name="MasterData_DeleteBody" xml:space="preserve"><value>This can't be undone.</value></data>
+  <data name="MasterData_RenameTitle" xml:space="preserve"><value>Rename "{0}"?</value></data>
+  <data name="MasterData_RenameBody" xml:space="preserve"><value>The new name, "{1}", will replace "{0}" on every product that uses it, in Inventory, Sales and Movements.</value></data>
+  <data name="MasterData_RenameProducts" xml:space="preserve"><value>Products affected: {0}</value></data>
+  <data name="MasterData_RenameArticles" xml:space="preserve"><value>Articles affected: {0}</value></data>
+  <data name="MasterData_RenameBack" xml:space="preserve"><value>Back</value></data>
+  <data name="MasterData_RenameConfirm" xml:space="preserve"><value>Rename</value></data>
   <data name="MasterData_RenameNote" xml:space="preserve"><value>Renaming changes the name shown on products, in Inventory and in Movements.</value></data>
   <data name="MasterData_SwitchOffNote" xml:space="preserve"><value>Switched-off items are hidden from the Add product form. Existing products keep them.</value></data>
   <data name="MasterData_MoveUp" xml:space="preserve"><value>Move up</value></data>

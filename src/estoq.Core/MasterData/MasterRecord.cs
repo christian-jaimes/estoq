@@ -52,6 +52,12 @@ public sealed record MasterQuery(
     bool Descending = false,
     IReadOnlyList<int>? ParentIds = null);
 
+/// <summary>How many products and articles (variants) show a record's name, counted from the database when a rename is about to be saved.</summary>
+public sealed record MasterRenameImpact(int Products, int Articles)
+{
+    public bool IsEmpty => Products == 0 && Articles == 0;
+}
+
 /// <summary>A choice in the parent list of the edit pop-up and the filter (a product type for a size, a category for a product type).</summary>
 public sealed record MasterChoice(int Id, string Name);
 

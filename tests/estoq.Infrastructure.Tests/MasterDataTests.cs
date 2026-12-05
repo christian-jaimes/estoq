@@ -231,4 +231,19 @@ public sealed class MasterDataTests : IDisposable
         Assert.DoesNotContain(MasterDataStore.Parents(context, MasterKind.ProductTypes), c => c.Id == category.Id);
         Assert.Contains(MasterDataStore.Parents(context, MasterKind.ProductTypes, category.Id), c => c.Id == category.Id);
     }
+
+    [Fact]
+    public void ARenameCountsTheProductsAndArticlesThatShowTheName()
+    {
+        using var context = _db.Context();
+        var brand = MasterDataStore.Page(context, All(MasterKind.Brands), 0, 10).Rows.Single();
+        var impact = MasterDataStore.RenameImpact(context, MasterKind.Brands, brand.Id);
+        Assert.Equal(1, impact.Products);
+        Assert.True(impact.Articles >= 1);
+        Assert.False(impact.IsEmpty);
+
+        var unused = Save(MasterDraft.Blank(MasterKind.Brands) with { Name = "Unused" });
+        using var again = _db.Context();
+        Assert.True(MasterDataStore.RenameImpact(again, MasterKind.Brands, unused.Id).IsEmpty);
+    }
 }

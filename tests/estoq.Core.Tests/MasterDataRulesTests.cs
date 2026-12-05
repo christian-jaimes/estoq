@@ -98,4 +98,13 @@ public class MasterDataRulesTests
         Assert.False(Record(3, 0).CanRemove);
         Assert.False(Record(0, 1).CanRemove);
     }
+
+    [Theory]
+    [InlineData("Nike", "Nike", false)]
+    [InlineData("Nike", "  Nike  ", false)]
+    [InlineData("Nike", "Nike  Air", true)]
+    [InlineData("Nike", "NIKE", true)]
+    [InlineData("Dark  Blue", "Dark Blue", false)]
+    public void OnlyAChangedNameCountsAsARename(string original, string draft, bool expected) =>
+        Assert.Equal(expected, MasterDataRules.IsRename(original, draft));
 }

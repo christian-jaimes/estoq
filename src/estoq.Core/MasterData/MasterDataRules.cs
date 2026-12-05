@@ -32,6 +32,13 @@ public static partial class MasterDataRules
         return HexPattern().IsMatch(value) ? value.ToUpperInvariant() : null;
     }
 
+    /// <summary>
+    /// True when saving <paramref name="draftName"/> over <paramref name="originalName"/> changes the stored name (extra spaces do not count).
+    /// A rename shows on every product that uses the record, so the pop-up asks for confirmation first (docs/features/master-data.md).
+    /// </summary>
+    public static bool IsRename(string? originalName, string? draftName) =>
+        !string.Equals(ProductNaming.Clean(originalName), ProductNaming.Clean(draftName), StringComparison.Ordinal);
+
     /// <summary>Checks everything that needs no database. Returns <see cref="MasterError.None"/> when the draft may be saved.</summary>
     public static MasterError Validate(MasterDraft draft)
     {
