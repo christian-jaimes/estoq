@@ -17,7 +17,9 @@
       <Border.KeyboardAccelerators>
         <KeyboardAccelerator Key="Escape" ScopeOwner="{x:Bind DialogCard}" Invoked="OnEscape" />
       </Border.KeyboardAccelerators>
-      <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12">
+      <!-- The card fits its content: the form is hidden (not covered) while the rename confirmation shows, so the card shrinks to the confirmation. -->
+      <Grid>
+      <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12" Visibility="{x:Bind local:MasterDataBindings.Hidden(ViewModel.IsConfirming), Mode=OneWay}">
         <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" TextWrapping="Wrap" />
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,16,0">
@@ -114,6 +116,29 @@
           <Button Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.CancelCommand}" Content="{x:Bind services:Loc.Get('MasterData_Cancel')}" />
           <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.SaveCommand}" Content="{x:Bind services:Loc.Get('MasterData_Save')}" />
         </StackPanel>
+
+      </Grid>
+
+        <!-- Rename confirmation: replaces the form and sizes to its content. Says how many products and articles show the name; Back returns to the form. -->
+        <Grid RowDefinitions="Auto,Auto" RowSpacing="20" Width="512"
+              Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.IsConfirming), Mode=OneWay}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{x:Bind ViewModel.ConfirmTitle, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Bind ViewModel.ConfirmBody, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Border Height="28" CornerRadius="14" Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1" Padding="12,0">
+                <TextBlock Text="{x:Bind ViewModel.ProductsAffected, Mode=OneWay}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}" VerticalAlignment="Center" />
+              </Border>
+              <Border Height="28" CornerRadius="14" Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1" Padding="12,0">
+                <TextBlock Text="{x:Bind ViewModel.ArticlesAffected, Mode=OneWay}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}" VerticalAlignment="Center" />
+              </Border>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind ViewModel.BackToEditCommand}" Content="{x:Bind services:Loc.Get('MasterData_RenameBack')}" />
+            <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.ConfirmRenameCommand}" Content="{x:Bind services:Loc.Get('MasterData_RenameConfirm')}" />
+          </StackPanel>
+        </Grid>
       </Grid>
     </Border>
   </Grid>

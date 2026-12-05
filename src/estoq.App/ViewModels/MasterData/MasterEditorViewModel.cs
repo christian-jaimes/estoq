@@ -144,6 +144,22 @@ public sealed partial class MasterEditorViewModel : ObservableObject, IScreenRes
     [ObservableProperty]
     public partial string FormError { get; set; } = string.Empty;
 
+    /// <summary>True while the rename confirmation covers the form: the name was changed and products or articles show it.</summary>
+    [ObservableProperty]
+    public partial bool IsConfirming { get; set; }
+
+    [ObservableProperty]
+    public partial string ConfirmTitle { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ConfirmBody { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ProductsAffected { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ArticlesAffected { get; set; } = string.Empty;
+
     public string CodeHint => _localizer["MasterData_CodeHint"];
 
     public string HexPlaceholder => _localizer["MasterData_HexPlaceholder"];
@@ -159,6 +175,7 @@ public sealed partial class MasterEditorViewModel : ObservableObject, IScreenRes
     private void Open(MasterKind kind, MasterRecord? record)
     {
         _loading = true;
+        IsConfirming = false;
         Kind = kind;
         _original = record;
         var draft = record is null ? MasterDraft.Blank(kind) : MasterDraft.From(record);
@@ -282,9 +299,23 @@ public sealed partial class MasterEditorViewModel : ObservableObject, IScreenRes
     /// <summary>The colour picked in the flyout: written to the hex field.</summary>
     public void ApplyPickedColor(string hex) => Text1 = hex.ToUpperInvariant();
 
+    /// <summary>Cancel closes the pop-up; while the rename confirmation shows, it only goes back to the form.</summary>
     [RelayCommand]
-    private void Cancel() => IsOpen = false;
+    private void Cancel()
+    {
+        if (IsConfirming)
+        {
+            IsConfirming = false;
+            return;
+        }
 
+        IsOpen = false;
+    }
+
+    [RelayCommand]
+    private void BackToEdit() => IsConfirming = false;
+
+    /// <summary>Save checks the form; a changed name that products or articles show asks for confirmation first, anything else saves.</summary>
     [RelayCommand]
     private void Save()
     {
@@ -296,6 +327,42 @@ public sealed partial class MasterEditorViewModel : ObservableObject, IScreenRes
             return;
         }
 
+        if (_original is { } original && MasterDataRules.IsRename(original.Name, draft.Name) && AskToConfirmRename(original, draft))
+        {
+            return;
+        }
+
+        Commit(draft);
+    }
+
+    /// <summary>The person confirmed the rename: save it.</summary>
+    [RelayCommand]
+    private void ConfirmRename()
+    {
+        IsConfirming = false;
+        Commit(BuildDraft());
+    }
+
+    /// <summary>Counts what the rename touches (from the database) and shows the confirmation. False when nothing uses the record.</summary>
+    private bool AskToConfirmRename(MasterRecord original, MasterDraft draft)
+    {
+        var impact = Read(() => _service.RenameImpact(original.Kind, original.Id));
+        if (impact is null || impact.IsEmpty)
+        {
+            return false;
+        }
+
+        var newName = draft.Name.Trim();
+        ConfirmTitle = _localizer.Format("MasterData_RenameTitle", original.Name);
+        ConfirmBody = _localizer.Format("MasterData_RenameBody", original.Name, newName);
+        ProductsAffected = _localizer.Format("MasterData_RenameProducts", impact.Products);
+        ArticlesAffected = _localizer.Format("MasterData_RenameArticles", impact.Articles);
+        IsConfirming = true;
+        return true;
+    }
+
+    private void Commit(MasterDraft draft)
+    {
         MasterSaveResult result;
         try
         {
@@ -315,6 +382,7 @@ public sealed partial class MasterEditorViewModel : ObservableObject, IScreenRes
         }
 
         var isNew = _original is null;
+        IsConfirming = false;
         IsOpen = false;
         UserFeedback.Show(ToastKind.Success, _localizer.Format(isNew ? "Toast_MasterAdded" : "Toast_MasterSaved", draft.Name.Trim()));
         Saved?.Invoke(this, new MasterSavedEventArgs(Kind, result.Id, isNew));
@@ -366,6 +434,7 @@ public sealed partial class MasterEditorViewModel : ObservableObject, IScreenRes
     public void ResetForSignOut()
     {
         IsOpen = false;
+        IsConfirming = false;
         _original = null;
         _loading = true;
         Name = Code = Text1 = Text2 = Text3 = Text4 = string.Empty;

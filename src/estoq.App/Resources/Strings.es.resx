@@ -1025,6 +1025,12 @@
   <data name="MasterData_DeleteBlocked" xml:space="preserve"><value>No se puede eliminar: lo usan {0}. Desactívalo en su lugar.</value></data>
   <data name="MasterData_DeleteTitle" xml:space="preserve"><value>¿Eliminar {0}?</value></data>
   <data name="MasterData_DeleteBody" xml:space="preserve"><value>Esta acción no se puede deshacer.</value></data>
+  <data name="MasterData_RenameTitle" xml:space="preserve"><value>¿Cambiar el nombre de "{0}"?</value></data>
+  <data name="MasterData_RenameBody" xml:space="preserve"><value>El nuevo nombre, "{1}", reemplazará a "{0}" en todos los productos que lo usan, en Inventario, Ventas y Movimientos.</value></data>
+  <data name="MasterData_RenameProducts" xml:space="preserve"><value>Productos afectados: {0}</value></data>
+  <data name="MasterData_RenameArticles" xml:space="preserve"><value>Artículos afectados: {0}</value></data>
+  <data name="MasterData_RenameBack" xml:space="preserve"><value>Volver</value></data>
+  <data name="MasterData_RenameConfirm" xml:space="preserve"><value>Cambiar nombre</value></data>
   <data name="MasterData_RenameNote" xml:space="preserve"><value>Cambiar el nombre lo actualiza en los productos, en Inventario y en Movimientos.</value></data>
   <data name="MasterData_SwitchOffNote" xml:space="preserve"><value>Lo desactivado no aparece al agregar productos. Los productos existentes lo conservan.</value></data>
   <data name="MasterData_MoveUp" xml:space="preserve"><value>Subir</value></data>

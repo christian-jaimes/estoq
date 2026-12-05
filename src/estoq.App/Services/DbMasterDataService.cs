@@ -56,6 +56,13 @@ public sealed class DbMasterDataService(IAppDatabase database, ActionGuard guard
         return MasterDataStore.Get(context, kind, id);
     }
 
+    public MasterRenameImpact RenameImpact(MasterKind kind, int id)
+    {
+        Require();
+        using var context = database.Open();
+        return MasterDataStore.RenameImpact(context, kind, id);
+    }
+
     public MasterSaveResult Save(MasterDraft draft)
     {
         Require();
