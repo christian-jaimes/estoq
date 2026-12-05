@@ -40,8 +40,15 @@ public class SetupRulesTests
     [InlineData("", ValidationCode.Required)]
     [InlineData("short", ValidationCode.PasswordTooShort)]
     [InlineData("1234567", ValidationCode.PasswordTooShort)]
-    [InlineData("12345678", ValidationCode.None)]
-    public void PasswordLength(string? password, ValidationCode expected) =>
+    [InlineData("12345678", ValidationCode.PasswordTooWeak)]
+    [InlineData("abcdefg1!", ValidationCode.PasswordTooWeak)]
+    [InlineData("ABCDEFG1!", ValidationCode.PasswordTooWeak)]
+    [InlineData("Abcdefgh!", ValidationCode.PasswordTooWeak)]
+    [InlineData("Abcdefg12", ValidationCode.PasswordTooWeak)]
+    [InlineData("Abcdef1 ", ValidationCode.PasswordTooWeak)]
+    [InlineData("Abcdefg1!", ValidationCode.None)]
+    [InlineData("Secret-pass1", ValidationCode.None)]
+    public void PasswordRules(string? password, ValidationCode expected) =>
         Assert.Equal(expected, SetupRules.ValidatePassword(password));
 
     [Theory]

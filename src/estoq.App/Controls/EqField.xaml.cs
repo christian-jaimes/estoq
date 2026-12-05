@@ -30,6 +30,10 @@ public sealed partial class EqField : UserControl
     public static readonly DependencyProperty IsOptionalProperty =
         DependencyProperty.Register(nameof(IsOptional), typeof(bool), typeof(EqField), new PropertyMetadata(false, OnDecorationChanged));
 
+    /// <summary>Bump this number to shake the field once if it currently shows an error (for example when Next is pressed on an invalid step).</summary>
+    public static readonly DependencyProperty ShakeTriggerProperty =
+        DependencyProperty.Register(nameof(ShakeTrigger), typeof(int), typeof(EqField), new PropertyMetadata(0, OnShakeTriggerChanged));
+
     public static readonly DependencyProperty IsPasswordProperty =
         DependencyProperty.Register(nameof(IsPassword), typeof(bool), typeof(EqField), new PropertyMetadata(false, OnDecorationChanged));
 
@@ -118,6 +122,21 @@ public sealed partial class EqField : UserControl
     {
         get => (string)GetValue(NumericErrorTextProperty);
         set => SetValue(NumericErrorTextProperty, value);
+    }
+
+    public int ShakeTrigger
+    {
+        get => (int)GetValue(ShakeTriggerProperty);
+        set => SetValue(ShakeTriggerProperty, value);
+    }
+
+    private static void OnShakeTriggerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var field = (EqField)d;
+        if (!string.IsNullOrEmpty(field.ErrorText))
+        {
+            field.ShakeFieldContainer();
+        }
     }
 
     public bool ShowErrorText

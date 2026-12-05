@@ -7,9 +7,9 @@
 
   <StackPanel Spacing="20" HorizontalAlignment="Stretch">
     <controls:EqField Label="{x:Bind services:Loc.Get('Owner_FullName')}" IsRequired="True"
-                      Text="{x:Bind ViewModel.FullName, Mode=TwoWay}" ErrorText="{x:Bind ViewModel.FullNameError, Mode=OneWay}" />
+                      Text="{x:Bind ViewModel.FullName, Mode=TwoWay}" ErrorText="{x:Bind ViewModel.FullNameError, Mode=OneWay}" ShakeTrigger="{x:Bind ViewModel.ShakeVersion, Mode=OneWay}" />
     <controls:EqField Label="{x:Bind services:Loc.Get('Owner_Email')}" IsRequired="True"
-                      Text="{x:Bind ViewModel.Email, Mode=TwoWay}" ErrorText="{x:Bind ViewModel.EmailError, Mode=OneWay}" />
+                      Text="{x:Bind ViewModel.Email, Mode=TwoWay}" ErrorText="{x:Bind ViewModel.EmailError, Mode=OneWay}" ShakeTrigger="{x:Bind ViewModel.ShakeVersion, Mode=OneWay}" />
 
     <Grid ColumnSpacing="16">
       <Grid.ColumnDefinitions>
@@ -17,11 +17,13 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
       <controls:EqField Grid.Column="0" Label="{x:Bind services:Loc.Get('Owner_Password')}" IsRequired="True" IsPassword="True"
-                        Text="{x:Bind ViewModel.Password, Mode=TwoWay}" ErrorText="{x:Bind ViewModel.PasswordError, Mode=OneWay}" />
+                        Text="{x:Bind ViewModel.Password, Mode=TwoWay}" ErrorText="{x:Bind ViewModel.PasswordError, Mode=OneWay}" ShakeTrigger="{x:Bind ViewModel.ShakeVersion, Mode=OneWay}" />
       <controls:EqField Grid.Column="1" Label="{x:Bind services:Loc.Get('Owner_ConfirmPassword')}" IsRequired="True" IsPassword="True"
                         Text="{x:Bind ViewModel.ConfirmPassword, Mode=TwoWay}"
-                        ErrorText="{x:Bind ViewModel.ConfirmPasswordError, Mode=OneWay}" />
+                        ErrorText="{x:Bind ViewModel.ConfirmPasswordError, Mode=OneWay}" ShakeTrigger="{x:Bind ViewModel.ShakeVersion, Mode=OneWay}" />
     </Grid>
+
+    <TextBlock Text="{x:Bind services:Loc.Get('Owner_PasswordHelp')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" Margin="0,-8,0,0" />
 
     <!-- Generated six-digit code: the owner signs in with it. -->
     <Border Style="{StaticResource EqCardStyle}" Padding="20">

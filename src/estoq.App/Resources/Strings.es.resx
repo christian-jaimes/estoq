@@ -43,6 +43,7 @@
   <data name="Owner_FullName" xml:space="preserve"><value>Nombre completo</value></data>
   <data name="Owner_Email" xml:space="preserve"><value>Correo electrónico</value></data>
   <data name="Owner_Password" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="Owner_PasswordHelp" xml:space="preserve"><value>Al menos 8 caracteres, con una mayúscula, una minúscula, un número y un símbolo.</value></data>
   <data name="Owner_ConfirmPassword" xml:space="preserve"><value>Confirmar contraseña</value></data>
   <data name="Owner_UserCode" xml:space="preserve"><value>Tu código de usuario</value></data>
   <data name="Owner_UserCodeHelp" xml:space="preserve"><value>Usa este código de seis dígitos para iniciar sesión. Anótalo.</value></data>
@@ -82,6 +83,7 @@
   <data name="Error_Required" xml:space="preserve"><value>Este campo es obligatorio.</value></data>
   <data name="Error_InvalidEmail" xml:space="preserve"><value>Ingresa un correo electrónico válido.</value></data>
   <data name="Error_PasswordTooShort" xml:space="preserve"><value>Usa al menos {0} caracteres.</value></data>
+  <data name="Error_PasswordTooWeak" xml:space="preserve"><value>Incluye una mayúscula, una minúscula, un número y un símbolo.</value></data>
   <data name="Error_PasswordMismatch" xml:space="preserve"><value>Las contraseñas no coinciden.</value></data>
   <data name="Error_InvalidTaxRate" xml:space="preserve"><value>Ingresa una tasa de 0 a 100, con hasta dos decimales.</value></data>
   <data name="Error_LogoUnsupportedType" xml:space="preserve"><value>Usa una imagen PNG o JPG.</value></data>

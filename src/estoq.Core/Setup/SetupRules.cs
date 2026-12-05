@@ -29,7 +29,22 @@ public static class SetupRules
             return ValidationCode.Required;
         }
 
-        return password.Length < MinPasswordLength ? ValidationCode.PasswordTooShort : ValidationCode.None;
+        if (password.Length < MinPasswordLength)
+        {
+            return ValidationCode.PasswordTooShort;
+        }
+
+        return IsStrongPassword(password) ? ValidationCode.None : ValidationCode.PasswordTooWeak;
+    }
+
+    /// <summary>Needs at least one uppercase letter, one lowercase letter, one digit and one symbol (any other non-space character).</summary>
+    public static bool IsStrongPassword(string password)
+    {
+        ArgumentNullException.ThrowIfNull(password);
+        return password.Any(char.IsUpper)
+            && password.Any(char.IsLower)
+            && password.Any(char.IsDigit)
+            && password.Any(c => !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c));
     }
 
     public static ValidationCode ValidatePasswordConfirmation(string? password, string? confirmation)

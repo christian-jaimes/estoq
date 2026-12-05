@@ -43,6 +43,7 @@
   <data name="Owner_FullName" xml:space="preserve"><value>Full name</value></data>
   <data name="Owner_Email" xml:space="preserve"><value>Email</value></data>
   <data name="Owner_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Owner_PasswordHelp" xml:space="preserve"><value>At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</value></data>
   <data name="Owner_ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
   <data name="Owner_UserCode" xml:space="preserve"><value>Your user code</value></data>
   <data name="Owner_UserCodeHelp" xml:space="preserve"><value>Use this six-digit code to sign in. Write it down.</value></data>
@@ -82,6 +83,7 @@
   <data name="Error_Required" xml:space="preserve"><value>This field is required.</value></data>
   <data name="Error_InvalidEmail" xml:space="preserve"><value>Enter a valid email address.</value></data>
   <data name="Error_PasswordTooShort" xml:space="preserve"><value>Use at least {0} characters.</value></data>
+  <data name="Error_PasswordTooWeak" xml:space="preserve"><value>Include an uppercase letter, a lowercase letter, a number and a symbol.</value></data>
   <data name="Error_PasswordMismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
   <data name="Error_InvalidTaxRate" xml:space="preserve"><value>Enter a rate from 0 to 100, with up to two decimals.</value></data>
   <data name="Error_LogoUnsupportedType" xml:space="preserve"><value>Use a PNG or JPG image.</value></data>
