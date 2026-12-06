@@ -6,7 +6,7 @@ The single place for what is planned and what is built. Replaces the former `Dev
 
 1. **Front end, with core rules alongside.** Every screen built on sample data, in the checklist order below. View models depend on service interfaces from the start; the first implementation of each returns sample data, so the back end can replace it without changing screens. Business rules are built in parallel in `estoq.Core` (pure code, unit-tested, no database) and the sample-data services use them, so screens show real numbers from day one.
 2. **Back end.** Encryption spike first, then the SQLite data layer (encrypted from the first migration), application services and permission checks. Screens switch from sample data to real services one by one. See [[architecture]] and [[data-model]].
-3. **Extra features.** Scheduled Google Drive [[backup]]. Later: [[label-printing]] once the printer is chosen.
+3. **Extra features.** Scheduled Google Drive [[backup]]. [[label-printing]] through the Windows print driver (CPT57).
 
 ## Checklist
 

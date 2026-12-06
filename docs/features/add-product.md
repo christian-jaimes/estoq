@@ -16,7 +16,7 @@ Entry: F2, the "Add Product" button on [[inventory]], or "Edit" on a product.
 8. Prices: cost and selling price in the default currency, set once for the product, overridable per variant. Estimated margin shown.
 9. Optional opening stock per variant.
 10. Save creates the product and variants in one transaction.
-11. Offer to print labels once [[label-printing]] exists.
+11. Print labels: one sticker per unit received, automatically when a label printer is set ([[label-printing]]); the confirmation also has a Print labels button.
 
 Worked example: two Hugo Boss T-shirts, both black and size S, one with a blue graphic and one with a red graphic, are two products. Entering "Red graphic" again is flagged as existing.
 
@@ -58,7 +58,7 @@ Built on sample data (`ICatalogService`, `DbCatalogService`); the rules are in `
 - SKU is built from the product type, colour and size (for example `TS-WHT-S`), made unique with `-2`, `-3`; typing over it keeps the typed value. The internal barcode is an EAN-13 in the store-use range (prefix 2) from the variant identifier, so it exists only once the variant is saved. The variants table shows "Assigned on save" for new rows and the real barcode for existing ones.
 - Prices are entered in the store's base currency. Margin is the selling price minus cost, also as a percentage of the selling price. Cashiers see neither cost nor margin.
 - A duplicate (same brand, type and model label) shows a notice and blocks Save. Opening the existing product to add variants or stock waits for [[inventory]] and the stock receiving work.
-- Differences from the mockup: no Draft or Active switch (products are active or archived, archived in [[inventory]]); no per-variant print button (labels come later, [[label-printing]]); no row select boxes; the icons for General, Image and delete reuse glyphs already in the icon font.
+- Differences from the mockup: no Draft or Active switch (products are active or archived, archived in [[inventory]]); labels print from the confirmation and from [[inventory]], not from a row button ([[label-printing]]); no row select boxes; the icons for General, Image and delete reuse glyphs already in the icon font.
 - Saving appends to the sample data: one row per variant in `data/dummy_article.csv` (new `ART-<n>` identifier, `is_active` True) and one `add` row per variant in `data/dummy_stock_movements.csv` (new `MOV-<n>` identifier, `dd-MM-yy HH:mm` timestamp, sample location `STORE-GHENT-CENTER`). Stock on hand is the sum of an article's movements, so there is no separate inventory table. `model_label` sits after `product_type`; the existing articles and SKUs feed the duplicate check on open. The article table has no internal-barcode column: only the supplier barcode is stored.
 - Confirm new product (CPT25): "Add product" does not save. It covers the form with a summary modelled on the point of sale's sale confirmation (same "Confirm button morph" in [[ui-implementation]]). Variants with 0 opening stock are not created (no article or movement row) and Add product needs stock on at least one variant. The summary lists every article that will be created: name with size, colour and SKU, selling price, quantity and total price, then Articles added (the units received) and Total price (selling price times units, in the store currency). The form behind it keeps everything the user typed.
   - **Cancel** or **Esc** returns to the form with nothing lost and nothing saved.

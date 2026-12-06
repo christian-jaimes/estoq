@@ -6,6 +6,7 @@ using Estoq.App.Services;
 using Estoq.Core.Feedback;
 using Estoq.App.ViewModels.AddProduct;
 using Estoq.Core.Inventory;
+using Estoq.Core.Labels;
 using Estoq.Core.Products;
 using Estoq.Core.Roles;
 using Estoq.Core.Settings;
@@ -43,6 +44,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
     private readonly HashSet<string> _categories = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _brands = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _types = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ILabelService _labels;
     private string? _selectedId;
     private int _shown = PageSize;
     private bool _active;
@@ -60,8 +62,10 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         IStockSettings stockSettings,
         IDisplayFormat display,
         IMovementNavigator movementNavigator,
-        IProductImages images)
+        IProductImages images,
+        ILabelService labels)
     {
+        _labels = labels;
         _images = images;
         _display = display;
         _movementNavigator = movementNavigator;
@@ -194,6 +198,25 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
     /// <summary>Total products / total variants cards: clear the stock filter.</summary>
     [RelayCommand]
     private void ShowAll() => SelectTab(InventoryTab.All);
+
+    /// <summary>
+    /// Print labels in the detail panel header: one sticker per unit in stock for every variant of the open product
+    /// (docs/features/label-printing.md). Every role can print labels; they show no costs.
+    /// </summary>
+    [RelayCommand]
+    private Task PrintLabelsAsync() =>
+        Detail is { } detail
+            ? _labels.PrintAsync([.. detail.Variants.Where(v => v.OnHand > 0).Select(v => LabelFor(detail, v, LabelCopies.ForUnits(v.OnHand)))])
+            : Task.CompletedTask;
+
+    /// <summary>The print icon on a variant row: one sticker of that variant (a damaged or missing label).</summary>
+    public Task PrintVariantLabelAsync(string sku) =>
+        Detail is { } detail && detail.Variants.FirstOrDefault(v => v.Sku == sku) is { } variant
+            ? _labels.PrintAsync([LabelFor(detail, variant, 1)])
+            : Task.CompletedTask;
+
+    private LabelJob LabelFor(ProductDetailViewModel detail, VariantRowViewModel variant, int copies) =>
+        _labels.Job(new LabelSource(detail.Name, variant.Size, variant.Colour, variant.Sku, variant.Barcode, detail.SupplierBarcode, variant.PriceText), copies);
 
     /// <summary>The History tab's link: opens Movements narrowed to the open product.</summary>
     [RelayCommand]
@@ -756,7 +779,10 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                     v.Barcode.Length > 0,
                     v.OnHand.ToString("N0", culture),
                     CurrencyFormat.Amount(v.SellingPrice, currency, culture),
-                    index % 2 == 1);
+                    index % 2 == 1,
+                    v.OnHand,
+                    v.Size ?? string.Empty,
+                    v.Colour ?? string.Empty);
             })
             .ToList();
 
@@ -769,7 +795,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 index % 2 == 1))
             .ToList();
 
-        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history, _images.MasterOfProduct(product.Id));
+        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history, _images.MasterOfProduct(product.Id), product.SupplierBarcode);
         HasDetail = true;
     }
 

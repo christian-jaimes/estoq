@@ -480,6 +480,26 @@
               <TextBlock Text="{x:Bind services:Loc.Get('Add_DoneTotalPrice')}" Style="{StaticResource EqTableCellStyle}" FontFamily="{StaticResource EqUiFontSemiBold}" />
               <TextBlock Text="{x:Bind PopupState.AddProduct.DoneTotalText, Mode=OneWay}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="{StaticResource EqFont2xl}" />
             </Grid>
+            <!-- Labels: sent automatically when a label printer is chosen (Settings > Store); this button prints them again, or prints them when nothing is set up. -->
+            <Grid ColumnSpacing="12" MinHeight="36" Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsDone), Mode=OneWay}">
+              <Grid.OpacityTransition>
+                <ScalarTransition Duration="0:0:0.1" />
+              </Grid.OpacityTransition>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{x:Bind services:Loc.Get('Labels_AutoHint')}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" VerticalAlignment="Center"
+                         Visibility="{x:Bind pos:PosBindings.Visible(PopupState.AddProduct.ShowLabelHint), Mode=OneWay}" />
+              <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind PopupState.AddProduct.PrintLabelsCommand}"
+                      IsEnabled="{x:Bind PopupState.AddProduct.IsDone, Mode=OneWay}"
+                      AutomationProperties.Name="{x:Bind services:Loc.Get('Labels_Print')}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+                  <TextBlock Text="{x:Bind services:Loc.Get('Labels_Print')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Button>
+            </Grid>
           </StackPanel>
           <!-- Buttons. The Confirm slot shows the label, then a check, then "Add another product"; Cancel becomes Close. -->
           <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Padding="0,8,0,0">

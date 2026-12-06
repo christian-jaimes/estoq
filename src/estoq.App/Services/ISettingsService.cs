@@ -1,3 +1,4 @@
+using Estoq.Core.Labels;
 using Estoq.Core.Receipts;
 using Estoq.Core.Roles;
 using Estoq.Core.Sales;
@@ -44,6 +45,12 @@ public interface ISettingsService
 
     /// <summary>Saves the receipt printer and paper width. Managers and owners; false for any other role. Audited as a Store change.</summary>
     bool SaveReceiptPrinter(ReceiptPrinterSettings settings);
+
+    /// <summary>The printer, sticker size and automatic printing of product labels (docs/features/label-printing.md).</summary>
+    LabelPrinterSettings GetLabelPrinter();
+
+    /// <summary>Saves the label printer settings. Managers and owners; false for any other role. Audited as a Store change.</summary>
+    bool SaveLabelPrinter(LabelPrinterSettings settings);
 
     /// <summary>Idle time before automatic log out. Only the owner may change it.</summary>
     TimeSpan InactivityTimeout { get; }

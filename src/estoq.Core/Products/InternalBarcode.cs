@@ -41,7 +41,10 @@ public static class InternalBarcode
         return (char)('0' + ((10 - (sum % 10)) % 10));
     }
 
-    public static bool IsValid(string? barcode) =>
+    public static bool IsValid(string? barcode) => IsValidEan13(barcode);
+
+    /// <summary>Thirteen digits whose last digit is the right EAN-13 check digit.</summary>
+    public static bool IsValidEan13(string? barcode) =>
         barcode is { Length: 13 }
         && barcode.All(char.IsAsciiDigit)
         && barcode[12] == CheckDigit(barcode[..12]);

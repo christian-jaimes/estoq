@@ -1,10 +1,57 @@
-# Label printing (future)
+# Label printing
 
-Starts once the label printer is chosen ([[open-questions]] R1). Hooks already shown in [[add-product]] and [[inventory]].
+Product stickers for thermal label printers. Hooks in [[add-product]] and [[inventory]]; settings in [[settings]] (Store).
 
-- After saving products or received stock, ask "Print n labels?" (Print, Skip). A setting switches to automatic printing.
-- One label per physical unit; a variant with no quantity asks for a count.
-- Content: product name, size, colour, price (default currency) and internal barcode. Text in the store language.
-- The supplier barcode is never printed.
-- One fixed generic layout so the printer model does not change the design.
-- Reprint from the product in [[inventory]] and from the variant row in [[add-product]].
+## What a label shows
+
+One fixed generic layout, scaled to the sticker size, top to bottom: the product name in bold, then "Size:", "Color:", "SKU:" and "Price:" lines (words in the store language; empty size or colour lines are left out), then the barcode with its digits centered underneath. 
+
+- Barcodes: internal barcodes are EAN-13 (the standard retail symbol every scanner reads); SKUs are Code 128. Bar width is rounded to whole printer dots so the edges stay sharp at 203 and 300 dpi, with the quiet zone scanners need.
+- Sizes: 50 x 25 mm (default), 40 x 30, 60 x 40 and 40 x 20 mm. The bars always keep at least 6 mm of height, so on small stickers the least important lines are left out (SKU first, then Color, then Size; Price stays). Text that does not fit shrinks, and a long name is trimmed with an ellipsis. Code 128 uses the compact digit mode for all-digit SKUs.
+
+## How it prints
+
+The label is drawn as a small page and printed through the Windows print driver, so any thermal label printer that has a Windows driver works (Zebra, TSC, Brother, Dymo, Xprinter, Munbyn, Rollo, generic) without knowing its own language (ZPL, TSPL, EPL). The page size is the sticker size; when the driver lists a matching paper size that one is used, otherwise a custom size is sent. No dialog is shown. Virtual printers (PDF, XPS, OneNote, Fax) are never used. Raw ZPL/TSPL is not built: it would add speed on some models but costs the generic-driver compatibility, so it stays out until a real need appears.
+
+## When labels print
+
+- **After a product is added** ([[add-product]]): one label per unit received, per variant (a variant with no quantity gets one), at most 200 per variant. Automatic only when "Print labels automatically" is on (default on) and a label printer has been chosen, so stickers never go to the Windows default printer by surprise. Adding variants to an existing product in edit mode prints the new variants the same way.
+- **Product added confirmation:** a Print labels button prints the same labels again. When nothing is set up the confirmation says to choose a label printer in Settings > Store.
+- **Inventory detail panel** ([[inventory]]): a print icon in the header prints one label per unit in stock for every variant; the print icon on a variant row (Variants tab) prints one label of that variant. All roles can print; labels show no costs.
+- Every result is a toast and is kept in the notification log.
+
+## Settings (Settings > Store, owners and managers)
+
+- **Label printer**: the installed printers, or "Windows default printer". See "Choosing a printer" below.
+- **Label size** and **Print labels automatically**.
+- **Label content**: a switch for each line: Product name, Size, Color, SKU, Price and Barcode number (the digits under the bars). All are on by default. Hidden lines are simply not printed, and an empty size or colour is skipped anyway.
+- **Barcode on the label**: Internal barcode (default, recommended), SKU, or Supplier barcode. The internal barcode is the EAN-13 estoq generates for every variant, so every label has one. SKU prints as Code 128 and works even when the SKU line is hidden. Supplier barcode prints the product's supplier barcode when it has one and the internal barcode when it does not.
+
+Saved with Save changes and audited as `LabelPrinter`, `LabelSize`, `LabelAutoPrint`, `LabelBarcode` and `LabelFields`. Stored in store settings as `label_printer`, `label_size` (`50x25`), `label_auto_print`, `label_barcode` (`Internal`, `Sku` or `Supplier`) and `label_fields` (for example `name,size,colour,sku,price,digits`; nothing stored means all lines).
+
+## Choosing a printer
+
+What to buy: a **direct thermal label printer** (no ink or ribbon) with a **Windows driver**, 203 dpi or better (300 dpi prints small text more crisply), that takes rolls at least as wide as your label (50 mm covers every size here). Zebra, TSC, Rollo, Munbyn, Xprinter and similar 4-inch label printers all work. Brother QL and Dymo LabelWriter printers also work but only take their own label rolls, so pick the closest size. A 58 or 80 mm **receipt printer is not a label printer**: it has no gap sensor, so stickers drift. Keep it for receipts ([[receipts]]).
+
+Setting it up:
+
+1. Install the maker's **Windows driver** (the Windows "generic text" driver will not do), connect the printer and check that it appears in Windows Settings > Bluetooth & devices > Printers & scanners.
+2. Load the label roll and **calibrate** it (the printer's feed or calibrate button, or the driver's calibrate option) so it finds the gap between stickers.
+3. In the driver's printing preferences set the **paper or stock size to your sticker size** (for example 50 x 25 mm), media type "labels with gaps" (die-cut), portrait, no margins and scale 100 %. Set darkness and speed to taste (medium is a good start). estoq also sends the sticker size with every job and picks the driver's matching paper size when it has one.
+4. In estoq open Settings > Store, choose the printer under **Label printer** and the matching **Label size**, then Save changes. Only printers Windows lists are offered; PDF, XPS, OneNote and Fax printers are hidden on purpose.
+5. Test: open a product in Inventory and press the print icon on a variant row. One label should come out.
+
+If it does not look right:
+
+| Problem | Fix |
+| --- | --- |
+| Nothing prints, no error | Check the printer's Windows queue (paused or offline) and that the right printer is chosen in Settings > Store. |
+| "Could not print labels" | Nothing is chosen, or only a virtual printer exists, or the driver refused the job: choose the label printer in Settings > Store. |
+| Labels print but the gap is skipped or two stickers feed | Calibrate the roll; set the driver's media type to labels with gaps. |
+| Content is cut off or too small | The driver paper size differs from the Label size in estoq: make them match. |
+| Barcode will not scan | Raise darkness a little, lower speed, and use 60 x 40 or 50 x 25 (small labels give narrow bars). Try Print label on a variant and scan it with the same scanner the shop uses. |
+| Printer is not in the list | Reinstall the driver; reopen Settings. |
+
+## Not in the first version
+
+Preview before printing, choosing copies per variant before printing, custom sizes, a logo or colour on the label, a layout editor beyond switching lines on and off, printing from the Movements or stock adjustment flows.
