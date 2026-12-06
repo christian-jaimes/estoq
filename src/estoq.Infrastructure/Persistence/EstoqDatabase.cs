@@ -47,6 +47,14 @@ public sealed class EstoqDatabase : IBackupSource
             .UseSqlite(ConnectionString(path, key, pooling))
             .AddInterceptors(new ConnectionPragmas())
             .Options;
+        // Switch to WAL on a read-write connection first. A rekey or restore leaves the file in rollback-journal mode, and EF's existence
+        // check opens a read-only connection, where the WAL pragma fails with "attempt to write a readonly database".
+        using (var connection = new SqliteConnection(ConnectionString(path, key, pooling: false)))
+        {
+            connection.Open();
+            Run(connection, "PRAGMA journal_mode=WAL");
+        }
+
         var database = new EstoqDatabase(path, key, options);
         using var context = database.CreateContext();
         context.Database.Migrate();
