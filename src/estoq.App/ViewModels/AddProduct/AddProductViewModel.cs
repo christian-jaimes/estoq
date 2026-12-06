@@ -729,7 +729,7 @@ public sealed partial class AddProductViewModel : ObservableObject
             _storedImagesLoaded ? ImageChoices() : null);
         var newLabels = Variants
             .Where(v => !v.IsLocked && v.OpeningStockUnits > 0)
-            .Select(v => LabelFor(edit.Name, v.Label, v.Sku.Trim(), v.InternalBarcode, ParsePrice(v.SellingPriceText, out _) ?? sellingDefault, v.OpeningStockUnits))
+            .Select(v => LabelFor(edit.Name, v.Size, v.Colour, v.Sku.Trim(), v.InternalBarcode, edit.SupplierBarcode, ParsePrice(v.SellingPriceText, out _) ?? sellingDefault, v.OpeningStockUnits))
             .ToList();
         await UserFeedback.RunAsync("Busy_Saving", () => _catalog.UpdateProductAsync(edit));
         UserFeedback.Success("Toast_ProductUpdated");
@@ -1116,8 +1116,7 @@ public sealed partial class AddProductViewModel : ObservableObject
         _doneLabels = [.. added.Select(article =>
         {
             var row = rows.FirstOrDefault(r => string.Equals(r.Sku.Trim(), article.Sku, StringComparison.OrdinalIgnoreCase));
-            var variant = row is not null && (article.Size is not null || article.Colour is not null) ? row.Label : string.Empty;
-            return LabelFor(article.Name, variant, article.Sku, row?.InternalBarcode ?? string.Empty, article.SellingPrice, article.OpeningStock);
+            return LabelFor(article.Name, article.Size, article.Colour, article.Sku, row?.InternalBarcode ?? string.Empty, _pendingProduct?.SupplierBarcode ?? string.Empty, article.SellingPrice, article.OpeningStock);
         })];
         ShowLabelHint = !_labels.AutoPrintEnabled;
 
@@ -1148,8 +1147,8 @@ public sealed partial class AddProductViewModel : ObservableObject
         }
     }
 
-    private LabelJob LabelFor(string name, string variantText, string sku, string barcode, decimal price, int units) =>
-        new(new LabelData(name, variantText, sku, barcode, CurrencyFormat.Amount(price, _catalog.DefaultCurrencyCode, _localizer.Culture)), LabelCopies.ForUnits(units));
+    private LabelJob LabelFor(string name, string? size, string? colour, string sku, string barcode, string supplierBarcode, decimal price, int units) =>
+        _labels.Job(new LabelSource(name, size, colour, sku, barcode, supplierBarcode, CurrencyFormat.Amount(price, _catalog.DefaultCurrencyCode, _localizer.Culture)), units);
 
     /// <summary>Leaves the confirmation, clears the form and keeps the pop-up open for the next product.</summary>
     [RelayCommand]

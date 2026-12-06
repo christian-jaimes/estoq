@@ -215,8 +215,8 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
             ? _labels.PrintAsync([LabelFor(detail, variant, 1)])
             : Task.CompletedTask;
 
-    private static LabelJob LabelFor(ProductDetailViewModel detail, VariantRowViewModel variant, int copies) =>
-        new(new LabelData(detail.Name, variant.LabelText, variant.Sku, variant.Barcode, variant.PriceText), copies);
+    private LabelJob LabelFor(ProductDetailViewModel detail, VariantRowViewModel variant, int copies) =>
+        _labels.Job(new LabelSource(detail.Name, variant.Size, variant.Colour, variant.Sku, variant.Barcode, detail.SupplierBarcode, variant.PriceText), copies);
 
     /// <summary>The History tab's link: opens Movements narrowed to the open product.</summary>
     [RelayCommand]
@@ -781,7 +781,8 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                     CurrencyFormat.Amount(v.SellingPrice, currency, culture),
                     index % 2 == 1,
                     v.OnHand,
-                    string.Join(" – ", new[] { v.Colour, v.Size }.Where(part => !string.IsNullOrEmpty(part))));
+                    v.Size ?? string.Empty,
+                    v.Colour ?? string.Empty);
             })
             .ToList();
 
@@ -794,7 +795,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 index % 2 == 1))
             .ToList();
 
-        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history, _images.MasterOfProduct(product.Id));
+        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history, _images.MasterOfProduct(product.Id), product.SupplierBarcode);
         HasDetail = true;
     }
 

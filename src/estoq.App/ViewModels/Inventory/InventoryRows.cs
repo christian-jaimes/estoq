@@ -121,7 +121,8 @@ public sealed record VariantRowViewModel(
     string PriceText,
     bool IsAlternateRow,
     int OnHand = 0,
-    string LabelText = "");
+    string Size = "",
+    string Colour = "");
 
 /// <summary>One stock movement in the History tab.</summary>
 public sealed record MovementRowViewModel(string TypeText, string QuantityText, string Location, string WhenText, bool IsAlternateRow);
@@ -135,9 +136,11 @@ public sealed class ProductDetailViewModel
         IReadOnlyList<DetailLine> overview,
         IReadOnlyList<VariantRowViewModel> variants,
         IReadOnlyList<MovementRowViewModel> history,
-        string? pictureFile = null)
+        string? pictureFile = null,
+        string supplierBarcode = "")
     {
         PictureFile = pictureFile;
+        SupplierBarcode = supplierBarcode;
         Name = name;
         Code = code;
         Initial = name.Length > 0 ? name[..1].ToUpperInvariant() : string.Empty;
@@ -152,6 +155,9 @@ public sealed class ProductDetailViewModel
     public string Code { get; }
 
     public string Initial { get; }
+
+    /// <summary>The supplier's barcode, which a label can carry when the store chooses so (Settings > Store).</summary>
+    public string SupplierBarcode { get; }
 
     /// <summary>Full path of the main full-size picture, or null.</summary>
     public string? PictureFile { get; }

@@ -94,6 +94,8 @@ public static class StoreKeys
     public const string LabelPrinter = "label_printer";
     public const string LabelSize = "label_size";
     public const string LabelAutoPrint = "label_auto_print";
+    public const string LabelBarcode = "label_barcode";
+    public const string LabelFields = "label_fields";
     public const string DefaultLocation = "default_location_code";
 }
 

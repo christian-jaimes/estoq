@@ -782,6 +782,23 @@
   <data name="Labels_AutoHint" xml:space="preserve"><value>Elige una impresora de etiquetas en Ajustes &gt; Tienda para imprimirlas automáticamente.</value></data>
   <data name="Labels_NothingToPrint" xml:space="preserve"><value>No hay nada que imprimir para este producto.</value></data>
   <data name="Busy_PrintingLabels" xml:space="preserve"><value>Imprimiendo etiquetas…</value></data>
+  <data name="Labels_Size" xml:space="preserve"><value>Talla:</value></data>
+  <data name="Labels_Colour" xml:space="preserve"><value>Color:</value></data>
+  <data name="Labels_Sku" xml:space="preserve"><value>SKU:</value></data>
+  <data name="Labels_Price" xml:space="preserve"><value>Precio:</value></data>
+  <data name="Store_LabelContent" xml:space="preserve"><value>Contenido de la etiqueta</value></data>
+  <data name="Store_LabelContentHelp" xml:space="preserve"><value>Elige las líneas que se imprimen en cada etiqueta. En etiquetas pequeñas se omiten las menos importantes para que el código se lea bien.</value></data>
+  <data name="Store_LabelShowName" xml:space="preserve"><value>Nombre del producto</value></data>
+  <data name="Store_LabelShowSize" xml:space="preserve"><value>Talla</value></data>
+  <data name="Store_LabelShowColour" xml:space="preserve"><value>Color</value></data>
+  <data name="Store_LabelShowSku" xml:space="preserve"><value>SKU</value></data>
+  <data name="Store_LabelShowPrice" xml:space="preserve"><value>Precio</value></data>
+  <data name="Store_LabelShowDigits" xml:space="preserve"><value>Número del código</value></data>
+  <data name="Store_LabelBarcode" xml:space="preserve"><value>Código de barras de la etiqueta</value></data>
+  <data name="Store_LabelBarcodeHelp" xml:space="preserve"><value>estoq genera el código interno para cada variante, así que toda etiqueta tiene uno.</value></data>
+  <data name="Store_LabelBarcodeInternal" xml:space="preserve"><value>Código interno (recomendado)</value></data>
+  <data name="Store_LabelBarcodeSku" xml:space="preserve"><value>SKU</value></data>
+  <data name="Store_LabelBarcodeSupplier" xml:space="preserve"><value>Código del proveedor (interno si falta)</value></data>
   <data name="Empty_NoResultsTitle" xml:space="preserve"><value>Sin resultados</value></data>
   <data name="Empty_NoResultsHint" xml:space="preserve"><value>Prueba con otra búsqueda.</value></data>
   <data name="Add_EmptyVariantsTitle" xml:space="preserve"><value>Aún no hay variantes</value></data>

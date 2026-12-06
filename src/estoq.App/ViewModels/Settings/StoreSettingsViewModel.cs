@@ -84,6 +84,32 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool LabelAutoPrint { get; set; } = true;
 
+    /// <summary>The barcodes a label can carry, as text: internal (default), SKU, supplier.</summary>
+    public ObservableCollection<string> LabelBarcodeChoices { get; } = [];
+
+    /// <summary>Index into <see cref="LabelBarcodeChoices"/> (the order of <see cref="LabelBarcodeSource"/>).</summary>
+    [ObservableProperty]
+    public partial int LabelBarcodeIndex { get; set; }
+
+    // Which lines the label shows; the owner adds or removes each one.
+    [ObservableProperty]
+    public partial bool LabelShowName { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool LabelShowSize { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool LabelShowColour { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool LabelShowSku { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool LabelShowPrice { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool LabelShowDigits { get; set; } = true;
+
     /// <summary>0 for 58 mm paper, 1 for 80 mm.</summary>
     [ObservableProperty]
     public partial int PaperIndex { get; set; } = 1;
@@ -199,6 +225,15 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         BuildLabelPrinters(_savedLabels.PrinterName);
         LabelSizeIndex = Math.Max(0, LabelSize.Presets.ToList().FindIndex(size => size == _savedLabels.Size));
         LabelAutoPrint = _savedLabels.AutoPrint;
+        BuildLabelBarcodeChoices();
+        LabelBarcodeIndex = (int)_savedLabels.BarcodeSource;
+        var fields = _savedLabels.Fields;
+        LabelShowName = fields.Name;
+        LabelShowSize = fields.Size;
+        LabelShowColour = fields.Colour;
+        LabelShowSku = fields.Sku;
+        LabelShowPrice = fields.Price;
+        LabelShowDigits = fields.BarcodeText;
         PaperIndex = _savedPrinter.Paper == ReceiptWidth.Mm58 ? 0 : 1;
         StoreName = _saved.Name;
         TaxId = _saved.TaxId;
@@ -241,6 +276,9 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         _loading = true;
         BuildPrinters(keep);
         BuildLabelPrinters(keepLabels);
+        var keepBarcode = LabelBarcodeIndex;
+        BuildLabelBarcodeChoices();
+        LabelBarcodeIndex = keepBarcode;
         _loading = false;
         OnPropertyChanged(nameof(TaxModeText));
         OnPropertyChanged(nameof(NoAcceptedText));
@@ -390,7 +428,18 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     private LabelPrinterSettings LabelChoice() => new(
         LabelPrinterIndex > 0 && LabelPrinterIndex < LabelPrinterChoices.Count ? LabelPrinterChoices[LabelPrinterIndex] : string.Empty,
         LabelSizeIndex >= 0 && LabelSizeIndex < LabelSize.Presets.Count ? LabelSize.Presets[LabelSizeIndex] : LabelSize.Default,
-        LabelAutoPrint);
+        LabelAutoPrint,
+        Enum.IsDefined(typeof(LabelBarcodeSource), LabelBarcodeIndex) ? (LabelBarcodeSource)LabelBarcodeIndex : LabelBarcodeSource.Internal,
+        new LabelContent(LabelShowName, LabelShowSize, LabelShowColour, LabelShowSku, LabelShowPrice, LabelShowDigits));
+
+    private void BuildLabelBarcodeChoices()
+    {
+        LabelBarcodeChoices.Clear();
+        foreach (var key in new[] { "Store_LabelBarcodeInternal", "Store_LabelBarcodeSku", "Store_LabelBarcodeSupplier" })
+        {
+            LabelBarcodeChoices.Add(_localizer[key]);
+        }
+    }
 
     /// <summary>Lists the installed printers; a saved printer that is not installed right now stays in the list so it is not lost.</summary>
     private void BuildPrinters(string selectedName) => PrinterIndex = FillPrinters(PrinterChoices, selectedName);
@@ -497,6 +546,20 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     partial void OnLabelSizeIndexChanged(int value) => Touch();
 
     partial void OnLabelAutoPrintChanged(bool value) => Touch();
+
+    partial void OnLabelBarcodeIndexChanged(int value) => Touch();
+
+    partial void OnLabelShowNameChanged(bool value) => Touch();
+
+    partial void OnLabelShowSizeChanged(bool value) => Touch();
+
+    partial void OnLabelShowColourChanged(bool value) => Touch();
+
+    partial void OnLabelShowSkuChanged(bool value) => Touch();
+
+    partial void OnLabelShowPriceChanged(bool value) => Touch();
+
+    partial void OnLabelShowDigitsChanged(bool value) => Touch();
 
     partial void OnStoreLanguageIndexChanged(int value) => Touch();
 

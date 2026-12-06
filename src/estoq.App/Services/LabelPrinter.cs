@@ -45,7 +45,6 @@ public sealed class WindowsLabelPrinter : ILabelPrinter
 {
     private const double MmPerInch = 25.4;
     private const string SansFamily = "Arial";
-    private const string MonoFamily = "Courier New";
 
     private readonly ISettingsService _settings;
 
@@ -149,7 +148,7 @@ public sealed class WindowsLabelPrinter : ILabelPrinter
 
         foreach (var text in layout.Texts)
         {
-            DrawText(graphics, text, wrap: text.Box.Height > text.FontMm * 1.8 && !text.Monospace && !text.RightAligned);
+            DrawText(graphics, text);
         }
 
         if (layout.Barcode is { } barcode && layout.BarcodeBox is { } box)
@@ -158,42 +157,33 @@ public sealed class WindowsLabelPrinter : ILabelPrinter
         }
     }
 
-    private static void DrawText(Graphics graphics, LabelText text, bool wrap)
+    private static void DrawText(Graphics graphics, LabelText text)
     {
         var box = new RectangleF(Units(text.Box.X), Units(text.Box.Y), Units(text.Box.Width), Units(text.Box.Height));
         var style = text.Bold ? FontStyle.Bold : FontStyle.Regular;
-        var family = text.Monospace ? MonoFamily : SansFamily;
         using var format = new StringFormat(StringFormatFlags.NoClip)
         {
-            Alignment = text.RightAligned ? StringAlignment.Far : StringAlignment.Near,
+            Alignment = text.Align switch { LabelAlign.Center => StringAlignment.Center, LabelAlign.Right => StringAlignment.Far, _ => StringAlignment.Near },
             LineAlignment = StringAlignment.Center,
             Trimming = StringTrimming.EllipsisCharacter,
         };
 
-        // Several-line text (the product name on tall labels) wraps and is trimmed; every other text stays on one line and
-        // shrinks until it fits, so a price is never cut.
+        // Every text stays on one line and shrinks until it fits, so a price or a long name is never cut.
         var size = (float)text.FontMm;
-        if (wrap)
+        format.FormatFlags |= StringFormatFlags.NoWrap;
+        var minimum = size * 0.45f;
+        while (size > minimum)
         {
-            format.LineAlignment = StringAlignment.Near;
-        }
-        else
-        {
-            format.FormatFlags |= StringFormatFlags.NoWrap;
-            var minimum = size * 0.45f;
-            while (size > minimum)
+            using var probe = new Font(SansFamily, Units(size), style, GraphicsUnit.Display);
+            if (graphics.MeasureString(text.Text, probe, int.MaxValue, format).Width <= box.Width)
             {
-                using var probe = new Font(family, Units(size), style, GraphicsUnit.Display);
-                if (graphics.MeasureString(text.Text, probe, int.MaxValue, format).Width <= box.Width)
-                {
-                    break;
-                }
-
-                size *= 0.92f;
+                break;
             }
+
+            size *= 0.92f;
         }
 
-        using var font = new Font(family, Units(size), style, GraphicsUnit.Display);
+        using var font = new Font(SansFamily, Units(size), style, GraphicsUnit.Display);
         graphics.DrawString(text.Text, font, Brushes.Black, box, format);
     }
 

@@ -87,6 +87,17 @@ public class LabelTests
     }
 
     [Fact]
+    public void Code128PacksDigitPairsInSubsetC()
+    {
+        // Start C, 12 34 56, check, stop: 11 * 5 + 13 modules, and the check is (105 + 12 + 68 + 168 = 353) % 103 = 44.
+        var modules = BarcodeEncoder.Code128("123456");
+        Assert.Equal((11 * 5) + 13, modules.Count);
+        var check = string.Concat(modules.Bars.Skip(11 * 4).Take(11).Select(b => b ? '1' : '0'));
+        var expected = string.Concat(BarcodeEncoder.Code128Patterns[44].Select((c, i) => new string(i % 2 == 0 ? '1' : '0', c - '0')));
+        Assert.Equal(expected, check);
+    }
+
+    [Fact]
     public void NothingToDrawWithoutAUsableValue()
     {
         Assert.Null(BarcodeEncoder.For(string.Empty));
@@ -120,16 +131,18 @@ public class LabelTests
         Assert.False(new LabelPrinterSettings("Zebra ZD220", LabelSize.Default, false).ShouldAutoPrint);
     }
 
+    private static LabelData Sample(string barcode, string size = "L", string colour = "White") =>
+        new("Hugo Boss T-shirt, Red graphic", size, colour, "TS001-W-L", barcode, "$24.00");
+
     [Theory]
     [InlineData(50, 25)]
     [InlineData(40, 30)]
     [InlineData(60, 40)]
     [InlineData(40, 20)]
-    public void EverythingFitsInsideEachSize(int width, int height)
+    public void EverythingFitsInsideEachSizeWithoutOverlap(int width, int height)
     {
-        var size = new LabelSize(width, height);
-        var layout = LabelLayout.Build(size, new LabelData("Hugo Boss T-shirt, Red graphic", "White – S", "HB-TS-RG-W-S", InternalBarcode.FromSequence(7), "$29.99"));
-        var boxes = layout.Texts.Select(t => t.Box).Append(layout.BarcodeBox!).ToList();
+        var layout = LabelLayout.Build(new LabelSize(width, height), Sample(InternalBarcode.FromSequence(7)));
+        var boxes = layout.Texts.Select(t => t.Box).Append(layout.BarcodeBox!).OrderBy(b => b.Y).ToList();
         Assert.All(boxes, box =>
         {
             Assert.True(box.X >= LabelLayout.Margin - 0.001);
@@ -137,19 +150,57 @@ public class LabelTests
             Assert.True(box.Right <= width - LabelLayout.Margin + 0.001);
             Assert.True(box.Bottom <= height - LabelLayout.Margin + 0.001);
         });
-
-        // Rows do not overlap: sorted by top edge, each starts at or below the previous one's bottom (the bottom line has two boxes side by side).
-        var rows = boxes.GroupBy(b => Math.Round(b.Y, 3)).OrderBy(g => g.Key).Select(g => (Top: g.Key, Bottom: g.Max(b => b.Bottom))).ToList();
-        for (var i = 1; i < rows.Count; i++)
+        for (var i = 1; i < boxes.Count; i++)
         {
-            Assert.True(rows[i].Top >= rows[i - 1].Bottom - 0.001);
+            Assert.True(boxes[i].Y >= boxes[i - 1].Bottom - 0.001);
         }
+
+        Assert.True(layout.BarcodeBox!.Height >= LabelLayout.MinBarcodeHeight - 0.001);
+    }
+
+    [Fact]
+    public void TallLabelShowsEveryLineInTheDocumentedOrder()
+    {
+        var layout = LabelLayout.Build(new LabelSize(60, 40), Sample(InternalBarcode.FromSequence(7)));
+        Assert.Equal(
+            ["Hugo Boss T-shirt, Red graphic", "Size: L", "Color: White", "SKU: TS001-W-L", "Price: $24.00", InternalBarcode.FromSequence(7)],
+            layout.Texts.Select(t => t.Text).ToArray());
+        Assert.True(layout.Texts[0].Bold);
+        Assert.Equal(LabelAlign.Center, layout.Texts[^1].Align);
+    }
+
+    [Fact]
+    public void SmallLabelsDropSkuThenColorThenSizeButKeepThePrice()
+    {
+        var small = LabelLayout.Build(new LabelSize(50, 25), Sample(InternalBarcode.FromSequence(7)));
+        Assert.DoesNotContain(small.Texts, t => t.Text.StartsWith("SKU:", StringComparison.Ordinal));
+        Assert.Contains(small.Texts, t => t.Text.StartsWith("Price:", StringComparison.Ordinal));
+
+        var tiny = LabelLayout.Build(new LabelSize(40, 20), Sample(InternalBarcode.FromSequence(7)));
+        Assert.Contains(tiny.Texts, t => t.Text.StartsWith("Price:", StringComparison.Ordinal));
+        Assert.DoesNotContain(tiny.Texts, t => t.Text.StartsWith("SKU:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void CaptionsFollowTheStoreLanguage()
+    {
+        var data = Sample(InternalBarcode.FromSequence(7)) with { Captions = new LabelCaptions("Talla:", "Color:", "SKU:", "Precio:") };
+        var layout = LabelLayout.Build(new LabelSize(60, 40), data);
+        Assert.Contains(layout.Texts, t => t.Text == "Talla: L");
+        Assert.Contains(layout.Texts, t => t.Text == "Precio: $24.00");
+    }
+
+    [Fact]
+    public void OneSizeItemsLeaveOutTheEmptyLines()
+    {
+        var layout = LabelLayout.Build(new LabelSize(60, 40), Sample(InternalBarcode.FromSequence(7), size: string.Empty, colour: string.Empty));
+        Assert.DoesNotContain(layout.Texts, t => t.Text.StartsWith("Size:", StringComparison.Ordinal) || t.Text.StartsWith("Color:", StringComparison.Ordinal));
     }
 
     [Fact]
     public void BarcodeWithQuietZonesFitsItsBoxOnA203DpiPrinter()
     {
-        var layout = LabelLayout.Build(LabelSize.Default, new LabelData("Shirt", string.Empty, "SKU", InternalBarcode.FromSequence(1), "$9"));
+        var layout = LabelLayout.Build(LabelSize.Default, Sample(InternalBarcode.FromSequence(1)));
         var module = LabelLayout.ModuleWidthMm(layout.Barcode!, layout.BarcodeBox!, 203);
         var total = module * (layout.Barcode!.Count + (2 * LabelLayout.QuietModules));
         Assert.True(total <= layout.BarcodeBox!.Width + 0.001);
@@ -161,16 +212,74 @@ public class LabelTests
     [Fact]
     public void SkuIsPrintedAsCode128WhenThereIsNoInternalBarcode()
     {
-        var layout = LabelLayout.Build(LabelSize.Default, new LabelData("Shirt", string.Empty, "HB-TS-1", string.Empty, "$9"));
+        var layout = LabelLayout.Build(LabelSize.Default, Sample(string.Empty));
         Assert.NotNull(layout.Barcode);
-        Assert.Contains(layout.Texts, t => t.Text == "HB-TS-1");
+        Assert.Contains(layout.Texts, t => t.Text == "TS001-W-L" && t.Align == LabelAlign.Center);
     }
 
     [Fact]
-    public void EmptyVariantAndPriceAreLeftOut()
+    public void NoBarcodeBoxWhenThereIsNothingToEncode()
     {
-        var layout = LabelLayout.Build(LabelSize.Default, new LabelData("Shirt", string.Empty, "S", Ean, string.Empty));
-        Assert.DoesNotContain(layout.Texts, t => t.Text.Length == 0 && !t.Monospace);
-        Assert.Equal(2, layout.Texts.Count);
+        var layout = LabelLayout.Build(LabelSize.Default, new LabelData("Shirt", "L", "White", string.Empty, string.Empty, "$24.00"));
+        Assert.Null(layout.BarcodeBox);
+        Assert.Null(layout.Barcode);
+    }
+
+    private static readonly LabelCaptions Words = LabelCaptions.English;
+
+    private static LabelSource Source(string supplier = "") =>
+        new("Shirt", "L", "White", "TS001-W-L", InternalBarcode.FromSequence(5), supplier, "$24.00");
+
+    [Fact]
+    public void ContentKeysRoundTripAndEmptyMeansEverything()
+    {
+        var some = new LabelContent(true, false, true, false, true, false);
+        Assert.Equal(some, LabelContent.FromKey(some.ToKey()));
+        Assert.Equal(LabelContent.All, LabelContent.FromKey(string.Empty));
+        Assert.Equal(new LabelContent(false, false, false, false, false, false), LabelContent.FromKey("-"));
+    }
+
+    [Fact]
+    public void SettingsAuditTheNewOptions()
+    {
+        var fields = new LabelPrinterSettings("P", LabelSize.Default, true, LabelBarcodeSource.Sku, new LabelContent(true, false, false, true, true, true)).ToFields();
+        Assert.Equal("Sku", fields[LabelPrinterSettings.BarcodeKey]);
+        Assert.Equal("name,sku,price,digits", fields[LabelPrinterSettings.FieldsKey]);
+    }
+
+    [Fact]
+    public void InternalBarcodeIsTheDefaultSource()
+    {
+        var data = Source("5412345678900").ToData(LabelPrinterSettings.Default, Words);
+        Assert.Equal(InternalBarcode.FromSequence(5), data.BarcodeValue);
+    }
+
+    [Fact]
+    public void SupplierSourceFallsBackToTheInternalBarcode()
+    {
+        var settings = LabelPrinterSettings.Default with { BarcodeSource = LabelBarcodeSource.Supplier };
+        Assert.Equal("4006381333931", Source("4006381333931").ToData(settings, Words).BarcodeValue);
+        Assert.Equal(InternalBarcode.FromSequence(5), Source().ToData(settings, Words).BarcodeValue);
+    }
+
+    [Fact]
+    public void SkuSourceEncodesTheSkuEvenWhenTheSkuLineIsHidden()
+    {
+        var settings = LabelPrinterSettings.Default with { BarcodeSource = LabelBarcodeSource.Sku, Content = LabelContent.All with { Sku = false } };
+        var data = Source().ToData(settings, Words);
+        Assert.Equal("TS001-W-L", data.BarcodeValue);
+        var layout = LabelLayout.Build(new LabelSize(60, 40), data);
+        Assert.DoesNotContain(layout.Texts, t => t.Text.StartsWith("SKU:", StringComparison.Ordinal));
+        Assert.NotNull(layout.Barcode);
+    }
+
+    [Fact]
+    public void HiddenLinesAreLeftOffTheLabel()
+    {
+        var settings = LabelPrinterSettings.Default with { Content = new LabelContent(false, false, false, false, true, false) };
+        var layout = LabelLayout.Build(new LabelSize(60, 40), Source().ToData(settings, Words));
+        Assert.Equal(["Price: $24.00"], layout.Texts.Select(t => t.Text).ToArray());
+        Assert.NotNull(layout.BarcodeBox);
+        Assert.True(layout.BarcodeBox!.Height >= LabelLayout.MinBarcodeHeight);
     }
 }

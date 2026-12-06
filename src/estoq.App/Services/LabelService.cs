@@ -12,6 +12,9 @@ public interface ILabelService
     /// <summary>True when labels print by themselves after products are added: switched on and a label printer chosen.</summary>
     bool AutoPrintEnabled { get; }
 
+    /// <summary>The sticker job for a variant under the store's label options (which lines show, which barcode), in the store language.</summary>
+    LabelJob Job(LabelSource source, int copies);
+
     /// <summary>Prints the jobs behind the busy pill and shows the result. False when nothing was printed.</summary>
     Task<bool> PrintAsync(IReadOnlyList<LabelJob> jobs);
 }
@@ -28,6 +31,13 @@ public sealed class LabelService : ILabelService
     }
 
     public bool AutoPrintEnabled => _printer.Settings.ShouldAutoPrint;
+
+    public LabelJob Job(LabelSource source, int copies)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var captions = new LabelCaptions(_localizer["Labels_Size"], _localizer["Labels_Colour"], _localizer["Labels_Sku"], _localizer["Labels_Price"]);
+        return new LabelJob(source.ToData(_printer.Settings, captions), LabelCopies.ForUnits(copies));
+    }
 
     public async Task<bool> PrintAsync(IReadOnlyList<LabelJob> jobs)
     {

@@ -37,6 +37,7 @@ public static class BarcodeEncoder
     public static IReadOnlyList<string> Code128Patterns => Code128Widths;
 
     private const int StartB = 104;
+    private const int StartC = 105;
     private const int Stop = 106;
 
     /// <summary>True for exactly thirteen digits whose check digit is right, so the value can be drawn as EAN-13.</summary>
@@ -72,7 +73,7 @@ public static class BarcodeEncoder
         return new BarcodeModules([.. bits.ToString().Select(c => c == '1')]);
     }
 
-    /// <summary>The modules of a Code 128 barcode in subset B: start, characters, check symbol, stop.</summary>
+    /// <summary>The modules of a Code 128 barcode: subset C for an even run of digits, else subset B. Start, characters, check symbol, stop.</summary>
     public static BarcodeModules Code128(string value)
     {
         if (!CanEncodeCode128(value))
@@ -80,9 +81,23 @@ public static class BarcodeEncoder
             throw new ArgumentException("Only printable ASCII, up to 40 characters.", nameof(value));
         }
 
-        var codes = new List<int> { StartB };
-        codes.AddRange(value.Select(c => c - ' '));
-        var sum = StartB;
+        // Digits only, an even count: subset C packs two digits in one symbol, which halves the width.
+        var useC = value.Length >= 4 && value.Length % 2 == 0 && value.All(char.IsAsciiDigit);
+        var start = useC ? StartC : StartB;
+        var codes = new List<int> { start };
+        if (useC)
+        {
+            for (var i = 0; i < value.Length; i += 2)
+            {
+                codes.Add(((value[i] - '0') * 10) + (value[i + 1] - '0'));
+            }
+        }
+        else
+        {
+            codes.AddRange(value.Select(c => c - ' '));
+        }
+
+        var sum = start;
         for (var i = 1; i < codes.Count; i++)
         {
             sum += codes[i] * i;
