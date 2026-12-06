@@ -15,6 +15,12 @@ public sealed record BrandInfo(string Id, string Name, string SkuCode, bool IsAc
 /// <summary>One variant of a product about to be created.</summary>
 public sealed record NewVariant(string? Size, string? Colour, string Sku, string InternalBarcode, int OpeningStock, decimal? SellingPrice = null, decimal? CostPrice = null);
 
+/// <summary>
+/// One picture in the final list of a product. <see cref="ImageId"/> names a stored picture that stays; <see cref="SourcePath"/> is a file the user
+/// picked that is imported on save. Exactly one of them is set.
+/// </summary>
+public sealed record ImageChoice(string? ImageId, string? SourcePath, bool IsMain);
+
 /// <summary>Everything the Add product pop-up hands over on Save (docs/features/add-product.md).</summary>
 public sealed record NewProduct(
     string ProductType,
@@ -27,7 +33,8 @@ public sealed record NewProduct(
     decimal? CostPrice,
     decimal SellingPrice,
     IReadOnlyList<string> ImagePaths,
-    IReadOnlyList<NewVariant> Variants);
+    IReadOnlyList<NewVariant> Variants,
+    int MainImageIndex = 0);
 
 /// <summary>The new prices of one existing variant, by article id. A null cost leaves the cost unchanged.</summary>
 public sealed record EditedVariant(string ArticleId, decimal SellingPrice, decimal? CostPrice);
@@ -51,7 +58,8 @@ public sealed record ProductEdit(
     bool UpdateCost,
     IReadOnlyList<EditedVariant> Variants,
     IReadOnlyList<NewVariant> NewVariants,
-    IReadOnlyList<string> RemovedArticleIds);
+    IReadOnlyList<string> RemovedArticleIds,
+    IReadOnlyList<ImageChoice>? Images = null);
 
 /// <summary>One article (variant) created by a save: a row of the article dimension table and its opening stock.</summary>
 public sealed record AddedArticle(string ArticleId, string Name, string? Size, string? Colour, string Sku, int OpeningStock, decimal? CostPrice, decimal SellingPrice);

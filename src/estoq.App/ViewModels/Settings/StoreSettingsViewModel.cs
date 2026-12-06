@@ -277,7 +277,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
             return;
         }
 
-        Suggestions.SyncWith(CurrencyCatalog.Search(query, Accepted.Select(item => item.Code).Append(BaseCurrencyCode)));
+        Suggestions.SyncWith(CurrencyCatalog.Search(query, Accepted.Select(item => item.Code).Append(BaseCurrencyCode).OfType<string>()));
     }
 
     public void AddCurrency(CurrencyItem item)

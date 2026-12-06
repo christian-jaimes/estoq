@@ -23,9 +23,13 @@ During the front-end phase ([[roadmap]]) each view model depends on an interface
 ## Runtime
 
 1. `App` builds the service provider and shows the main window at once.
-2. Back end phase: the database initialiser creates `{Data,Backups,Logs,ProductImages}` under `%ProgramData%\estoq`, applies migrations and seeds roles and settings (idempotent).
+2. Back end phase: the database initialiser creates `{Data,Backups,Logs,ProductImages}` under `%ProgramData%\estoq`, applies migrations and seeds roles and settings (idempotent). The `ProductImages` folder is created by the image store on the first import.
 3. No owner yet: [[setup-wizard]]. Otherwise: [[sign-in]], then the shell ([[app-shell]]).
 4. Startup failure: logged, plain-language message, no stack trace.
+
+## Product images
+
+`IProductImageStore` (Core interface, `SkiaProductImageStore` in `estoq.Infrastructure`) imports a picked file into `ProductImages\<product_id>\` as a 1200 px master and a 300 px thumbnail, both WebP, through SkiaSharp (MIT licence, native Skia, no GDI or WinUI dependency, so it runs off the UI thread and in the unit tests). Sizing and path rules are pure code in `ProductImageRules` (Core). The database stores only relative paths ([[data-model]]); `IProductImages` (App) resolves them to full paths for screens. Details in [[add-product]].
 
 ## Cross-cutting rules
 

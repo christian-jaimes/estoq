@@ -1,4 +1,6 @@
 using Estoq.App.Services;
+using Estoq.Core.Products;
+using Estoq.Infrastructure.Images;
 using Estoq.UseCases.Auditing;
 using Estoq.UseCases.Security;
 using Estoq.Infrastructure.Auditing;
@@ -66,7 +68,7 @@ public partial class App : Microsoft.UI.Xaml.Application
             new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, sp.GetRequiredService<GoogleOAuthConfig>(), sp.GetRequiredService<DriveTokenStore>()));
         services.AddSingleton(sp => new BackupService(
             sp.GetRequiredService<IAppDatabase>().BackupSource, sp.GetRequiredService<IBackupKeyStore>(), sp.GetRequiredService<IDriveStorage>(),
-            sp.GetRequiredService<BackupStateStore>(), Path.Combine(AppDatabase.DataFolder, "Backups"), TimeProvider.System));
+            sp.GetRequiredService<BackupStateStore>(), Path.Combine(AppDatabase.DataFolder, "Backups"), TimeProvider.System, AppDatabase.ImagesFolder));
         services.AddSingleton<IBackupManager, BackupManager>();
         services.AddSingleton<DataSettingsViewModel>();
         services.AddSingleton<IActorProvider, SessionActorProvider>();
@@ -88,6 +90,8 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IPopupService, PopupService>();
         services.AddSingleton<INotificationService, DbNotificationService>();
         services.AddSingleton<NotificationsViewModel>();
+        services.AddSingleton<IProductImageStore>(new SkiaProductImageStore(AppDatabase.ImagesFolder));
+        services.AddSingleton<IProductImages, DbProductImages>();
         services.AddSingleton<ICatalogService, DbCatalogService>();
         services.AddSingleton<AddProductViewModel>();
         services.AddSingleton<ReturnsViewModel>();

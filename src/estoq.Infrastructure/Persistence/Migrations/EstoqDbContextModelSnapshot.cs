@@ -665,6 +665,49 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                     b.ToTable("products", (string)null);
                 });
 
+            modelBuilder.Entity("Estoq.Infrastructure.Persistence.Entities.ProductImage", b =>
+                {
+                    b.Property<int>("ProductImageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("product_image_id");
+
+                    b.Property<string>("CreatedAt")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("image_path");
+
+                    b.Property<bool>("IsMain")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("is_main");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("product_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("ThumbnailPath")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("thumbnail_path");
+
+                    b.HasKey("ProductImageId")
+                        .HasName("pk_product_images");
+
+                    b.HasIndex("ProductId", "SortOrder")
+                        .HasDatabaseName("ix_product_images_product_id_sort_order");
+
+                    b.ToTable("product_images", (string)null);
+                });
+
             modelBuilder.Entity("Estoq.Infrastructure.Persistence.Entities.ProductType", b =>
                 {
                     b.Property<int>("ProductTypeId")
@@ -1475,6 +1518,16 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_products_product_type_id");
+                });
+
+            modelBuilder.Entity("Estoq.Infrastructure.Persistence.Entities.ProductImage", b =>
+                {
+                    b.HasOne("Estoq.Infrastructure.Persistence.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_product_images_product_id");
                 });
 
             modelBuilder.Entity("Estoq.Infrastructure.Persistence.Entities.ProductType", b =>

@@ -67,4 +67,17 @@ Built on sample data (`ICatalogService`, `DbCatalogService`); the rules are in `
   - The footer "Add product" button stays disabled while the summary shows.
 - Size and colour dropdowns: "Add size" and "Add colour" open the same dropdown (dropdown flyout presenter, search field, 34 px checkbox rows with 10 px start padding, 264 px scrolling list, 1 px divider, a custom value field with an Add button). Same row metrics as the multi-select filters (`Controls/MultiSelectList`). Colour rows add a small swatch before the name.
 - Pricing: the Estimated margin box has the same 2 px border as a selected field (green for a gain, red for a loss, neutral for none).
-- Images are stored as file paths for now; copying them into the data folder belongs to the back end.
+## Product images
+
+- Up to 30 pictures per product; picker and drag-and-drop accept png, jpg, jpeg and webp.
+- Files, not database blobs. On Save each picked file is decoded, resized and written as two WebP files in `%ProgramData%\estoq\ProductImages\<product_id>\`: a master (long edge at most 1200 px, quality 82) and a thumbnail (long edge at most 300 px, quality 75). Smaller pictures are never enlarged. The original file is not kept and is not needed afterwards.
+- `product_images` holds one row per picture: relative master path, relative thumbnail path, `sort_order`, `is_main` ([[data-model]]). Paths are relative with forward slashes, so a restore or a moved data folder keeps working.
+- Main picture: the one shown large in the pop-up when saving. Order is the order of the thumbnail strip.
+- Image changes count as edits: adding, removing or choosing another main picture appears in the "Confirm changes" list ("Images: 1 removed, 2 added", "Main image (position)") and an edit that only changes pictures can be confirmed and saved. The audit log gets one line per removed picture (`image_removed`, its identifier), per added picture (`image_added`, the file name only, never the full path) and for a main picture change (`image_main`, old and new position). Until the stored pictures have loaded the pop-up leaves them untouched, and a stored picture whose file cannot be shown is kept, not deleted.
+- Edit mode ([[inventory]]) loads the stored pictures in the background (the pop-up opens at once). Removing one deletes its row on Save and its files after the save commits; picked files are imported; the main picture can be changed. Pictures keep the order of the strip (there is no drag re-ordering).
+- A file that cannot be decoded is skipped; the rest still save. A failed save deletes the files it had written.
+- Image work runs off the UI thread (`IProductImageStore`, `SkiaProductImageStore`, SkiaSharp, MIT).
+- Lists and the sale cart use the thumbnail decoded at display size through `Controls/ProductPicture` (first-letter tile when there is no picture or the file is missing). The pop-up and the detail panel use the master.
+- Not encrypted at rest for now: see Q22 in [[open-questions]].
+- Products saved before this change had no stored paths (nothing was persisted), so they simply show the first-letter tile.
+

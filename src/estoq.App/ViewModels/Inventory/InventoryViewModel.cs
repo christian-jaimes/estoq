@@ -26,6 +26,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
     private readonly ILocalizer _localizer;
     private readonly IDisplayFormat _display;
     private readonly IMovementNavigator _movementNavigator;
+    private readonly IProductImages _images;
     private readonly ISessionService _session;
     private readonly IPopupService _popups;
     private readonly ICsvExportService _export;
@@ -58,8 +59,10 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         AddProductViewModel addProduct,
         IStockSettings stockSettings,
         IDisplayFormat display,
-        IMovementNavigator movementNavigator)
+        IMovementNavigator movementNavigator,
+        IProductImages images)
     {
+        _images = images;
         _display = display;
         _movementNavigator = movementNavigator;
         _inventory = inventory;
@@ -660,7 +663,8 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 kind,
                 text,
                 index % 2 == 1,
-                product.Id == _selectedId));
+                product.Id == _selectedId,
+                _images.ThumbnailOfProduct(product.Id)));
         }
     }
 
@@ -765,7 +769,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 index % 2 == 1))
             .ToList();
 
-        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history);
+        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history, _images.MasterOfProduct(product.Id));
         HasDetail = true;
     }
 
