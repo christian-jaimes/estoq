@@ -35,13 +35,13 @@ The list of backups has a Duration column: how long the whole run took (copy, ch
 
 ## Delete
 
-The trash button beside a backup removes it everywhere it is kept (the file on this computer and its copy on Google Drive) after an in-place confirmation. Owner only, audited as `backup_deleted`. If Google Drive cannot be reached nothing is removed, so a copy is never lost without the owner knowing.
+The trash button beside a backup removes it everywhere it is kept (the file on this computer and its copy on Google Drive) after a confirmation pop-up. Owner only, audited as `backup_deleted`. If Google Drive cannot be reached nothing is removed, so a copy is never lost without the owner knowing.
 
 ## Restore
 
 Settings > Data > Restore beside a dated backup (local, Drive or both):
 
-1. The owner types their 6-digit code on the same screen (and, only for a backup made on another computer, the recovery key). Five wrong codes lock code entry for a minute.
+1. Restore opens a confirmation pop-up over Settings (`BackupRestoreDialog`, same pattern as the delete dialog: scrim, glass card 460 px wide, Esc or a click outside cancels, errors show inside it). The owner types their 6-digit code there (and, only for a backup made on another computer, the recovery key). Five wrong codes lock code entry for a minute.
 2. The file is downloaded when needed, opened with the key, checked for damage and for being made by a newer estoq.
 3. A safety copy of the current data is saved in the Backups folder (`estoq-safety-*.estoqbak`, kept).
 4. The verified file is rekeyed to this computer's database key and staged next to the database; estoq restarts and swaps it in before the database opens. The replaced database is kept as `estoq.db.before-restore`.
