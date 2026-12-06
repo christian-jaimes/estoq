@@ -41,6 +41,12 @@ public interface IBackupManager
     /// <summary>Empty, or one of <see cref="BackupErrors"/>.</summary>
     string LastError { get; }
 
+    /// <summary>Where the last local backup failed: "copy", "check" or "save"; empty otherwise.</summary>
+    string LastErrorStep { get; }
+
+    /// <summary>The technical reason of the last problem, or <see cref="BackupErrors.DiskFull"/>; empty when there is none.</summary>
+    string LastErrorDetail { get; }
+
     event EventHandler? Changed;
 
     /// <summary>Creates the recovery key (new random key; backups from now on are encrypted with a key derived from it) and returns it to be shown once.</summary>
@@ -66,14 +72,22 @@ public interface IBackupManager
     void Disconnect();
 
     /// <param name="progress">Receives 0 to 1 while the backup runs.</param>
-    Task<BackupOutcome> BackUpNowAsync(IProgress<double>? progress = null);
+    /// <param name="stages">Receives the step the backup is on.</param>
+    /// <param name="cancellationToken">Cancelling before the copy is saved throws <see cref="OperationCanceledException"/> and keeps nothing; during the upload the local copy is kept.</param>
+    Task<BackupOutcome> BackUpNowAsync(IProgress<double>? progress = null, IProgress<BackupStage>? stages = null, CancellationToken cancellationToken = default);
 
     Task<BackupListing> ListAsync();
 
     /// <summary>Stages the restore and restarts estoq. Needs the owner's code, and the recovery key when the backup came from another computer.</summary>
     /// <exception cref="PermissionDeniedException">The code is not the owner's.</exception>
     /// <exception cref="BackupException">The backup cannot be opened or is damaged.</exception>
-    Task RestoreAsync(BackupEntry entry, string? recoveryKey, string ownerCode);
+    /// <param name="progress">Receives the step and the overall progress (0 to 1).</param>
+    /// <param name="cancellationToken">Cancelling before the last step leaves the current data untouched and throws <see cref="OperationCanceledException"/>.</param>
+    Task RestoreAsync(BackupEntry entry, string? recoveryKey, string ownerCode, IProgress<RestoreProgress>? progress = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Checks the owner's code on its own, so a wrong code is reported before the restore starts. Counts towards the wrong-code lock.</summary>
+    /// <exception cref="PermissionDeniedException">The code is not the owner's.</exception>
+    void AuthorizeRestore(string ownerCode);
 
     /// <summary>Removes the backup from this computer and from Google Drive (owner only).</summary>
     /// <exception cref="DriveUnavailableException">The copy on Google Drive could not be removed because it cannot be reached.</exception>
@@ -120,6 +134,10 @@ public sealed class BackupManager(
     public IReadOnlyList<DateTime> CloudBackupHistoryUtc => [.. state.Load().CloudHistory];
 
     public string LastError => state.Load().LastError;
+
+    public string LastErrorStep => state.Load().LastErrorStep;
+
+    public string LastErrorDetail => state.Load().LastErrorDetail;
 
     public event EventHandler? Changed;
 
@@ -201,12 +219,29 @@ public sealed class BackupManager(
         guard.Require(actors.Current, Permission.SettingsData);
         await drive.ConnectAsync(OpenBrowser, CancellationToken.None);
         Record(AuditEvents.DriveConnected, "backup", "google_drive", null, null);
-        state.Update(s => s.LastError = string.Empty);
+        state.Update(s =>
+        {
+            s.LastError = string.Empty;
+            s.LastErrorStep = string.Empty;
+            s.LastErrorDetail = string.Empty;
+        });
         RaiseChanged();
 
-        // The first upload goes out right away when a local backup already exists.
-        _ = await service.UploadPendingAsync(CancellationToken.None);
-        RaiseChanged();
+        // The first upload goes out right away when a local backup already exists, but in the background: the sign-in is done, so the caller (and its
+        // "Waiting for Google sign-in" notice) must not wait for a possibly large upload.
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                _ = await service.UploadPendingAsync(CancellationToken.None);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                Debug.WriteLine($"First upload failed: {error.GetType().Name}");
+            }
+
+            RaiseChanged();
+        });
     }
 
     public void Disconnect()
@@ -218,10 +253,10 @@ public sealed class BackupManager(
         RaiseChanged();
     }
 
-    public async Task<BackupOutcome> BackUpNowAsync(IProgress<double>? progress = null)
+    public async Task<BackupOutcome> BackUpNowAsync(IProgress<double>? progress = null, IProgress<BackupStage>? stages = null, CancellationToken cancellationToken = default)
     {
         guard.Require(actors.Current, Permission.SettingsData);
-        var outcome = await service.RunAsync(CancellationToken.None, progress);
+        var outcome = await service.RunAsync(cancellationToken, progress, stages);
         RaiseChanged();
         return outcome;
     }
@@ -232,13 +267,18 @@ public sealed class BackupManager(
         return await service.ListAsync(CancellationToken.None);
     }
 
-    public async Task RestoreAsync(BackupEntry entry, string? recoveryKey, string ownerCode)
+    public void AuthorizeRestore(string ownerCode)
     {
         var actor = actors.Current;
         guard.Require(actor, Permission.SettingsData);
         VerifyOwnerCode(ownerCode, actor);
+    }
 
-        await service.RestoreAsync(entry, recoveryKey, CancellationToken.None);
+    public async Task RestoreAsync(BackupEntry entry, string? recoveryKey, string ownerCode, IProgress<RestoreProgress>? progress = null, CancellationToken cancellationToken = default)
+    {
+        AuthorizeRestore(ownerCode);
+
+        await service.RestoreAsync(entry, recoveryKey, cancellationToken, progress);
         Record(AuditEvents.BackupRestored, "backup", entry.Name, null, entry.CreatedUtc.ToString("o", CultureInfo.InvariantCulture));
         RestartApp();
     }
@@ -309,6 +349,11 @@ public sealed class BackupManager(
 
         var now = DateTime.UtcNow;
         var current = state.Load();
+        if (!service.LocalActive && !service.CloudActive)
+        {
+            return;
+        }
+
         if (BackupRules.IsDue(current.LastLocalUtc, current.Schedule, now))
         {
             var outcome = await service.RunAsync(CancellationToken.None);
@@ -318,13 +363,13 @@ public sealed class BackupManager(
                 Notify(NotificationKind.BackupFailed, [], []);
             }
         }
-        else if (drive.IsConnected)
+        else if (service.CloudActive)
         {
             _ = await service.UploadPendingAsync(CancellationToken.None);
         }
 
         current = state.Load();
-        var last = drive.IsConnected ? current.LastCloudUtc : current.LastLocalUtc;
+        var last = service.CloudActive ? current.LastCloudUtc : current.LastLocalUtc;
         var enabled = current.EnabledUtc ?? now;
         if (BackupRules.IsStale(last, enabled, current.Schedule, now) && (current.StaleNoticeUtc is null || now - current.StaleNoticeUtc.Value >= TimeSpan.FromDays(1)))
         {

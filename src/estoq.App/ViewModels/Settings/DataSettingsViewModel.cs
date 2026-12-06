@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Estoq.App.Services;
 using Estoq.Core.Backup;
+using Estoq.Core.Feedback;
 using Estoq.Infrastructure.Backup;
 using Estoq.UseCases.Security;
 
@@ -240,7 +241,9 @@ public sealed partial class DataSettingsViewModel : ObservableObject
 
         try
         {
-            _backup.SetRetention(BackupRules.LocalChoices[LocalKeepIndex], BackupRules.CloudChoices[CloudKeepIndex]);
+            // While Drive is not connected the online list only shows "Not active"; the stored choice is kept for when it connects again.
+            var cloud = IsDriveConnected ? BackupRules.CloudChoices[CloudKeepIndex] : _backup.CloudKeep;
+            _backup.SetRetention(BackupRules.LocalChoices[LocalKeepIndex], cloud);
             UserFeedback.Success("Toast_BackupRetentionSaved");
         }
         catch (PermissionDeniedException)
@@ -254,15 +257,17 @@ public sealed partial class DataSettingsViewModel : ObservableObject
         LocalKeepChoices.Clear();
         foreach (var n in BackupRules.LocalChoices)
         {
-            LocalKeepChoices.Add(_localizer.Format("Settings_DataKeepCount", n));
+            LocalKeepChoices.Add(KeepText(n));
         }
 
         CloudKeepChoices.Clear();
         foreach (var n in BackupRules.CloudChoices)
         {
-            CloudKeepChoices.Add(_localizer.Format("Settings_DataKeepCount", n));
+            CloudKeepChoices.Add(KeepText(n));
         }
     }
+
+    private string KeepText(int count) => count == BackupRules.NotActive ? _localizer["Settings_DataNotActive"] : _localizer.Format("Settings_DataKeepCount", count);
 
     [ObservableProperty]
     public partial string LastBackupText { get; set; } = string.Empty;
@@ -308,6 +313,35 @@ public sealed partial class DataSettingsViewModel : ObservableObject
     public partial string RestoreError { get; set; } = string.Empty;
 
     public bool HasRestoreError => RestoreError.Length > 0;
+
+    // While a restore runs the dialog shrinks into a progress pop-up: what is being restored, the step, a bar and Cancel.
+    [ObservableProperty]
+    public partial bool IsRestoreRunning { get; set; }
+
+    public bool IsRestoreForm => !IsRestoreRunning;
+
+    /// <summary>Overall progress of the running restore, 0 to 100. Never goes backwards.</summary>
+    [ObservableProperty]
+    public partial double RestorePercent { get; set; }
+
+    public string RestorePercentText => RestorePercent.ToString("0", CultureInfo.CurrentCulture) + " %";
+
+    [ObservableProperty]
+    public partial string RestoreStageText { get; set; } = string.Empty;
+
+    /// <summary>Which backup is being restored: date, size and where it is kept.</summary>
+    [ObservableProperty]
+    public partial string RestoreSummaryText { get; set; } = string.Empty;
+
+    /// <summary>False once the restore is committed (the app is about to restart) or cancelling has begun.</summary>
+    [ObservableProperty]
+    public partial bool CanCancelRestore { get; set; }
+
+    private CancellationTokenSource? _restoreCancel;
+
+    partial void OnIsRestoreRunningChanged(bool value) => OnPropertyChanged(nameof(IsRestoreForm));
+
+    partial void OnRestorePercentChanged(double value) => OnPropertyChanged(nameof(RestorePercentText));
 
     partial void OnHasRecoveryKeyChanged(bool value)
     {
@@ -386,7 +420,7 @@ public sealed partial class DataSettingsViewModel : ObservableObject
             ScheduleIndex = (int)_backup.Schedule;
             FillKeepChoices();
             LocalKeepIndex = BackupRules.LocalChoices.ToList().IndexOf(_backup.LocalKeep);
-            CloudKeepIndex = BackupRules.CloudChoices.ToList().IndexOf(_backup.CloudKeep);
+            CloudKeepIndex = IsDriveConnected ? BackupRules.CloudChoices.ToList().IndexOf(_backup.CloudKeep) : 0;
         }
         finally
         {
@@ -408,13 +442,43 @@ public sealed partial class DataSettingsViewModel : ObservableObject
 
         BuildHeatmap();
 
-        ProblemText = _backup.LastError switch
+        ProblemText = DescribeProblem();
+    }
+
+    // Says what went wrong and, when known, where and why (the technical reason is kept from the failed run), so a failure can be understood and fixed.
+    private string DescribeProblem()
+    {
+        var detail = _backup.LastErrorDetail;
+        var disk = detail == BackupErrors.DiskFull;
+        switch (_backup.LastError)
         {
-            BackupErrors.Offline => _localizer["Settings_DataProblemOffline"],
-            BackupErrors.Auth => _localizer["Settings_DataProblemAuth"],
-            BackupErrors.Failed => _localizer["Settings_DataProblemFailed"],
-            _ => string.Empty,
-        };
+            case BackupErrors.Offline:
+                return Append(_localizer["Settings_DataProblemOffline"], detail);
+            case BackupErrors.Auth:
+                return Append(_localizer["Settings_DataProblemAuth"], detail);
+            case BackupErrors.UploadFailed:
+                return _localizer.Format("Settings_DataProblemUpload", detail);
+            case BackupErrors.Failed:
+                if (disk)
+                {
+                    return _localizer["Settings_DataProblemDiskFull"];
+                }
+
+                var step = _backup.LastErrorStep switch
+                {
+                    "copy" => "Settings_DataProblemStepCopy",
+                    "check" => "Settings_DataProblemStepCheck",
+                    "save" => "Settings_DataProblemStepSave",
+                    _ => string.Empty,
+                };
+                return step.Length == 0 || detail.Length == 0
+                    ? _localizer["Settings_DataProblemFailed"]
+                    : _localizer.Format("Settings_DataProblemFailedAt", _localizer[step], detail);
+            default:
+                return string.Empty;
+        }
+
+        static string Append(string text, string detail) => detail.Length == 0 ? text : text + " (" + detail + ")";
     }
 
     private string Stamp(DateTime utc) => _format.Timestamp(AppDatabase.Local(utc));
@@ -547,19 +611,99 @@ public sealed partial class DataSettingsViewModel : ObservableObject
         }
     }
 
+    // Backing up pop-up (BackupProgressDialog): what is being saved and where, the current step, a bar and Cancel.
+    [ObservableProperty]
+    public partial bool IsBackingUp { get; set; }
+
+    [ObservableProperty]
+    public partial double BackupPercent { get; set; }
+
+    public string BackupPercentText => BackupPercent.ToString("0", CultureInfo.CurrentCulture) + " %";
+
+    [ObservableProperty]
+    public partial string BackupStageText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string BackupWhereText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool CanCancelBackup { get; set; }
+
+    private CancellationTokenSource? _backupCancel;
+
+    partial void OnBackupPercentChanged(double value) => OnPropertyChanged(nameof(BackupPercentText));
+
+    [RelayCommand]
+    private void CancelBackup()
+    {
+        if (!CanCancelBackup)
+        {
+            return;
+        }
+
+        CanCancelBackup = false;
+        BackupStageText = _localizer["Settings_DataBackupCancelling"];
+        _backupCancel?.Cancel();
+    }
+
+    private void OnBackupStage(BackupStage stage)
+    {
+        if (!IsBackingUp || _backupCancel is { IsCancellationRequested: true })
+        {
+            return;
+        }
+
+        BackupStageText = _localizer[stage switch
+        {
+            BackupStage.Encrypting => "Settings_DataBackupStageEncrypting",
+            BackupStage.Checking => "Settings_DataBackupStageChecking",
+            BackupStage.Saving => "Settings_DataBackupStageSaving",
+            BackupStage.Uploading => "Settings_DataBackupStageUploading",
+            _ => "Settings_DataBackupStageCopying",
+        }];
+    }
+
+    private void OnBackupProgress(double fraction)
+    {
+        if (IsBackingUp)
+        {
+            BackupPercent = Math.Max(BackupPercent, Math.Round(Math.Clamp(fraction, 0d, 1d) * 100, 1));
+        }
+    }
+
     [RelayCommand]
     private async Task BackUpNowAsync()
     {
+        using var cancel = new CancellationTokenSource();
+        _backupCancel = cancel;
+        var local = _backup.LocalKeep != BackupRules.NotActive;
+        var cloud = IsDriveConnected && _backup.CloudKeep != BackupRules.NotActive;
+        BackupWhereText = _localizer[local && cloud ? "Settings_DataBackupWhereBoth" : cloud ? "Settings_DataBackupWhereCloud" : "Settings_DataBackupWhereLocal"];
+        BackupPercent = 0;
+        BackupStageText = _localizer["Settings_DataBackupStageCopying"];
+        CanCancelBackup = true;
+        IsBackingUp = true;
         try
         {
-            var outcome = await UserFeedback.RunWithProgressAsync("Busy_BackingUp", progress => _backup.BackUpNowAsync(progress));
-            if (!outcome.LocalDone)
+            var outcome = await _backup.BackUpNowAsync(new Progress<double>(OnBackupProgress), new Progress<BackupStage>(OnBackupStage), cancel.Token);
+            var cancelled = cancel.IsCancellationRequested;
+            IsBackingUp = false;
+            if (outcome.Error == BackupErrors.NothingActive)
             {
-                UserFeedback.Error("Toast_BackupFailed");
+                UserFeedback.Info("Toast_BackupNothingActive");
+            }
+            else if (cancelled)
+            {
+                UserFeedback.Info("Toast_BackupCancelledKept");
+            }
+            else if (!outcome.LocalDone)
+            {
+                // The toast says what failed and why (same text as under the schedule), not just that it failed.
+                UserFeedback.Show(ToastKind.Error, DescribeProblem());
             }
             else if (outcome.CloudAttempted && !outcome.CloudDone)
             {
-                UserFeedback.Info("Toast_BackupLocalOnly");
+                UserFeedback.Show(ToastKind.Info, _localizer["Toast_BackupLocalOnly"] + " " + DescribeProblem());
             }
             else
             {
@@ -568,13 +712,23 @@ public sealed partial class DataSettingsViewModel : ObservableObject
 
             await LoadListAsync();
         }
+        catch (OperationCanceledException)
+        {
+            IsBackingUp = false;
+            UserFeedback.Info("Toast_BackupCancelled");
+        }
         catch (PermissionDeniedException)
         {
             ProblemText = _localizer["Sales_VoidNotAllowed"];
         }
+        finally
+        {
+            _backupCancel = null;
+            IsBackingUp = false;
+        }
     }
 
-    /// <summary>The Restore button of a row: opens the confirmation in place of the list's actions.</summary>
+    /// <summary>The Restore button of a row: opens the restore confirmation dialog.</summary>
     public void AskRestore(BackupRowViewModel row)
     {
         ClearRestore();
@@ -582,8 +736,48 @@ public sealed partial class DataSettingsViewModel : ObservableObject
         RestoreTitle = _localizer.Format("Settings_DataRestoreTitle", row.DateText);
     }
 
+    // Before the restore starts this closes the dialog. While it runs it asks the restore to stop; the current data is never touched.
     [RelayCommand]
-    private void CancelRestore() => ClearRestore();
+    private void CancelRestore()
+    {
+        if (!IsRestoreRunning)
+        {
+            ClearRestore();
+            return;
+        }
+
+        if (CanCancelRestore)
+        {
+            CanCancelRestore = false;
+            RestoreStageText = _localizer["Settings_DataRestoreCancelling"];
+            _restoreCancel?.Cancel();
+        }
+    }
+
+    private void OnRestoreProgress(RestoreProgress step)
+    {
+        if (!IsRestoreRunning)
+        {
+            return;
+        }
+
+        RestorePercent = Math.Max(RestorePercent, Math.Round(step.Fraction * 100, 1));
+        if (_restoreCancel is { IsCancellationRequested: true })
+        {
+            return;
+        }
+
+        RestoreStageText = _localizer[step.Stage switch
+        {
+            RestoreStage.Downloading => "Settings_DataRestoreStageDownloading",
+            RestoreStage.Checking => "Settings_DataRestoreStageChecking",
+            RestoreStage.Securing => "Settings_DataRestoreStageSecuring",
+            RestoreStage.SafetyCopy => "Settings_DataRestoreStageSafety",
+            RestoreStage.Finishing => "Settings_DataRestoreStageFinishing",
+            _ => "Settings_DataRestoreStagePreparing",
+        }];
+        CanCancelRestore = step.Stage != RestoreStage.Finishing;
+    }
 
     [RelayCommand]
     private async Task RestoreAsync()
@@ -594,10 +788,40 @@ public sealed partial class DataSettingsViewModel : ObservableObject
         }
 
         RestoreError = string.Empty;
+        var recovery = RecoveryKeyInput.Trim().Length == 0 ? null : RecoveryKeyInput;
+        var code = OwnerCode;
         try
         {
-            var recovery = RecoveryKeyInput.Trim().Length == 0 ? null : RecoveryKeyInput;
-            await UserFeedback.RunAsync("Busy_Restoring", () => _backup.RestoreAsync(row.Entry, recovery, OwnerCode));
+            // A wrong code is answered on the form itself, before the dialog turns into the progress pop-up.
+            _backup.AuthorizeRestore(code);
+        }
+        catch (PermissionDeniedException error)
+        {
+            RestoreError = _localizer[error.Error == AuthorizationError.ApprovalLocked ? "Settings_DataRestoreLocked" : "Settings_DataRestoreBadCode"];
+            OwnerCode = string.Empty;
+            return;
+        }
+
+        using var cancel = new CancellationTokenSource();
+        _restoreCancel = cancel;
+        RestorePercent = 0;
+        RestoreStageText = _localizer["Settings_DataRestoreStagePreparing"];
+        RestoreSummaryText = _localizer.Format("Settings_DataRestoreInfo", row.DateText, row.SizeText, row.LocationText);
+        CanCancelRestore = true;
+        IsRestoreRunning = true;
+        var succeeded = false;
+        try
+        {
+            // Everything heavy runs off the UI thread, so the window stays responsive. On success the app restarts, so the pop-up simply stays up.
+            await _backup.RestoreAsync(row.Entry, recovery, code, new Progress<RestoreProgress>(OnRestoreProgress), cancel.Token);
+            succeeded = true;
+            return;
+        }
+        catch (OperationCanceledException)
+        {
+            ClearRestore();
+            UserFeedback.Info("Toast_RestoreCancelled");
+            return;
         }
         catch (PermissionDeniedException error)
         {
@@ -616,6 +840,16 @@ public sealed partial class DataSettingsViewModel : ObservableObject
         catch (Exception error) when (error is DriveUnavailableException or DriveAuthException or IOException)
         {
             RestoreError = _localizer["Settings_DataRestoreDownload"];
+        }
+        finally
+        {
+            _restoreCancel = null;
+
+            // A failed restore goes back to the form with its reason; a successful one keeps the pop-up up until the app restarts.
+            if (!succeeded)
+            {
+                IsRestoreRunning = false;
+            }
         }
     }
 
@@ -663,6 +897,7 @@ public sealed partial class DataSettingsViewModel : ObservableObject
     {
         PendingDelete = null;
         Pending = null;
+        IsRestoreRunning = false;
         RecoveryKeyInput = string.Empty;
         OwnerCode = string.Empty;
         RestoreError = string.Empty;

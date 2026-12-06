@@ -33,6 +33,10 @@ The switch at the top right of Settings > Data turns automatic backups on or off
 
 Settings > Data, a row of three selectors under the heat map (Back up, Back up locally, Back up online; each with an info icon whose tooltip explains it): how many backups to keep on this computer (3, 5, 7, 14 or 30; default 7) and on Google Drive (7, 14, 30, 60, 90, 180 or 365; default 30, shown once Drive is connected). Applies at once and is audited (`backup_retention_changed`); backups beyond the new number are deleted after the next backup, never at the moment of the change, so lowering it by mistake loses nothing until the next run. Stored in `backup-state.json` (`LocalKeep`, `CloudKeep`).
 
+**Backing up pop-up.** Back up now opens a small frosted pop-up over Settings (`BackupProgressDialog`, no toast): what is being saved and where, the current step (copying, checking, saving, uploading), a real bar with a percentage and Cancel (Esc too). Cancel before the copy is saved discards it; during the upload it keeps the verified local copy, which uploads later. The result still shows as a toast when it ends.
+
+**Not active.** Back up locally and Back up online each have a first choice, Not active, which makes no backups for that destination: local only, online only or both. Online only: the copy is made, uploaded, then removed from this computer once it is on Drive (a failed or offline upload keeps it and retries). Not active online is also what the list shows (disabled) while Google Drive is not connected; the earlier choice returns when it connects. If both are Not active nothing runs, scheduled or manual (Back up now says so), and no failed or stale notices are raised.
+
 ## Backup history
 
 A heat map in Settings > Data (like the GitHub contribution graph) shows the days a backup was made: the whole last year (365 days), at the top of the section. The squares are sized so every week fits the pop-up width, so it never scrolls. A square is empty (no backup), gold-outlined with a light fill (backed up on this computer only: offline, or not uploaded yet) or solid gold (at least one copy reached Google Drive); a legend sits under the map and hovering shows the date and count. A backup made offline turns solid once its upload is retried successfully. Drive uploads are recorded in `CloudHistory` of `backup-state.json`. It reads a history of backup times kept in `backup-state.json` for about a year, because the backups themselves are pruned to 7 on this computer and 30 on Drive. Weeks start on the first day of the week chosen in Preferences.
@@ -43,13 +47,13 @@ The list of backups has a Duration column: how long the whole run took (copy, ch
 
 ## Delete
 
-The trash button beside a backup removes it everywhere it is kept (the file on this computer and its copy on Google Drive) after an in-place confirmation. Owner only, audited as `backup_deleted`. If Google Drive cannot be reached nothing is removed, so a copy is never lost without the owner knowing.
+The trash button beside a backup removes it everywhere it is kept (the file on this computer and its copy on Google Drive) after a confirmation pop-up. Owner only, audited as `backup_deleted`. If Google Drive cannot be reached nothing is removed, so a copy is never lost without the owner knowing.
 
 ## Restore
 
 Settings > Data > Restore beside a dated backup (local, Drive or both):
 
-1. The owner types their 6-digit code on the same screen (and, only for a backup made on another computer, the recovery key). Five wrong codes lock code entry for a minute.
+1. Restore opens a confirmation pop-up over Settings (`BackupRestoreDialog`, same pattern as the delete dialog: scrim, glass card 460 px wide, Esc or a click outside cancels, errors show inside it). A wrong code is answered on this form. On "Restore now" the card shrinks (100 ms) into a 380 px progress pop-up: which backup, the current step (downloading, checking, securing, safety copy, restarting), a real progress bar with a percentage and Cancel. All work runs off the UI thread, so the window never freezes. Cancel stops at the next step, deletes the staged file and the safety copy, and shows a toast; the live data is never touched. Cancel is disabled once the restart begins. The owner types their 6-digit code there (and, only for a backup made on another computer, the recovery key). Five wrong codes lock code entry for a minute.
 2. The file is downloaded when needed, opened with the key, checked for damage and for being made by a newer estoq.
 3. A safety copy of the current data is saved in the Backups folder (`estoq-safety-*.estoqbak`, kept).
 4. The verified file is rekeyed to this computer's database key and staged next to the database; estoq restarts and swaps it in before the database opens. The replaced database is kept as `estoq.db.before-restore`.

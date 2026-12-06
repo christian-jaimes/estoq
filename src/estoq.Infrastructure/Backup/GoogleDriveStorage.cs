@@ -172,12 +172,28 @@ public sealed class GoogleDriveStorage : IDriveStorage
         }, cancellationToken);
     }
 
-    public async Task DownloadAsync(string id, string destinationPath, CancellationToken cancellationToken)
+    public async Task DownloadAsync(string id, string destinationPath, CancellationToken cancellationToken, IProgress<double>? progress = null)
     {
         using var response = await SendAsync(
             () => new HttpRequestMessage(HttpMethod.Get, $"{FilesUrl}/{Uri.EscapeDataString(id)}?alt=media"), cancellationToken, HttpCompletionOption.ResponseHeadersRead);
+        var total = response.Content.Headers.ContentLength;
         await using var file = File.Create(destinationPath);
-        await response.Content.CopyToAsync(file, cancellationToken);
+        if (progress is null || total is not > 0)
+        {
+            await response.Content.CopyToAsync(file, cancellationToken);
+            return;
+        }
+
+        await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
+        var buffer = new byte[1 << 20];
+        long done = 0;
+        int read;
+        while ((read = await body.ReadAsync(buffer, cancellationToken)) > 0)
+        {
+            await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+            done += read;
+            progress.Report((double)done / total.Value);
+        }
     }
 
     public async Task DeleteAsync(string id, CancellationToken cancellationToken)

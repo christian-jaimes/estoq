@@ -42,6 +42,12 @@ public sealed class BackupState
     /// <summary>The last problem, as a short code ("offline", "auth", "failed"); empty when the last run was fine.</summary>
     public string LastError { get; set; } = string.Empty;
 
+    /// <summary>Where the last local backup failed ("copy", "check" or "save"); empty when it did not fail. Lets the screen say what was happening.</summary>
+    public string LastErrorStep { get; set; } = string.Empty;
+
+    /// <summary>The technical reason of the last problem (exception type and message, "disk_full" for a full disk), shown to the owner so a failure can be understood.</summary>
+    public string LastErrorDetail { get; set; } = string.Empty;
+
     /// <summary>The day a "backup is old" notification was last raised, so it is raised once a day at most.</summary>
     public DateTime? StaleNoticeUtc { get; set; }
 

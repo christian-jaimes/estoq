@@ -1,0 +1,41 @@
+<UserControl
+    x:Class="Estoq.App.Views.Settings.BackupProgressDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:services="using:Estoq.App.Services">
+
+  <!-- Backing up: a small frosted card over a scrim that covers the Settings pop-up (same pattern as the restore dialog). It shows what is being saved and
+       where, the current step, a real progress bar and Cancel. The scrim does not cancel (a stray click must not stop a backup); Esc does. The Tapped handlers
+       stop clicks from reaching the pop-up's own scrim, which would close all of Settings. -->
+  <Grid Background="{ThemeResource EqScrimBrush}" CornerRadius="{StaticResource EqRadiusXl}" Padding="24"
+        Visibility="{x:Bind ViewModel.IsBackingUp, Mode=OneWay}" Tapped="OnScrimTapped">
+    <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="380"
+            HorizontalAlignment="Center" VerticalAlignment="Center" Tapped="OnCardTapped" KeyboardAcceleratorPlacementMode="Hidden"
+            Background="{ThemeResource EqGlassPopupBrush}">
+      <Border.KeyboardAccelerators>
+        <KeyboardAccelerator Key="Escape" ScopeOwner="{x:Bind DialogCard}" Invoked="OnEscape" />
+      </Border.KeyboardAccelerators>
+      <StackPanel Spacing="14">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataBackingUpTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" TextWrapping="Wrap" />
+          <TextBlock Text="{x:Bind ViewModel.BackupWhereText, Mode=OneWay}" Foreground="{ThemeResource EqTextSecondaryBrush}" FontSize="{StaticResource EqFontMd}" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Spacing="8">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{x:Bind ViewModel.BackupStageText, Mode=OneWay}" Foreground="{ThemeResource EqTextBrush}" FontSize="{StaticResource EqFontMd}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.BackupPercentText, Mode=OneWay}" Foreground="{ThemeResource EqTextSecondaryBrush}" FontSize="{StaticResource EqFontMd}" VerticalAlignment="Center" />
+          </Grid>
+          <ProgressBar Minimum="0" Maximum="100" Value="{x:Bind ViewModel.BackupPercent, Mode=OneWay}" Height="6" CornerRadius="3"
+                       Foreground="{ThemeResource EqGoldBrush}" Background="{ThemeResource EqBorderBrush}" />
+        </StackPanel>
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataBackingUpHint')}" Foreground="{ThemeResource EqTextTertiaryBrush}" FontSize="{StaticResource EqFontSm}" TextWrapping="Wrap" />
+        <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Right" IsEnabled="{x:Bind ViewModel.CanCancelBackup, Mode=OneWay}"
+                Command="{x:Bind ViewModel.CancelBackupCommand}" Content="{x:Bind services:Loc.Get('Common_Cancel')}" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

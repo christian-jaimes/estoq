@@ -11,8 +11,11 @@ public interface IBackupSource
     /// <summary>Writes a consistent copy of the live database encrypted with <paramref name="destinationKey"/>.</summary>
     void BackupTo(string destinationPath, string destinationKey, IProgress<double>? progress = null);
 
-    /// <summary>Validates a backup and prepares it for the next start.</summary>
-    void StageRestore(string backupPath, string backupKey);
+    /// <summary>Validates a backup and prepares it for the next start. Cancelling leaves nothing staged. Progress is 0 to 1 for this step.</summary>
+    void StageRestore(string backupPath, string backupKey, IProgress<RestoreProgress>? progress = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Removes a staged restore that will not be used.</summary>
+    void DiscardStagedRestore();
 }
 
 /// <summary>A backup the owner can restore: on this computer, on Google Drive, or both.</summary>
@@ -29,6 +32,15 @@ public static class BackupErrors
     public const string Offline = "offline";
     public const string Auth = "auth";
     public const string Failed = "failed";
+
+    /// <summary>Both "Back up locally" and "Back up online" are Not active (or Drive is not connected), so nothing was backed up.</summary>
+    public const string NothingActive = "inactive";
+
+    /// <summary>The local copy is fine but Google Drive rejected or could not finish the upload for a reason other than being offline or signed out.</summary>
+    public const string UploadFailed = "upload";
+
+    /// <summary><see cref="BackupState.LastErrorDetail"/> when the disk ran out of space.</summary>
+    public const string DiskFull = "disk_full";
 }
 
 /// <summary>
@@ -46,12 +58,28 @@ public sealed class BackupService(
 
     public string Folder => folder;
 
-    /// <summary>One full run: local copy, then upload when connected. Runs one at a time; a second call waits.</summary>
-    public async Task<BackupOutcome> RunAsync(CancellationToken cancellationToken, IProgress<double>? progress = null)
+    /// <summary>True when backups are made on this computer (the setting is not "Not active").</summary>
+    public bool LocalActive => BackupRules.Nearest(BackupRules.LocalChoices, state.Load().LocalKeep) != BackupRules.NotActive;
+
+    /// <summary>True when backups go to Google Drive: Drive is connected and the setting is not "Not active".</summary>
+    public bool CloudActive => drive.IsConnected && BackupRules.Nearest(BackupRules.CloudChoices, state.Load().CloudKeep) != BackupRules.NotActive;
+
+    /// <summary>
+    /// One full run: local copy, then upload when connected. Runs one at a time; a second call waits. Cancelling before the copy is saved discards it
+    /// (<see cref="OperationCanceledException"/>); cancelling during the upload keeps the saved local copy and returns without the cloud part.
+    /// </summary>
+    /// <param name="stages">Receives the step the run is on.</param>
+    public async Task<BackupOutcome> RunAsync(CancellationToken cancellationToken, IProgress<double>? progress = null, IProgress<BackupStage>? stages = null)
     {
         if (!keys.Exists)
         {
             throw new InvalidOperationException("The backup key has not been created yet.");
+        }
+
+        if (!LocalActive && !CloudActive)
+        {
+            // Nothing to do, and nothing wrong: both destinations are Not active.
+            return new BackupOutcome(false, false, false, BackupErrors.NothingActive);
         }
 
         await _busy.WaitAsync(cancellationToken);
@@ -66,15 +94,28 @@ public sealed class BackupService(
             var key = keys.ReadKey();
 
             // Progress: copying the pages, then checking the copy, then (when Drive is connected) the upload.
-            var upload = drive.IsConnected;
+            var upload = CloudActive;
             var copyEnd = upload ? 0.4 : 0.6;
             var checkEnd = upload ? 0.7 : 1.0;
             progress?.Report(0);
+            var step = "copy";
+            stages?.Report(BackupStage.Copying);
             try
             {
+                var encrypting = false;
                 await Task.Run(() =>
                 {
-                    source.BackupTo(databaseTemporary, key, progress is null ? null : new Inline(p => progress.Report(p * copyEnd)));
+                    source.BackupTo(databaseTemporary, key, new Inline(p =>
+                    {
+                        // The second half of the copy step re-encrypts the copy with the backup key.
+                        if (!encrypting && p >= 0.5)
+                        {
+                            encrypting = true;
+                            stages?.Report(BackupStage.Encrypting);
+                        }
+
+                        progress?.Report(p * copyEnd);
+                    }));
                     if (BackupBundle.HasImages(imagesFolder))
                     {
                         BackupBundle.Create(databaseTemporary, imagesFolder!, temporary, key);
@@ -85,36 +126,80 @@ public sealed class BackupService(
                         File.Move(databaseTemporary, temporary, overwrite: true);
                     }
                 }, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
                 progress?.Report(copyEnd);
-                if (await CheckWithProgressAsync(temporary, key, copyEnd, checkEnd, progress, cancellationToken) != BackupCheck.Ok)
+                step = "check";
+                stages?.Report(BackupStage.Checking);
+                var check = await CheckWithProgressAsync(temporary, key, copyEnd, checkEnd, progress, cancellationToken);
+                if (check != BackupCheck.Ok)
                 {
-                    throw new BackupException(BackupCheck.Damaged);
+                    // The real reason (cannot open, damaged), not always "damaged": it is shown to the owner.
+                    throw new BackupException(check);
                 }
 
+                cancellationToken.ThrowIfCancellationRequested();
                 progress?.Report(checkEnd);
 
+                step = "save";
+                stages?.Report(BackupStage.Saving);
                 File.Move(temporary, finalPath, overwrite: true);
                 File.WriteAllText(SidecarPath(finalPath), JsonSerializer.Serialize(new Sidecar(Convert.ToBase64String(keys.ReadSalt()))));
             }
-            catch (Exception error) when (error is not OperationCanceledException)
+            catch (OperationCanceledException)
+            {
+                // Cancelled before the copy was saved: nothing is kept.
+                DeleteQuietly(temporary);
+                DeleteQuietly(databaseTemporary);
+                throw;
+            }
+            catch (Exception error)
             {
                 DeleteQuietly(temporary);
                 DeleteQuietly(databaseTemporary);
-                state.Update(s => s.LastError = BackupErrors.Failed);
+                var detail = Describe(error);
+                state.Update(s =>
+                {
+                    s.LastError = BackupErrors.Failed;
+                    s.LastErrorStep = step;
+                    s.LastErrorDetail = detail;
+                });
                 return new BackupOutcome(false, false, false, BackupErrors.Failed);
             }
 
             state.Update(s =>
             {
                 s.LastLocalUtc = now;
+                if (s.LastError == BackupErrors.Failed)
+                {
+                    s.LastError = string.Empty;
+                    s.LastErrorStep = string.Empty;
+                    s.LastErrorDetail = string.Empty;
+                }
+
                 s.History.RemoveAll(d => d < now.AddDays(-BackupHeatmap.HistoryDays));
                 s.History.Add(now);
             });
             PruneLocal();
-            var cloud = await UploadCoreAsync(finalPath, name, cancellationToken, progress is null ? null : new Inline(p => progress.Report(checkEnd + (p * (1 - checkEnd)))));
+            (bool Done, string Error) cloud;
+            try
+            {
+                if (upload)
+                {
+                    stages?.Report(BackupStage.Uploading);
+                }
+
+                cloud = await UploadCoreAsync(finalPath, name, cancellationToken, progress is null ? null : new Inline(p => progress.Report(checkEnd + (p * (1 - checkEnd)))));
+            }
+            catch (OperationCanceledException)
+            {
+                // Cancelled during the upload: the verified local copy stays and the upload is retried later.
+                cloud = (false, string.Empty);
+            }
+
+            PruneLocal();
             progress?.Report(1);
             RecordDuration(name, now, Stopwatch.GetElapsedTime(started), add: false);
-            return new BackupOutcome(true, drive.IsConnected, cloud.Done, cloud.Error);
+            return new BackupOutcome(true, upload, cloud.Done, cloud.Error);
         }
         finally
         {
@@ -125,7 +210,7 @@ public sealed class BackupService(
     /// <summary>Uploads the newest local backup that is not on Drive yet (after being offline). Does nothing when not connected or nothing is waiting.</summary>
     public async Task<BackupOutcome?> UploadPendingAsync(CancellationToken cancellationToken)
     {
-        if (!drive.IsConnected)
+        if (!CloudActive)
         {
             return null;
         }
@@ -143,6 +228,7 @@ public sealed class BackupService(
             var started = Stopwatch.GetTimestamp();
             var cloud = await UploadCoreAsync(Path.Combine(folder, newest.Name), newest.Name, cancellationToken);
             RecordDuration(newest.Name, newest.CreatedUtc, Stopwatch.GetElapsedTime(started), add: true);
+            PruneLocal();
             return new BackupOutcome(true, true, cloud.Done, cloud.Error);
         }
         finally
@@ -215,11 +301,14 @@ public sealed class BackupService(
 
     /// <summary>
     /// Stages a restore of <paramref name="entry"/>: gets the file (downloading it from Drive when needed), opens it with the key (the stored key, or one
-    /// derived from <paramref name="recoveryKey"/> when the backup came from another computer), saves a safety copy of the current data, and hands the
-    /// verified file to the database for the next start. The caller then restarts the app.
+    /// derived from <paramref name="recoveryKey"/> when the backup came from another computer), checks it, saves a safety copy of the current data, and hands
+    /// the verified file to the database for the next start. The caller then restarts the app. All of the work runs off the calling (UI) thread.
+    /// Cancelling before the last step discards everything made so far: the live data is never touched.
     /// </summary>
+    /// <param name="progress">Receives the step and the overall progress (0 to 1).</param>
     /// <exception cref="BackupException">The backup cannot be opened with the key, is damaged, or comes from a newer estoq.</exception>
-    public async Task RestoreAsync(BackupEntry entry, string? recoveryKey, CancellationToken cancellationToken)
+    /// <exception cref="OperationCanceledException">The restore was cancelled; nothing was changed.</exception>
+    public async Task RestoreAsync(BackupEntry entry, string? recoveryKey, CancellationToken cancellationToken, IProgress<RestoreProgress>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(entry);
         if (!keys.Exists)
@@ -227,12 +316,24 @@ public sealed class BackupService(
             throw new InvalidOperationException("The backup key has not been created yet.");
         }
 
+        void Report(RestoreStage stage, double fraction) => progress?.Report(new RestoreProgress(stage, Math.Clamp(fraction, 0d, 1d)));
+
+        Report(RestoreStage.Preparing, 0);
         await _busy.WaitAsync(cancellationToken);
         string? downloaded = null;
+        string? safety = null;
+        var staging = false;
         try
         {
-            var salt = entry.SaltBase64 is { Length: > 0 } text ? Convert.FromBase64String(text) : keys.ReadSalt();
-            var key = keys.KeyFor(salt, recoveryKey);
+            // Deriving the key (PBKDF2) is slow on purpose, so it never runs on the UI thread.
+            var (salt, key) = await Task.Run(() =>
+            {
+                var s = entry.SaltBase64 is { Length: > 0 } text ? Convert.FromBase64String(text) : keys.ReadSalt();
+                return (s, keys.KeyFor(s, recoveryKey));
+            }, cancellationToken);
+
+            // Progress plan: [download 0 to 20 %, from Drive only], then check and re-encrypt 60 %, safety copy 37 %, then the restart.
+            var start = 0d;
             string path;
             if (entry.IsLocal && File.Exists(Path.Combine(folder, entry.Name)))
             {
@@ -242,31 +343,62 @@ public sealed class BackupService(
             {
                 Directory.CreateDirectory(folder);
                 downloaded = Path.Combine(folder, "download-" + entry.Name + ".tmp");
-                await drive.DownloadAsync(id, downloaded, cancellationToken);
+                Report(RestoreStage.Downloading, 0);
+                await drive.DownloadAsync(id, downloaded, cancellationToken, new InlineProgress<double>(fraction => Report(RestoreStage.Downloading, fraction * 0.2)));
                 path = downloaded;
+                start = 0.2;
             }
             else
             {
                 throw new BackupException("The backup file is not available.");
             }
 
-            var check = BackupVerifier.Check(path, key);
-            if (check != BackupCheck.Ok)
+            // A wrong recovery key shows at the first page, so it fails here at once instead of after the copy and the check.
+            if (!BackupBundle.IsBundle(path) && !await Task.Run(() => Persistence.EstoqDatabase.CanOpen(path, key), cancellationToken))
             {
-                throw new BackupException(check);
+                throw new BackupException(BackupCheck.CannotOpen);
             }
 
+            double At(double fraction, double from, double to) => start + ((1 - start) * (from + ((to - from) * fraction)));
+
+            staging = true;
+            await Task.Run(() => StageRestoreFiles(path, key, new InlineProgress<RestoreProgress>(step =>
+                Report(step.Stage, At(step.Fraction, 0, 0.6))), cancellationToken), cancellationToken);
+
             // The safety copy holds the database only: the pictures in use are kept as ProductImages.before-restore when the restore is swapped in.
-            var safety = Path.Combine(folder, "estoq-safety-" + clock.GetUtcNow().UtcDateTime.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + BackupFileName.Extension);
+            safety = Path.Combine(folder, "estoq-safety-" + clock.GetUtcNow().UtcDateTime.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + BackupFileName.Extension);
             var currentKey = keys.ReadKey();
-            await Task.Run(() => source.BackupTo(safety, currentKey), cancellationToken);
-            await Task.Run(() => StageRestoreFiles(path, key), cancellationToken);
+            var safetyPath = safety;
+            await Task.Run(() => source.BackupTo(safetyPath, currentKey, new InlineProgress<double>(fraction => Report(RestoreStage.SafetyCopy, At(fraction, 0.6, 0.97)))), cancellationToken);
+
+            // The last point where Cancel still works: after this the restore is committed and the app restarts.
+            cancellationToken.ThrowIfCancellationRequested();
+            Report(RestoreStage.Finishing, 1);
+            staging = false;
+            safety = null;
 
             if (!salt.AsSpan().SequenceEqual(keys.ReadSalt()))
             {
                 // From now on this computer's backups open with the same recovery key as the restored ones.
                 keys.Adopt(recoveryKey!, salt);
             }
+        }
+        catch when (staging)
+        {
+            // Cancelled or failed part-way: take back everything this restore made. The current data was never touched.
+            source.DiscardStagedRestore();
+            if (imagesFolder is not null)
+            {
+                BackupBundle.DiscardStagedImages(imagesFolder);
+            }
+
+            if (safety is not null)
+            {
+                DeleteQuietly(safety);
+                DeleteQuietly(SidecarPath(safety));
+            }
+
+            throw;
         }
         finally
         {
@@ -283,7 +415,7 @@ public sealed class BackupService(
     /// Stages the pictures first, then the database; if the database cannot be staged the staged pictures are removed again, so a failed restore leaves
     /// nothing half staged and never touches the live folder. A plain database backup stages an empty picture folder (its database has no picture rows).
     /// </summary>
-    private void StageRestoreFiles(string path, string key)
+    private void StageRestoreFiles(string path, string key, IProgress<RestoreProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         var databasePath = path;
         var extracted = path + ".restore-db.tmp";
@@ -302,7 +434,7 @@ public sealed class BackupService(
 
             try
             {
-                source.StageRestore(databasePath, key);
+                source.StageRestore(databasePath, key, progress, cancellationToken);
             }
             catch
             {
@@ -328,7 +460,7 @@ public sealed class BackupService(
     {
         if (progress is null)
         {
-            return await Task.Run(() => BackupVerifier.Check(path, key), cancellationToken);
+            return await Task.Run(() => BackupVerifier.Check(path, key, checkVersion: false), cancellationToken);
         }
 
         using var stop = new CancellationTokenSource();
@@ -352,7 +484,7 @@ public sealed class BackupService(
 
         try
         {
-            return await Task.Run(() => BackupVerifier.Check(path, key), cancellationToken);
+            return await Task.Run(() => BackupVerifier.Check(path, key, checkVersion: false), cancellationToken);
         }
         finally
         {
@@ -363,7 +495,7 @@ public sealed class BackupService(
 
     private async Task<(bool Done, string Error)> UploadCoreAsync(string path, string name, CancellationToken cancellationToken, IProgress<double>? progress = null)
     {
-        if (!drive.IsConnected)
+        if (!CloudActive)
         {
             return (false, string.Empty);
         }
@@ -377,6 +509,8 @@ public sealed class BackupService(
             {
                 s.LastCloudUtc = now;
                 s.LastError = string.Empty;
+                s.LastErrorStep = string.Empty;
+                s.LastErrorDetail = string.Empty;
                 if (BackupFileName.TryParse(name, out var created) && !s.CloudHistory.Contains(created))
                 {
                     s.CloudHistory.RemoveAll(d => d < now.AddDays(-BackupHeatmap.HistoryDays));
@@ -393,16 +527,50 @@ public sealed class BackupService(
             await PruneDriveAsync(cancellationToken);
             return (true, string.Empty);
         }
-        catch (DriveUnavailableException)
+        catch (DriveUnavailableException error)
         {
-            state.Update(s => s.LastError = BackupErrors.Offline);
+            Fail(BackupErrors.Offline, Describe(error));
             return (false, BackupErrors.Offline);
         }
-        catch (DriveAuthException)
+        catch (DriveAuthException error)
         {
-            state.Update(s => s.LastError = BackupErrors.Auth);
+            Fail(BackupErrors.Auth, Describe(error));
             return (false, BackupErrors.Auth);
         }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            // Anything else Drive or the network throws (a rejected upload, a broken response): the local copy is safe, say what happened.
+            Fail(BackupErrors.UploadFailed, Describe(error));
+            return (false, BackupErrors.UploadFailed);
+        }
+
+        void Fail(string code, string detail) => state.Update(s =>
+        {
+            s.LastError = code;
+            s.LastErrorStep = string.Empty;
+            s.LastErrorDetail = detail;
+        });
+    }
+
+    /// <summary>A short technical reason for a failure: "disk_full" when the disk ran out of space, else the exception type and message (and its cause).</summary>
+    internal static string Describe(Exception error)
+    {
+        for (var inner = error; inner is not null; inner = inner.InnerException)
+        {
+            // ERROR_HANDLE_DISK_FULL (39) and ERROR_DISK_FULL (112); SQLite reports SQLITE_FULL (13).
+            if ((inner is IOException io && (io.HResult & 0xFFFF) is 39 or 112) || (inner is Microsoft.Data.Sqlite.SqliteException { SqliteErrorCode: 13 }))
+            {
+                return BackupErrors.DiskFull;
+            }
+        }
+
+        var text = error.GetType().Name + ": " + error.Message;
+        if (error.InnerException is { } cause)
+        {
+            text += " (" + cause.GetType().Name + ": " + cause.Message + ")";
+        }
+
+        return text.Length > 300 ? text[..300] : text;
     }
 
     private async Task PruneDriveAsync(CancellationToken cancellationToken)
@@ -421,9 +589,17 @@ public sealed class BackupService(
         }
     }
 
+    // Keeps the newest few. With local backups Not active, the file only waits for its upload: it goes once it is on Drive (never before, so a
+    // failed or offline upload keeps its copy and is retried).
     private void PruneLocal()
     {
-        foreach (var old in BackupRules.Excess(LocalEntries(), BackupRules.Nearest(BackupRules.LocalChoices, state.Load().LocalKeep), e => e.CreatedUtc))
+        var current = state.Load();
+        var keep = BackupRules.Nearest(BackupRules.LocalChoices, current.LocalKeep);
+        var entries = LocalEntries();
+        IEnumerable<BackupEntry> remove = keep == BackupRules.NotActive
+            ? entries.Where(e => current.Uploaded.Contains(e.Name, StringComparer.Ordinal))
+            : BackupRules.Excess(entries, keep, e => e.CreatedUtc);
+        foreach (var old in remove)
         {
             DeleteQuietly(Path.Combine(folder, old.Name));
             DeleteQuietly(SidecarPath(Path.Combine(folder, old.Name)));

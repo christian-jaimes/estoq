@@ -11,13 +11,16 @@ public enum BackupSchedule
 /// <summary>When a backup is due, when the last one is too old, and how many copies are kept. Pure rules, no clock and no file system.</summary>
 public static class BackupRules
 {
-    /// <summary>What the owner can pick for how many backups stay on this computer (the first listed default is <see cref="LocalRetention"/>).</summary>
-    public static IReadOnlyList<int> LocalChoices { get; } = [3, 5, 7, 14, 30];
+    /// <summary>The "Not active" choice of a destination: no backups are made for it (this computer or Google Drive).</summary>
+    public const int NotActive = 0;
 
-    /// <summary>What the owner can pick for how many backups stay on Google Drive.</summary>
-    public static IReadOnlyList<int> CloudChoices { get; } = [7, 14, 30, 60, 90, 180, 365];
+    /// <summary>What the owner can pick for how many backups stay on this computer (the default is <see cref="LocalRetention"/>), or <see cref="NotActive"/>.</summary>
+    public static IReadOnlyList<int> LocalChoices { get; } = [NotActive, 3, 5, 7, 14, 30];
 
-    /// <summary>The nearest allowed value, so a hand-edited or old setting can never keep zero backups.</summary>
+    /// <summary>What the owner can pick for how many backups stay on Google Drive, or <see cref="NotActive"/>.</summary>
+    public static IReadOnlyList<int> CloudChoices { get; } = [NotActive, 7, 14, 30, 60, 90, 180, 365];
+
+    /// <summary>The nearest allowed value, so a hand-edited or old setting is always one of the choices.</summary>
     public static int Nearest(IReadOnlyList<int> choices, int value)
     {
         ArgumentNullException.ThrowIfNull(choices);

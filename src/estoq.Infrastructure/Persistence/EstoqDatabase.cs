@@ -183,10 +183,15 @@ public sealed class EstoqDatabase : IBackupSource
             {
                 source.Open();
                 copy.Open();
-                CopyPages(source, copy, progress);
+
+                // Progress: copying the pages is the first half; re-encrypting the copy with the backup key (the rekey cannot say how far it is) is the
+                // second half, so the bar creeps through it instead of standing still at the end of the copy.
+                CopyPages(source, copy, progress is null ? null : fraction => progress.Report(fraction * 0.5));
             }
 
-            Rekey(destinationPath, _key, destinationKey);
+            var seconds = Math.Max(3d, new FileInfo(destinationPath).Length / 40_000_000d);
+            SlowStep.Run(() => { Rekey(destinationPath, _key, destinationKey); return true; }, 0.5, 0.97, seconds, fraction => progress?.Report(fraction));
+            progress?.Report(1);
         }
     }
 
@@ -195,35 +200,73 @@ public sealed class EstoqDatabase : IBackupSource
     /// with the database key as <see cref="StagedRestoreName"/>. Nothing live changes; <see cref="ApplyStagedRestore"/> swaps it in at the next start.
     /// </summary>
     /// <exception cref="BackupException">The file cannot be opened with the key, is damaged, or was made by a newer estoq.</exception>
-    public void StageRestore(string backupPath, string backupKey)
+    public void StageRestore(string backupPath, string backupKey, IProgress<RestoreProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         lock (_rotation)
         {
             var staged = StagedRestorePath(Path);
             var temporary = staged + ".tmp";
             DeleteWithSidecars(temporary);
-            File.Copy(backupPath, temporary, overwrite: true);
+            var size = new FileInfo(backupPath).Length;
+            var expectedSeconds = Math.Max(2d, size / 60_000_000d);
+
+            void Report(RestoreStage stage, double fraction) => progress?.Report(new RestoreProgress(stage, fraction));
+
             try
             {
-                var check = BackupVerifier.Check(temporary, backupKey);
+                // Copy (0 to 10 %), integrity check (10 to 50 %), rekey to this computer's key (50 to 95 %), open test (to 100 %). Only the copy can
+                // be interrupted part-way; the check and the rekey run to the end of their step, and cancelling is honoured between steps.
+                Report(RestoreStage.Checking, 0);
+                CopyFile(backupPath, temporary, size, fraction => Report(RestoreStage.Checking, fraction * 0.1), cancellationToken);
+
+                cancellationToken.ThrowIfCancellationRequested();
+                var check = SlowStep.Run(() => BackupVerifier.Check(temporary, backupKey), 0.1, 0.5, expectedSeconds, fraction => Report(RestoreStage.Checking, fraction));
                 if (check != BackupCheck.Ok)
                 {
                     throw new BackupException(check);
                 }
 
-                Rekey(temporary, backupKey, _key);
+                cancellationToken.ThrowIfCancellationRequested();
+                SlowStep.Run(() => { Rekey(temporary, backupKey, _key); return true; }, 0.5, 0.95, expectedSeconds, fraction => Report(RestoreStage.Securing, fraction));
                 if (!CanOpen(temporary, _key))
                 {
                     throw new BackupException(BackupCheck.CannotOpen);
                 }
 
+                cancellationToken.ThrowIfCancellationRequested();
                 DeleteWithSidecars(staged);
                 File.Move(temporary, staged);
+                Report(RestoreStage.Securing, 1);
             }
             finally
             {
                 DeleteWithSidecars(temporary);
             }
+        }
+    }
+
+    /// <summary>Removes a staged restore that was not started or was cancelled. The live database is never touched.</summary>
+    public void DiscardStagedRestore()
+    {
+        lock (_rotation)
+        {
+            DeleteWithSidecars(StagedRestorePath(Path));
+        }
+    }
+
+    private static void CopyFile(string source, string destination, long size, Action<double> progress, CancellationToken cancellationToken)
+    {
+        using var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20);
+        using var output = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20);
+        var buffer = new byte[1 << 20];
+        long done = 0;
+        int read;
+        while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            output.Write(buffer, 0, read);
+            done += read;
+            progress(size == 0 ? 1 : (double)done / size);
         }
     }
 
@@ -272,7 +315,7 @@ public sealed class EstoqDatabase : IBackupSource
     }
 
     // SQLite's online backup in steps of 256 pages, so progress can be reported (the same API as SqliteConnection.BackupDatabase, which gives none).
-    private static void CopyPages(SqliteConnection source, SqliteConnection destination, IProgress<double>? progress)
+    private static void CopyPages(SqliteConnection source, SqliteConnection destination, Action<double>? report)
     {
         var backup = SQLitePCL.raw.sqlite3_backup_init(destination.Handle, "main", source.Handle, "main");
         if (backup is null || backup.IsInvalid)
@@ -292,7 +335,7 @@ public sealed class EstoqDatabase : IBackupSource
                 {
                     // A write by the app restarts the copy from the first page; progress never goes backwards.
                     best = Math.Max(best, (total - SQLitePCL.raw.sqlite3_backup_remaining(backup)) / (double)total);
-                    progress?.Report(best);
+                    report?.Invoke(best);
                 }
 
                 if (result is SQLitePCL.raw.SQLITE_BUSY or SQLitePCL.raw.SQLITE_LOCKED)
