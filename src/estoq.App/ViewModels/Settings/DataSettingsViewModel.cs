@@ -574,7 +574,7 @@ public sealed partial class DataSettingsViewModel : ObservableObject
         }
     }
 
-    /// <summary>The Restore button of a row: opens the confirmation in place of the list's actions.</summary>
+    /// <summary>The Restore button of a row: opens the restore confirmation dialog.</summary>
     public void AskRestore(BackupRowViewModel row)
     {
         ClearRestore();
