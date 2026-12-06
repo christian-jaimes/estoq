@@ -202,6 +202,40 @@ public sealed class BackupTests : IDisposable
     }
 
     [Fact]
+    public async Task CancelledRestoreLeavesNothingStagedAndNoSafetyCopy()
+    {
+        _db.Seed();
+        var folder = Path.Combine(_folder, "Backups");
+        var service = new BackupService(_db.Database, new FakeKeys(_backupKey), new FakeDrive(), new BackupStateStore(_folder), folder, new StepClock(new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero)));
+        await service.RunAsync(CancellationToken.None);
+        var entry = Assert.Single((await service.ListAsync(CancellationToken.None)).Entries);
+
+        // Cancel as soon as the safety copy starts: everything the restore made is taken back.
+        using var cancel = new CancellationTokenSource();
+        var reports = new List<RestoreProgress>();
+        var inline = new SyncReport(step =>
+        {
+            reports.Add(step);
+            if (step.Stage == RestoreStage.SafetyCopy)
+            {
+                cancel.Cancel();
+            }
+        });
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.RestoreAsync(entry, null, cancel.Token, inline));
+
+        Assert.False(File.Exists(EstoqDatabase.StagedRestorePath(_db.Path_)));
+        Assert.Empty(Directory.GetFiles(folder, "estoq-safety-*"));
+        Assert.Contains(reports, step => step.Stage == RestoreStage.Checking);
+        Assert.Equal(reports.OrderBy(step => step.Fraction).Select(step => step.Fraction), reports.Select(step => step.Fraction));
+        Assert.True(_db.Scalar("SELECT count(*) FROM users") > 0);
+    }
+
+    private sealed class SyncReport(Action<RestoreProgress> report) : IProgress<RestoreProgress>
+    {
+        public void Report(RestoreProgress value) => report(value);
+    }
+
+    [Fact]
     public async Task RestoreFromAnotherComputerNeedsTheRecoveryKey()
     {
         _db.Seed();
@@ -537,7 +571,7 @@ public sealed class BackupTests : IDisposable
             return Task.CompletedTask;
         }
 
-        public Task DownloadAsync(string id, string destinationPath, CancellationToken cancellationToken)
+        public Task DownloadAsync(string id, string destinationPath, CancellationToken cancellationToken, IProgress<double>? progress = null)
         {
             Check();
             File.WriteAllBytes(destinationPath, _files[id].Bytes);

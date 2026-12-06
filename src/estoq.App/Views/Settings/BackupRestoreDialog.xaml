@@ -6,7 +6,8 @@
     xmlns:services="using:Estoq.App.Services">
 
   <!-- Restore a backup: a centred card over a scrim that covers the Settings pop-up (same pattern as the delete-backup and staff dialogs).
-       Clicking the scrim or Esc cancels. The Tapped handlers stop the click from reaching the pop-up's own scrim, which would close all of Settings. -->
+       Clicking the scrim or Esc cancels. Once "Restore now" is pressed the card shrinks (100 ms, code-behind) into a progress pop-up: what is restored, the
+       current step, a bar and Cancel; the scrim no longer cancels then, so a stray click cannot stop a restore. The Tapped handlers stop the click from reaching the pop-up's own scrim, which would close all of Settings. -->
   <Grid Background="{ThemeResource EqScrimBrush}" CornerRadius="{StaticResource EqRadiusXl}" Padding="24"
         Visibility="{x:Bind ViewModel.IsRestoring, Mode=OneWay}" Tapped="OnScrimTapped">
     <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="460"
@@ -15,7 +16,11 @@
       <Border.KeyboardAccelerators>
         <KeyboardAccelerator Key="Escape" ScopeOwner="{x:Bind DialogCard}" Invoked="OnEscape" />
       </Border.KeyboardAccelerators>
-      <StackPanel Spacing="12">
+      <Grid>
+      <StackPanel x:Name="FormPanel" Spacing="12" Visibility="{x:Bind ViewModel.IsRestoreForm, Mode=OneWay}" Opacity="1">
+        <StackPanel.OpacityTransition>
+          <ScalarTransition Duration="0:0:0.1" />
+        </StackPanel.OpacityTransition>
         <TextBlock Text="{x:Bind ViewModel.RestoreTitle, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" TextWrapping="Wrap" />
         <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataRestoreWarning')}" TextWrapping="Wrap" />
         <controls:EqField Label="{x:Bind services:Loc.Get('Settings_DataRestoreRecoveryKey')}" IsOptional="True"
@@ -29,6 +34,33 @@
           <Button Style="{StaticResource EqPrimaryButtonStyle}" Command="{x:Bind ViewModel.RestoreCommand}" Content="{x:Bind services:Loc.Get('Settings_DataRestoreNow')}" />
         </StackPanel>
       </StackPanel>
+
+      <!-- The restore is running: information, a real progress bar and Cancel. -->
+      <StackPanel x:Name="ProgressPanel" Spacing="14" Visibility="{x:Bind ViewModel.IsRestoreRunning, Mode=OneWay}" Opacity="0">
+        <StackPanel.OpacityTransition>
+          <ScalarTransition Duration="0:0:0.1" />
+        </StackPanel.OpacityTransition>
+        <StackPanel Spacing="4">
+          <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataRestoringTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" TextWrapping="Wrap" />
+          <TextBlock Text="{x:Bind ViewModel.RestoreSummaryText, Mode=OneWay}" Foreground="{ThemeResource EqTextSecondaryBrush}" FontSize="{StaticResource EqFontMd}" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Spacing="8">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{x:Bind ViewModel.RestoreStageText, Mode=OneWay}" Foreground="{ThemeResource EqTextBrush}" FontSize="{StaticResource EqFontMd}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.RestorePercentText, Mode=OneWay}" Foreground="{ThemeResource EqTextSecondaryBrush}" FontSize="{StaticResource EqFontMd}" VerticalAlignment="Center" />
+          </Grid>
+          <ProgressBar Minimum="0" Maximum="100" Value="{x:Bind ViewModel.RestorePercent, Mode=OneWay}" Height="6" CornerRadius="3"
+                       Foreground="{ThemeResource EqGoldBrush}" Background="{ThemeResource EqBorderBrush}" />
+        </StackPanel>
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataRestoringHint')}" Foreground="{ThemeResource EqTextTertiaryBrush}" FontSize="{StaticResource EqFontSm}" TextWrapping="Wrap" />
+        <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Right" IsEnabled="{x:Bind ViewModel.CanCancelRestore, Mode=OneWay}"
+                Command="{x:Bind ViewModel.CancelRestoreCommand}" Content="{x:Bind services:Loc.Get('Common_Cancel')}" />
+      </StackPanel>
+      </Grid>
     </Border>
   </Grid>
 </UserControl>

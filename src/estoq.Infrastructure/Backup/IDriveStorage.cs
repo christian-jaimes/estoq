@@ -40,7 +40,7 @@ public interface IDriveStorage
 
     Task UploadAsync(string localPath, string name, string saltBase64, CancellationToken cancellationToken, IProgress<double>? progress = null);
 
-    Task DownloadAsync(string id, string destinationPath, CancellationToken cancellationToken);
+    Task DownloadAsync(string id, string destinationPath, CancellationToken cancellationToken, IProgress<double>? progress = null);
 
     Task DeleteAsync(string id, CancellationToken cancellationToken);
 }

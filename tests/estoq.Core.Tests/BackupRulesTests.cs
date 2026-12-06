@@ -6,7 +6,8 @@ namespace Estoq.Core.Tests;
 public class BackupRulesTests
 {
     [Theory]
-    [InlineData(0, 3)]
+    [InlineData(0, 0)]
+    [InlineData(2, 3)]
     [InlineData(6, 5)]
     [InlineData(7, 7)]
     [InlineData(1000, 30)]

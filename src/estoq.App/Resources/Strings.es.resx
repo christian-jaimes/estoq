@@ -919,7 +919,13 @@
   <data name="Settings_DataNever" xml:space="preserve"><value>Aún no hay copias. La primera se hará en breve.</value></data>
   <data name="Settings_DataProblemOffline" xml:space="preserve"><value>No se pudo conectar con Google Drive. La copia queda en este equipo y se subirá cuando vuelva la conexión.</value></data>
   <data name="Settings_DataProblemAuth" xml:space="preserve"><value>Google Drive necesita que vuelva a conectarlo.</value></data>
-  <data name="Settings_DataProblemFailed" xml:space="preserve"><value>La última copia falló. Pruebe Copiar ahora y compruebe que hay espacio libre en el disco.</value></data>
+  <data name="Settings_DataProblemFailed" xml:space="preserve"><value>La última copia falló. Pruebe Copiar ahora y compruebe que hay espacio libre en el disco.</value></data>
+  <data name="Settings_DataProblemFailedAt" xml:space="preserve"><value>La última copia falló al {0}: {1}</value></data>
+  <data name="Settings_DataProblemStepCopy" xml:space="preserve"><value>copiar la base de datos</value></data>
+  <data name="Settings_DataProblemStepCheck" xml:space="preserve"><value>comprobar la copia</value></data>
+  <data name="Settings_DataProblemStepSave" xml:space="preserve"><value>guardar el archivo de la copia</value></data>
+  <data name="Settings_DataProblemDiskFull" xml:space="preserve"><value>La última copia falló porque el disco está lleno. Libere espacio en la unidad donde estoq guarda sus datos e inténtelo de nuevo con Copiar ahora.</value></data>
+  <data name="Settings_DataProblemUpload" xml:space="preserve"><value>La copia se guardó en este equipo, pero Google Drive no aceptó la subida: {0}</value></data>
   <data name="Settings_DataListTitle" xml:space="preserve"><value>Copias</value></data>
   <data name="Settings_DataListOffline" xml:space="preserve"><value>No se pudo conectar con Google Drive, así que solo se muestran las copias de este equipo.</value></data>
   <data name="Settings_DataColDate" xml:space="preserve"><value>Fecha y hora</value></data>
@@ -943,8 +949,30 @@
   <data name="Settings_DataRestoreCannotOpen" xml:space="preserve"><value>No se pudo abrir la copia. Si se hizo en otro equipo, escriba la clave de recuperación; si no, el archivo puede estar dañado.</value></data>
   <data name="Settings_DataRestoreDownload" xml:space="preserve"><value>No se pudo descargar la copia. Compruebe la conexión e inténtelo de nuevo.</value></data>
   <data name="Busy_ConnectingDrive" xml:space="preserve"><value>Esperando el inicio de sesión de Google...</value></data>
-  <data name="Busy_BackingUp" xml:space="preserve"><value>Haciendo la copia...</value></data>
-  <data name="Busy_Restoring" xml:space="preserve"><value>Preparando la restauración...</value></data>
+  <data name="Settings_DataBackingUpTitle" xml:space="preserve"><value>Haciendo la copia</value></data>
+  <data name="Settings_DataBackingUpHint" xml:space="preserve"><value>Mantenga estoq abierto hasta que termine. Puede cancelar en cualquier momento; sus datos no cambian.</value></data>
+  <data name="Settings_DataBackupWhereLocal" xml:space="preserve"><value>Guardando una copia cifrada en este equipo</value></data>
+  <data name="Settings_DataBackupWhereCloud" xml:space="preserve"><value>Guardando una copia cifrada y subiéndola a Google Drive</value></data>
+  <data name="Settings_DataBackupWhereBoth" xml:space="preserve"><value>Guardando una copia cifrada en este equipo y en Google Drive</value></data>
+  <data name="Settings_DataBackupStageCopying" xml:space="preserve"><value>Copiando la base de datos...</value></data>
+  <data name="Settings_DataBackupStageEncrypting" xml:space="preserve"><value>Cifrando la copia con su clave de copia...</value></data>
+  <data name="Settings_DataBackupStageChecking" xml:space="preserve"><value>Comprobando que la copia esté completa...</value></data>
+  <data name="Settings_DataBackupStageSaving" xml:space="preserve"><value>Guardando el archivo de la copia...</value></data>
+  <data name="Settings_DataBackupStageUploading" xml:space="preserve"><value>Subiendo a Google Drive...</value></data>
+  <data name="Settings_DataBackupCancelling" xml:space="preserve"><value>Cancelando...</value></data>
+  <data name="Toast_BackupCancelled" xml:space="preserve"><value>Copia cancelada. No se guardó nada.</value></data>
+  <data name="Toast_BackupCancelledKept" xml:space="preserve"><value>Subida cancelada. La copia de este equipo se conservó y se subirá más tarde.</value></data>
+  <data name="Settings_DataRestoringTitle" xml:space="preserve"><value>Restaurando la copia</value></data>
+  <data name="Settings_DataRestoringHint" xml:space="preserve"><value>Mantenga estoq abierto. Se reinicia solo cuando la restauración esté lista. Sus datos actuales no cambian hasta entonces.</value></data>
+  <data name="Settings_DataRestoreInfo" xml:space="preserve"><value>Copia del {0} · {1} · {2}</value></data>
+  <data name="Settings_DataRestoreCancelling" xml:space="preserve"><value>Cancelando...</value></data>
+  <data name="Settings_DataRestoreStagePreparing" xml:space="preserve"><value>Preparando la copia...</value></data>
+  <data name="Settings_DataRestoreStageDownloading" xml:space="preserve"><value>Descargando desde Google Drive...</value></data>
+  <data name="Settings_DataRestoreStageChecking" xml:space="preserve"><value>Comprobando que la copia esté completa...</value></data>
+  <data name="Settings_DataRestoreStageSecuring" xml:space="preserve"><value>Protegiéndola con la clave de este equipo...</value></data>
+  <data name="Settings_DataRestoreStageSafety" xml:space="preserve"><value>Guardando una copia de seguridad de sus datos actuales...</value></data>
+  <data name="Settings_DataRestoreStageFinishing" xml:space="preserve"><value>Reiniciando estoq...</value></data>
+  <data name="Toast_RestoreCancelled" xml:space="preserve"><value>Restauración cancelada. Sus datos no cambiaron.</value></data>
   <data name="Toast_BackupScheduleSaved" xml:space="preserve"><value>Programación de copias guardada</value></data>
   <data name="Toast_BackupKeyCreated" xml:space="preserve"><value>Clave de recuperación creada</value></data>
   <data name="Toast_DriveConnected" xml:space="preserve"><value>Google Drive conectado</value></data>
@@ -1098,7 +1126,9 @@
   <data name="Settings_DataKeepTitle" xml:space="preserve"><value>Configuración de copias</value></data>
   <data name="Settings_DataKeepLocal" xml:space="preserve"><value>Copia local</value></data>
   <data name="Settings_DataKeepCloud" xml:space="preserve"><value>Copia en línea</value></data>
-  <data name="Settings_DataKeepCount" xml:space="preserve"><value>Conservar las últimas {0}</value></data>
+  <data name="Settings_DataKeepCount" xml:space="preserve"><value>Conservar las últimas {0}</value></data>
+  <data name="Settings_DataNotActive" xml:space="preserve"><value>No activo</value></data>
+  <data name="Toast_BackupNothingActive" xml:space="preserve"><value>No se hizo ninguna copia: Copia local y Copia en línea están en No activo. Active una primero.</value></data>
   <data name="Toast_BackupRetentionSaved" xml:space="preserve"><value>Configuración de copias guardada</value></data>
   <data name="Settings_DataAuto" xml:space="preserve"><value>Copias automáticas</value></data>
   <data name="Toast_BackupsOn" xml:space="preserve"><value>Copias activadas</value></data>

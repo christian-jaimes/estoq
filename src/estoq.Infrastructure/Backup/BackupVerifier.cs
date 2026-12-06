@@ -34,11 +34,15 @@ public sealed class BackupException : InvalidOperationException
 /// <summary>Checks that a backup file opens with its key, is intact and belongs to this version of estoq.</summary>
 public static class BackupVerifier
 {
-    public static BackupCheck Check(string path, string key)
+    /// <param name="checkVersion">
+    /// False when checking a copy of this computer's own live database (a backup): it can carry migrations from a newer build that was run on this data
+    /// (for example another branch), and that must not stop it being backed up. True for a restore, which must refuse a backup this build cannot read.
+    /// </param>
+    public static BackupCheck Check(string path, string key, bool checkVersion = true)
     {
         if (!BackupBundle.IsBundle(path))
         {
-            return CheckDatabase(path, key);
+            return CheckDatabase(path, key, checkVersion);
         }
 
         // A bundle (database and pictures): the database part is checked as a file of its own, then the pictures must decrypt end to end.
@@ -66,7 +70,7 @@ public static class BackupVerifier
         try
         {
             BackupBundle.ExtractDatabase(path, extracted);
-            var result = CheckDatabase(extracted, key);
+            var result = CheckDatabase(extracted, key, checkVersion);
             if (result != BackupCheck.Ok)
             {
                 return result;
@@ -87,7 +91,7 @@ public static class BackupVerifier
         }
     }
 
-    private static BackupCheck CheckDatabase(string path, string key)
+    private static BackupCheck CheckDatabase(string path, string key, bool checkVersion)
     {
         if (!EstoqDatabase.CanOpen(path, key))
         {
@@ -101,6 +105,11 @@ public static class BackupVerifier
             if (!string.Equals(Scalar(connection, "PRAGMA quick_check"), "ok", StringComparison.OrdinalIgnoreCase))
             {
                 return BackupCheck.Damaged;
+            }
+
+            if (!checkVersion)
+            {
+                return BackupCheck.Ok;
             }
 
             var known = KnownMigrations();
