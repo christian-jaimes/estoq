@@ -18,8 +18,10 @@ public sealed class CartLineViewModel
         string priceText,
         string totalText,
         string? stockNote,
-        Action<string, int> setQuantity)
+        Action<string, int> setQuantity,
+        string? thumbnailFile = null)
     {
+        ThumbnailFile = thumbnailFile;
         Number = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
         IsAlternateRow = number % 2 == 0;
         VariantId = variantId;
@@ -41,6 +43,9 @@ public sealed class CartLineViewModel
     }
 
     public string Number { get; }
+
+    /// <summary>Full path of the product's main thumbnail, or null.</summary>
+    public string? ThumbnailFile { get; }
 
     public bool IsAlternateRow { get; }
 

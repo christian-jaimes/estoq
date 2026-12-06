@@ -53,8 +53,10 @@ public sealed partial class InventoryRowViewModel : ObservableObject
         string statusKind,
         string statusText,
         bool isAlternateRow,
-        bool isSelected)
+        bool isSelected,
+        string? thumbnailFile = null)
     {
+        ThumbnailFile = thumbnailFile;
         Id = id;
         Name = name;
         Code = code;
@@ -76,8 +78,11 @@ public sealed partial class InventoryRowViewModel : ObservableObject
 
     public string Code { get; }
 
-    /// <summary>First-letter placeholder until products have pictures.</summary>
+    /// <summary>First-letter tile shown when the product has no picture.</summary>
     public string Initial { get; }
+
+    /// <summary>Full path of the main thumbnail, or null.</summary>
+    public string? ThumbnailFile { get; }
 
     public string Category { get; }
 
@@ -127,8 +132,10 @@ public sealed class ProductDetailViewModel
         string code,
         IReadOnlyList<DetailLine> overview,
         IReadOnlyList<VariantRowViewModel> variants,
-        IReadOnlyList<MovementRowViewModel> history)
+        IReadOnlyList<MovementRowViewModel> history,
+        string? pictureFile = null)
     {
+        PictureFile = pictureFile;
         Name = name;
         Code = code;
         Initial = name.Length > 0 ? name[..1].ToUpperInvariant() : string.Empty;
@@ -143,6 +150,9 @@ public sealed class ProductDetailViewModel
     public string Code { get; }
 
     public string Initial { get; }
+
+    /// <summary>Full path of the main full-size picture, or null.</summary>
+    public string? PictureFile { get; }
 
     public IReadOnlyList<DetailLine> Overview { get; }
 

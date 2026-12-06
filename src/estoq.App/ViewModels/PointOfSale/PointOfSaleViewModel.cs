@@ -18,6 +18,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     private const int MaxSuggestions = 6;
 
     private readonly IPointOfSaleService _service;
+    private readonly IProductImages _images;
     private readonly ISaleReceiptPrinter _printer;
     private readonly ISaleReceiptRenderer _renderer;
     private readonly ISessionService _session;
@@ -39,8 +40,10 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         ISaleReceiptRenderer renderer,
         ISessionService session,
         ILocalizer localizer,
-        IPopupService popups)
+        IPopupService popups,
+        IProductImages images)
     {
+        _images = images;
         _service = service;
         _printer = printer;
         _renderer = renderer;
@@ -438,7 +441,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
             CompletedSaleLines.Add(new CartLineViewModel(
                 number, line.VariantId, line.Name, line.Sku, line.Quantity,
                 CurrencyFormat.Amount(_settings.Rates.FromBase(line.UnitPrice, _currency), _currency, _localizer.Culture),
-                Show(line.LineTotal), null, static (_, _) => { }));
+                Show(line.LineTotal), null, static (_, _) => { }, _images.ThumbnailOfVariant(line.VariantId)));
         }
 
         CompletedPaymentLines.Clear();
@@ -664,7 +667,8 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
                 CurrencyFormat.Amount(rates.FromBase(line.UnitPrice, _currency), _currency, _localizer.Culture),
                 Show(line.LineTotal),
                 StockNote(onHand, line.Quantity),
-                SetQuantity));
+                SetQuantity,
+                _images.ThumbnailOfVariant(line.VariantId)));
         }
 
         PaymentLines.Clear();

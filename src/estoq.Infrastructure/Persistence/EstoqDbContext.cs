@@ -28,6 +28,7 @@ public sealed class EstoqDbContext(DbContextOptions<EstoqDbContext> options) : D
     public DbSet<Color> Colors => Set<Color>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<StockAdjustment> StockAdjustments => Set<StockAdjustment>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
     public DbSet<Currency> Currencies => Set<Currency>();
@@ -165,6 +166,16 @@ public sealed class EstoqDbContext(DbContextOptions<EstoqDbContext> options) : D
             e.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId);
             e.HasOne<Size>().WithMany().HasForeignKey(x => x.SizeId);
             e.HasOne<Color>().WithMany().HasForeignKey(x => x.ColorId);
+        });
+
+        b.Entity<ProductImage>(e =>
+        {
+            e.ToTable("product_images");
+            e.HasKey(x => x.ProductImageId);
+            e.Property(x => x.ImagePath).IsRequired();
+            e.Property(x => x.ThumbnailPath).IsRequired();
+            e.HasIndex(x => new { x.ProductId, x.SortOrder });
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<StockAdjustment>(e =>

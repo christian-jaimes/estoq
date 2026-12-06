@@ -29,7 +29,7 @@ Right:
 - Confirmation buttons: "Cancel" (also Esc) returns to the sale with everything kept; "Confirm sale" saves the sale to the system and prints the receipt automatically. On confirm the button shows a check mark for a moment, then morphs into two buttons: "Reprint receipt" (for when the first print failed) and "New sale" (clears the pop-up and starts a new sale), while Cancel morphs into "Close" (closes the pop-up). The title changes to "Sale completed" and shows the sale number. Fades are 100 ms ([[ui-implementation]], Confirm button morph).
 - Closing the POS with its close button, the scrim, Esc or F1 clears the in-progress cart, payments and discount. F1 toggles the POS pop-up. There is no "Clear sale" button: Esc and the X are the way out.
 - Out-of-stock or partial-stock lines show a warning under the item name; completing raises a "sold without stock" notification ([[app-shell]]).
-- Cart rows show the product photo when available; otherwise the photo square shows the product name's first letter until [[add-product]] stores images.
+- Cart rows show the product thumbnail ([[add-product]], "Product images"); the photo square shows the product name's first letter when there is none.
 - "Add discount" is a gold-tint button, not a second gold fill: one gold primary per view ([[ui-implementation]]).
 - Zelle, USDT and PayPal use a letter on a brand-colour disc, the only fixed colours besides the scrim.
 

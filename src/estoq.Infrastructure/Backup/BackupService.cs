@@ -35,9 +35,10 @@ public static class BackupErrors
 /// Makes, uploads, prunes and restores backups (docs/features/backup.md). Every run first writes an encrypted local copy to the backups folder,
 /// verified before it counts; then, when Google Drive is connected, uploads it. An upload that fails (offline, signed out) leaves the local copy and
 /// is retried by <see cref="UploadPendingAsync"/>. Old copies are pruned after a successful run: 7 local, 30 on Drive.
+/// When <c>imagesFolder</c> is given and holds pictures, they travel in the same file (<see cref="BackupBundle"/>); a restore stages them beside the database.
 /// </summary>
 public sealed class BackupService(
-    IBackupSource source, IBackupKeyStore keys, IDriveStorage drive, BackupStateStore state, string folder, TimeProvider clock) : IDisposable
+    IBackupSource source, IBackupKeyStore keys, IDriveStorage drive, BackupStateStore state, string folder, TimeProvider clock, string? imagesFolder = null) : IDisposable
 {
     private readonly SemaphoreSlim _busy = new(1, 1);
 
@@ -61,6 +62,7 @@ public sealed class BackupService(
             var name = BackupFileName.Create(now);
             var finalPath = Path.Combine(folder, name);
             var temporary = finalPath + ".tmp";
+            var databaseTemporary = finalPath + ".db.tmp";
             var key = keys.ReadKey();
 
             // Progress: copying the pages, then checking the copy, then (when Drive is connected) the upload.
@@ -70,7 +72,19 @@ public sealed class BackupService(
             progress?.Report(0);
             try
             {
-                await Task.Run(() => source.BackupTo(temporary, key, progress is null ? null : new Inline(p => progress.Report(p * copyEnd))), cancellationToken);
+                await Task.Run(() =>
+                {
+                    source.BackupTo(databaseTemporary, key, progress is null ? null : new Inline(p => progress.Report(p * copyEnd)));
+                    if (BackupBundle.HasImages(imagesFolder))
+                    {
+                        BackupBundle.Create(databaseTemporary, imagesFolder!, temporary, key);
+                        File.Delete(databaseTemporary);
+                    }
+                    else
+                    {
+                        File.Move(databaseTemporary, temporary, overwrite: true);
+                    }
+                }, cancellationToken);
                 progress?.Report(copyEnd);
                 if (await CheckWithProgressAsync(temporary, key, copyEnd, checkEnd, progress, cancellationToken) != BackupCheck.Ok)
                 {
@@ -85,6 +99,7 @@ public sealed class BackupService(
             catch (Exception error) when (error is not OperationCanceledException)
             {
                 DeleteQuietly(temporary);
+                DeleteQuietly(databaseTemporary);
                 state.Update(s => s.LastError = BackupErrors.Failed);
                 return new BackupOutcome(false, false, false, BackupErrors.Failed);
             }
@@ -241,10 +256,11 @@ public sealed class BackupService(
                 throw new BackupException(check);
             }
 
+            // The safety copy holds the database only: the pictures in use are kept as ProductImages.before-restore when the restore is swapped in.
             var safety = Path.Combine(folder, "estoq-safety-" + clock.GetUtcNow().UtcDateTime.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + BackupFileName.Extension);
             var currentKey = keys.ReadKey();
             await Task.Run(() => source.BackupTo(safety, currentKey), cancellationToken);
-            await Task.Run(() => source.StageRestore(path, key), cancellationToken);
+            await Task.Run(() => StageRestoreFiles(path, key), cancellationToken);
 
             if (!salt.AsSpan().SequenceEqual(keys.ReadSalt()))
             {
@@ -260,6 +276,47 @@ public sealed class BackupService(
             }
 
             _busy.Release();
+        }
+    }
+
+    /// <summary>
+    /// Stages the pictures first, then the database; if the database cannot be staged the staged pictures are removed again, so a failed restore leaves
+    /// nothing half staged and never touches the live folder. A plain database backup stages an empty picture folder (its database has no picture rows).
+    /// </summary>
+    private void StageRestoreFiles(string path, string key)
+    {
+        var databasePath = path;
+        var extracted = path + ".restore-db.tmp";
+        try
+        {
+            if (BackupBundle.IsBundle(path))
+            {
+                BackupBundle.ExtractDatabase(path, extracted);
+                databasePath = extracted;
+            }
+
+            if (imagesFolder is not null)
+            {
+                BackupBundle.StageImages(path, key, imagesFolder);
+            }
+
+            try
+            {
+                source.StageRestore(databasePath, key);
+            }
+            catch
+            {
+                if (imagesFolder is not null)
+                {
+                    BackupBundle.DiscardStagedImages(imagesFolder);
+                }
+
+                throw;
+            }
+        }
+        finally
+        {
+            DeleteQuietly(extracted);
         }
     }
 

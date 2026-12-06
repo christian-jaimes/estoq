@@ -36,6 +36,59 @@ public static class BackupVerifier
 {
     public static BackupCheck Check(string path, string key)
     {
+        if (!BackupBundle.IsBundle(path))
+        {
+            return CheckDatabase(path, key);
+        }
+
+        // A bundle (database and pictures): the database part is checked as a file of its own, then the pictures must decrypt end to end.
+        BackupBundle.Header? header;
+        try
+        {
+            header = BackupBundle.ReadHeader(path);
+        }
+        catch (IOException)
+        {
+            return BackupCheck.Damaged;
+        }
+
+        if (header is null)
+        {
+            return BackupCheck.Damaged;
+        }
+
+        if (header.Version > BackupBundle.FormatVersion)
+        {
+            return BackupCheck.NewerVersion;
+        }
+
+        var extracted = path + ".check.tmp";
+        try
+        {
+            BackupBundle.ExtractDatabase(path, extracted);
+            var result = CheckDatabase(extracted, key);
+            if (result != BackupCheck.Ok)
+            {
+                return result;
+            }
+
+            return BackupBundle.VerifyImages(path, key) ? BackupCheck.Ok : BackupCheck.Damaged;
+        }
+        catch (Exception error) when (error is InvalidDataException or IOException or EndOfStreamException)
+        {
+            return BackupCheck.Damaged;
+        }
+        finally
+        {
+            foreach (var suffix in (string[])["", "-wal", "-shm", "-journal"])
+            {
+                File.Delete(extracted + suffix);
+            }
+        }
+    }
+
+    private static BackupCheck CheckDatabase(string path, string key)
+    {
         if (!EstoqDatabase.CanOpen(path, key))
         {
             return BackupCheck.CannotOpen;

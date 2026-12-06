@@ -17,6 +17,14 @@ Extra feature (CPT50), after the back end. Owner only, in [[settings]] > Data. L
 - Notifications ([[app-shell]]): "backup failed" and "backup is X days old" (more than twice the schedule interval since the last backup, once a day at most). Staleness counts Drive uploads when connected, otherwise local copies.
 - Machine-local state lives in `backup-state.json` (schedule, last success times, uploaded list, last problem). Schedule, connect, disconnect, key creation and restores are audited ([[decisions]] 30).
 
+## Product pictures
+
+A backup with pictures is one `.estoqbak` file, so local copies, Drive uploads, pruning and the list need no change (CPT55). Two formats:
+- **Format 1, database only.** The encrypted database as before. Written when `ProductImages` holds no pictures, and the only format of every older backup, which still restore.
+- **Format 2, bundle.** A 28-byte header (magic `ESTOQBAK`, format number, two lengths), then the encrypted database exactly as in format 1, then a zip of `ProductImages` (`<product_id>/<file>.webp`, stored without recompression) encrypted with AES-256-GCM in 1 MiB chunks. The key is derived from the backup key (SHA-256 of a fixed label and the key), so the recovery key opens the pictures too. Each chunk is authenticated and the last one is marked, so a wrong key, a changed byte or a cut file fails. The pictures are encrypted even though the live folder is not (Q22 in [[open-questions]]), because a backup leaves the computer.
+- A file with a format number higher than this estoq knows is rejected as "from a newer estoq", as before. An older estoq that opens a bundle sees an unreadable file.
+- Verification checks the database part as a file of its own, then decrypts the whole pictures part. The safety copy before a restore holds the database only; the pictures in use are kept as a folder (below).
+
 ## On/off
 
 The switch at the top right of Settings > Data turns automatic backups on or off (audited as `backup_enabled_changed`). Off: no scheduled backups, no upload retries and no "backup is old" notices, and the selectors (retention, schedule) are disabled. Back up now stays available for manual backups, which still upload to Google Drive when connected. Existing backups stay, and can still be restored or deleted. Default on.
@@ -45,6 +53,7 @@ Settings > Data > Restore beside a dated backup (local, Drive or both):
 2. The file is downloaded when needed, opened with the key, checked for damage and for being made by a newer estoq.
 3. A safety copy of the current data is saved in the Backups folder (`estoq-safety-*.estoqbak`, kept).
 4. The verified file is rekeyed to this computer's database key and staged next to the database; estoq restarts and swaps it in before the database opens. The replaced database is kept as `estoq.db.before-restore`.
+5. Pictures: staged first as `ProductImages.restore` (unpacked into a `.tmp` folder, then renamed, so a failure never leaves a partial folder), then the database. If the database cannot be staged the staged pictures are removed. At the next start, once the database swap succeeded, the folder in use becomes `ProductImages.before-restore` (replacing an older one) and the staged one takes its place. A swap cut short puts the folder back and retries at the next start. A database-only backup stages an empty folder, so pictures always match the restored rows (the old pictures stay in `before-restore`). A missing picture file never blocks anything: the screen shows the first-letter tile.
 5. After restoring a backup from another computer, this computer adopts that recovery key, so one recovery key opens every backup.
 
 New computer: install estoq, run the wizard, then Settings > Data, connect Drive, restore with the old recovery key. The wizard has no restore shortcut yet.

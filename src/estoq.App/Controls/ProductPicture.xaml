@@ -1,0 +1,14 @@
+<UserControl
+    x:Class="Estoq.App.Controls.ProductPicture"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- A product picture with the first-letter tile behind it. The picture covers the tile once it has loaded; a missing or unreadable file leaves the tile. -->
+  <Grid>
+    <Border x:Name="Tile" Background="{ThemeResource EqGoldTintBrush}">
+      <TextBlock x:Name="InitialText" FontFamily="{StaticResource EqBrandFont}" Foreground="{ThemeResource EqGoldInkBrush}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Border>
+    <Border x:Name="Picture" Visibility="Collapsed" />
+  </Grid>
+</UserControl>

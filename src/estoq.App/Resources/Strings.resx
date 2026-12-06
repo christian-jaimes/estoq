@@ -165,6 +165,10 @@
   <data name="Add_VariantHasStock" xml:space="preserve"><value>{0} still has {1} in stock. Book it off with a stock adjustment first, then remove it.</value></data>
   <data name="Add_ChangeVariantAdded" xml:space="preserve"><value>Variant added</value></data>
   <data name="Add_ChangeVariantRemoved" xml:space="preserve"><value>Variant removed</value></data>
+  <data name="Add_ChangeImages" xml:space="preserve"><value>Images</value></data>
+  <data name="Add_ChangeImagesRemoved" xml:space="preserve"><value>removed: {0}</value></data>
+  <data name="Add_ChangeImagesAdded" xml:space="preserve"><value>added: {0}</value></data>
+  <data name="Add_ChangeMainImage" xml:space="preserve"><value>Main image (position)</value></data>
   <data name="Add_PlainVariant" xml:space="preserve"><value>Single variant</value></data>
   <data name="Add_Duplicate" xml:space="preserve"><value>A product with this brand, type and model label already exists: {0}. Add variants or stock to that product instead.</value></data>
   <data name="Add_SizeOne" xml:space="preserve"><value>size</value></data>
