@@ -254,12 +254,10 @@
                           </Grid.ColumnDefinitions>
 
                           <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                            <!-- First-letter placeholder until products have pictures. -->
-                            <Border Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqGoldTintBrush}"
-                                    VerticalAlignment="Center">
-                              <TextBlock Text="{x:Bind Initial}" FontFamily="{StaticResource EqBrandFont}" FontSize="{StaticResource EqFontXl}"
-                                         Foreground="{ThemeResource EqGoldInkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
+                            <!-- Thumbnail of the main picture; the first letter shows when the product has none. -->
+                            <controls:ProductPicture Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}" VerticalAlignment="Center"
+                                                     FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="80"
+                                                     FontSize="{StaticResource EqFontXl}" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                               <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="15"
                                          Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
@@ -313,10 +311,9 @@
         <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
 
           <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-            <Border Width="84" Height="84" CornerRadius="{StaticResource EqRadiusLg}" Background="{ThemeResource EqGoldTintBrush}" VerticalAlignment="Top">
-              <TextBlock Text="{x:Bind ViewModel.Detail.Initial, Mode=OneWay}" FontFamily="{StaticResource EqBrandFont}" FontSize="32"
-                         Foreground="{ThemeResource EqGoldInkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
+            <controls:ProductPicture Width="84" Height="84" CornerRadius="{StaticResource EqRadiusLg}" VerticalAlignment="Top"
+                                     FilePath="{x:Bind ViewModel.Detail.PictureFile, Mode=OneWay}" Initial="{x:Bind ViewModel.Detail.Initial, Mode=OneWay}"
+                                     DecodeWidth="200" FontSize="32" />
             <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
               <TextBlock Text="{x:Bind ViewModel.Detail.Name, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
               <TextBlock Text="{x:Bind ViewModel.Detail.Code, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />

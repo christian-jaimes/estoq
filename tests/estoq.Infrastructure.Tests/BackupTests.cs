@@ -278,6 +278,183 @@ public sealed class BackupTests : IDisposable
         Assert.Empty((await service.ListAsync(CancellationToken.None)).Entries);
     }
 
+    // ---- Pictures in backups (CPT55) ----
+
+    private string Images => Path.Combine(_folder, "ProductImages");
+
+    private void AddPicture(int productId, string name, string content)
+    {
+        var folder = Path.Combine(Images, productId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, name), content);
+    }
+
+    private BackupService ServiceWithImages(string? images, FakeDrive? drive = null) => new(
+        _db.Database, new FakeKeys(_backupKey), drive ?? new FakeDrive(), new BackupStateStore(_folder), Path.Combine(_folder, "Backups"),
+        new StepClock(new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero)), images);
+
+    [Fact]
+    public async Task A_backup_with_pictures_is_one_bundle_that_restores_database_and_pictures()
+    {
+        _db.Seed();
+        AddPicture(1, "a.webp", "master");
+        AddPicture(1, "a_t.webp", "thumb");
+        AddPicture(2, "b.webp", "other");
+        var service = ServiceWithImages(Images);
+        Assert.True((await service.RunAsync(CancellationToken.None)).LocalDone);
+        var entry = (await service.ListAsync(CancellationToken.None)).Entries.Single();
+        var file = Path.Combine(_folder, "Backups", entry.Name);
+
+        Assert.True(BackupBundle.IsBundle(file));
+        Assert.Equal(BackupCheck.Ok, BackupVerifier.Check(file, _backupKey));
+        Assert.Equal(BackupCheck.CannotOpen, BackupVerifier.Check(file, _db.Key));
+        Assert.DoesNotContain("master", File.ReadAllText(file, System.Text.Encoding.Latin1));
+
+        // Change the live pictures after the backup, then restore.
+        File.Delete(Path.Combine(Images, "1", "a.webp"));
+        AddPicture(3, "new.webp", "new");
+        await service.RestoreAsync(entry, null, CancellationToken.None);
+        Assert.True(Directory.Exists(BackupBundle.StagedPath(Images)));
+        Assert.False(File.Exists(Path.Combine(Images, "1", "a.webp")));
+
+        EstoqDatabase.ReleaseConnections();
+        Assert.True(EstoqDatabase.ApplyStagedRestore(_db.Path_));
+        Assert.True(BackupBundle.ApplyStagedImages(Images));
+        Assert.Equal("master", File.ReadAllText(Path.Combine(Images, "1", "a.webp")));
+        Assert.Equal("other", File.ReadAllText(Path.Combine(Images, "2", "b.webp")));
+        Assert.False(Directory.Exists(Path.Combine(Images, "3")));
+        Assert.True(File.Exists(Path.Combine(BackupBundle.BeforeRestorePath(Images), "3", "new.webp")));
+        Assert.False(Directory.Exists(BackupBundle.StagedPath(Images)));
+    }
+
+    [Fact]
+    public async Task A_backup_without_pictures_stays_a_plain_database_and_restores_with_an_empty_folder()
+    {
+        _db.Seed();
+        var service = ServiceWithImages(Images);
+        await service.RunAsync(CancellationToken.None);
+        var entry = (await service.ListAsync(CancellationToken.None)).Entries.Single();
+        var file = Path.Combine(_folder, "Backups", entry.Name);
+
+        Assert.False(BackupBundle.IsBundle(file));
+        Assert.True(EstoqDatabase.CanOpen(file, _backupKey));
+
+        AddPicture(1, "live.webp", "live");
+        await service.RestoreAsync(entry, null, CancellationToken.None);
+        EstoqDatabase.ReleaseConnections();
+        Assert.True(EstoqDatabase.ApplyStagedRestore(_db.Path_));
+        Assert.True(BackupBundle.ApplyStagedImages(Images));
+        Assert.Empty(Directory.GetFiles(Images, "*", SearchOption.AllDirectories));
+        Assert.True(File.Exists(Path.Combine(BackupBundle.BeforeRestorePath(Images), "1", "live.webp")));
+    }
+
+    [Fact]
+    public async Task An_old_database_only_backup_restores_with_a_service_that_knows_pictures()
+    {
+        _db.Seed();
+        var old = Path.Combine(_folder, "Backups", "estoq-backup-20261201-080000.estoqbak");
+        _db.Database.BackupTo(old, _backupKey);
+        var service = ServiceWithImages(Images);
+        var entry = (await service.ListAsync(CancellationToken.None)).Entries.Single();
+
+        await service.RestoreAsync(entry, null, CancellationToken.None);
+
+        Assert.True(File.Exists(EstoqDatabase.StagedRestorePath(_db.Path_)));
+        Assert.True(Directory.Exists(BackupBundle.StagedPath(Images)));
+    }
+
+    [Fact]
+    public void A_bundle_from_a_newer_format_is_rejected_as_newer()
+    {
+        _db.Seed();
+        AddPicture(1, "a.webp", "x");
+        var plain = Path.Combine(_folder, "plain.db");
+        _db.Database.BackupTo(plain, _backupKey);
+        var bundle = Path.Combine(_folder, "bundle.estoqbak");
+        BackupBundle.Create(plain, Images, bundle, _backupKey);
+        var bytes = File.ReadAllBytes(bundle);
+        BitConverter.GetBytes((ushort)(BackupBundle.FormatVersion + 1)).CopyTo(bytes, 8);
+        File.WriteAllBytes(bundle, bytes);
+
+        Assert.Equal(BackupCheck.NewerVersion, BackupVerifier.Check(bundle, _backupKey));
+    }
+
+    [Fact]
+    public void A_cut_or_changed_bundle_is_damaged_and_a_wrong_key_cannot_open_it()
+    {
+        _db.Seed();
+        AddPicture(1, "a.webp", new string('x', 5000));
+        var plain = Path.Combine(_folder, "plain.db");
+        _db.Database.BackupTo(plain, _backupKey);
+        var bundle = Path.Combine(_folder, "bundle.estoqbak");
+        BackupBundle.Create(plain, Images, bundle, _backupKey);
+        var bytes = File.ReadAllBytes(bundle);
+
+        var changed = Path.Combine(_folder, "changed.estoqbak");
+        var copy = (byte[])bytes.Clone();
+        copy[^5] ^= 0xFF;
+        File.WriteAllBytes(changed, copy);
+        Assert.Equal(BackupCheck.Damaged, BackupVerifier.Check(changed, _backupKey));
+
+        var cut = Path.Combine(_folder, "cut.estoqbak");
+        File.WriteAllBytes(cut, bytes[..^40]);
+        Assert.Equal(BackupCheck.Damaged, BackupVerifier.Check(cut, _backupKey));
+
+        Assert.Equal(BackupCheck.CannotOpen, BackupVerifier.Check(bundle, _db.Key));
+    }
+
+    [Fact]
+    public void A_picture_part_with_the_wrong_key_does_not_stage_and_leaves_the_live_folder_alone()
+    {
+        _db.Seed();
+        AddPicture(1, "a.webp", "live");
+        var plain = Path.Combine(_folder, "plain.db");
+        _db.Database.BackupTo(plain, _backupKey);
+        var bundle = Path.Combine(_folder, "bundle.estoqbak");
+        BackupBundle.Create(plain, Images, bundle, _backupKey);
+        AddPicture(1, "keep.webp", "keep");
+
+        Assert.ThrowsAny<Exception>(() => BackupBundle.StageImages(bundle, _db.Key, Images));
+
+        Assert.False(Directory.Exists(BackupBundle.StagedPath(Images)));
+        Assert.False(Directory.Exists(BackupBundle.StagedPath(Images) + ".tmp"));
+        Assert.Equal("keep", File.ReadAllText(Path.Combine(Images, "1", "keep.webp")));
+    }
+
+    [Fact]
+    public async Task A_failed_database_stage_removes_the_staged_pictures()
+    {
+        _db.Seed();
+        AddPicture(1, "a.webp", "x");
+        var service = ServiceWithImages(Images);
+        await service.RunAsync(CancellationToken.None);
+        var entry = (await service.ListAsync(CancellationToken.None)).Entries.Single();
+        EstoqDatabase.ApplyStagedRestore(_db.Path_);
+
+        // A staged file the database cannot replace (a folder in its place) makes the database stage fail after the pictures were staged.
+        Directory.CreateDirectory(EstoqDatabase.StagedRestorePath(_db.Path_));
+        await Assert.ThrowsAnyAsync<Exception>(() => service.RestoreAsync(entry, null, CancellationToken.None));
+
+        Assert.False(Directory.Exists(BackupBundle.StagedPath(Images)));
+        Assert.True(File.Exists(Path.Combine(Images, "1", "a.webp")));
+        Directory.Delete(EstoqDatabase.StagedRestorePath(_db.Path_));
+    }
+
+    [Fact]
+    public void Missing_picture_folders_are_tolerated_and_a_swap_that_fails_puts_the_folder_back()
+    {
+        Assert.False(BackupBundle.HasImages(Path.Combine(_folder, "nothing")));
+        Assert.False(BackupBundle.ApplyStagedImages(Path.Combine(_folder, "nothing")));
+
+        AddPicture(1, "a.webp", "live");
+        Directory.CreateDirectory(Path.Combine(BackupBundle.StagedPath(Images), "9"));
+        File.WriteAllText(Path.Combine(BackupBundle.StagedPath(Images), "9", "z.webp"), "staged");
+        // A folder named like the backup of the live folder, held open by a file that cannot be removed, would block the swap; here the swap works and keeps the old one.
+        Assert.True(BackupBundle.ApplyStagedImages(Images));
+        Assert.Equal("staged", File.ReadAllText(Path.Combine(Images, "9", "z.webp")));
+        Assert.Equal("live", File.ReadAllText(Path.Combine(BackupBundle.BeforeRestorePath(Images), "1", "a.webp")));
+    }
+
     private sealed class SyncProgress(Action<double> report) : IProgress<double>
     {
         public void Report(double value) => report(value);

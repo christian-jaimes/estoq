@@ -31,8 +31,15 @@ public sealed class DbCatalogService : ICatalogService
     private readonly ActionGuard _guard;
     private readonly IActorProvider _actors;
 
-    public DbCatalogService(ISettingsService settings, ISessionService session, IStoreSettingsTable store, IAppDatabase database, ActionGuard guard, IActorProvider actors)
+    private readonly IProductImageStore _images;
+    private readonly IProductImages _imageLookup;
+
+    public DbCatalogService(
+        ISettingsService settings, ISessionService session, IStoreSettingsTable store, IAppDatabase database, ActionGuard guard, IActorProvider actors,
+        IProductImageStore images, IProductImages imageLookup)
     {
+        _images = images;
+        _imageLookup = imageLookup;
         _settings = settings;
         _session = session;
         _store = store;
@@ -105,7 +112,7 @@ public sealed class DbCatalogService : ICatalogService
     /// </summary>
     public long NextBarcodeSequence { get; private set; } = 1;
 
-    public Task<IReadOnlyList<AddedArticle>> SaveAsync(NewProduct product)
+    public async Task<IReadOnlyList<AddedArticle>> SaveAsync(NewProduct product)
     {
         ArgumentNullException.ThrowIfNull(product);
         _guard.Require(_actors.Current, Permission.AddProductOrReceiveStock);
@@ -134,23 +141,35 @@ public sealed class DbCatalogService : ICatalogService
         context.SaveChanges();
 
         var added = AddVariants(context, entity, product.Variants, product.SupplierBarcode, product.CostPrice, product.SellingPrice, product.Name);
+        var choices = product.ImagePaths.Select((path, index) => new ImageChoice(null, path, index == product.MainImageIndex)).ToList();
+        var imageChanges = await ApplyImagesAsync(context, entity.ProductId, choices);
         AuditWriter.Add(context,
         [
             new AuditEvent(AuditEvents.ProductAdded, "products", CatalogQueries.Text(entity.ProductId), "name", null, entity.ProductName,
                 _actors.Current.UserId, null, DateTime.UtcNow),
         ]);
-        context.SaveChanges();
-        transaction.Commit();
+        try
+        {
+            context.SaveChanges();
+            transaction.Commit();
+        }
+        catch
+        {
+            _images.DeleteProduct(entity.ProductId);
+            throw;
+        }
 
+        imageChanges.Finish(_images);
+        _imageLookup.Invalidate();
         _products.Add(new ExistingProduct(
             CatalogQueries.Text(entity.ProductId),
             new ProductIdentity(product.Brand, product.ProductType, product.ModelLabel),
             product.Name));
         NextBarcodeSequence = Math.Max(NextBarcodeSequence, (context.ProductVariants.Max(v => (int?)v.VariantId) ?? 0) + 1L);
-        return Task.FromResult<IReadOnlyList<AddedArticle>>(added);
+        return added;
     }
 
-    public Task UpdateProductAsync(ProductEdit edit)
+    public async Task UpdateProductAsync(ProductEdit edit)
     {
         ArgumentNullException.ThrowIfNull(edit);
         _guard.Require(_actors.Current, Permission.EditProductDetailsAndPrices);
@@ -238,6 +257,7 @@ public sealed class DbCatalogService : ICatalogService
         EnsureVariantChoices(context, typeId, newVariants);
         context.SaveChanges();
         AddVariants(context, product, newVariants, edit.SupplierBarcode, null, 0m, name);
+        var imageChanges = edit.Images is null ? ImageChanges.None : await ApplyImagesAsync(context, productId, edit.Images);
 
         foreach (var (field, before, after) in changes)
         {
@@ -254,8 +274,19 @@ public sealed class DbCatalogService : ICatalogService
             });
         }
 
-        context.SaveChanges();
-        transaction.Commit();
+        try
+        {
+            context.SaveChanges();
+            transaction.Commit();
+        }
+        catch
+        {
+            imageChanges.Undo(_images);
+            throw;
+        }
+
+        imageChanges.Finish(_images);
+        _imageLookup.Invalidate();
 
         // Keep the duplicate check in step with the new brand, product type and model label.
         var index = _products.FindIndex(existing => existing.Identity == original);
@@ -265,7 +296,95 @@ public sealed class DbCatalogService : ICatalogService
         }
 
         NextBarcodeSequence = Math.Max(NextBarcodeSequence, (context.ProductVariants.Max(v => (int?)v.VariantId) ?? 0) + 1L);
-        return Task.CompletedTask;
+    }
+
+    /// <summary>Files to delete once the save is final (<see cref="Removed"/>) or if it fails (<see cref="Added"/>).</summary>
+    private sealed record ImageChanges(List<StoredImage> Added, List<StoredImage> Removed)
+    {
+        public static ImageChanges None => new([], []);
+
+        public void Finish(IProductImageStore store)
+        {
+            foreach (var image in Removed)
+            {
+                store.Delete(image);
+            }
+        }
+
+        public void Undo(IProductImageStore store)
+        {
+            foreach (var image in Added)
+            {
+                store.Delete(image);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Makes the product's pictures match <paramref name="choices"/>: stored pictures not listed are removed, picked files are imported (an unreadable
+    /// file is skipped), and order and main picture are set. Rows are written here; files of removed pictures are deleted only after the commit.
+    /// </summary>
+    private async Task<ImageChanges> ApplyImagesAsync(EstoqDbContext context, int productId, IReadOnlyList<ImageChoice> choices)
+    {
+        var changes = ImageChanges.None;
+        try
+        {
+            var stored = context.ProductImages.Where(i => i.ProductId == productId).ToList();
+            var byId = stored.ToDictionary(i => CatalogQueries.Text(i.ProductImageId));
+            var kept = new List<(ProductImage Row, bool IsMain)>();
+            foreach (var choice in choices.Take(ProductImageRules.MaxImages))
+            {
+                if (choice.ImageId is not null && byId.TryGetValue(choice.ImageId, out var existing))
+                {
+                    kept.Add((existing, choice.IsMain));
+                }
+                else if (choice.SourcePath is { Length: > 0 } source)
+                {
+                    try
+                    {
+                        var file = await _images.ImportAsync(productId, source);
+                        changes.Added.Add(file);
+                        var row = new ProductImage { ProductId = productId, ImagePath = file.MasterPath, ThumbnailPath = file.ThumbnailPath, CreatedAt = DateTime.UtcNow };
+                        context.ProductImages.Add(row);
+                        kept.Add((row, choice.IsMain));
+                    }
+                    catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+                    {
+                        // An unreadable file is skipped; the others still save.
+                    }
+                }
+            }
+
+            var keptRows = kept.Select(k => k.Row).ToHashSet();
+            foreach (var row in stored.Where(row => !keptRows.Contains(row)))
+            {
+                changes.Removed.Add(new StoredImage(row.ImagePath, row.ThumbnailPath));
+                context.ProductImages.Remove(row);
+            }
+
+            var main = kept.FindIndex(k => k.IsMain);
+            for (var index = 0; index < kept.Count; index++)
+            {
+                kept[index].Row.SortOrder = index;
+                kept[index].Row.IsMain = index == Math.Max(0, main);
+            }
+
+            if (changes.Added.Count > 0 || changes.Removed.Count > 0)
+            {
+                var owner = context.Products.Find(productId);
+                if (owner is not null)
+                {
+                    owner.UpdatedAt = DateTime.UtcNow;
+                }
+            }
+
+            return changes;
+        }
+        catch
+        {
+            changes.Undo(_images);
+            throw;
+        }
     }
 
     private List<AddedArticle> AddVariants(

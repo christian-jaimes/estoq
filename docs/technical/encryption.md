@@ -6,7 +6,7 @@ Decision 12 in [[decisions]]. Implemented in the back-end phase ([[roadmap]]), b
 
 - The SQLite database.
 - Local backups and Google Drive backups ([[backup]]).
-- The product images folder.
+- The product images folder (not yet: images are plain WebP files for now, see Q22 in [[open-questions]]).
 
 ## Library
 

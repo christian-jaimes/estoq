@@ -74,6 +74,20 @@ public sealed class Product
     public DateTime UpdatedAt { get; set; }
 }
 
+/// <summary>One picture of a product. Paths are relative to the ProductImages folder and use forward slashes.</summary>
+public sealed class ProductImage
+{
+    public int ProductImageId { get; set; }
+    public int ProductId { get; set; }
+    /// <summary>The full-size WebP copy (about 1200 px long edge).</summary>
+    public string ImagePath { get; set; } = "";
+    /// <summary>The list WebP copy (about 300 px long edge).</summary>
+    public string ThumbnailPath { get; set; } = "";
+    public int SortOrder { get; set; }
+    public bool IsMain { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
 public sealed class ProductVariant
 {
     public int VariantId { get; set; }

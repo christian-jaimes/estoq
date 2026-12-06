@@ -16,7 +16,7 @@ namespace Estoq.App.ViewModels.AddProduct;
 /// </summary>
 public sealed partial class AddProductViewModel : ObservableObject
 {
-    private const int MaxImages = 30;
+    private const int MaxImages = ProductImageRules.MaxImages;
 
     private readonly ICatalogService _catalog;
     private readonly ILocalizer _localizer;
@@ -45,8 +45,11 @@ public sealed partial class AddProductViewModel : ObservableObject
     private decimal _editCost;
     private readonly Dictionary<string, string> _editArticleIds = new(StringComparer.OrdinalIgnoreCase);
 
-    public AddProductViewModel(ICatalogService catalog, ILocalizer localizer, ISessionService session, ILogoPickerService imagePicker)
+    private readonly IProductImages _productImages;
+
+    public AddProductViewModel(ICatalogService catalog, ILocalizer localizer, ISessionService session, ILogoPickerService imagePicker, IProductImages productImages)
     {
+        _productImages = productImages;
         _catalog = catalog;
         _localizer = localizer;
         _session = session;
@@ -433,7 +436,32 @@ public sealed partial class AddProductViewModel : ObservableObject
 
         TickExistingChoices();
         RebuildVariants();
+        _ = LoadStoredImagesAsync(edit.Id);
     }
+
+    /// <summary>Edit mode: shows the product's stored pictures. They load in the background, so the pop-up opens at once; a closed or reset pop-up drops late results.</summary>
+    private async Task LoadStoredImagesAsync(string productId)
+    {
+        var stored = await Task.Run(() => _productImages.List(productId));
+        if (_editOriginal?.Id != productId || stored.Count == 0) return;
+        foreach (var info in stored)
+        {
+            var preview = await _imagePicker.LoadPreviewAsync(info.MasterFile);
+            if (preview is null || _editOriginal?.Id != productId) continue;
+            Images.Add(new ProductImageViewModel(info.MasterFile, preview, SelectProductImage, RemoveProductImage, info.ImageId));
+            if (info.IsMain || MainImage is null) MainImage = preview;
+        }
+
+        OnPropertyChanged(nameof(ImagePosition));
+        OnPropertyChanged(nameof(HasImages));
+        OnPropertyChanged(nameof(CanAddImage));
+        AddImageCommand.NotifyCanExecuteChanged();
+    }
+
+    private List<ImageChoice> ImageChoices() => [.. Images.Select(i => new ImageChoice(
+        i.ImageId,
+        i.ImageId is null ? i.Path : null,
+        ReferenceEquals(i.Preview, MainImage)))];
 
     /// <summary>Edit mode: ticks the sizes and colours the product's variants already use, adding any the lists do not offer.</summary>
     private void TickExistingChoices()
@@ -623,7 +651,8 @@ public sealed partial class AddProductViewModel : ObservableObject
                     ShowCost ? ParsePrice(v.CostPriceText, out _) ?? costDefault : null))
                 .ToList(),
             addedVariants,
-            removedIds);
+            removedIds,
+            ImageChoices());
         await UserFeedback.RunAsync("Busy_Saving", () => _catalog.UpdateProductAsync(edit));
         UserFeedback.Success("Toast_ProductUpdated");
         Saved?.Invoke(this, EventArgs.Empty);
@@ -976,7 +1005,8 @@ public sealed partial class AddProductViewModel : ObservableObject
                 .Select(v => new NewVariant(v.Size, v.Colour, v.Sku.Trim(), v.InternalBarcode, v.OpeningStockUnits,
                     !v.IsSellingPriceCustomized || string.IsNullOrWhiteSpace(v.SellingPriceText) ? null : decimal.Parse(v.SellingPriceText.Trim(), NumberStyles.Number, _localizer.Culture),
                     !v.IsCostPriceCustomized || string.IsNullOrWhiteSpace(v.CostPriceText) ? null : decimal.Parse(v.CostPriceText.Trim(), NumberStyles.Number, _localizer.Culture)))
-                .ToList());
+                .ToList(),
+            Math.Max(0, Images.ToList().FindIndex(i => ReferenceEquals(i.Preview, MainImage))));
     }
 
     private void ShowCompleted(IReadOnlyList<AddedArticle> added, IReadOnlyList<VariantRowViewModel> rows)

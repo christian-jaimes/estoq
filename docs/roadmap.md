@@ -58,6 +58,7 @@ Build each rule before or with the first screen that needs it.
 - [x] SQLite data layer and migrations, encrypted from the start ([[data-layer]], [[encryption]]); all screens on the SQLite services (CPT43)
 - [ ] Application services, permissions and approval ([[roles-and-permissions]])
 - [ ] Audit log for sensitive actions, settings and staff changes ([[data-model]])
+- [x] Product image storage: WebP master and thumbnail on disk, `product_images` table ([[add-product]]) (CPT55; included in backup and restore, [[backup]])
 
 ### Extra features
 

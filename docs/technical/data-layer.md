@@ -38,7 +38,7 @@ All tables, columns in snake_case. Money and rates are integers scaled by 10,000
 | Sales | `sales`, `sale_items`, `payments`, `returns`, `return_items` |
 | System | `audit_logs`, `notifications` |
 
-Differences from the plan in [[data-model]]: roles stay a checked text column on `users` (permissions live in Core code); payments for a sale or a return share `payments` (`sale_id` xor `return_id`, `direction` in or refund); `store_settings` stays key/value as in the dummy file; `product_images` and `size_sets` are not built yet.
+Differences from the plan in [[data-model]]: roles stay a checked text column on `users` (permissions live in Core code); payments for a sale or a return share `payments` (`sale_id` xor `return_id`, `direction` in or refund); `store_settings` stays key/value as in the dummy file; `product_images` is built (migration `ProductImages`, CPT55: relative master and thumbnail paths, `sort_order`, `is_main`); `size_sets` is not built yet.
 
 ### Indexes and constraints
 
@@ -92,6 +92,6 @@ Create: `dotnet ef migrations add <Name> -p src/estoq.Infrastructure -o Persiste
 ## Known gaps
 
 - Not run in the real app yet: first-run key creation, sign-in, till, returns, adjustments, add product. The `Db*` services have no automated tests.
-- No backup yet ([[backup]]).
+- Backups include the product pictures as a bundle ([[backup]], CPT55); not yet checked on Windows with a real Google account.
 - MSIX `%ProgramData%` behaviour is unverified.
 - Permission checks and audit run through `estoq.Application` (CPT44, [[roles-and-permissions]]); the Db* services still read the context directly.
