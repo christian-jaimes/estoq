@@ -86,7 +86,7 @@
 
   <!-- Point of sale (F1): scan and cart on the left; payment methods, sale summary and completion on the right. -->
   <Grid>
-    <Border Background="{ThemeResource EqSurfaceSolidBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
+    <Border Background="{ThemeResource EqGlassPopupBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
             CornerRadius="{StaticResource EqRadiusXl}">
       <Grid RowDefinitions="Auto,*">
 
@@ -611,7 +611,7 @@
     <Border Background="{ThemeResource EqScrimBrush}" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind ViewModel.IsReviewOpen, Mode=OneWay}">
       <Border Width="520" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
-              Background="{ThemeResource EqSurfaceSolidBrush}">
+              Background="{ThemeResource EqGlassPopupBrush}">
         <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" RowSpacing="12">
           <Grid Grid.Row="0" Height="48" HorizontalAlignment="Center">
             <FontIcon Glyph="&#xEF6E;" FontFamily="{StaticResource EqIconFont}" FontSize="48" Foreground="{ThemeResource EqGoldInkBrush}"
