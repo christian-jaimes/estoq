@@ -41,6 +41,13 @@ public sealed partial class AddProductViewModel : ObservableObject
     private string _editType = string.Empty;
     private string _editModel = string.Empty;
     private InventoryProduct? _editOriginal;
+
+    // Edit mode: the pictures the product had when the pop-up opened, so image changes can be listed and saved. Stored pictures whose file could not be
+    // shown stay in the product (they are sent back as kept) rather than being deleted because the preview failed.
+    private readonly List<string> _storedImageIds = [];
+    private readonly List<string> _unshownStoredIds = [];
+    private string? _storedMainImageId;
+    private bool _storedImagesLoaded;
     private decimal _editSelling;
     private decimal _editCost;
     private readonly Dictionary<string, string> _editArticleIds = new(StringComparer.OrdinalIgnoreCase);
@@ -307,6 +314,10 @@ public sealed partial class AddProductViewModel : ObservableObject
         IsConfirmingEdit = false;
         EditChanges.Clear();
         _editOriginal = null;
+        _storedImageIds.Clear();
+        _unshownStoredIds.Clear();
+        _storedMainImageId = null;
+        _storedImagesLoaded = false;
         _editArticleIds.Clear();
         _existingRows.Clear();
         _trashed.Clear();
@@ -443,14 +454,35 @@ public sealed partial class AddProductViewModel : ObservableObject
     private async Task LoadStoredImagesAsync(string productId)
     {
         var stored = await Task.Run(() => _productImages.List(productId));
-        if (_editOriginal?.Id != productId || stored.Count == 0) return;
+        if (_editOriginal?.Id != productId) return;
+        _storedImageIds.AddRange(stored.Select(info => info.ImageId));
+        _storedMainImageId = stored.FirstOrDefault(info => info.IsMain)?.ImageId ?? stored.FirstOrDefault()?.ImageId;
         foreach (var info in stored)
         {
-            var preview = await _imagePicker.LoadPreviewAsync(info.MasterFile);
-            if (preview is null || _editOriginal?.Id != productId) continue;
+            ImageSource? preview;
+            try
+            {
+                preview = await _imagePicker.LoadPreviewAsync(info.MasterFile);
+            }
+            catch (Exception)
+            {
+                // Whatever went wrong with one file, the picture stays in the product (kept as not shown) and the others still load.
+                preview = null;
+            }
+
+            if (_editOriginal?.Id != productId) return;
+            if (preview is null)
+            {
+                _unshownStoredIds.Add(info.ImageId);
+                continue;
+            }
+
             Images.Add(new ProductImageViewModel(info.MasterFile, preview, SelectProductImage, RemoveProductImage, info.ImageId));
             if (info.IsMain || MainImage is null) MainImage = preview;
         }
+
+        // Until this point the list is not the product's pictures, so an early Save must not touch them.
+        _storedImagesLoaded = true;
 
         OnPropertyChanged(nameof(ImagePosition));
         OnPropertyChanged(nameof(HasImages));
@@ -458,10 +490,17 @@ public sealed partial class AddProductViewModel : ObservableObject
         AddImageCommand.NotifyCanExecuteChanged();
     }
 
-    private List<ImageChoice> ImageChoices() => [.. Images.Select(i => new ImageChoice(
-        i.ImageId,
-        i.ImageId is null ? i.Path : null,
-        ReferenceEquals(i.Preview, MainImage)))];
+    private List<ImageChoice> ImageChoices() =>
+    [
+        .. Images.Select(i => new ImageChoice(i.ImageId, i.ImageId is null ? i.Path : null, ReferenceEquals(i.Preview, MainImage))),
+        .. _unshownStoredIds.Select(id => new ImageChoice(id, null, false)),
+    ];
+
+    /// <summary>What the edit did to the pictures; null while the stored ones are still loading.</summary>
+    private ImageDiff? CurrentImageDiff() => !_storedImagesLoaded ? null : ImageDiff.Compare(
+        _storedImageIds,
+        _storedMainImageId,
+        [.. Images.Select(i => new ImageSlot(i.ImageId, ReferenceEquals(i.Preview, MainImage))), .. _unshownStoredIds.Select(id => new ImageSlot(id, false))]);
 
     /// <summary>Edit mode: ticks the sizes and colours the product's variants already use, adding any the lists do not offer.</summary>
     private void TickExistingChoices()
@@ -584,6 +623,25 @@ public sealed partial class AddProductViewModel : ObservableObject
             list.Add(new EditChangeViewModel(original.Name, _localizer["Add_ChangeVariantRemoved"], row.Label, "—", false));
         }
 
+        if (CurrentImageDiff() is { HasChanges: true } images)
+        {
+            var parts = new List<string>();
+            if (images.RemovedIds.Count > 0) parts.Add(string.Format(_localizer.Culture, _localizer["Add_ChangeImagesRemoved"], images.RemovedIds.Count));
+            if (images.AddedCount > 0) parts.Add(string.Format(_localizer.Culture, _localizer["Add_ChangeImagesAdded"], images.AddedCount));
+            var after = _storedImageIds.Count - images.RemovedIds.Count + images.AddedCount;
+            if (parts.Count > 0)
+            {
+                list.Add(new EditChangeViewModel(original.Name, _localizer["Add_ChangeImages"], _storedImageIds.Count.ToString(_localizer.Culture),
+                    $"{after.ToString(_localizer.Culture)} ({string.Join(", ", parts)})", false));
+            }
+
+            if (images.MainChanged)
+            {
+                list.Add(new EditChangeViewModel(original.Name, _localizer["Add_ChangeMainImage"], images.OldMainPosition.ToString(_localizer.Culture),
+                    images.NewMainPosition.ToString(_localizer.Culture), false));
+            }
+        }
+
         return list;
     }
 
@@ -652,7 +710,7 @@ public sealed partial class AddProductViewModel : ObservableObject
                 .ToList(),
             addedVariants,
             removedIds,
-            ImageChoices());
+            _storedImagesLoaded ? ImageChoices() : null);
         await UserFeedback.RunAsync("Busy_Saving", () => _catalog.UpdateProductAsync(edit));
         UserFeedback.Success("Toast_ProductUpdated");
         Saved?.Invoke(this, EventArgs.Empty);

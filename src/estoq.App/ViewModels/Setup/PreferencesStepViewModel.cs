@@ -72,7 +72,7 @@ public sealed partial class PreferencesStepViewModel : WizardStepViewModel
             return;
         }
 
-        Suggestions.SyncWith(CurrencyCatalog.Search(query, Accepted.Select(item => item.Code).Append(BaseCurrencyCode)));
+        Suggestions.SyncWith(CurrencyCatalog.Search(query, Accepted.Select(item => item.Code).Append(BaseCurrencyCode).OfType<string>()));
     }
 
     /// <summary>Adds a currency unless it is the base or already there.</summary>

@@ -259,6 +259,7 @@ public sealed class DbCatalogService : ICatalogService
         AddVariants(context, product, newVariants, edit.SupplierBarcode, null, 0m, name);
         var imageChanges = edit.Images is null ? ImageChanges.None : await ApplyImagesAsync(context, productId, edit.Images);
 
+        changes.AddRange(imageChanges.Audit);
         foreach (var (field, before, after) in changes)
         {
             context.AuditLogs.Add(new AuditLog
@@ -299,9 +300,9 @@ public sealed class DbCatalogService : ICatalogService
     }
 
     /// <summary>Files to delete once the save is final (<see cref="Removed"/>) or if it fails (<see cref="Added"/>).</summary>
-    private sealed record ImageChanges(List<StoredImage> Added, List<StoredImage> Removed)
+    private sealed record ImageChanges(List<StoredImage> Added, List<StoredImage> Removed, List<(string Field, string? Old, string? New)> Audit)
     {
-        public static ImageChanges None => new([], []);
+        public static ImageChanges None => new([], [], []);
 
         public void Finish(IProductImageStore store)
         {
@@ -353,6 +354,27 @@ public sealed class DbCatalogService : ICatalogService
                         // An unreadable file is skipped; the others still save.
                     }
                 }
+            }
+
+            // Audit lines (file names only, never the full path on the user's disk): one per removed and added picture, and the main picture's position.
+            var diff = ImageDiff.Compare(
+                [.. stored.OrderBy(i => i.SortOrder).ThenBy(i => i.ProductImageId).Select(i => CatalogQueries.Text(i.ProductImageId))],
+                stored.FirstOrDefault(i => i.IsMain) is { } oldMain ? CatalogQueries.Text(oldMain.ProductImageId) : null,
+                [.. choices.Take(ProductImageRules.MaxImages).Select(c => new ImageSlot(c.ImageId, c.IsMain))]);
+            foreach (var id in diff.RemovedIds)
+            {
+                changes.Audit.Add(("image_removed", "#" + id, null));
+            }
+
+            foreach (var name in choices.Take(ProductImageRules.MaxImages).Where(c => c.ImageId is null && c.SourcePath is { Length: > 0 }).Select(c => Path.GetFileName(c.SourcePath!)))
+            {
+                changes.Audit.Add(("image_added", null, name));
+            }
+
+            if (diff.MainChanged)
+            {
+                changes.Audit.Add(("image_main", diff.OldMainPosition.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    diff.NewMainPosition.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             }
 
             var keptRows = kept.Select(k => k.Row).ToHashSet();

@@ -41,3 +41,86 @@ public sealed class ProductImageRulesTests
     public void Only_the_picker_formats_are_accepted(string path, bool expected) =>
         Assert.Equal(expected, ProductImageRules.IsSupportedInput(path));
 }
+
+public sealed class ImageDiffTests
+{
+    private static ImageSlot Stored(string id, bool main = false) => new(id, main);
+
+    private static ImageSlot Picked(bool main = false) => new(null, main);
+
+    [Fact]
+    public void An_unchanged_list_has_no_changes() =>
+        Assert.False(ImageDiff.Compare(["a", "b"], "a", [Stored("a", true), Stored("b")]).HasChanges);
+
+    [Fact]
+    public void Removing_one_is_a_change_and_names_the_picture()
+    {
+        var diff = ImageDiff.Compare(["a", "b"], "a", [Stored("a", true)]);
+
+        Assert.True(diff.HasChanges);
+        Assert.Equal(["b"], diff.RemovedIds);
+        Assert.Equal(0, diff.AddedCount);
+        Assert.False(diff.MainChanged);
+    }
+
+    [Fact]
+    public void Adding_one_is_a_change() =>
+        Assert.Equal(1, ImageDiff.Compare(["a"], "a", [Stored("a", true), Picked()]).AddedCount);
+
+    [Fact]
+    public void Removing_and_adding_in_one_session_counts_both()
+    {
+        var diff = ImageDiff.Compare(["a", "b"], "a", [Stored("a", true), Picked(), Picked()]);
+
+        Assert.Equal(["b"], diff.RemovedIds);
+        Assert.Equal(2, diff.AddedCount);
+    }
+
+    [Fact]
+    public void Choosing_another_stored_picture_as_main_is_a_change()
+    {
+        var diff = ImageDiff.Compare(["a", "b"], "a", [Stored("a"), Stored("b", true)]);
+
+        Assert.True(diff.MainChanged);
+        Assert.Equal(1, diff.OldMainPosition);
+        Assert.Equal(2, diff.NewMainPosition);
+    }
+
+    [Fact]
+    public void Removing_the_main_picture_is_not_also_a_main_change()
+    {
+        var diff = ImageDiff.Compare(["a", "b"], "a", [Stored("b", true)]);
+
+        Assert.Equal(["a"], diff.RemovedIds);
+        Assert.False(diff.MainChanged);
+        Assert.Equal(1, diff.NewMainPosition);
+    }
+
+    [Fact]
+    public void Removing_every_picture_is_a_change_with_no_main()
+    {
+        var diff = ImageDiff.Compare(["a", "b"], "a", []);
+
+        Assert.True(diff.HasChanges);
+        Assert.Equal(2, diff.RemovedIds.Count);
+        Assert.Equal(0, diff.NewMainPosition);
+    }
+
+    [Fact]
+    public void Adding_the_first_pictures_to_a_product_without_any_is_a_change()
+    {
+        var diff = ImageDiff.Compare([], null, [Picked(true), Picked()]);
+
+        Assert.Equal(2, diff.AddedCount);
+        Assert.False(diff.MainChanged);
+    }
+
+    [Fact]
+    public void Removing_then_picking_the_same_file_again_is_a_removal_and_an_addition()
+    {
+        var diff = ImageDiff.Compare(["a"], "a", [Picked(true)]);
+
+        Assert.Equal(["a"], diff.RemovedIds);
+        Assert.Equal(1, diff.AddedCount);
+    }
+}

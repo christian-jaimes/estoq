@@ -91,3 +91,39 @@ public interface IProductImageStore
     /// <summary>Deletes files no row refers to. Only files inside numbered product folders are considered; returns how many were deleted.</summary>
     int RemoveOrphans(IReadOnlySet<string> knownRelativePaths);
 }
+
+/// <summary>A picture in the final list of an edit: a stored one (<see cref="Id"/> set) or a newly picked one (<see cref="Id"/> null).</summary>
+public sealed record ImageSlot(string? Id, bool IsMain);
+
+/// <summary>What an edit changed about a product's pictures.</summary>
+/// <param name="RemovedIds">Stored pictures that are no longer in the list.</param>
+/// <param name="AddedCount">Newly picked pictures.</param>
+/// <param name="OldMainPosition">1-based position of the stored main picture, or 0 when there was none.</param>
+/// <param name="NewMainPosition">1-based position of the main picture in the new list, or 0 when the list is empty.</param>
+/// <param name="MainChanged">The stored main picture is still there but another picture is main now.</param>
+public sealed record ImageDiff(IReadOnlyList<string> RemovedIds, int AddedCount, int OldMainPosition, int NewMainPosition, bool MainChanged)
+{
+    public bool HasChanges => RemovedIds.Count > 0 || AddedCount > 0 || MainChanged;
+
+    /// <summary>
+    /// Compares the stored pictures (in display order, with the main one's id) with the list the user ended up with. Pure, so the edit summary
+    /// and the audit entries agree. When the main picture was removed or none was stored, a different main is a consequence, not a change of its own.
+    /// </summary>
+    public static ImageDiff Compare(IReadOnlyList<string> storedIds, string? storedMainId, IReadOnlyList<ImageSlot> current)
+    {
+        ArgumentNullException.ThrowIfNull(storedIds);
+        ArgumentNullException.ThrowIfNull(current);
+        var kept = current.Where(slot => slot.Id is not null).Select(slot => slot.Id!).ToHashSet(StringComparer.Ordinal);
+        var removed = storedIds.Where(id => !kept.Contains(id)).ToList();
+        var added = current.Count(slot => slot.Id is null);
+        var newMain = current.ToList().FindIndex(slot => slot.IsMain);
+        if (newMain < 0 && current.Count > 0)
+        {
+            newMain = 0;
+        }
+
+        var oldMain = storedMainId is null ? -1 : storedIds.ToList().IndexOf(storedMainId);
+        var mainChanged = storedMainId is not null && kept.Contains(storedMainId) && newMain >= 0 && current[newMain].Id != storedMainId;
+        return new ImageDiff(removed, added, oldMain + 1, newMain + 1, mainChanged);
+    }
+}
