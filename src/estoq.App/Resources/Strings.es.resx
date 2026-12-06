@@ -766,6 +766,22 @@
   <data name="Store_Paper58" xml:space="preserve"><value>58 mm (32 caracteres)</value></data>
   <data name="Store_Paper80" xml:space="preserve"><value>80 mm (48 caracteres)</value></data>
   <data name="Store_PaperHelp" xml:space="preserve"><value>Debe coincidir con el rollo de la impresora.</value></data>
+  <data name="Store_LabelPrinter" xml:space="preserve"><value>Impresora de etiquetas</value></data>
+  <data name="Store_LabelPrinterHelp" xml:space="preserve"><value>Tu impresora térmica de etiquetas. Elígela para imprimir etiquetas automáticamente.</value></data>
+  <data name="Store_LabelSize" xml:space="preserve"><value>Tamaño de etiqueta</value></data>
+  <data name="Store_LabelSizeHelp" xml:space="preserve"><value>Debe coincidir con las etiquetas de la impresora.</value></data>
+  <data name="Store_LabelAuto" xml:space="preserve"><value>Imprimir etiquetas automáticamente</value></data>
+  <data name="Store_LabelAutoHelp" xml:space="preserve"><value>Al añadir un producto se imprime una etiqueta por unidad.</value></data>
+  <data name="Labels_Print" xml:space="preserve"><value>Imprimir etiquetas</value></data>
+  <data name="Labels_PrintOne" xml:space="preserve"><value>Imprimir etiqueta</value></data>
+  <data name="Labels_PrintAll" xml:space="preserve"><value>Imprimir todas las etiquetas</value></data>
+  <data name="Labels_PrintedOne" xml:space="preserve"><value>1 etiqueta enviada a la impresora</value></data>
+  <data name="Labels_Printed" xml:space="preserve"><value>{0} etiquetas enviadas a la impresora</value></data>
+  <data name="Labels_NoPrinter" xml:space="preserve"><value>No se pudieron imprimir las etiquetas. Elige una impresora de etiquetas en Ajustes &gt; Tienda.</value></data>
+  <data name="Labels_Failed" xml:space="preserve"><value>No se pudieron imprimir las etiquetas. Comprueba que la impresora esté encendida y tenga etiquetas.</value></data>
+  <data name="Labels_AutoHint" xml:space="preserve"><value>Elige una impresora de etiquetas en Ajustes &gt; Tienda para imprimirlas automáticamente.</value></data>
+  <data name="Labels_NothingToPrint" xml:space="preserve"><value>No hay nada que imprimir para este producto.</value></data>
+  <data name="Busy_PrintingLabels" xml:space="preserve"><value>Imprimiendo etiquetas…</value></data>
   <data name="Empty_NoResultsTitle" xml:space="preserve"><value>Sin resultados</value></data>
   <data name="Empty_NoResultsHint" xml:space="preserve"><value>Prueba con otra búsqueda.</value></data>
   <data name="Add_EmptyVariantsTitle" xml:space="preserve"><value>Aún no hay variantes</value></data>

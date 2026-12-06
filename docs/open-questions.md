@@ -25,7 +25,7 @@ Mockups are a visual reference only; features are specified in these docs. A moc
 
 | # | Item | Needed by |
 |---|---|---|
-| R1 | Label printer model and label size | [[label-printing]] |
+| R1 | Label printer model and label size: answered by building for any thermal printer with a Windows driver, sizes 50 x 25 / 40 x 30 / 60 x 40 / 40 x 20 mm | [[label-printing]] |
 | R2 | Receipt printer and receipt layout (maybe the same device) | [[point-of-sale]] back end |
 | R3 | Encryption spike: library chosen (SQLite3 Multiple Ciphers); prove versions, migrations, backup and speed with the checklist in [[encryption]] | Back end, before real data is written |
 | R4 | Google consent screen: published "In production" with the privacy policy link (`PRIVACY.md`); Google may ask for a branding review (home page on a domain the owner controls). Confirm sign-in works for accounts outside the project | [[backup]] |

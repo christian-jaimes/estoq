@@ -766,6 +766,22 @@
   <data name="Store_Paper58" xml:space="preserve"><value>58 mm (32 characters)</value></data>
   <data name="Store_Paper80" xml:space="preserve"><value>80 mm (48 characters)</value></data>
   <data name="Store_PaperHelp" xml:space="preserve"><value>Match the paper roll in the printer.</value></data>
+  <data name="Store_LabelPrinter" xml:space="preserve"><value>Label printer</value></data>
+  <data name="Store_LabelPrinterHelp" xml:space="preserve"><value>Your thermal sticker printer. Choose it to print labels automatically.</value></data>
+  <data name="Store_LabelSize" xml:space="preserve"><value>Label size</value></data>
+  <data name="Store_LabelSizeHelp" xml:space="preserve"><value>Match the stickers in the printer.</value></data>
+  <data name="Store_LabelAuto" xml:space="preserve"><value>Print labels automatically</value></data>
+  <data name="Store_LabelAutoHelp" xml:space="preserve"><value>After a product is added, one label per unit is printed.</value></data>
+  <data name="Labels_Print" xml:space="preserve"><value>Print labels</value></data>
+  <data name="Labels_PrintOne" xml:space="preserve"><value>Print label</value></data>
+  <data name="Labels_PrintAll" xml:space="preserve"><value>Print all labels</value></data>
+  <data name="Labels_PrintedOne" xml:space="preserve"><value>1 label sent to the printer</value></data>
+  <data name="Labels_Printed" xml:space="preserve"><value>{0} labels sent to the printer</value></data>
+  <data name="Labels_NoPrinter" xml:space="preserve"><value>Could not print labels. Choose a label printer in Settings &gt; Store.</value></data>
+  <data name="Labels_Failed" xml:space="preserve"><value>Could not print labels. Check that the label printer is on and has stickers.</value></data>
+  <data name="Labels_AutoHint" xml:space="preserve"><value>Choose a label printer in Settings &gt; Store to print labels automatically.</value></data>
+  <data name="Labels_NothingToPrint" xml:space="preserve"><value>There is nothing to print for this product.</value></data>
+  <data name="Busy_PrintingLabels" xml:space="preserve"><value>Printing labels…</value></data>
   <data name="Empty_NoResultsTitle" xml:space="preserve"><value>No results</value></data>
   <data name="Empty_NoResultsHint" xml:space="preserve"><value>Try a different search.</value></data>
   <data name="Add_EmptyVariantsTitle" xml:space="preserve"><value>No variants yet</value></data>

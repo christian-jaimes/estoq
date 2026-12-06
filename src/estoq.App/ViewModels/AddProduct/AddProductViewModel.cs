@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Estoq.App.Services;
+using Estoq.Core.Labels;
 using Estoq.Core.Products;
 using Estoq.Core.Roles;
 using Microsoft.UI.Xaml.Media;
@@ -53,10 +54,15 @@ public sealed partial class AddProductViewModel : ObservableObject
     private readonly Dictionary<string, string> _editArticleIds = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly IProductImages _productImages;
+    private readonly ILabelService _labels;
 
-    public AddProductViewModel(ICatalogService catalog, ILocalizer localizer, ISessionService session, ILogoPickerService imagePicker, IProductImages productImages)
+    // The stickers of the products just added, for the automatic print and for Print labels on the confirmation.
+    private List<LabelJob> _doneLabels = [];
+
+    public AddProductViewModel(ICatalogService catalog, ILocalizer localizer, ISessionService session, ILogoPickerService imagePicker, IProductImages productImages, ILabelService labels)
     {
         _productImages = productImages;
+        _labels = labels;
         _catalog = catalog;
         _localizer = localizer;
         _session = session;
@@ -134,6 +140,14 @@ public sealed partial class AddProductViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string DoneArticlesText { get; set; } = string.Empty;
+
+    /// <summary>Shown on the confirmation when labels will not print by themselves (automatic printing is off or no label printer is chosen).</summary>
+    [ObservableProperty]
+    public partial bool ShowLabelHint { get; set; }
+
+    /// <summary>True while labels are being sent to the printer.</summary>
+    [ObservableProperty]
+    public partial bool IsPrintingLabels { get; set; }
 
     [ObservableProperty]
     public partial string DoneTotalText { get; set; } = string.Empty;
@@ -333,6 +347,8 @@ public sealed partial class AddProductViewModel : ObservableObject
         ConfirmPhase = ProductConfirmPhase.Review;
         _pendingProduct = null;
         _pendingRows = [];
+        _doneLabels = [];
+        ShowLabelHint = false;
         CompletedItems.Clear();
 
         Fill(ProductTypeNames, _catalog.ProductTypes.Where(t => t.IsActive).Select(t => t.Name));
@@ -711,9 +727,18 @@ public sealed partial class AddProductViewModel : ObservableObject
             addedVariants,
             removedIds,
             _storedImagesLoaded ? ImageChoices() : null);
+        var newLabels = Variants
+            .Where(v => !v.IsLocked && v.OpeningStockUnits > 0)
+            .Select(v => LabelFor(edit.Name, v.Label, v.Sku.Trim(), v.InternalBarcode, ParsePrice(v.SellingPriceText, out _) ?? sellingDefault, v.OpeningStockUnits))
+            .ToList();
         await UserFeedback.RunAsync("Busy_Saving", () => _catalog.UpdateProductAsync(edit));
         UserFeedback.Success("Toast_ProductUpdated");
         Saved?.Invoke(this, EventArgs.Empty);
+        if (_labels.AutoPrintEnabled && newLabels.Count > 0)
+        {
+            _ = _labels.PrintAsync(newLabels);
+        }
+
         CloseRequested?.Invoke(this, EventArgs.Empty);
     }
 
@@ -1028,6 +1053,10 @@ public sealed partial class AddProductViewModel : ObservableObject
             OnConfirmPhaseChanged(ConfirmPhase);
             UserFeedback.Success("Toast_ProductAdded", added.Count > 0 ? new NotificationTarget(NotificationTargetKind.Article, added[0].ArticleId) : null, added.Count > 0 ? added[0].Name : string.Empty);
             Saved?.Invoke(this, EventArgs.Empty);
+            if (_labels.AutoPrintEnabled && _doneLabels.Count > 0)
+            {
+                _ = PrintDoneLabelsAsync();
+            }
         }
         finally
         {
@@ -1084,10 +1113,43 @@ public sealed partial class AddProductViewModel : ObservableObject
                 CompletedItems.Count % 2 == 1));
         }
 
+        _doneLabels = [.. added.Select(article =>
+        {
+            var row = rows.FirstOrDefault(r => string.Equals(r.Sku.Trim(), article.Sku, StringComparison.OrdinalIgnoreCase));
+            var variant = row is not null && (article.Size is not null || article.Colour is not null) ? row.Label : string.Empty;
+            return LabelFor(article.Name, variant, article.Sku, row?.InternalBarcode ?? string.Empty, article.SellingPrice, article.OpeningStock);
+        })];
+        ShowLabelHint = !_labels.AutoPrintEnabled;
+
         // Articles added is the units received in this movement; total price is selling price times units.
         DoneArticlesText = added.Sum(item => item.OpeningStock).ToString("N0", _localizer.Culture);
         DoneTotalText = Money(added.Sum(item => item.SellingPrice * item.OpeningStock));
     }
+
+    /// <summary>Print labels on the confirmation: one sticker per unit added. Also the way to reprint after the automatic print.</summary>
+    [RelayCommand]
+    private Task PrintLabelsAsync() => PrintDoneLabelsAsync();
+
+    private async Task PrintDoneLabelsAsync()
+    {
+        if (IsPrintingLabels || _doneLabels.Count == 0)
+        {
+            return;
+        }
+
+        IsPrintingLabels = true;
+        try
+        {
+            await _labels.PrintAsync(_doneLabels);
+        }
+        finally
+        {
+            IsPrintingLabels = false;
+        }
+    }
+
+    private LabelJob LabelFor(string name, string variantText, string sku, string barcode, decimal price, int units) =>
+        new(new LabelData(name, variantText, sku, barcode, CurrencyFormat.Amount(price, _catalog.DefaultCurrencyCode, _localizer.Culture)), LabelCopies.ForUnits(units));
 
     /// <summary>Leaves the confirmation, clears the form and keeps the pop-up open for the next product.</summary>
     [RelayCommand]

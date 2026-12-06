@@ -144,6 +144,8 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IReceiptPrinter, ReceiptPrinter>();
         services.AddSingleton<ISaleReceiptRenderer, SaleReceiptRenderer>();
         services.AddSingleton<ISaleReceiptPrinter, WindowsReceiptPrinter>();
+        services.AddSingleton<ILabelPrinter, WindowsLabelPrinter>();
+        services.AddSingleton<ILabelService, LabelService>();
         services.AddSingleton<IDashboardService, DbDashboardService>();
         services.AddSingleton<IReportExportService, ReportExportService>();
         services.AddSingleton<WelcomeStepViewModel>();

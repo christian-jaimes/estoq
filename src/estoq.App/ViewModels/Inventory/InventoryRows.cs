@@ -119,7 +119,9 @@ public sealed record VariantRowViewModel(
     bool HasBarcode,
     string QuantityText,
     string PriceText,
-    bool IsAlternateRow);
+    bool IsAlternateRow,
+    int OnHand = 0,
+    string LabelText = "");
 
 /// <summary>One stock movement in the History tab.</summary>
 public sealed record MovementRowViewModel(string TypeText, string QuantityText, string Location, string WhenText, bool IsAlternateRow);

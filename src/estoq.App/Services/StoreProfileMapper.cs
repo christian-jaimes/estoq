@@ -1,4 +1,5 @@
 using System.Globalization;
+using Estoq.Core.Labels;
 using Estoq.Core.Receipts;
 using Estoq.Core.Settings;
 using Estoq.Core.Setup;
@@ -52,6 +53,18 @@ internal static class StoreProfileMapper
     public static ReceiptPrinterSettings ReadPrinter(IStoreSettingsTable table) => new(
         table.Value(StoreKeys.ReceiptPrinter),
         table.Value(StoreKeys.ReceiptPaperMillimetres) == "58" ? ReceiptWidth.Mm58 : ReceiptWidth.Mm80);
+
+    public static LabelPrinterSettings ReadLabelPrinter(IStoreSettingsTable table) => new(
+        table.Value(StoreKeys.LabelPrinter),
+        LabelSize.FromKey(table.Value(StoreKeys.LabelSize)),
+        !string.Equals(table.Value(StoreKeys.LabelAutoPrint), "false", StringComparison.OrdinalIgnoreCase));
+
+    public static Dictionary<string, string> ToValues(LabelPrinterSettings labels) => new()
+    {
+        [StoreKeys.LabelPrinter] = labels.PrinterName.Trim(),
+        [StoreKeys.LabelSize] = labels.Size.Key,
+        [StoreKeys.LabelAutoPrint] = labels.AutoPrint ? "true" : "false",
+    };
 
     public static Dictionary<string, string> ToValues(ReceiptPrinterSettings printer) => new()
     {

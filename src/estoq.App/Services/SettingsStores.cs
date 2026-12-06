@@ -91,6 +91,9 @@ public static class StoreKeys
     public const string ReturnWindowDays = "return_window_days";
     public const string ReceiptPrinter = "receipt_printer";
     public const string ReceiptPaperMillimetres = "receipt_paper_mm";
+    public const string LabelPrinter = "label_printer";
+    public const string LabelSize = "label_size";
+    public const string LabelAutoPrint = "label_auto_print";
     public const string DefaultLocation = "default_location_code";
 }
 

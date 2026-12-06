@@ -1,5 +1,6 @@
 using Estoq.UseCases.Auditing;
 using System.Globalization;
+using Estoq.Core.Labels;
 using Estoq.Core.Receipts;
 using Estoq.Core.Roles;
 using Estoq.Core.Sales;
@@ -187,6 +188,27 @@ public sealed class SettingsService : ISettingsService, IStockSettings
         }
 
         var changes = SettingsDiff.Compare(SettingsSection.Store, GetReceiptPrinter().ToFields(), settings.ToFields(), ActorName, DateTimeOffset.Now).ToList();
+        if (changes.Count > 0)
+        {
+            Record(changes);
+            _table.Save(StoreProfileMapper.ToValues(settings), ActorId);
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        return true;
+    }
+
+    public LabelPrinterSettings GetLabelPrinter() => StoreProfileMapper.ReadLabelPrinter(_table);
+
+    public bool SaveLabelPrinter(LabelPrinterSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (!RolePermissions.IsAllowed(ActorRole, Permission.SettingsStore))
+        {
+            return false;
+        }
+
+        var changes = SettingsDiff.Compare(SettingsSection.Store, GetLabelPrinter().ToFields(), settings.ToFields(), ActorName, DateTimeOffset.Now).ToList();
         if (changes.Count > 0)
         {
             Record(changes);

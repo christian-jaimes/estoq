@@ -319,6 +319,13 @@
               <TextBlock Text="{x:Bind ViewModel.Detail.Code, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+              <!-- Print labels: one sticker per unit in stock for every variant. Variant rows (Variants tab) print a single sticker. -->
+              <Button Style="{StaticResource EqPlainIconButtonStyle}"
+                      Command="{x:Bind ViewModel.PrintLabelsCommand}"
+                      AutomationProperties.Name="{x:Bind services:Loc.Get('Labels_PrintAll')}"
+                      ToolTipService.ToolTip="{x:Bind services:Loc.Get('Labels_PrintAll')}">
+                <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="18" />
+              </Button>
               <!-- The icon font has no pencil, so the glyph is a vector path (Material "edit"). Opens the Add product pop-up in edit mode (managers and owners). -->
               <Button Style="{StaticResource EqPlainIconButtonStyle}"
                       Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.CanEdit), Mode=OneWay}"
@@ -379,6 +386,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="48" />
                     <ColumnDefinition Width="76" />
+                    <ColumnDefinition Width="32" />
                   </Grid.ColumnDefinitions>
                   <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Inventory_ColVariant')}" Style="{StaticResource EqTableHeaderTextStyle}" />
                   <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Inventory_ColQty')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
@@ -394,6 +402,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="48" />
                             <ColumnDefinition Width="76" />
+                            <ColumnDefinition Width="32" />
                           </Grid.ColumnDefinitions>
                           <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Grid Width="40" Height="40" VerticalAlignment="Center">
@@ -413,6 +422,11 @@
                           <TextBlock Grid.Column="1" Text="{x:Bind QuantityText}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="{StaticResource EqFontMd}" />
                           <TextBlock Grid.Column="2" Text="{x:Bind PriceText}" Style="{StaticResource EqTableCellStyle}" FontSize="{StaticResource EqFontMd}"
                                      HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                          <Button Grid.Column="3" Style="{StaticResource EqPlainIconButtonStyle}" Width="28" Height="28" Tag="{x:Bind Sku}" Click="OnPrintVariantLabel"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center"
+                                  AutomationProperties.Name="{x:Bind services:Loc.Get('Labels_PrintOne')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Labels_PrintOne')}">
+                            <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="16" />
+                          </Button>
                         </Grid>
                       </Grid>
                     </DataTemplate>

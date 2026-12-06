@@ -50,6 +50,15 @@ public sealed partial class InventoryPage : Page
         }
     }
 
+    /// <summary>The print icon on a variant row (Variants tab).</summary>
+    private void OnPrintVariantLabel(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string sku })
+        {
+            _ = ViewModel.PrintVariantLabelAsync(sku);
+        }
+    }
+
     private void OnRowTapped(object sender, TappedRoutedEventArgs e)
     {
         // A tap on the row's own menu button is not a row selection.

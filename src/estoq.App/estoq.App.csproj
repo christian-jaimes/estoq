@@ -25,6 +25,8 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <!-- Draws and prints the product labels through the Windows printer driver (Services/LabelPrinter.cs). -->
+    <PackageReference Include="System.Drawing.Common" />
     <PackageReference Include="CommunityToolkit.WinUI.Media" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Logging" />

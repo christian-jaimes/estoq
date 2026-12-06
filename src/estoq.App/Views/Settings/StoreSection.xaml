@@ -192,6 +192,44 @@
       </StackPanel>
     </Grid>
 
+    <!-- Label printer, sticker size and automatic printing (docs/features/label-printing.md). Owners and managers. -->
+    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+    <Grid ColumnSpacing="24" MinHeight="84">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="0" />
+        <ColumnDefinition Width="*" MinWidth="0" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_LabelPrinter')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqComboFieldStyle}">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    ItemsSource="{x:Bind ViewModel.LabelPrinterChoices}" SelectedIndex="{x:Bind ViewModel.LabelPrinterIndex, Mode=TwoWay}"
+                    AutomationProperties.Name="{x:Bind services:Loc.Get('Store_LabelPrinter')}" />
+        </Border>
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_LabelPrinterHelp')}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="6">
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_LabelSize')}" Style="{StaticResource EqLabelStyle}" />
+        <Border Style="{StaticResource EqComboFieldStyle}">
+          <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                    ItemsSource="{x:Bind ViewModel.LabelSizeChoices}" SelectedIndex="{x:Bind ViewModel.LabelSizeIndex, Mode=TwoWay}"
+                    AutomationProperties.Name="{x:Bind services:Loc.Get('Store_LabelSize')}" />
+        </Border>
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_LabelSizeHelp')}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+    <Grid ColumnSpacing="12" MinHeight="36">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <ToggleSwitch MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" IsOn="{x:Bind ViewModel.LabelAutoPrint, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Store_LabelAuto')}" />
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+        <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" TextWrapping="Wrap" Text="{x:Bind services:Loc.Get('Store_LabelAuto')}" />
+        <TextBlock Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" Text="{x:Bind services:Loc.Get('Store_LabelAutoHelp')}" />
+      </StackPanel>
+    </Grid>
+
     <!-- Owner-only setting: automatic log out (docs/features/sign-in.md). -->
     <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.CanEditTimeout, Mode=OneWay}">
       <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
