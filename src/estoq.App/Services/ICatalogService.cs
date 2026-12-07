@@ -17,9 +17,10 @@ public sealed record NewVariant(string? Size, string? Colour, string Sku, string
 
 /// <summary>
 /// One picture in the final list of a product. <see cref="ImageId"/> names a stored picture that stays; <see cref="SourcePath"/> is a file the user
-/// picked that is imported on save. Exactly one of them is set.
+/// picked that is imported on save. Exactly one of them is set. <see cref="VariantSku"/> is the SKU of the variant the picture shows (null: the whole
+/// product); <see cref="KeepVariant"/> leaves a stored picture's link untouched (a picture the pop-up could not show).
 /// </summary>
-public sealed record ImageChoice(string? ImageId, string? SourcePath, bool IsMain);
+public sealed record ImageChoice(string? ImageId, string? SourcePath, bool IsMain, string? VariantSku = null, bool KeepVariant = false);
 
 /// <summary>Everything the Add product pop-up hands over on Save (docs/features/add-product.md).</summary>
 public sealed record NewProduct(
@@ -34,7 +35,8 @@ public sealed record NewProduct(
     decimal SellingPrice,
     IReadOnlyList<string> ImagePaths,
     IReadOnlyList<NewVariant> Variants,
-    int MainImageIndex = 0);
+    int MainImageIndex = 0,
+    IReadOnlyList<string?>? ImageVariantSkus = null);
 
 /// <summary>The new prices of one existing variant, by article id. A null cost leaves the cost unchanged.</summary>
 public sealed record EditedVariant(string ArticleId, decimal SellingPrice, decimal? CostPrice);

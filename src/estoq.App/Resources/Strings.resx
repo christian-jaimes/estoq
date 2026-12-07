@@ -168,6 +168,15 @@
   <data name="Add_ChangeImages" xml:space="preserve"><value>Images</value></data>
   <data name="Add_ChangeImagesRemoved" xml:space="preserve"><value>removed: {0}</value></data>
   <data name="Add_ChangeImagesAdded" xml:space="preserve"><value>added: {0}</value></data>
+  <data name="Add_ChangeImageOrder" xml:space="preserve"><value>Image order</value></data>
+  <data name="Add_ChangeImageOrderValue" xml:space="preserve"><value>Changed</value></data>
+  <data name="Add_SetMainImage" xml:space="preserve"><value>Set as main image</value></data>
+  <data name="Add_MainImage" xml:space="preserve"><value>Main</value></data>
+  <data name="Add_ImagesHint" xml:space="preserve"><value>Drag to reorder. The first picture is the main one.</value></data>
+  <data name="Add_ChangeImageVariants" xml:space="preserve"><value>Image variants</value></data>
+  <data name="Add_ChangeImageVariantsValue" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="Add_LinkVariant" xml:space="preserve"><value>Link to a variant</value></data>
+  <data name="Add_LinkWholeProduct" xml:space="preserve"><value>Whole product (no variant)</value></data>
   <data name="Add_ChangeMainImage" xml:space="preserve"><value>Main image (position)</value></data>
   <data name="Add_PlainVariant" xml:space="preserve"><value>Single variant</value></data>
   <data name="Add_Duplicate" xml:space="preserve"><value>A product with this brand, type and model label already exists: {0}. Add variants or stock to that product instead.</value></data>

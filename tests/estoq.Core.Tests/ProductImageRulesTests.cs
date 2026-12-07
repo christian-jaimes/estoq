@@ -53,6 +53,33 @@ public sealed class ImageDiffTests
         Assert.False(ImageDiff.Compare(["a", "b"], "a", [Stored("a", true), Stored("b")]).HasChanges);
 
     [Fact]
+    public void Dragging_a_picture_to_another_place_is_an_order_change()
+    {
+        var diff = ImageDiff.Compare(["a", "b", "c"], "a", [Stored("a", true), Stored("c"), Stored("b")]);
+
+        Assert.True(diff.OrderChanged);
+        Assert.False(diff.MainChanged);
+        Assert.True(diff.HasChanges);
+    }
+
+    [Fact]
+    public void Moving_a_picture_first_changes_the_main_picture_and_the_order()
+    {
+        var diff = ImageDiff.Compare(["a", "b"], "a", [Stored("b", true), Stored("a")]);
+
+        Assert.True(diff.MainChanged);
+        Assert.True(diff.OrderChanged);
+        Assert.Equal(1, diff.OldMainPosition);
+    }
+
+    [Fact]
+    public void Adding_or_removing_alone_is_not_an_order_change()
+    {
+        Assert.False(ImageDiff.Compare(["a", "b"], "a", [Stored("a", true), Stored("b"), Picked()]).OrderChanged);
+        Assert.False(ImageDiff.Compare(["a", "b", "c"], "a", [Stored("a", true), Stored("c")]).OrderChanged);
+    }
+
+    [Fact]
     public void Removing_one_is_a_change_and_names_the_picture()
     {
         var diff = ImageDiff.Compare(["a", "b"], "a", [Stored("a", true)]);

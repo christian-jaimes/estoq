@@ -85,6 +85,8 @@ public sealed class ProductImage
     public string ThumbnailPath { get; set; } = "";
     public int SortOrder { get; set; }
     public bool IsMain { get; set; }
+    /// <summary>The variant this picture shows (for example the black one); null means it shows the product as a whole.</summary>
+    public int? VariantId { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 

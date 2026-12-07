@@ -101,9 +101,10 @@ public sealed record ImageSlot(string? Id, bool IsMain);
 /// <param name="OldMainPosition">1-based position of the stored main picture, or 0 when there was none.</param>
 /// <param name="NewMainPosition">1-based position of the main picture in the new list, or 0 when the list is empty.</param>
 /// <param name="MainChanged">The stored main picture is still there but another picture is main now.</param>
-public sealed record ImageDiff(IReadOnlyList<string> RemovedIds, int AddedCount, int OldMainPosition, int NewMainPosition, bool MainChanged)
+/// <param name="OrderChanged">The stored pictures that are still there were put in a different order.</param>
+public sealed record ImageDiff(IReadOnlyList<string> RemovedIds, int AddedCount, int OldMainPosition, int NewMainPosition, bool MainChanged, bool OrderChanged = false)
 {
-    public bool HasChanges => RemovedIds.Count > 0 || AddedCount > 0 || MainChanged;
+    public bool HasChanges => RemovedIds.Count > 0 || AddedCount > 0 || MainChanged || OrderChanged;
 
     /// <summary>
     /// Compares the stored pictures (in display order, with the main one's id) with the list the user ended up with. Pure, so the edit summary
@@ -124,6 +125,8 @@ public sealed record ImageDiff(IReadOnlyList<string> RemovedIds, int AddedCount,
 
         var oldMain = storedMainId is null ? -1 : storedIds.ToList().IndexOf(storedMainId);
         var mainChanged = storedMainId is not null && kept.Contains(storedMainId) && newMain >= 0 && current[newMain].Id != storedMainId;
-        return new ImageDiff(removed, added, oldMain + 1, newMain + 1, mainChanged);
+        var keptStored = storedIds.Where(kept.Contains).ToList();
+        var orderChanged = !keptStored.SequenceEqual(current.Where(slot => slot.Id is not null && keptStored.Contains(slot.Id)).Select(slot => slot.Id!));
+        return new ImageDiff(removed, added, oldMain + 1, newMain + 1, mainChanged, orderChanged);
     }
 }

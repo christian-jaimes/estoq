@@ -699,8 +699,15 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("thumbnail_path");
 
+                    b.Property<int?>("VariantId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("variant_id");
+
                     b.HasKey("ProductImageId")
                         .HasName("pk_product_images");
+
+                    b.HasIndex("VariantId")
+                        .HasDatabaseName("ix_product_images_variant_id");
 
                     b.HasIndex("ProductId", "SortOrder")
                         .HasDatabaseName("ix_product_images_product_id_sort_order");
@@ -1528,6 +1535,12 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_product_images_product_id");
+
+                    b.HasOne("Estoq.Infrastructure.Persistence.Entities.ProductVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_product_images_variant_id");
                 });
 
             modelBuilder.Entity("Estoq.Infrastructure.Persistence.Entities.ProductType", b =>

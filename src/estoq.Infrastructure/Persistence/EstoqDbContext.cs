@@ -175,7 +175,9 @@ public sealed class EstoqDbContext(DbContextOptions<EstoqDbContext> options) : D
             e.Property(x => x.ImagePath).IsRequired();
             e.Property(x => x.ThumbnailPath).IsRequired();
             e.HasIndex(x => new { x.ProductId, x.SortOrder });
+            e.HasIndex(x => x.VariantId);
             e.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.VariantId).OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<StockAdjustment>(e =>

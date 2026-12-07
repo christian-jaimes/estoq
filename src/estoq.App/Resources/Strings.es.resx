@@ -168,6 +168,15 @@
   <data name="Add_ChangeImages" xml:space="preserve"><value>Imágenes</value></data>
   <data name="Add_ChangeImagesRemoved" xml:space="preserve"><value>quitadas: {0}</value></data>
   <data name="Add_ChangeImagesAdded" xml:space="preserve"><value>añadidas: {0}</value></data>
+  <data name="Add_ChangeImageOrder" xml:space="preserve"><value>Orden de imágenes</value></data>
+  <data name="Add_ChangeImageOrderValue" xml:space="preserve"><value>Cambiado</value></data>
+  <data name="Add_SetMainImage" xml:space="preserve"><value>Usar como imagen principal</value></data>
+  <data name="Add_MainImage" xml:space="preserve"><value>Principal</value></data>
+  <data name="Add_ImagesHint" xml:space="preserve"><value>Arrastra para reordenar. La primera imagen es la principal.</value></data>
+  <data name="Add_ChangeImageVariants" xml:space="preserve"><value>Variantes de imágenes</value></data>
+  <data name="Add_ChangeImageVariantsValue" xml:space="preserve"><value>{0} cambiadas</value></data>
+  <data name="Add_LinkVariant" xml:space="preserve"><value>Vincular a una variante</value></data>
+  <data name="Add_LinkWholeProduct" xml:space="preserve"><value>Producto completo (sin variante)</value></data>
   <data name="Add_ChangeMainImage" xml:space="preserve"><value>Imagen principal (posición)</value></data>
   <data name="Add_PlainVariant" xml:space="preserve"><value>Variante única</value></data>
   <data name="Add_Duplicate" xml:space="preserve"><value>Ya existe un producto con esta marca, tipo y modelo: {0}. Agrega variantes o existencias a ese producto.</value></data>

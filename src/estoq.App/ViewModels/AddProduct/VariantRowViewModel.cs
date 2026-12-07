@@ -26,6 +26,24 @@ public sealed partial class VariantRowViewModel : ObservableObject
 
     public string? Size { get; }
 
+    /// <summary>The size as it fits a small badge: short sizes as they are ("M", "42"), longer ones as initials ("One size" becomes "OS").</summary>
+    public string SizeBadge => Badge(Size);
+
+    public bool HasSizeBadge => SizeBadge.Length > 0;
+
+    public static string Badge(string? size)
+    {
+        var text = size?.Trim() ?? string.Empty;
+        if (text.Length <= 3)
+        {
+            return text;
+        }
+
+        var words = text.Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries);
+        var initials = words.Length > 1 ? string.Concat(words.Select(w => char.ToUpperInvariant(w[0]))) : text[..3];
+        return initials.Length > 3 ? initials[..3] : initials;
+    }
+
     /// <summary>The stable colour value (English name), not the translated label.</summary>
     public string? Colour { get; }
 

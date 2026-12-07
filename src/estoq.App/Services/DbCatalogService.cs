@@ -134,7 +134,8 @@ public sealed class DbCatalogService : ICatalogService
         context.SaveChanges();
 
         var added = AddVariants(context, entity, product.Variants, product.SupplierBarcode, product.CostPrice, product.SellingPrice, product.Name);
-        var choices = product.ImagePaths.Select((path, index) => new ImageChoice(null, path, index == product.MainImageIndex)).ToList();
+        var choices = product.ImagePaths.Select((path, index) => new ImageChoice(null, path, index == product.MainImageIndex,
+            product.ImageVariantSkus is { } skus && index < skus.Count ? skus[index] : null)).ToList();
         var imageChanges = await ApplyImagesAsync(context, entity.ProductId, choices);
         AuditWriter.Add(context,
         [
@@ -322,13 +323,17 @@ public sealed class DbCatalogService : ICatalogService
         try
         {
             var stored = context.ProductImages.Where(i => i.ProductId == productId).ToList();
+            var variantLinkChanged = false;
             var byId = stored.ToDictionary(i => CatalogQueries.Text(i.ProductImageId));
-            var kept = new List<(ProductImage Row, bool IsMain)>();
+            var kept = new List<(ProductImage Row, ImageChoice Choice)>();
+            var variantIds = context.ProductVariants.AsNoTracking().Where(v => v.ProductId == productId).Select(v => new { v.VariantId, v.Sku }).ToList();
+            var idOfSku = variantIds.ToDictionary(v => v.Sku, v => v.VariantId, StringComparer.OrdinalIgnoreCase);
+            var skuOfId = variantIds.ToDictionary(v => v.VariantId, v => v.Sku);
             foreach (var choice in choices.Take(ProductImageRules.MaxImages))
             {
                 if (choice.ImageId is not null && byId.TryGetValue(choice.ImageId, out var existing))
                 {
-                    kept.Add((existing, choice.IsMain));
+                    kept.Add((existing, choice));
                 }
                 else if (choice.SourcePath is { Length: > 0 } source)
                 {
@@ -338,7 +343,7 @@ public sealed class DbCatalogService : ICatalogService
                         changes.Added.Add(file);
                         var row = new ProductImage { ProductId = productId, ImagePath = file.MasterPath, ThumbnailPath = file.ThumbnailPath, CreatedAt = DateTime.UtcNow };
                         context.ProductImages.Add(row);
-                        kept.Add((row, choice.IsMain));
+                        kept.Add((row, choice));
                     }
                     catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
                     {
@@ -349,7 +354,7 @@ public sealed class DbCatalogService : ICatalogService
 
             // Audit lines (file names only, never the full path on the user's disk): one per removed and added picture, and the main picture's position.
             var diff = ImageDiff.Compare(
-                [.. stored.OrderBy(i => i.SortOrder).ThenBy(i => i.ProductImageId).Select(i => CatalogQueries.Text(i.ProductImageId))],
+                [.. stored.OrderByDescending(i => i.IsMain).ThenBy(i => i.SortOrder).ThenBy(i => i.ProductImageId).Select(i => CatalogQueries.Text(i.ProductImageId))],
                 stored.FirstOrDefault(i => i.IsMain) is { } oldMain ? CatalogQueries.Text(oldMain.ProductImageId) : null,
                 [.. choices.Take(ProductImageRules.MaxImages).Select(c => new ImageSlot(c.ImageId, c.IsMain))]);
             foreach (var id in diff.RemovedIds)
@@ -360,6 +365,11 @@ public sealed class DbCatalogService : ICatalogService
             foreach (var name in choices.Take(ProductImageRules.MaxImages).Where(c => c.ImageId is null && c.SourcePath is { Length: > 0 }).Select(c => Path.GetFileName(c.SourcePath!)))
             {
                 changes.Audit.Add(("image_added", null, name));
+            }
+
+            if (diff.OrderChanged)
+            {
+                changes.Audit.Add(("image_order", null, string.Join(",", choices.Take(ProductImageRules.MaxImages).Where(c => c.ImageId is not null).Select(c => "#" + c.ImageId))));
             }
 
             if (diff.MainChanged)
@@ -375,14 +385,36 @@ public sealed class DbCatalogService : ICatalogService
                 context.ProductImages.Remove(row);
             }
 
-            var main = kept.FindIndex(k => k.IsMain);
+            // The first picture is the main one.
             for (var index = 0; index < kept.Count; index++)
             {
                 kept[index].Row.SortOrder = index;
-                kept[index].Row.IsMain = index == Math.Max(0, main);
+                kept[index].Row.IsMain = index == 0;
             }
 
-            if (changes.Added.Count > 0 || changes.Removed.Count > 0)
+            // The variant each picture shows; a SKU that is not (or no longer) a variant of this product leaves the picture on the whole product.
+            foreach (var (row, choice) in kept)
+            {
+                if (choice.KeepVariant)
+                {
+                    continue;
+                }
+
+                int? target = choice.VariantSku is { Length: > 0 } sku && idOfSku.TryGetValue(sku, out var variantId) ? variantId : null;
+                if (row.VariantId != target)
+                {
+                    if (row.ProductImageId != 0)
+                    {
+                        changes.Audit.Add(("image_variant", row.VariantId is { } old && skuOfId.TryGetValue(old, out var oldSku) ? oldSku : null,
+                            target is { } now && skuOfId.TryGetValue(now, out var newSku) ? newSku : null));
+                        variantLinkChanged = true;
+                    }
+
+                    row.VariantId = target;
+                }
+            }
+
+            if (changes.Added.Count > 0 || changes.Removed.Count > 0 || diff.OrderChanged || variantLinkChanged)
             {
                 var owner = context.Products.Find(productId);
                 if (owner is not null)

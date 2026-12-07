@@ -47,6 +47,7 @@ public sealed partial class AddProductViewModel : ObservableObject
     private readonly List<string> _storedImageIds = [];
     private readonly List<string> _unshownStoredIds = [];
     private string? _storedMainImageId;
+    private readonly Dictionary<string, string?> _storedLinks = [];
     private bool _storedImagesLoaded;
     private decimal _editSelling;
     private decimal _editCost;
@@ -62,6 +63,7 @@ public sealed partial class AddProductViewModel : ObservableObject
     {
         _productImages = productImages;
         _labels = labels;
+        Images.CollectionChanged += (_, _) => OnImagesChanged();
         _catalog = catalog;
         _localizer = localizer;
         _session = session;
@@ -328,6 +330,7 @@ public sealed partial class AddProductViewModel : ObservableObject
         EditChanges.Clear();
         _editOriginal = null;
         _storedImageIds.Clear();
+        _storedLinks.Clear();
         _unshownStoredIds.Clear();
         _storedMainImageId = null;
         _storedImagesLoaded = false;
@@ -467,10 +470,14 @@ public sealed partial class AddProductViewModel : ObservableObject
     /// <summary>Edit mode: shows the product's stored pictures. They load in the background, so the pop-up opens at once; a closed or reset pop-up drops late results.</summary>
     private async Task LoadStoredImagesAsync(string productId)
     {
-        var stored = await Task.Run(() => _productImages.List(productId));
+        var listed = await Task.Run(() => _productImages.List(productId));
         if (_editOriginal?.Id != productId) return;
+
+        // The first picture is the main one: an older product whose main picture was not first shows it first.
+        var stored = listed.Where(info => info.IsMain).Concat(listed.Where(info => !info.IsMain)).ToList();
         _storedImageIds.AddRange(stored.Select(info => info.ImageId));
-        _storedMainImageId = stored.FirstOrDefault(info => info.IsMain)?.ImageId ?? stored.FirstOrDefault()?.ImageId;
+        _storedMainImageId = stored.FirstOrDefault()?.ImageId;
+        foreach (var info in stored) _storedLinks[info.ImageId] = info.VariantSku;
         foreach (var info in stored)
         {
             ImageSource? preview;
@@ -491,8 +498,11 @@ public sealed partial class AddProductViewModel : ObservableObject
                 continue;
             }
 
-            Images.Add(new ProductImageViewModel(info.MasterFile, preview, SelectProductImage, RemoveProductImage, info.ImageId));
-            if (info.IsMain || MainImage is null) MainImage = preview;
+            var linked = info.VariantSku is { Length: > 0 } sku
+                ? Variants.FirstOrDefault(v => string.Equals(v.Sku.Trim(), sku, StringComparison.OrdinalIgnoreCase))
+                : null;
+            Images.Add(new ProductImageViewModel(info.MasterFile, preview, SelectProductImage, RemoveProductImage, info.ImageId) { LinkedRow = linked });
+            MainImage ??= preview;
         }
 
         // Until this point the list is not the product's pictures, so an early Save must not touch them.
@@ -506,15 +516,16 @@ public sealed partial class AddProductViewModel : ObservableObject
 
     private List<ImageChoice> ImageChoices() =>
     [
-        .. Images.Select(i => new ImageChoice(i.ImageId, i.ImageId is null ? i.Path : null, ReferenceEquals(i.Preview, MainImage))),
-        .. _unshownStoredIds.Select(id => new ImageChoice(id, null, false)),
+        .. Images.Select((i, index) => new ImageChoice(i.ImageId, i.ImageId is null ? i.Path : null, index == 0, LinkSku(i))),
+        .. _unshownStoredIds.Select(id => new ImageChoice(id, null, false, null, KeepVariant: true)),
     ];
 
     /// <summary>What the edit did to the pictures; null while the stored ones are still loading.</summary>
     private ImageDiff? CurrentImageDiff() => !_storedImagesLoaded ? null : ImageDiff.Compare(
-        _storedImageIds,
+        // A stored picture that cannot be shown keeps its place on disk and is left out of the order comparison.
+        [.. _storedImageIds.Where(id => !_unshownStoredIds.Contains(id))],
         _storedMainImageId,
-        [.. Images.Select(i => new ImageSlot(i.ImageId, ReferenceEquals(i.Preview, MainImage))), .. _unshownStoredIds.Select(id => new ImageSlot(id, false))]);
+        [.. Images.Select((i, index) => new ImageSlot(i.ImageId, index == 0)), .. _unshownStoredIds.Select(id => new ImageSlot(id, false))]);
 
     /// <summary>Edit mode: ticks the sizes and colours the product's variants already use, adding any the lists do not offer.</summary>
     private void TickExistingChoices()
@@ -637,6 +648,15 @@ public sealed partial class AddProductViewModel : ObservableObject
             list.Add(new EditChangeViewModel(original.Name, _localizer["Add_ChangeVariantRemoved"], row.Label, "—", false));
         }
 
+        var linkChanges = _storedImagesLoaded
+            ? Images.Count(i => i.ImageId is not null && _storedLinks.TryGetValue(i.ImageId, out var before) && !string.Equals(before, LinkSku(i), StringComparison.OrdinalIgnoreCase))
+            : 0;
+        if (linkChanges > 0)
+        {
+            list.Add(new EditChangeViewModel(original.Name, _localizer["Add_ChangeImageVariants"], "—",
+                string.Format(_localizer.Culture, _localizer["Add_ChangeImageVariantsValue"], linkChanges), false));
+        }
+
         if (CurrentImageDiff() is { HasChanges: true } images)
         {
             var parts = new List<string>();
@@ -647,6 +667,11 @@ public sealed partial class AddProductViewModel : ObservableObject
             {
                 list.Add(new EditChangeViewModel(original.Name, _localizer["Add_ChangeImages"], _storedImageIds.Count.ToString(_localizer.Culture),
                     $"{after.ToString(_localizer.Culture)} ({string.Join(", ", parts)})", false));
+            }
+
+            if (images.OrderChanged && !images.MainChanged)
+            {
+                list.Add(new EditChangeViewModel(original.Name, _localizer["Add_ChangeImageOrder"], "—", _localizer["Add_ChangeImageOrderValue"], false));
             }
 
             if (images.MainChanged)
@@ -817,6 +842,13 @@ public sealed partial class AddProductViewModel : ObservableObject
         OnPropertyChanged(nameof(HasMainImage));
         OnPropertyChanged(nameof(HasNoMainImage));
         OnPropertyChanged(nameof(ImagePosition));
+        OnPropertyChanged(nameof(CanSetMainImage));
+        OnPropertyChanged(nameof(CanLinkVariant));
+        OnPropertyChanged(nameof(ShownImageVariant));
+        OnPropertyChanged(nameof(HasShownImageVariant));
+        OnPropertyChanged(nameof(HasNoShownImageVariant));
+        OnPropertyChanged(nameof(HasShownImageVariantSize));
+        OnPropertyChanged(nameof(HasShownImageVariantWithoutSize));
         foreach (var image in Images) image.IsSelected = ReferenceEquals(image.Preview, value);
     }
 
@@ -926,6 +958,69 @@ public sealed partial class AddProductViewModel : ObservableObject
     }
 
     private void SelectProductImage(ProductImageViewModel image) => SelectImage(image);
+
+    /// <summary>SKU of the variant a picture is linked to, or null when it shows the whole product or the variant is no longer in the list.</summary>
+    private string? LinkSku(ProductImageViewModel image) =>
+        image.LinkedRow is { } row && Variants.Contains(row) ? row.Sku.Trim() : null;
+
+    /// <summary>The picture shown large.</summary>
+    private ProductImageViewModel? ShownImage => Images.FirstOrDefault(i => ReferenceEquals(i.Preview, MainImage));
+
+    /// <summary>The variant picker needs a picture and at least one variant to link it to.</summary>
+    public bool CanLinkVariant => HasMainImage && Variants.Count > 0;
+
+    /// <summary>The variant the shown picture is linked to (null: the whole product).</summary>
+    public VariantRowViewModel? ShownImageVariant => ShownImage is { } image && LinkSku(image) is not null ? image.LinkedRow : null;
+
+    public bool HasShownImageVariant => ShownImageVariant is not null;
+
+    public bool HasNoShownImageVariant => ShownImageVariant is null;
+
+    public bool HasShownImageVariantSize => ShownImageVariant is { HasSizeBadge: true };
+
+    public bool HasShownImageVariantWithoutSize => ShownImageVariant is { HasSizeBadge: false };
+
+    /// <summary>The variants a picture can be linked to, in table order.</summary>
+    public IReadOnlyList<VariantRowViewModel> LinkableVariants => Variants.ToList();
+
+    /// <summary>Links the shown picture to a variant, or to the whole product when <paramref name="row"/> is null.</summary>
+    public void LinkShownImage(VariantRowViewModel? row)
+    {
+        if (ShownImage is not { } image || ReferenceEquals(image.LinkedRow, row)) return;
+        image.LinkedRow = row;
+        OnPropertyChanged(nameof(ShownImageVariant));
+        OnPropertyChanged(nameof(HasShownImageVariant));
+        OnPropertyChanged(nameof(HasNoShownImageVariant));
+        OnPropertyChanged(nameof(HasShownImageVariantSize));
+        OnPropertyChanged(nameof(HasShownImageVariantWithoutSize));
+        Touch();
+    }
+
+    /// <summary>True when the picture shown large is not the first one, so "Set as main" has something to do.</summary>
+    public bool CanSetMainImage => Images.ToList().FindIndex(i => ReferenceEquals(i.Preview, MainImage)) > 0;
+
+    /// <summary>Moves the picture shown large to the first place: the first picture is the main one.</summary>
+    [RelayCommand]
+    private void SetMainImage()
+    {
+        var index = Images.ToList().FindIndex(i => ReferenceEquals(i.Preview, MainImage));
+        if (index > 0)
+        {
+            Images.Move(index, 0);
+        }
+    }
+
+    /// <summary>The list changed (picture added, removed or dragged to a new place): the first one is main, and the counter follows.</summary>
+    private void OnImagesChanged()
+    {
+        for (var index = 0; index < Images.Count; index++)
+        {
+            Images[index].IsMain = index == 0;
+        }
+
+        OnPropertyChanged(nameof(ImagePosition));
+        OnPropertyChanged(nameof(CanSetMainImage));
+    }
 
     public void StepImage(int delta)
     {
@@ -1091,7 +1186,8 @@ public sealed partial class AddProductViewModel : ObservableObject
                     !v.IsSellingPriceCustomized || string.IsNullOrWhiteSpace(v.SellingPriceText) ? null : decimal.Parse(v.SellingPriceText.Trim(), NumberStyles.Number, _localizer.Culture),
                     !v.IsCostPriceCustomized || string.IsNullOrWhiteSpace(v.CostPriceText) ? null : decimal.Parse(v.CostPriceText.Trim(), NumberStyles.Number, _localizer.Culture)))
                 .ToList(),
-            Math.Max(0, Images.ToList().FindIndex(i => ReferenceEquals(i.Preview, MainImage))));
+            0,
+            [.. Images.Select(LinkSku)]);
     }
 
     private void ShowCompleted(IReadOnlyList<AddedArticle> added, IReadOnlyList<VariantRowViewModel> rows)
@@ -1526,6 +1622,12 @@ public sealed partial class AddProductViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(HasVariants));
         OnPropertyChanged(nameof(HasNoVariants));
+        OnPropertyChanged(nameof(CanLinkVariant));
+        OnPropertyChanged(nameof(ShownImageVariant));
+        OnPropertyChanged(nameof(HasShownImageVariant));
+        OnPropertyChanged(nameof(HasNoShownImageVariant));
+        OnPropertyChanged(nameof(HasShownImageVariantSize));
+        OnPropertyChanged(nameof(HasShownImageVariantWithoutSize));
         UpdateSummary();
         Validate();
     }

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Estoq.App.Services;
 
 /// <summary>One stored picture of a product, with full file paths ready for an image source. <see cref="ImageId"/> identifies the row.</summary>
-public sealed record ProductImageInfo(string ImageId, string MasterFile, string ThumbnailFile, bool IsMain);
+public sealed record ProductImageInfo(string ImageId, string MasterFile, string ThumbnailFile, bool IsMain, string? VariantSku = null);
 
 /// <summary>
 /// Where screens find product pictures (docs/features/add-product.md, "Product images"). Lists and the cart ask for the main thumbnail, the pop-up
@@ -38,6 +38,7 @@ public sealed class DbProductImages(IAppDatabase database, IProductImageStore st
 {
     private readonly object _gate = new();
     private Dictionary<int, (string Master, string Thumbnail)>? _main;
+    private Dictionary<int, string>? _thumbnailOfVariant;
     private readonly Dictionary<int, int> _productOfVariant = [];
     private readonly Dictionary<int, string> _initialOfVariant = [];
 
@@ -61,7 +62,20 @@ public sealed class DbProductImages(IAppDatabase database, IProductImageStore st
             }
         }
 
-        return productId == 0 ? null : ThumbnailOfProduct(productId.ToString(CultureInfo.InvariantCulture));
+        if (productId == 0)
+        {
+            return null;
+        }
+
+        // A picture linked to this very variant wins over the product's main picture.
+        Main();
+        string? linked;
+        lock (_gate)
+        {
+            linked = _thumbnailOfVariant is not null && _thumbnailOfVariant.TryGetValue(variantId, out var relative) ? relative : null;
+        }
+
+        return linked is not null ? store.Resolve(linked) : ThumbnailOfProduct(productId.ToString(CultureInfo.InvariantCulture));
     }
 
     public string InitialOfVariant(string articleId)
@@ -90,10 +104,13 @@ public sealed class DbProductImages(IAppDatabase database, IProductImageStore st
     {
         var id = CatalogQueries.Id(productId);
         using var context = database.Open();
+        var skuOfVariant = context.ProductVariants.AsNoTracking().Where(v => v.ProductId == id).Select(v => new { v.VariantId, v.Sku }).ToList()
+            .ToDictionary(v => v.VariantId, v => v.Sku);
         return [.. context.ProductImages.AsNoTracking().Where(i => i.ProductId == id).OrderBy(i => i.SortOrder).ThenBy(i => i.ProductImageId).ToList()
             .Select(i => new { Image = i, Master = store.Resolve(i.ImagePath), Thumbnail = store.Resolve(i.ThumbnailPath) })
             .Where(i => i.Master is not null && i.Thumbnail is not null)
-            .Select(i => new ProductImageInfo(CatalogQueries.Text(i.Image.ProductImageId), i.Master!, i.Thumbnail!, i.Image.IsMain))];
+            .Select(i => new ProductImageInfo(CatalogQueries.Text(i.Image.ProductImageId), i.Master!, i.Thumbnail!, i.Image.IsMain,
+                i.Image.VariantId is { } linkedVariant && skuOfVariant.TryGetValue(linkedVariant, out var sku) ? sku : null))];
     }
 
     public void Invalidate()
@@ -101,6 +118,8 @@ public sealed class DbProductImages(IAppDatabase database, IProductImageStore st
         lock (_gate)
         {
             _main = null;
+            _thumbnailOfVariant = null;
+            _initialOfVariant.Clear();
         }
     }
 
@@ -116,6 +135,9 @@ public sealed class DbProductImages(IAppDatabase database, IProductImageStore st
             using var context = database.Open();
             var rows = context.ProductImages.AsNoTracking().Where(i => i.IsMain).Select(i => new { i.ProductId, i.ImagePath, i.ThumbnailPath }).ToList();
             _main = rows.GroupBy(r => r.ProductId).ToDictionary(g => g.Key, g => (g.First().ImagePath, g.First().ThumbnailPath));
+            _thumbnailOfVariant = context.ProductImages.AsNoTracking().Where(i => i.VariantId != null).OrderBy(i => i.SortOrder)
+                .Select(i => new { VariantId = i.VariantId!.Value, i.ThumbnailPath }).ToList()
+                .GroupBy(i => i.VariantId).ToDictionary(g => g.Key, g => g.First().ThumbnailPath);
             return _main;
         }
     }
