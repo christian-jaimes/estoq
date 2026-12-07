@@ -776,6 +776,8 @@
   <data name="Store_LabelAuto" xml:space="preserve"><value>Imprimir etiquetas automáticamente</value></data>
   <data name="Store_LabelAutoHelp" xml:space="preserve"><value>Al añadir un producto se imprime una etiqueta por unidad.</value></data>
   <data name="Labels_Print" xml:space="preserve"><value>Imprimir etiquetas</value></data>
+  <data name="Labels_Copies" xml:space="preserve"><value>¿Cuántas etiquetas?</value></data>
+  <data name="Labels_PrintShort" xml:space="preserve"><value>Imprimir</value></data>
   <data name="Labels_PrintOne" xml:space="preserve"><value>Imprimir etiqueta</value></data>
   <data name="Labels_PrintAll" xml:space="preserve"><value>Imprimir todas las etiquetas</value></data>
   <data name="Labels_PrintedOne" xml:space="preserve"><value>1 etiqueta enviada a la impresora</value></data>

@@ -248,20 +248,10 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
     [RelayCommand]
     private void ShowAll() => SelectTab(InventoryTab.All);
 
-    /// <summary>
-    /// Print labels in the detail panel header: one sticker per unit in stock for every variant of the open product
-    /// (docs/features/label-printing.md). Every role can print labels; they show no costs.
-    /// </summary>
-    [RelayCommand]
-    private Task PrintLabelsAsync() =>
-        Detail is { } detail
-            ? _labels.PrintAsync([.. detail.Variants.Where(v => v.OnHand > 0).Select(v => LabelFor(detail, v, LabelCopies.ForUnits(v.OnHand)))])
-            : Task.CompletedTask;
-
-    /// <summary>The print icon on a variant row: one sticker of that variant (a damaged or missing label).</summary>
-    public Task PrintVariantLabelAsync(string sku) =>
+    /// <summary>The print icon on a variant row: the chosen number of stickers of that variant (a damaged or missing label).</summary>
+    public Task PrintVariantLabelAsync(string sku, int copies) =>
         Detail is { } detail && detail.Variants.FirstOrDefault(v => v.Sku == sku) is { } variant
-            ? _labels.PrintAsync([LabelFor(detail, variant, 1)])
+            ? _labels.PrintAsync([LabelFor(detail, variant, copies)])
             : Task.CompletedTask;
 
     private LabelJob LabelFor(ProductDetailViewModel detail, VariantRowViewModel variant, int copies) =>

@@ -17,7 +17,7 @@ The label is drawn as a small page and printed through the Windows print driver,
 
 - **After a product is added** ([[add-product]]): one label per unit received, per variant (a variant with no quantity gets one), at most 200 per variant. Automatic only when "Print labels automatically" is on (default on) and a label printer has been chosen, so stickers never go to the Windows default printer by surprise. Adding variants to an existing product in edit mode prints the new variants the same way.
 - **Product added confirmation:** a Print labels button prints the same labels again. When nothing is set up the confirmation says to choose a label printer in Settings > Store.
-- **Inventory detail panel** ([[inventory]]): a print icon in the header prints one label per unit in stock for every variant; the print icon on a variant row (Variants tab) prints one label of that variant. All roles can print; labels show no costs.
+- **Inventory detail panel** ([[inventory]]): the print icon on a variant row (Variants tab) opens a flyout under the icon with a quantity stepper (1 to 200, default 1) and a Print button (Enter also prints); it prints that many labels of the variant. All roles can print; labels show no costs.
 - Every result is a toast and is kept in the notification log.
 
 ## Settings (Settings > Store, owners and managers)

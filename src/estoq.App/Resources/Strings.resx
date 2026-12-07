@@ -776,6 +776,8 @@
   <data name="Store_LabelAuto" xml:space="preserve"><value>Print labels automatically</value></data>
   <data name="Store_LabelAutoHelp" xml:space="preserve"><value>After a product is added, one label per unit is printed.</value></data>
   <data name="Labels_Print" xml:space="preserve"><value>Print labels</value></data>
+  <data name="Labels_Copies" xml:space="preserve"><value>How many labels?</value></data>
+  <data name="Labels_PrintShort" xml:space="preserve"><value>Print</value></data>
   <data name="Labels_PrintOne" xml:space="preserve"><value>Print label</value></data>
   <data name="Labels_PrintAll" xml:space="preserve"><value>Print all labels</value></data>
   <data name="Labels_PrintedOne" xml:space="preserve"><value>1 label sent to the printer</value></data>

@@ -50,12 +50,12 @@ public sealed partial class InventoryPage : Page
         }
     }
 
-    /// <summary>The print icon on a variant row (Variants tab).</summary>
+    /// <summary>The print icon on a variant row (Variants tab): asks how many labels, then prints them.</summary>
     private void OnPrintVariantLabel(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: string sku })
+        if (sender is FrameworkElement { Tag: string sku } anchor)
         {
-            _ = ViewModel.PrintVariantLabelAsync(sku);
+            PrintCopiesFlyout.Show(anchor, copies => _ = ViewModel.PrintVariantLabelAsync(sku, copies));
         }
     }
 

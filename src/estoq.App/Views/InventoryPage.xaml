@@ -319,13 +319,6 @@
               <TextBlock Text="{x:Bind ViewModel.Detail.Code, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
-              <!-- Print labels: one sticker per unit in stock for every variant. Variant rows (Variants tab) print a single sticker. -->
-              <Button Style="{StaticResource EqPlainIconButtonStyle}"
-                      Command="{x:Bind ViewModel.PrintLabelsCommand}"
-                      AutomationProperties.Name="{x:Bind services:Loc.Get('Labels_PrintAll')}"
-                      ToolTipService.ToolTip="{x:Bind services:Loc.Get('Labels_PrintAll')}">
-                <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="18" />
-              </Button>
               <!-- The icon font has no pencil, so the glyph is a vector path (Material "edit"). Opens the Add product pop-up in edit mode (managers and owners). -->
               <Button Style="{StaticResource EqPlainIconButtonStyle}"
                       Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.CanEdit), Mode=OneWay}"
