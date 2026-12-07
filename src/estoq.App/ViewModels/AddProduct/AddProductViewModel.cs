@@ -36,7 +36,6 @@ public sealed partial class AddProductViewModel : ObservableObject
     private bool _loading;
     private bool _touched;
     private string _sizesFor = string.Empty;
-    private long _nextBarcode;
     private InventoryProduct? _pendingEdit;
     private string _editBrand = string.Empty;
     private string _editType = string.Empty;
@@ -342,7 +341,6 @@ public sealed partial class AddProductViewModel : ObservableObject
         _rows.Clear();
         _removed.Clear();
         _sizesFor = string.Empty;
-        _nextBarcode = _catalog.NextBarcodeSequence;
         IsReviewOpen = false;
         ConfirmPhase = ProductConfirmPhase.Review;
         _pendingProduct = null;
@@ -1116,7 +1114,7 @@ public sealed partial class AddProductViewModel : ObservableObject
         _doneLabels = [.. added.Select(article =>
         {
             var row = rows.FirstOrDefault(r => string.Equals(r.Sku.Trim(), article.Sku, StringComparison.OrdinalIgnoreCase));
-            return LabelFor(article.Name, article.Size, article.Colour, article.Sku, row?.InternalBarcode ?? string.Empty, _pendingProduct?.SupplierBarcode ?? string.Empty, article.SellingPrice, article.OpeningStock);
+            return LabelFor(article.Name, article.Size, article.Colour, article.Sku, article.Barcode, _pendingProduct?.SupplierBarcode ?? string.Empty, article.SellingPrice, article.OpeningStock);
         })];
         ShowLabelHint = !_labels.AutoPrintEnabled;
 
@@ -1389,7 +1387,7 @@ public sealed partial class AddProductViewModel : ObservableObject
                     VariantLabel(slot.Size, colour?.Value),
                     colour?.Hex,
                     SkuGenerator.Generate(ProductType, slot.Colour, slot.Size, taken),
-                    InternalBarcode.FromSequence(_nextBarcode++),
+                    string.Empty,
                     CurrencyCode,
                     ShowCost,
                     RemoveVariant);
@@ -1453,7 +1451,7 @@ public sealed partial class AddProductViewModel : ObservableObject
                         VariantLabel(slot.Size, colour?.Value),
                         colour?.Hex,
                         SkuGenerator.Generate(ProductType, slot.Colour, slot.Size, taken),
-                        InternalBarcode.FromSequence(_nextBarcode++),
+                        string.Empty,
                         CurrencyCode,
                         ShowCost,
                         RemoveVariant);

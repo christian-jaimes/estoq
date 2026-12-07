@@ -84,8 +84,6 @@ public sealed class DbCatalogService : ICatalogService
                         select new { p.ProductId, Brand = b.BrandName, Type = t.TypeName, p.ModelLabel, p.ProductName }).ToList();
         _products.AddRange(products.Select(p => new ExistingProduct(
             CatalogQueries.Text(p.ProductId), new ProductIdentity(p.Brand, p.Type, p.ModelLabel!), p.ProductName)));
-
-        NextBarcodeSequence = (context.ProductVariants.AsNoTracking().Max(v => (int?)v.VariantId) ?? 0) + 1L;
     }
 
     public string DefaultCurrencyCode => _settings.GetStore().BaseCurrency;
@@ -105,12 +103,6 @@ public sealed class DbCatalogService : ICatalogService
     public IReadOnlyList<ExistingProduct> ExistingProducts => _products;
 
     public IReadOnlySet<string> TakenSkus => _skus;
-
-    /// <summary>
-    /// The sequence the next variant's internal barcode would get (the barcode is built from the variant id). The id decides in the
-    /// end: a saved variant always gets the barcode of its own id.
-    /// </summary>
-    public long NextBarcodeSequence { get; private set; } = 1;
 
     public async Task<IReadOnlyList<AddedArticle>> SaveAsync(NewProduct product)
     {
@@ -165,7 +157,6 @@ public sealed class DbCatalogService : ICatalogService
             CatalogQueries.Text(entity.ProductId),
             new ProductIdentity(product.Brand, product.ProductType, product.ModelLabel),
             product.Name));
-        NextBarcodeSequence = Math.Max(NextBarcodeSequence, (context.ProductVariants.Max(v => (int?)v.VariantId) ?? 0) + 1L);
         return added;
     }
 
@@ -296,7 +287,6 @@ public sealed class DbCatalogService : ICatalogService
             _products[index] = _products[index] with { Identity = new ProductIdentity(brand, type, model), Name = name };
         }
 
-        NextBarcodeSequence = Math.Max(NextBarcodeSequence, (context.ProductVariants.Max(v => (int?)v.VariantId) ?? 0) + 1L);
     }
 
     /// <summary>Files to delete once the save is final (<see cref="Removed"/>) or if it fails (<see cref="Added"/>).</summary>
@@ -417,6 +407,14 @@ public sealed class DbCatalogService : ICatalogService
         var location = CatalogQueries.DefaultLocationId(context, _store);
         var now = DateTime.UtcNow;
 
+        // The product's main barcode: the one its variants already carry, else its supplier barcode, else a generated one.
+        var existingBarcodes = context.ProductVariants.Where(v => v.ProductId == product.ProductId && v.InternalBarcode != null)
+            .Select(v => v.InternalBarcode!).ToList();
+        var mainBarcode = existingBarcodes.Count > 0
+            ? ProductBarcode.MainOf(existingBarcodes[0])
+            : BarcodeAssigner.ChooseMain(supplierBarcode, product.ProductId, context.ProductVariants.Select(v => v.InternalBarcode!).ToHashSet());
+        var variantNumber = ProductBarcode.NextNumber(existingBarcodes);
+
         // Variants without opening stock are not created, so their SKUs stay free.
         foreach (var variant in variants.Where(v => v.OpeningStock > 0))
         {
@@ -441,8 +439,7 @@ public sealed class DbCatalogService : ICatalogService
             context.ProductVariants.Add(entity);
             context.SaveChanges();
 
-            // The internal barcode is derived from the variant's own id.
-            entity.InternalBarcode = InternalBarcode.FromSequence(entity.VariantId);
+            entity.InternalBarcode = ProductBarcode.ForVariant(mainBarcode, variantNumber++);
             StockLedger.Apply(context, new MovementEntry(
                 entity.VariantId, "add", variant.OpeningStock, now, userId, location,
                 CostPrice: variant.CostPrice is { } c ? Scaled.From(c) : null,
@@ -450,7 +447,7 @@ public sealed class DbCatalogService : ICatalogService
             _skus.Add(variant.Sku);
             added.Add(new AddedArticle(
                 CatalogQueries.Text(entity.VariantId), name, variant.Size, variant.Colour, variant.Sku, variant.OpeningStock,
-                variant.CostPrice ?? cost, variant.SellingPrice ?? price));
+                variant.CostPrice ?? cost, variant.SellingPrice ?? price, entity.InternalBarcode));
         }
 
         context.SaveChanges();

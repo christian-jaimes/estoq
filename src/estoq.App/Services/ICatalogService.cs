@@ -62,7 +62,7 @@ public sealed record ProductEdit(
     IReadOnlyList<ImageChoice>? Images = null);
 
 /// <summary>One article (variant) created by a save: a row of the article dimension table and its opening stock.</summary>
-public sealed record AddedArticle(string ArticleId, string Name, string? Size, string? Colour, string Sku, int OpeningStock, decimal? CostPrice, decimal SellingPrice);
+public sealed record AddedArticle(string ArticleId, string Name, string? Size, string? Colour, string Sku, int OpeningStock, decimal? CostPrice, decimal SellingPrice, string Barcode = "");
 
 /// <summary>
 /// Master data and products for the Add product flow. The CSV implementation keeps master data and articles in the dummy data files;
@@ -92,7 +92,6 @@ public interface ICatalogService
     IReadOnlySet<string> TakenSkus { get; }
 
     /// <summary>The next unused internal barcode sequence number.</summary>
-    long NextBarcodeSequence { get; }
 
     /// <summary>
     /// Creates the product and its variants, and any category, brand or product type that is new. Only variants with opening

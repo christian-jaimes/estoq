@@ -448,7 +448,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         var rows = _filtered.Take(Rows.Count).Select(product => (IReadOnlyList<string>)
         [
             product.Name,
-            product.Code,
+            product.Barcode,
             product.Category,
             product.Brand,
             product.Variants.Count.ToString(culture),
@@ -735,7 +735,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
             Rows.Add(new InventoryRowViewModel(
                 product.Id,
                 product.Name,
-                product.Code,
+                product.Barcode,
                 product.Category,
                 product.Brand,
                 product.Variants.Count.ToString("N0", culture),
@@ -856,7 +856,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
             .ToList();
 
         ResetHistory(history);
-        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history, _images.MasterOfProduct(product.Id), product.SupplierBarcode, product.Brand, product.ModelLabel);
+        Detail = new ProductDetailViewModel(product.Name, product.Barcode, overview, variants, history, _images.MasterOfProduct(product.Id), product.SupplierBarcode, product.Brand, product.ModelLabel);
         HasDetail = true;
     }
 
@@ -889,6 +889,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         || ProductNaming.Key(product.Brand).Contains(key, StringComparison.Ordinal)
         || ProductNaming.Key(product.Supplier).Contains(key, StringComparison.Ordinal)
         || ProductNaming.Key(product.Code).Contains(key, StringComparison.Ordinal)
+        || ProductNaming.Key(product.Barcode).Contains(key, StringComparison.Ordinal)
         || product.Variants.Any(v => ProductNaming.Key(v.Sku).Contains(key, StringComparison.Ordinal)
             || ProductNaming.Key(v.Barcode).Contains(key, StringComparison.Ordinal));
 

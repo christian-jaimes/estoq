@@ -11,7 +11,10 @@ public sealed record InventoryVariant(
     decimal SellingPrice,
     decimal CostPrice);
 
-/// <summary>A product (brand, product type and model label) with the variants that have stock history.</summary>
+/// <summary>
+/// A product (brand, product type and model label) with the variants that have stock history. <see cref="Barcode"/> is its main barcode
+/// (empty when no variant has one yet).
+/// </summary>
 public sealed record InventoryProduct(
     string Id,
     string Name,
@@ -24,7 +27,8 @@ public sealed record InventoryProduct(
     DateTime UpdatedAt,
     IReadOnlyList<InventoryVariant> Variants,
     string Description = "",
-    string SupplierBarcode = "");
+    string SupplierBarcode = "",
+    string Barcode = "");
 
 /// <summary>One stock movement. Sales and defects are negative; additions and found stock are positive.</summary>
 public sealed record InventoryMovement(string MovementId, string ArticleId, string Type, int Quantity, string Location, DateTime CreatedAt);

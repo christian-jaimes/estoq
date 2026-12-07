@@ -405,10 +405,10 @@ public sealed class DummyDataImporter(EstoqDbContext context, string folder, Tim
         foreach (var (key, _, variant) in variants)
         {
             _variants[key] = variant.VariantId;
-            variant.InternalBarcode = InternalBarcode.FromSequence(variant.VariantId);
         }
 
         context.SaveChanges();
+        BarcodeAssigner.Run(context);
         return (products.Count, variants.Count);
     }
 
