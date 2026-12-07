@@ -627,9 +627,9 @@
           <TextBlock Text="{x:Bind services:Loc.Get('Popup_DiscardBody')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Style="{StaticResource EqSecondaryButtonStyle}" Content="{x:Bind services:Loc.Get('Add_EditDiscard')}"
-                    Command="{x:Bind PopupState.DiscardAndCloseCommand}" />
+                    Click="OnDiscardAndCloseClick" />
             <Button Style="{StaticResource EqPrimaryButtonStyle}" Content="{x:Bind services:Loc.Get('Add_EditBack')}"
-                    Command="{x:Bind PopupState.KeepEditingCommand}" />
+                    Click="OnDiscardKeepEditingClick" />
           </StackPanel>
         </StackPanel>
       </Border>

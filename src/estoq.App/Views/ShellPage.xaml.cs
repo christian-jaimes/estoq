@@ -406,6 +406,14 @@ public sealed partial class ShellPage : Page
 
     private void OnPopupPrimaryInvoked(object? sender, EventArgs e) => PopupState.PrimaryCommand.Execute(null);
 
+    // Deferred like "Keep editing" on Confirm changes: hiding the question inside the click lets the tap that follows land on the dimmed area
+    // behind it, which asks again (a second click was needed).
+    private void OnDiscardKeepEditingClick(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.KeepEditingCommand.Execute(null));
+
+    private void OnDiscardAndCloseClick(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.DiscardAndCloseCommand.Execute(null));
+
     // Esc on the unsaved-changes question keeps editing; it never closes the pop-up behind it.
     private void OnDiscardEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
