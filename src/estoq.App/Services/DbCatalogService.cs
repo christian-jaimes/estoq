@@ -137,6 +137,7 @@ public sealed class DbCatalogService : ICatalogService
         var choices = product.ImagePaths.Select((path, index) => new ImageChoice(null, path, index == product.MainImageIndex,
             product.ImageVariantSkus is { } skus && index < skus.Count ? skus[index] : null)).ToList();
         var imageChanges = await ApplyImagesAsync(context, entity.ProductId, choices);
+        ProductImageNamer.Apply(context, entity.ProductId, entity.ProductName);
         AuditWriter.Add(context,
         [
             new AuditEvent(AuditEvents.ProductAdded, "products", CatalogQueries.Text(entity.ProductId), "name", null, entity.ProductName,
@@ -251,6 +252,7 @@ public sealed class DbCatalogService : ICatalogService
         context.SaveChanges();
         AddVariants(context, product, newVariants, edit.SupplierBarcode, null, 0m, name);
         var imageChanges = edit.Images is null ? ImageChanges.None : await ApplyImagesAsync(context, productId, edit.Images);
+        ProductImageNamer.Apply(context, productId, name);
 
         changes.AddRange(imageChanges.Audit);
         foreach (var (field, before, after) in changes)

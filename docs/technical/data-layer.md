@@ -38,7 +38,7 @@ All tables, columns in snake_case. Money and rates are integers scaled by 10,000
 | Sales | `sales`, `sale_items`, `payments`, `returns`, `return_items` |
 | System | `audit_logs`, `notifications` |
 
-Differences from the plan in [[data-model]]: roles stay a checked text column on `users` (permissions live in Core code); payments for a sale or a return share `payments` (`sale_id` xor `return_id`, `direction` in or refund); `store_settings` stays key/value as in the dummy file; `product_images` is built (migration `ProductImages`, CPT55: relative master and thumbnail paths, `sort_order`, `is_main`; migration `ProductImageVariant` adds nullable `variant_id`, a foreign key to `product_variants`, CPT59); `size_sets` is not built yet.
+Differences from the plan in [[data-model]]: roles stay a checked text column on `users` (permissions live in Core code); payments for a sale or a return share `payments` (`sale_id` xor `return_id`, `direction` in or refund); `store_settings` stays key/value as in the dummy file; `product_images` is built (migration `ProductImages`, CPT55: relative master and thumbnail paths, `sort_order`, `is_main`; migration `ProductImageVariant` adds nullable `variant_id`, a foreign key to `product_variants`, CPT59; migration `ProductImageName` adds `image_name`, filled at start for older rows); `size_sets` is not built yet.
 
 ### Indexes and constraints
 

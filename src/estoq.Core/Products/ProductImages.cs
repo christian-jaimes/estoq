@@ -32,6 +32,21 @@ public static class ProductImageRules
     public static string ThumbnailPath(int productId, string token) => $"{ProductFolder(productId)}/{token}_t{Extension}";
 
     /// <summary>
+    /// The descriptive name of a picture: the product name, the picture's number and, when it shows one variant, the colour (never the size,
+    /// because the product is the same, only smaller). For example "Zara Shoes, Chelsea boots 2 Black". Characters a file name cannot hold are dropped.
+    /// </summary>
+    public static string ImageName(string productName, int number, string? colour)
+    {
+        var parts = new[] { productName, number.ToString(System.Globalization.CultureInfo.InvariantCulture), colour }
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Select(p => p!.Trim());
+        var text = string.Join(' ', parts);
+        var invalid = System.IO.Path.GetInvalidFileNameChars();
+        var cleaned = new string([.. text.Where(c => !invalid.Contains(c) && !char.IsControl(c))]);
+        return string.Join(' ', cleaned.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    /// <summary>
     /// True for a relative path that stays inside the images folder: no root, no drive, no "..", only forward slashes.
     /// Anything else (a damaged row, an old absolute path) is ignored, never opened or deleted.
     /// </summary>

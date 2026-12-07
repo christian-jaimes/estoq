@@ -42,6 +42,27 @@ public sealed class ProductImageRulesTests
         Assert.Equal(expected, ProductImageRules.IsSupportedInput(path));
 }
 
+public sealed class ImageNameTests
+{
+    [Fact]
+    public void A_picture_is_named_after_the_product_and_its_number()
+    {
+        Assert.Equal("Zara Shoes, Chelsea boots 1", ProductImageRules.ImageName("Zara Shoes, Chelsea boots", 1, null));
+    }
+
+    [Fact]
+    public void A_picture_linked_to_a_variant_adds_the_colour_only()
+    {
+        Assert.Equal("Zara Shoes, Chelsea boots 3 Black", ProductImageRules.ImageName("Zara Shoes, Chelsea boots", 3, "Black"));
+    }
+
+    [Fact]
+    public void Characters_a_file_name_cannot_hold_are_dropped_and_spaces_collapsed()
+    {
+        Assert.Equal("Levis 501 2 Light Blue", ProductImageRules.ImageName("Levi/s  501", 2, " Light  Blue "));
+    }
+}
+
 public sealed class ImageDiffTests
 {
     private static ImageSlot Stored(string id, bool main = false) => new(id, main);

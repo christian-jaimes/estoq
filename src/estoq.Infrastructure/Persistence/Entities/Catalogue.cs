@@ -87,6 +87,8 @@ public sealed class ProductImage
     public bool IsMain { get; set; }
     /// <summary>The variant this picture shows (for example the black one); null means it shows the product as a whole.</summary>
     public int? VariantId { get; set; }
+    /// <summary>The descriptive name (product name, number, colour of the linked variant), without extension; kept in step on every save. Disk files keep random names so a changed picture never hits a cached one.</summary>
+    public string? ImageName { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 

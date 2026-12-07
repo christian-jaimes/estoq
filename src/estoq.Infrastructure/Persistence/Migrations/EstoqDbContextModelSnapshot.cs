@@ -677,6 +677,10 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("ImageName")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("image_name");
+
                     b.Property<string>("ImagePath")
                         .IsRequired()
                         .HasColumnType("TEXT")
