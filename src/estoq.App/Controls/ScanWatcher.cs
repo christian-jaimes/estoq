@@ -1,5 +1,4 @@
 using Estoq.Core.Scanning;
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Controls;
 using Windows.System;
 
@@ -16,7 +15,7 @@ public sealed class ScanWatcher
     private readonly TextBox _input;
     private readonly Action<string> _onScan;
     private readonly ScanDetector _detector = new();
-    private readonly DispatcherQueueTimer _idleTimer;
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _idleTimer;
     private long _submittedAt = long.MinValue;
 
     public ScanWatcher(TextBox input, Action<string> onScan)
