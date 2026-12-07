@@ -20,6 +20,10 @@ public sealed partial class ReturnsView : UserControl
     {
         ViewModel = App.Current.Services.GetRequiredService<ReturnsViewModel>();
         InitializeComponent();
+
+        // A barcode scanner in the return item box adds the item without Enter (exact barcode or SKU only).
+        var scanWatcher = new ScanWatcher(ReturnScanBox, _ => ViewModel.ScanReturnCode(exactOnly: true));
+        ReturnScanBox.TextChanged += (_, _) => scanWatcher.TextChanged();
         ViewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ReturnsViewModel.IsExchange))
@@ -118,7 +122,7 @@ public sealed partial class ReturnsView : UserControl
         sender.IsSuggestionListOpen = false;
         var added = args.ChosenSuggestion is SaleVariant variant
             ? ViewModel.AddExchangeItem(variant)
-            : ViewModel.AddExchangeByQuery(args.QueryText);
+            : ViewModel.AddExchangeByQuery(args.QueryText, args.IsScan);
 
         // Ready for the next scan; a failed match keeps the text so it can be corrected.
         if (added)

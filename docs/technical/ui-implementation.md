@@ -22,6 +22,16 @@ The visual spec is `Design system/` (brand book, `tokens.json`, `tokens.css`, co
 | Icons | Material Symbols Rounded subset in `Assets/Fonts`, addressed by code point (`Assets/Fonts/codepoints.txt`) |
 | Logos | `Assets/Logos/estoq-{wordmark,q-mark,lockup}-{charcoal,gold,ivory}.png`, the gold version is used in every theme (sidebar, splash, sign-in, wizard) |
 
+## Barcode scanners
+
+USB and Bluetooth scanners act as keyboards: they type the code in a burst (a few ms per character), usually followed by Enter or Tab, sometimes nothing. Every search that takes a scan must find the article without waiting for Enter.
+
+- `Estoq.Core.Scanning.ScanDetector` (unit-tested) decides what is a scan: at least 4 characters, no spaces, each added one at a time at most 50 ms apart, and the whole text typed in that one burst. Typing, pasting and editing never qualify.
+- `Controls/ScanWatcher` wraps it for a TextBox: a scan is submitted when the scanner's Enter or Tab arrives, or 80 ms after the last character for scanners with no suffix. An Enter/Tab right after a scan is swallowed, so a code is never submitted twice.
+- `Controls/SearchLookup` has a ScanWatcher built in and raises `QuerySubmitted` with `IsScan = true`, so every lookup (top bar, POS, stock adjustments, returns) reacts with no per-page code. Hosts that fall back to "the best match" for typed text must accept only an exact internal barcode, supplier barcode or SKU when `IsScan` is true (POS, adjustments, returns do).
+- Plain filter boxes (Inventory, Sales, Movements) already filter on every keystroke; Inventory, Sales, Movements and the top bar match SKU, internal barcode and supplier barcode, so a scan narrows the list to the article at once.
+- A plain TextBox that needs scan-and-act (the Returns item box) creates a `ScanWatcher` in code-behind.
+
 ## Result dropdown standard
 
 Every search with a results dropdown in the app is one component, `Controls/SearchLookup` (CJ, 2026-12-01; the POS scan panel, 1:1). It replaces the stock AutoSuggestBox everywhere. Hosts change only the content (`ItemsSource`, `ItemTemplate` = the row content, optional `ResultsHeader`) and the size (`Height`, `MaxSuggestionListHeight`, and `FontSize` / `CornerRadius` for a bigger field like the POS scan field).

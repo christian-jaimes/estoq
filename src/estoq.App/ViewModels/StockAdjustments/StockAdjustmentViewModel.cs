@@ -178,7 +178,7 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
     }
 
     /// <summary>Adds the item a scanned code or typed text matches. Returns false when nothing matches.</summary>
-    public bool AddByQuery(string text)
+    public bool AddByQuery(string text, bool exactOnly = false)
     {
         var query = text.Trim();
         if (query.Length == 0)
@@ -186,7 +186,7 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
             return false;
         }
 
-        var item = _service.FindByCode(query) ?? _service.Search(query, 1).FirstOrDefault();
+        var item = _service.FindByCode(query) ?? (exactOnly ? null : _service.Search(query, 1).FirstOrDefault());
         if (item is null)
         {
             ScanMessage = _localizer.Format("Adjust_NoMatch", query);

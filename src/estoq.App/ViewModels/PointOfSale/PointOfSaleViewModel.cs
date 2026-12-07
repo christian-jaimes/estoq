@@ -278,7 +278,10 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
 
     /// <summary>Enter in the scan field: an exact barcode or SKU adds the item, otherwise the single or first match does.</summary>
     [RelayCommand]
-    private void Scan()
+    private void Scan() => Scan(false);
+
+    /// <summary>A scanned barcode (<paramref name="exactOnly"/>) adds only an exact barcode or SKU match; typed text may take the best match.</summary>
+    public void Scan(bool exactOnly)
     {
         var text = SearchText.Trim();
         if (text.Length == 0)
@@ -287,7 +290,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         }
 
         var variant = _service.FindByCode(text)
-            ?? (Suggestions.Count > 0 ? Suggestions[0] : _service.Search(text, 1).FirstOrDefault());
+            ?? (exactOnly ? null : Suggestions.Count > 0 ? Suggestions[0] : _service.Search(text, 1).FirstOrDefault());
         if (variant is null)
         {
             ScanMessage = _localizer.Format("Pos_NoMatch", text);

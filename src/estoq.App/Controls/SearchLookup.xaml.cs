@@ -11,8 +11,14 @@ using Windows.System;
 namespace Estoq.App.Controls;
 
 /// <summary>Arguments of <see cref="SearchLookup.QuerySubmitted"/>: Enter pressed (or a result chosen).</summary>
-public sealed class SearchQuerySubmittedEventArgs(object? chosenSuggestion, string queryText)
+public sealed class SearchQuerySubmittedEventArgs(object? chosenSuggestion, string queryText, bool isScan = false)
 {
+    /// <summary>
+    /// True when a barcode scanner typed the text (a fast burst, see <see cref="ScanWatcher"/>), submitted without waiting for Enter. Hosts that
+    /// fall back to "the best match" for typed text should accept only an exact barcode or SKU for a scan.
+    /// </summary>
+    public bool IsScan { get; } = isScan;
+
     /// <summary>The highlighted or clicked result, or null when Enter was pressed on the typed text alone.</summary>
     public object? ChosenSuggestion { get; } = chosenSuggestion;
 
@@ -71,10 +77,12 @@ public sealed partial class SearchLookup : UserControl
     private bool _syncingText;
     private int _highlight = -1;
     private bool _outsideHookAttached;
+    private readonly ScanWatcher _scanWatcher;
 
     public SearchLookup()
     {
         InitializeComponent();
+        _scanWatcher = new ScanWatcher(Input, OnScanned);
         RowsScroller.MaxHeight = 320;
         Input.TextChanged += OnInputTextChanged;
         Input.PreviewKeyDown += OnInputKeyDown;
@@ -200,6 +208,7 @@ public sealed partial class SearchLookup : UserControl
             box._syncingText = true;
             box.Input.Text = text;
             box._syncingText = false;
+            box._scanWatcher.Reset();
             box.Input.SelectionStart = text.Length;
         }
     }
@@ -310,6 +319,7 @@ public sealed partial class SearchLookup : UserControl
         }
 
         Text = Input.Text;
+        _scanWatcher.TextChanged();
         TextChanged?.Invoke(this, EventArgs.Empty);
 
         // Like the stock box: results open the list, no results close it (the host may already have decided), or show the no-results state
@@ -359,6 +369,13 @@ public sealed partial class SearchLookup : UserControl
                 e.Handled = true;
                 break;
         }
+    }
+
+    /// <summary>A barcode scanner typed a code: closes the list and submits it like Enter, flagged as a scan (no Enter needed).</summary>
+    private void OnScanned(string code)
+    {
+        IsSuggestionListOpen = false;
+        QuerySubmitted?.Invoke(this, new SearchQuerySubmittedEventArgs(null, code, isScan: true));
     }
 
     /// <summary>Row highlighted with Up/Down; -1 = none (Enter then submits the typed text). Drawn as the row's hover state, as in the POS.</summary>

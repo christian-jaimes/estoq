@@ -105,7 +105,7 @@ public sealed partial class PointOfSaleView : UserControl
         }
         else
         {
-            ViewModel.ScanCommand.Execute(null);
+            ViewModel.Scan(args.IsScan);
         }
     }
 
