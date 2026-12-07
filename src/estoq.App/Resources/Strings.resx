@@ -457,6 +457,9 @@
   <data name="Inventory_DetailOverview" xml:space="preserve"><value>Overview</value></data>
   <data name="Inventory_DetailVariants" xml:space="preserve"><value>Variants</value></data>
   <data name="Inventory_DetailHistory" xml:space="preserve"><value>History</value></data>
+  <data name="Inventory_HistoryShowing" xml:space="preserve"><value>Showing {0} of {1} movements</value></data>
+  <data name="Inventory_HistoryNone" xml:space="preserve"><value>No movements yet</value></data>
+  <data name="Inventory_HistoryNoneHint" xml:space="preserve"><value>Sales, deliveries and adjustments of this product will show here.</value></data>
   <data name="Inventory_ViewMovements" xml:space="preserve"><value>View in Movements</value></data>
   <data name="Inventory_DetailType" xml:space="preserve"><value>Product type</value></data>
   <data name="Inventory_DetailSupplier" xml:space="preserve"><value>Supplier</value></data>

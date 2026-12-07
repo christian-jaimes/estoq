@@ -146,7 +146,7 @@ public sealed record VariantRowViewModel(
     string Colour = "");
 
 /// <summary>One stock movement in the History tab.</summary>
-public sealed record MovementRowViewModel(string TypeText, string QuantityText, string Location, string WhenText, bool IsAlternateRow);
+public sealed record MovementRowViewModel(string TypeText, string QuantityText, string Location, string WhenText, bool IsAlternateRow, string MovementId = "");
 
 /// <summary>Everything the detail panel shows for the selected product, built once per selection.</summary>
 public sealed class ProductDetailViewModel

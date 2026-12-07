@@ -118,6 +118,55 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
 
     public ObservableCollection<InventoryRowViewModel> Rows { get; } = [];
 
+    /// <summary>Movements the History tab has loaded so far; the tab loads more as it is scrolled (lazy load, as the table does).</summary>
+    public ObservableCollection<MovementRowViewModel> HistoryRows { get; } = [];
+
+    private IReadOnlyList<MovementRowViewModel> _history = [];
+
+    private int _historyShown;
+
+    /// <summary>"Showing 25 of 120 movements" under the History list.</summary>
+    [ObservableProperty]
+    public partial string HistoryShowingText { get; set; } = string.Empty;
+
+    /// <summary>True while the product has more movements than the History tab lists so far.</summary>
+    public bool HasMoreHistory => _historyShown < _history.Count;
+
+    /// <summary>Lazy load: appends the next batch of movements when the History list is scrolled near its end.</summary>
+    public void LoadMoreHistory()
+    {
+        if (!HasMoreHistory)
+        {
+            return;
+        }
+
+        var to = Math.Min(_historyShown + PageSize, _history.Count);
+        for (var index = _historyShown; index < to; index++)
+        {
+            HistoryRows.Add(_history[index]);
+        }
+
+        _historyShown = to;
+        UpdateHistoryShowing();
+    }
+
+    private void ResetHistory(IReadOnlyList<MovementRowViewModel> history)
+    {
+        _history = history;
+        _historyShown = 0;
+        HistoryRows.Clear();
+        LoadMoreHistory();
+        UpdateHistoryShowing();
+    }
+
+    private void UpdateHistoryShowing()
+    {
+        var culture = _localizer.Culture;
+        HistoryShowingText = _history.Count == 0
+            ? _localizer["Inventory_HistoryNone"]
+            : _localizer.Format("Inventory_HistoryShowing", _historyShown.ToString("N0", culture), _history.Count.ToString("N0", culture));
+    }
+
     [ObservableProperty]
     public partial string TotalProductsText { get; set; } = "0";
 
@@ -217,6 +266,15 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
 
     private LabelJob LabelFor(ProductDetailViewModel detail, VariantRowViewModel variant, int copies) =>
         _labels.Job(new LabelSource(detail.Name, variant.Size, variant.Colour, variant.Sku, variant.Barcode, detail.SupplierBarcode, variant.PriceText), copies);
+
+    /// <summary>Double-click on a History row: opens the Movements page with that movement selected.</summary>
+    public void OpenMovement(MovementRowViewModel row)
+    {
+        if (row.MovementId.Length > 0)
+        {
+            _movementNavigator.Open(row.MovementId);
+        }
+    }
 
     /// <summary>The History tab's link: opens Movements narrowed to the open product.</summary>
     [RelayCommand]
@@ -793,9 +851,11 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 (m.Quantity > 0 ? "+" : string.Empty) + m.Quantity.ToString("N0", culture),
                 m.Location,
                 m.CreatedAt == default ? "—" : _display.DateAndTime(m.CreatedAt),
-                index % 2 == 1))
+                index % 2 == 1,
+                m.MovementId))
             .ToList();
 
+        ResetHistory(history);
         Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history, _images.MasterOfProduct(product.Id), product.SupplierBarcode, product.Brand, product.ModelLabel);
         HasDetail = true;
     }
