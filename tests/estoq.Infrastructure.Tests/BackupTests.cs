@@ -362,7 +362,7 @@ public sealed class BackupTests : IDisposable
     }
 
     [Fact]
-    public async Task A_backup_without_pictures_stays_a_plain_database_and_restores_with_an_empty_folder()
+    public async Task A_backup_without_pictures_stays_a_plain_database_and_restores_keeping_the_live_pictures()
     {
         _db.Seed();
         var service = ServiceWithImages(Images);
@@ -377,9 +377,8 @@ public sealed class BackupTests : IDisposable
         await service.RestoreAsync(entry, null, CancellationToken.None);
         EstoqDatabase.ReleaseConnections();
         Assert.True(EstoqDatabase.ApplyStagedRestore(_db.Path_));
-        Assert.True(BackupBundle.ApplyStagedImages(Images));
-        Assert.Empty(Directory.GetFiles(Images, "*", SearchOption.AllDirectories));
-        Assert.True(File.Exists(Path.Combine(BackupBundle.BeforeRestorePath(Images), "1", "live.webp")));
+        Assert.False(BackupBundle.ApplyStagedImages(Images));
+        Assert.Equal("live", File.ReadAllText(Path.Combine(Images, "1", "live.webp")));
     }
 
     [Fact]
@@ -394,7 +393,7 @@ public sealed class BackupTests : IDisposable
         await service.RestoreAsync(entry, null, CancellationToken.None);
 
         Assert.True(File.Exists(EstoqDatabase.StagedRestorePath(_db.Path_)));
-        Assert.True(Directory.Exists(BackupBundle.StagedPath(Images)));
+        Assert.False(Directory.Exists(BackupBundle.StagedPath(Images)));
     }
 
     [Fact]
