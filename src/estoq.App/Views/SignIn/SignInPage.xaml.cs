@@ -48,7 +48,6 @@ public sealed partial class SignInPage : Page
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         ViewModel.SignedIn += OnSignedIn;
         ViewModel.BeforeSignIn = ShowSkeletonAsync;
-        ViewModel.SignInFailed += OnSignInFailed;
         ViewModel.FailureAnimationRequested += OnFailureAnimationRequested;
         _lastEmailMode = ViewModel.IsEmailMode;
         ApplySilk();
@@ -61,7 +60,6 @@ public sealed partial class SignInPage : Page
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         ViewModel.SignedIn -= OnSignedIn;
         ViewModel.BeforeSignIn = null;
-        ViewModel.SignInFailed -= OnSignInFailed;
         ViewModel.FailureAnimationRequested -= OnFailureAnimationRequested;
         ViewModel.Stop();
     }
@@ -72,8 +70,6 @@ public sealed partial class SignInPage : Page
         SignInSkeleton.SidebarWidth = App.Current.Services.GetRequiredService<ShellViewModel>().SidebarWidth;
         return SignInSkeleton.ShowNowAsync(SignInScrollViewer);
     }
-
-    private void OnSignInFailed(object? sender, EventArgs e) => SignInSkeleton.Dismiss(SignInScrollViewer);
 
     private void OnSignedIn(object? sender, EventArgs e) =>
         DispatcherQueue.TryEnqueue(BeginShellTransition);
