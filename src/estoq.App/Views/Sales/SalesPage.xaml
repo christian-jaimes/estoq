@@ -204,9 +204,8 @@
               <ColumnDefinition Width="180" />
               <ColumnDefinition Width="140" />
               <ColumnDefinition Width="70" />
-              <ColumnDefinition Width="110" />
               <ColumnDefinition Width="100" />
-              <ColumnDefinition Width="40" />
+              <ColumnDefinition Width="110" />
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Sales_ColReceipt')}" Style="{StaticResource EqTableHeaderTextStyle}" />
             <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Sales_ColDate')}" Style="{StaticResource EqTableHeaderTextStyle}" />
@@ -214,8 +213,8 @@
             <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Sales_ColMethod')}" Style="{StaticResource EqTableHeaderTextStyle}" />
             <TextBlock Grid.Column="4" Text="{x:Bind services:Loc.Get('Sales_ColStatus')}" Style="{StaticResource EqTableHeaderTextStyle}" />
             <TextBlock Grid.Column="5" Text="{x:Bind services:Loc.Get('Sales_ColItems')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
-            <TextBlock Grid.Column="6" Text="{x:Bind services:Loc.Get('Sales_ColTotal')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
-            <TextBlock Grid.Column="7" Text="{x:Bind services:Loc.Get('Sales_ColTax')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="6" Text="{x:Bind services:Loc.Get('Sales_ColTax')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="7" Text="{x:Bind services:Loc.Get('Sales_ColTotal')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
           </Grid>
 
           <ScrollViewer x:Name="TableScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
@@ -243,9 +242,8 @@
                           <ColumnDefinition Width="180" />
                           <ColumnDefinition Width="140" />
                           <ColumnDefinition Width="70" />
-                          <ColumnDefinition Width="110" />
                           <ColumnDefinition Width="100" />
-                          <ColumnDefinition Width="40" />
+                          <ColumnDefinition Width="110" />
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Grid.Column="0" Text="{x:Bind ReceiptNumber}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" />
@@ -272,15 +270,8 @@
                         <controls:StatusBadge Grid.Column="4" Kind="{x:Bind StatusKind}" Text="{x:Bind StatusText}" VerticalAlignment="Center" />
 
                         <TextBlock Grid.Column="5" Text="{x:Bind ItemsText}" Style="{StaticResource EqTableCellStyle}" HorizontalAlignment="Right" />
-                        <TextBlock Grid.Column="6" Text="{x:Bind TotalText}" Style="{StaticResource EqTableCellStrongStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-
-                        <TextBlock Grid.Column="7" Text="{x:Bind TaxText}" Style="{StaticResource EqTableCellStyle}" HorizontalAlignment="Right" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-
-                        <Button Grid.Column="8" Style="{StaticResource EqPlainIconButtonStyle}" Width="32" Height="32"
-                                HorizontalAlignment="Right" VerticalAlignment="Center" Click="OnRowMenuClick"
-                                AutomationProperties.Name="{x:Bind services:Loc.Get('Sales_RowActions')}">
-                          <FontIcon Glyph="&#xE5D4;" Style="{StaticResource EqIconStyle}" FontSize="20" />
-                        </Button>
+                        <TextBlock Grid.Column="6" Text="{x:Bind TaxText}" Style="{StaticResource EqTableCellStyle}" HorizontalAlignment="Right" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="7" Text="{x:Bind TotalText}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Right" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                       </Grid>
                     </Grid>
                   </DataTemplate>
