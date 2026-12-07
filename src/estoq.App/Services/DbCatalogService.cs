@@ -64,7 +64,8 @@ public sealed class DbCatalogService : ICatalogService
             .Select(s => new SizeInfo(s.SizeName, s.SortOrder, s.ProductTypeId is { } id ? CatalogQueries.Text(id) : string.Empty, s.IsActive))];
         _types = [.. context.ProductTypes.AsNoTracking().OrderBy(t => t.ProductTypeId).AsEnumerable().Select(t => new ProductTypeInfo(
             t.TypeName,
-            t.RequiresSize ? [.. _sizes.Where(s => s.IsActive && s.ProductTypeId == CatalogQueries.Text(t.ProductTypeId)).Select(s => s.Name)] : [],
+            // Whatever sizes the type has in the catalog are offered, also when its "requires size" flag is off: the flag must not hide sizes that exist.
+            [.. _sizes.Where(s => s.IsActive && s.ProductTypeId == CatalogQueries.Text(t.ProductTypeId)).Select(s => s.Name)],
             CatalogQueries.Text(t.ProductTypeId),
             t.IsActive))];
         _colours = [.. context.Colors.AsNoTracking().OrderBy(c => c.ColorId).AsEnumerable()
@@ -245,7 +246,7 @@ public sealed class DbCatalogService : ICatalogService
 
         // Variants added in edit mode become new rows, each with its opening stock movement.
         var newVariants = edit.NewVariants.Where(v => v.OpeningStock > 0).ToList();
-        EnsureVariantChoices(context, typeId, newVariants);
+        EnsureVariantChoices(context, typeId, edit.NewVariants);
         context.SaveChanges();
         AddVariants(context, product, newVariants, edit.SupplierBarcode, null, 0m, name);
         var imageChanges = edit.Images is null ? ImageChanges.None : await ApplyImagesAsync(context, productId, edit.Images);
