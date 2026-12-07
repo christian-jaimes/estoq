@@ -1,11 +1,14 @@
 using System.Diagnostics;
+using System.Numerics;
 using Estoq.App.Services;
 using Estoq.Core.Feedback;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 
@@ -26,7 +29,7 @@ public enum SkeletonKind
 
 /// <summary>
 /// The shared skeleton (docs/technical/ui-implementation.md, "Skeleton screens"). Put one over a page's content, in the same cell, and run the page's
-/// data load through <see cref="Load"/>: the content is hidden, the placeholder fades in and pulses softly, the load runs, and the content is shown again
+/// data load through <see cref="Load"/>: the content is hidden, the placeholder fades in and shimmers left to right, the load runs, and the content is shown again
 /// once the placeholder has been up for at least <see cref="SkeletonPolicy.MinimumVisible"/>. <see cref="SkeletonPolicy"/> decides whether to show it at
 /// all (first open after sign-in, or a slow last load); a quick load shows nothing. The visuals are built only while it is shown.
 /// </summary>
@@ -53,10 +56,18 @@ public sealed class SkeletonLayer : Grid
     /// </summary>
     private const int HideFadeMilliseconds = 260;
 
-    /// <summary>One breath of the pulse (it runs back and forth), slow enough to stay calm.</summary>
-    private const int PulseMilliseconds = 900;
+    /// <summary>One pass of the shimmer across the screen; it then travels back, so a full loop is twice this; slow enough to stay calm.</summary>
+    private const int SweepMilliseconds = 600;
 
-    private const double PulseLowOpacity = 0.55;
+    /// <summary>Width of the shimmer band, and how strong its centre is over a block and over a card (alpha out of 255).</summary>
+    private const double SweepBandWidth = 520;
+
+    private const byte BlockPeakAlpha = 0x52;
+
+    private const byte CardPeakAlpha = 0x16;
+
+    private CompositionPropertySet? _sweepPosition;
+    private readonly Dictionary<Border, (float Left, Vector2 Size)> _shimmered = [];
 
     private Storyboard? _fade;
     private Storyboard? _pulse;
@@ -68,6 +79,9 @@ public sealed class SkeletonLayer : Grid
         Opacity = 0;
         // Transparent but present, so the content underneath cannot be clicked while it is hidden.
         Background = new SolidColorBrush(Colors.Transparent);
+
+        // The shimmer starts off-screen and must not paint over neighbours, so the layer clips to its own size.
+        SizeChanged += (_, e) => Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
     }
 
     public SkeletonKind Kind
@@ -227,18 +241,19 @@ public sealed class SkeletonLayer : Grid
         if (instant)
         {
             Opacity = 1;
-            _pulse = Pulse();
-            _pulse.Begin();
+            StartSweep();
             return;
         }
 
+        // The shimmer starts now, not when the fade ends: on the first open the UI thread is about to be blocked for a long time, and the fade (a
+        // regular animation) would not finish until it is over, so the shimmer would never start. The compositor keeps it moving through the block.
         Opacity = 0;
+        StartSweep();
         _fade = Fade(0, 1, () =>
         {
             Opacity = 1;
-            StopMotion();
-            _pulse = Pulse();
-            _pulse.Begin();
+            _fade?.Stop();
+            _fade = null;
         });
         _fade.Begin();
     }
@@ -293,6 +308,9 @@ public sealed class SkeletonLayer : Grid
     {
         _fade?.Stop();
         _pulse?.Stop();
+        LayoutUpdated -= OnLayoutUpdated;
+        _sweepPosition?.StopAnimation("X");
+        _sweepPosition = null;
         _fade = null;
         _pulse = null;
     }
@@ -314,23 +332,125 @@ public sealed class SkeletonLayer : Grid
         return storyboard;
     }
 
-    private Storyboard Pulse()
+    /// <summary>
+    /// Starts the shimmer once the layer has a size. One position runs from the left edge to the right edge on the compositor (so it keeps moving while a
+    /// synchronous read blocks the UI thread); every skeleton block and card draws the part of the band that falls over it, so it reads as one sweep
+    /// while the background between the components stays untouched.
+    /// </summary>
+    private void StartSweep()
     {
-        var animation = new DoubleAnimation
+        if (!PopMotion.AnimationsEnabled || Visibility != Visibility.Visible)
         {
-            From = 1,
-            To = PulseLowOpacity,
-            Duration = TimeSpan.FromMilliseconds(PulseMilliseconds),
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-            EasingFunction = Motion.EaseInOut(),
-        };
-        Storyboard.SetTarget(animation, this);
-        Storyboard.SetTargetProperty(animation, "Opacity");
-        var storyboard = new Storyboard();
-        storyboard.Children.Add(animation);
-        return storyboard;
+            return;
+        }
+
+        if (ActualWidth <= 0)
+        {
+            SizeChangedEventHandler? start = null;
+            start = (_, _) =>
+            {
+                SizeChanged -= start;
+                StartSweep();
+            };
+            SizeChanged += start;
+            return;
+        }
+
+        var compositor = ElementCompositionPreview.GetElementVisual(this).Compositor;
+        var position = compositor.CreatePropertySet();
+        position.InsertScalar("X", (float)-SweepBandWidth);
+        var animation = compositor.CreateScalarKeyFrameAnimation();
+        animation.InsertKeyFrame(0f, (float)-SweepBandWidth);
+        animation.InsertKeyFrame(1f, (float)ActualWidth, compositor.CreateCubicBezierEasingFunction(new Vector2(0.42f, 0f), new Vector2(0.58f, 1f)));
+        animation.Duration = TimeSpan.FromMilliseconds(SweepMilliseconds);
+        animation.IterationBehavior = AnimationIterationBehavior.Forever;
+        animation.Direction = AnimationDirection.Alternate;
+        position.StartAnimation("X", animation);
+        _sweepPosition = position;
+
+        LayoutUpdated += OnLayoutUpdated;
+        AttachShimmers();
     }
+
+    private void OnLayoutUpdated(object? sender, object e) => AttachShimmers();
+
+    /// <summary>
+    /// Gives every skeleton block and card its own slice of the band: a gradient sprite over the element, clipped to its rounded shape, whose offset follows the
+    /// shared position minus the element's left edge. Rows are built after the first layout, so this runs again on every layout until the skeleton hides.
+    /// </summary>
+    private void AttachShimmers()
+    {
+        if (_sweepPosition is not { } position)
+        {
+            return;
+        }
+
+        var compositor = position.Compositor;
+        var gold = (ThemeBrushes.Get(this, "EqGoldBrush") as SolidColorBrush)?.Color ?? Colors.White;
+        foreach (var element in ShimmerTargets(this))
+        {
+            var size = new Vector2((float)element.ActualWidth, (float)element.ActualHeight);
+            if (size.X <= 0 || size.Y <= 0)
+            {
+                continue;
+            }
+
+            var left = (float)element.TransformToVisual(this).TransformPoint(new Windows.Foundation.Point(0, 0)).X;
+            var state = (left, size);
+            if (_shimmered.TryGetValue(element, out var known) && known == state)
+            {
+                continue;
+            }
+
+            _shimmered[element] = state;
+            var isBlock = !ReferenceEquals(element.Style, CardStyle);
+            var peak = isBlock ? BlockPeakAlpha : CardPeakAlpha;
+            var brush = compositor.CreateLinearGradientBrush();
+            brush.MappingMode = CompositionMappingMode.Absolute;
+            brush.StartPoint = Vector2.Zero;
+            brush.EndPoint = new Vector2((float)SweepBandWidth, 0);
+            brush.ColorStops.Add(compositor.CreateColorGradientStop(0f, Windows.UI.Color.FromArgb(0, gold.R, gold.G, gold.B)));
+            brush.ColorStops.Add(compositor.CreateColorGradientStop(0.5f, Windows.UI.Color.FromArgb(peak, gold.R, gold.G, gold.B)));
+            brush.ColorStops.Add(compositor.CreateColorGradientStop(1f, Windows.UI.Color.FromArgb(0, gold.R, gold.G, gold.B)));
+
+            var follow = compositor.CreateExpressionAnimation("Vector2(position.X - left, 0)");
+            follow.SetReferenceParameter("position", position);
+            follow.SetScalarParameter("left", left);
+            brush.StartAnimation("Offset", follow);
+
+            var radius = new Vector2((float)element.CornerRadius.TopLeft);
+            var sprite = compositor.CreateSpriteVisual();
+            sprite.Size = size;
+            sprite.Brush = brush;
+            sprite.Clip = compositor.CreateRectangleClip(0, 0, size.X, size.Y, radius, radius, radius, radius);
+            ElementCompositionPreview.SetElementChildVisual(element, sprite);
+        }
+    }
+
+    /// <summary>The placeholder blocks, pills, circles and cards under <paramref name="root"/>, found by their skeleton styles.</summary>
+    private static IEnumerable<Border> ShimmerTargets(DependencyObject root)
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is Border border && (ReferenceEquals(border.Style, BlockStyle) || ReferenceEquals(border.Style, PillStyle) || ReferenceEquals(border.Style, CardStyle)))
+            {
+                yield return border;
+            }
+
+            foreach (var inner in ShimmerTargets(child))
+            {
+                yield return inner;
+            }
+        }
+    }
+
+    private static Style BlockStyle => (Style)Application.Current.Resources["EqSkeletonBlockStyle"];
+
+    private static Style PillStyle => (Style)Application.Current.Resources["EqSkeletonPillStyle"];
+
+    private static Style CardStyle => (Style)Application.Current.Resources["EqCardStyle"];
 
     private void Build()
     {
@@ -341,5 +461,6 @@ public sealed class SkeletonLayer : Grid
             SkeletonKind.Shell => SkeletonParts.Shell(SidebarWidth, KpiCount),
             _ => SkeletonParts.ListPage(KpiCount, ColumnCount),
         });
+        _shimmered.Clear();
     }
 }
