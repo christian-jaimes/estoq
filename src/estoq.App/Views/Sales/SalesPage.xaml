@@ -320,16 +320,28 @@
               </Button>
             </Grid>
 
-            <StackPanel Spacing="8">
-              <StackPanel Orientation="Horizontal" Spacing="10">
-                <FontIcon Glyph="&#xE935;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqTextSecondaryBrush}" />
-                <TextBlock Text="{x:Bind ViewModel.DetailDateText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <FontIcon Glyph="&#xE935;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqTextSecondaryBrush}" />
+                  <TextBlock Text="{x:Bind ViewModel.DetailDateText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <FontIcon Glyph="&#xF0D3;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqTextSecondaryBrush}" />
+                  <TextBlock Text="{x:Bind ViewModel.DetailStaffText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
+                </StackPanel>
               </StackPanel>
-              <StackPanel Orientation="Horizontal" Spacing="10">
-                <FontIcon Glyph="&#xF0D3;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqTextSecondaryBrush}" />
-                <TextBlock Text="{x:Bind ViewModel.DetailStaffText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
-              </StackPanel>
-            </StackPanel>
+              <!-- Void: top right, level with the date and staff, under the status and Close. Shown only while a void is allowed (role, completed sale, sold today); after that it is gone.
+                   A cashier then types a manager's or owner's code (docs/features/returns-and-voids.md). -->
+              <Button Style="{StaticResource EqSecondaryButtonStyle}" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="0" Padding="12,0"
+                      Command="{x:Bind ViewModel.VoidSelectedCommand}"
+                      Visibility="{x:Bind local:SalesBindings.Visible(ViewModel.CanVoidDetail), Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <FontIcon Glyph="&#xE5CD;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+                  <TextBlock Text="{x:Bind services:Loc.Get('Sales_Void')}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
 
             <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
 
@@ -400,7 +412,7 @@
         </ScrollViewer>
 
         <!-- Detail actions: Print receipt (F8 prints wherever focus is on this page) and Return/exchange (opens the returns pop-up with this receipt). -->
-        <Grid Grid.Row="1" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
           <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch" KeyboardAcceleratorPlacementMode="Hidden"
                   Command="{x:Bind ViewModel.PrintReceiptCommand}"
                   controls:ShortcutHint.Key="F8" controls:ShortcutHint.Id="sales-print-receipt">
@@ -417,14 +429,6 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
               <FontIcon Glyph="&#xE5DB;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
               <TextBlock Text="{x:Bind services:Loc.Get('Sales_ReturnExchange')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-          </Button>
-          <!-- Void: same day only; a cashier then types a manager's or owner's code (docs/features/returns-and-voids.md). -->
-          <Button Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
-                  Command="{x:Bind ViewModel.VoidSelectedCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <FontIcon Glyph="&#xE5CD;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
-              <TextBlock Text="{x:Bind services:Loc.Get('Sales_Void')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Button>
         </Grid>

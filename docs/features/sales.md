@@ -27,4 +27,4 @@ Visual reference: `7 - sales mockup.png`. Page. Look back at sales, returns and 
 - Several ticked values in one filter match any of them; different filters combine. Each filter button shows its single value, or "N selected".
 - Clear all shows only when a filter, the search or a date range other than the last 30 days is active. It clears filters and search, resets the date range to the last 30 days and keeps the sort. Changing the language clears the payment method ticks.
 - Export writes UTF-8 CSV with fixed numbers and ISO dates, and cells starting with `=`, `+`, `-` or `@` are neutralised.
-- "Return / exchange" in the detail opens the returns pop-up with the receipt preloaded. "Void sale" in the detail opens the void confirmation.
+- "Return / exchange" in the detail opens the returns pop-up with the receipt preloaded. "Void sale" sits at the top right of the detail, under the status and Close, and is shown only while a void is allowed (role, completed sale, sold today); otherwise it is not shown. It opens the void confirmation.
