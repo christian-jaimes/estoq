@@ -16,13 +16,17 @@ public sealed partial class SignInViewModel : ObservableObject
     private readonly ISessionService _session;
     private readonly ILocalizer _localizer;
     private readonly IUserPreferenceSync _preferences;
+    private readonly Estoq.Core.Feedback.LoadingGate _checkGate;
     private DispatcherQueueTimer? _lockTimer;
     private bool _isNormalizing;
     private int? _previewedFor;
     private ThemePreference? _themeBeforePreview;
 
-    public SignInViewModel(IAccountService accounts, ISessionService session, ILocalizer localizer, IUserPreferenceSync preferences)
+    public SignInViewModel(IAccountService accounts, ISessionService session, ILocalizer localizer, IUserPreferenceSync preferences, IFeedbackService feedback)
     {
+        // The Sign in button shows a spinner only when the credential check outlasts the loading delay (ui-implementation.md, "Loading states").
+        _checkGate = feedback.CreateGate();
+        _checkGate.Changed += (_, _) => IsChecking = _checkGate.IsVisible;
         _accounts = accounts;
         _session = session;
         _localizer = localizer;
@@ -35,7 +39,26 @@ public sealed partial class SignInViewModel : ObservableObject
 
         _session.ClearSignOutReason();
         ResumeLockIfAny();
+        WarmUp();
     }
+
+    /// <summary>
+    /// Runs the first database lookups and the password hash once in the background while the form is shown, so the real check on submit is fast
+    /// (the first call otherwise pays for query compilation and JIT, which made the skeleton appear late).
+    /// </summary>
+    private void WarmUp() => _ = Task.Run(() =>
+    {
+        try
+        {
+            _accounts.FindStaffId("000000");
+            _accounts.FindStaffId("warm@up.local");
+            PasswordHasher.Hash("warm-up");
+        }
+        catch
+        {
+            // Warming is best effort; the real sign-in reports any problem.
+        }
+    });
 
     /// <summary>Raised after a successful sign-in; the page then opens the shell.</summary>
     public event EventHandler? SignedIn;
@@ -76,6 +99,14 @@ public sealed partial class SignInViewModel : ObservableObject
     public string RevealToolTip => _localizer[IsPasswordRevealed ? "SignIn_HidePassword" : "SignIn_ShowPassword"];
 
     public bool IsNotLocked => !IsLocked;
+
+    /// <summary>True while the credential check is still running after the loading delay; the button then shows a spinner.</summary>
+    [ObservableProperty]
+    public partial bool IsChecking { get; set; }
+
+    public bool IsNotChecking => !IsChecking;
+
+    partial void OnIsCheckingChanged(bool value) => OnPropertyChanged(nameof(IsNotChecking));
 
     partial void OnIdentifierChanged(string value)
     {
@@ -157,7 +188,12 @@ public sealed partial class SignInViewModel : ObservableObject
         {
             // The credentials are checked before anything animates: a failure only shows the field error state.
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            var result = _accounts.SignIn(identifier, password);
+            SignInResult result;
+            using (_checkGate.Begin())
+            {
+                result = await Task.Run(() => _accounts.SignIn(identifier, password));
+            }
+
             System.Diagnostics.Debug.WriteLine($"[signin] check {watch.ElapsedMilliseconds} ms");
 
             if (result.Outcome != SignInOutcome.Success || result.User is not { } user)
