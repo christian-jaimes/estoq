@@ -167,7 +167,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <controls:SearchLookup x:Name="SearchBox" NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Grid.Column="0" Height="36" KeyboardAcceleratorPlacementMode="Hidden"
+        <controls:SearchLookup x:Name="SearchBox" ScanOpensDropdown="True" NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Grid.Column="0" Height="36" KeyboardAcceleratorPlacementMode="Hidden"
                         controls:ShortcutHint.Key="Ctrl+K" controls:ShortcutHint.Id="shell-search"
                         ItemsSource="{x:Bind ViewModel.SearchResults}" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}"
                         MaxSuggestionListHeight="480"

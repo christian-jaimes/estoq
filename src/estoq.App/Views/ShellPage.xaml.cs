@@ -220,12 +220,39 @@ public sealed partial class ShellPage : Page
     /// <summary>Choosing a result (click, or Enter on the highlighted one) opens its page with that receipt or product selected. Enter without a highlighted result opens the first one, so a scanned barcode or a typed receipt number goes straight to its record.</summary>
     private void OnSearchQuerySubmitted(SearchLookup sender, SearchQuerySubmittedEventArgs args)
     {
+        if (args.IsScan && args.ChosenSuggestion is null)
+        {
+            // A scan: the dropdown is already open with its spinner; the lookup runs in the background and fills it in.
+            args.Defer();
+            _ = ShowScanResultsAsync(sender, args.QueryText);
+            return;
+        }
+
         var hit = args.ChosenSuggestion as SearchHit
             ?? (ViewModel.UpdateSearchResults(args.QueryText) ? ViewModel.SearchResults[0] : null);
         if (hit is not null)
         {
             sender.IsSuggestionListOpen = false;
             ViewModel.OpenSearchResult(hit);
+        }
+    }
+
+    /// <summary>Fills the open dropdown with the scanned code's results. A code that matches exactly one record opens it, as before; several stay listed to choose from.</summary>
+    private async Task ShowScanResultsAsync(SearchLookup sender, string code)
+    {
+        try
+        {
+            await ViewModel.UpdateSearchResultsAsync(code);
+        }
+        finally
+        {
+            sender.EndLoading();
+        }
+
+        if (ViewModel.SearchResults.Count == 1)
+        {
+            sender.IsSuggestionListOpen = false;
+            ViewModel.OpenSearchResult(ViewModel.SearchResults[0]);
         }
     }
 
@@ -265,6 +292,7 @@ public sealed partial class ShellPage : Page
         {
             _warmTimer?.Stop();
             DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, EnsurePopupHost);
+            ViewModel.WarmSearch();
         };
         _warmTimer.Start();
     }

@@ -35,6 +35,9 @@ public sealed class ScanWatcher
         };
     }
 
+    /// <summary>True while the text so far looks like a scan in progress (a fast burst), so hosts can hold back work until the scan is submitted.</summary>
+    public bool IsScanInProgress => _detector.LooksLikeScan(_input.Text);
+
     /// <summary>Call on every change the user makes to the text.</summary>
     public void TextChanged()
     {

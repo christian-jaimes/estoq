@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using Estoq.Core.Scanning;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -23,6 +24,12 @@ public sealed class SearchQuerySubmittedEventArgs(object? chosenSuggestion, stri
     public object? ChosenSuggestion { get; } = chosenSuggestion;
 
     public string QueryText { get; } = queryText;
+
+    /// <summary>True when the host said it is still working on the query (<see cref="Defer"/>) and will call <see cref="SearchLookup.EndLoading"/> itself.</summary>
+    public bool IsDeferred { get; private set; }
+
+    /// <summary>For a scan on a lookup with <see cref="SearchLookup.ScanOpensDropdown"/>: the host searches in the background and ends the spinner when done.</summary>
+    public void Defer() => IsDeferred = true;
 }
 
 /// <summary>Arguments of <see cref="SearchLookup.SuggestionChosen"/>: a result was clicked or confirmed with Enter.</summary>
@@ -78,11 +85,27 @@ public sealed partial class SearchLookup : UserControl
     private int _highlight = -1;
     private bool _outsideHookAttached;
     private readonly ScanWatcher _scanWatcher;
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _typingTimer;
 
     public SearchLookup()
     {
         InitializeComponent();
         _scanWatcher = new ScanWatcher(Input, OnScanned);
+
+        // Typing is searched once it pauses (60 ms), not per character: a scanner's burst is searched not at all when it turns out to be a scan, which is
+        // submitted as a whole. Otherwise a 13-digit code ran 13 searches in a row, the first one before the rest of the code was even shown.
+        _typingTimer = DispatcherQueue.CreateTimer();
+        _typingTimer.IsRepeating = false;
+        _typingTimer.Interval = TimeSpan.FromMilliseconds(60);
+        _typingTimer.Tick += (_, _) =>
+        {
+            _typingTimer.Stop();
+            if (!_scanWatcher.IsScanInProgress)
+            {
+                NotifyTextChanged();
+                SetBusy(false);
+            }
+        };
         RowsScroller.MaxHeight = 320;
         Input.TextChanged += OnInputTextChanged;
         Input.PreviewKeyDown += OnInputKeyDown;
@@ -173,6 +196,26 @@ public sealed partial class SearchLookup : UserControl
 
     /// <summary>Puts the cursor in the field.</summary>
     public new bool Focus(FocusState state) => Input.Focus(state);
+
+    /// <summary>
+    /// When true, a scan is looked up by the host in the background: it calls <see cref="SearchQuerySubmittedEventArgs.Defer"/> and, when the results are in,
+    /// <see cref="EndLoading"/>. The spinner at the right of the field shows meanwhile. When false the host looks the code up before the handler returns.
+    /// </summary>
+    public bool ScanOpensDropdown { get; set; }
+
+    private void SetBusy(bool busy)
+    {
+        ScanBusy.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        ScanBusy.IsActive = busy;
+    }
+
+    /// <summary>The background lookup is done: the spinner goes, and the results (or the no-results state) show, or the list closes when there is nothing.</summary>
+    public void EndLoading()
+    {
+        SetBusy(false);
+        IsSuggestionListOpen = Count > 0 ? Input.FocusState != FocusState.Unfocused : WantsNoResults;
+        UpdateNoResults();
+    }
 
     private int Count => ItemsSource is IEnumerable items ? items.Cast<object?>().Count() : 0;
 
@@ -320,6 +363,27 @@ public sealed partial class SearchLookup : UserControl
 
         Text = Input.Text;
         _scanWatcher.TextChanged();
+
+        if (Input.Text.Length == 0)
+        {
+            // Cleared: nothing is searched, and the list closes at once.
+            _typingTimer.Stop();
+            SetBusy(false);
+            NotifyTextChanged();
+            return;
+        }
+
+        // The spinner shows from the first character, so the person sees the search is working while the pause is awaited and the lookup runs.
+        SetBusy(true);
+
+        // The host is told once the typing pauses, never on the first character of a burst: that search would block the UI thread while the rest of the
+        // scanned code waits in the queue, and the field would show only its first digit until the search ended.
+        _typingTimer.Stop();
+        _typingTimer.Start();
+    }
+
+    private void NotifyTextChanged()
+    {
         TextChanged?.Invoke(this, EventArgs.Empty);
 
         // Like the stock box: results open the list, no results close it (the host may already have decided), or show the no-results state
@@ -372,10 +436,28 @@ public sealed partial class SearchLookup : UserControl
     }
 
     /// <summary>A barcode scanner typed a code: closes the list and submits it like Enter, flagged as a scan (no Enter needed).</summary>
-    private void OnScanned(string code)
+    private async void OnScanned(string code)
     {
+        _typingTimer.Stop();
+        var args = new SearchQuerySubmittedEventArgs(null, code, isScan: true);
+
+        // The code is acknowledged at once: the spinner at the right of the field is painted before the lookup (on the UI thread, unless the host
+        // defers it to the background) starts.
         IsSuggestionListOpen = false;
-        QuerySubmitted?.Invoke(this, new SearchQuerySubmittedEventArgs(null, code, isScan: true));
+        SetBusy(true);
+        try
+        {
+            await Services.ScreenSnapshot.NextFrameAsync();
+            await Services.ScreenSnapshot.NextFrameAsync();
+            QuerySubmitted?.Invoke(this, args);
+        }
+        finally
+        {
+            if (!args.IsDeferred)
+            {
+                SetBusy(false);
+            }
+        }
     }
 
     /// <summary>Row highlighted with Up/Down; -1 = none (Enter then submits the typed text). Drawn as the row's hover state, as in the POS.</summary>
