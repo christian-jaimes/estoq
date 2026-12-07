@@ -118,9 +118,6 @@ public class MasterDataRulesTests
     }
 
     [Fact]
-    public void SlugsDropAccentsAndPunctuation() => Assert.Equal("camisas-blusas", MasterDataRules.Slugify("  Cámisas & Blusas "));
-
-    [Fact]
     public void MovingAnIdSwapsItWithItsNeighbourAndStopsAtTheEnds()
     {
         int[] ids = [10, 20, 30];

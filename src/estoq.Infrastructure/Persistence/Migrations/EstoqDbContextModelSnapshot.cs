@@ -151,10 +151,6 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("is_active");
 
-                    b.Property<string>("Slug")
-                        .HasColumnType("TEXT")
-                        .HasColumnName("slug");
-
                     b.HasKey("CategoryId")
                         .HasName("pk_categories");
 
@@ -181,10 +177,6 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("color_name")
                         .UseCollation("NOCASE");
-
-                    b.Property<string>("Finish")
-                        .HasColumnType("TEXT")
-                        .HasColumnName("finish");
 
                     b.Property<string>("HexCode")
                         .HasColumnType("TEXT")
@@ -729,10 +721,6 @@ namespace Estoq.Infrastructure.Persistence.Migrations
                     b.Property<int?>("DefaultCategoryId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("default_category_id");
-
-                    b.Property<string>("Department")
-                        .HasColumnType("TEXT")
-                        .HasColumnName("department");
 
                     b.Property<string>("Description")
                         .HasColumnType("TEXT")

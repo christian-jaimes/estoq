@@ -16,7 +16,6 @@ public sealed class Category
 {
     public int CategoryId { get; set; }
     public string CategoryName { get; set; } = "";
-    public string? Slug { get; set; }
     public string? Description { get; set; }
     public bool IsActive { get; set; } = true;
 }
@@ -28,7 +27,6 @@ public sealed class ProductType
     public int? DefaultCategoryId { get; set; }
     public string? SkuCode { get; set; }
     public string? Description { get; set; }
-    public string? Department { get; set; }
     public bool RequiresSize { get; set; }
     public bool IsActive { get; set; } = true;
 }
@@ -51,7 +49,6 @@ public sealed class Color
     public string? SkuCode { get; set; }
     public string? HexCode { get; set; }
     public string? ColorFamily { get; set; }
-    public string? Finish { get; set; }
     public bool IsActive { get; set; } = true;
 }
 

@@ -127,26 +127,6 @@ public static partial class MasterDataRules
         }
     }
 
-    /// <summary>A URL-friendly slug: lower case, accents removed, words joined by "-".</summary>
-    public static string Slugify(string name)
-    {
-        var key = ProductNaming.Key(name).ToLowerInvariant();
-        var builder = new System.Text.StringBuilder(key.Length);
-        foreach (var c in key)
-        {
-            if (char.IsLetterOrDigit(c))
-            {
-                builder.Append(c);
-            }
-            else if (builder.Length > 0 && builder[^1] != '-')
-            {
-                builder.Append('-');
-            }
-        }
-
-        return builder.ToString().Trim('-');
-    }
-
     /// <summary>The order of <paramref name="ids"/> after moving <paramref name="id"/> one place up (<paramref name="direction"/> -1) or down (+1); unchanged at either end or when the id is not listed.</summary>
     public static IReadOnlyList<int> Move(IReadOnlyList<int> ids, int id, int direction)
     {

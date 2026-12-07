@@ -164,7 +164,6 @@ public sealed class MasterDataTests : IDisposable
         var record = MasterDataStore.Get(context, MasterKind.Categories, category.Id)!;
         Assert.Equal(1, record.SecondaryCount);
         Assert.Equal(MasterError.InUse, MasterDataStore.Remove(context, MasterKind.Categories, category.Id, _f.UserId, Now));
-        Assert.Equal("tops", context.Categories.Single(c => c.CategoryId == category.Id).Slug);
     }
 
     [Fact]

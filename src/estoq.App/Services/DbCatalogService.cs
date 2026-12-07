@@ -614,7 +614,6 @@ public sealed class DbCatalogService : ICatalogService
                 SkuCode = CreateSkuCode(colourName, codes),
                 HexCode = hex,
                 ColorFamily = "Custom",
-                Finish = "Solid",
             });
             context.SaveChanges();
             _colours.Add(new ColourInfo(colourName, hex, false, "Custom"));

@@ -167,7 +167,6 @@ public sealed class DummyDataImporter(EstoqDbContext context, string folder, Tim
             var category = new Category
             {
                 CategoryName = categories.Get(row, "category_name"),
-                Slug = OrNull(categories.Get(row, "slug")),
                 Description = OrNull(categories.Get(row, "description")),
                 IsActive = Flag(categories.Get(row, "is_active")),
             };
@@ -185,7 +184,6 @@ public sealed class DummyDataImporter(EstoqDbContext context, string folder, Tim
                 SkuCode = OrNull(colors.Get(row, "sku_code")),
                 HexCode = OrNull(colors.Get(row, "hex_code")),
                 ColorFamily = OrNull(colors.Get(row, "color_family")),
-                Finish = OrNull(colors.Get(row, "finish")),
                 IsActive = Flag(colors.Get(row, "is_active")),
             };
             context.Colors.Add(color);
@@ -214,7 +212,6 @@ public sealed class DummyDataImporter(EstoqDbContext context, string folder, Tim
                     : null,
                 SkuCode = OrNull(types.Get(row, "sku_code")),
                 Description = OrNull(types.Get(row, "description")),
-                Department = OrNull(types.Get(row, "department")),
                 RequiresSize = Flag(types.Get(row, "requires_size")),
             };
             context.ProductTypes.Add(type);

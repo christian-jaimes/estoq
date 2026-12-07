@@ -488,7 +488,6 @@ public static class MasterDataStore
             {
                 var row = draft.Id == 0 ? new Category() : context.Categories.Single(c => c.CategoryId == draft.Id);
                 row.CategoryName = name;
-                row.Slug = MasterDataRules.Slugify(name);
                 row.Description = Text(Value(MasterField.Description));
                 row.IsActive = draft.IsActive;
                 if (draft.Id == 0) { context.Categories.Add(row); }
