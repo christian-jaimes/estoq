@@ -19,14 +19,15 @@ public sealed class CartLineViewModel
         string totalText,
         string? stockNote,
         Action<string, int> setQuantity,
-        string? thumbnailFile = null)
+        string? thumbnailFile = null,
+        string? initial = null)
     {
         ThumbnailFile = thumbnailFile;
         Number = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
         IsAlternateRow = number % 2 == 0;
         VariantId = variantId;
         Name = name;
-        Initial = name.Length > 0 ? name[..1].ToUpperInvariant() : string.Empty;
+        Initial = !string.IsNullOrEmpty(initial) ? initial : name.Length > 0 ? name[..1].ToUpperInvariant() : string.Empty;
         Sku = sku;
         Quantity = quantity;
         QuantityText = quantity.ToString(System.Globalization.CultureInfo.InvariantCulture);

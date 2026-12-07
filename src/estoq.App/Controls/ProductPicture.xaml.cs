@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Storage;
 
 namespace Estoq.App.Controls;
 
@@ -55,25 +56,39 @@ public sealed partial class ProductPicture : UserControl
 
     private static void OnSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((ProductPicture)d).Refresh();
 
-    private void Refresh()
+    private void Refresh() => _ = RefreshAsync();
+
+    /// <summary>
+    /// Reads the file through a stream, as the Add product pop-up does, instead of giving the image a path to fetch: a plain file path is not
+    /// reliably readable that way in the packaged app, and a failed fetch is not retried. Any failure leaves the first-letter tile.
+    /// </summary>
+    private async Task RefreshAsync()
     {
         var version = ++_version;
         Tile.CornerRadius = CornerRadius;
         Picture.CornerRadius = CornerRadius;
         Picture.Visibility = Visibility.Collapsed;
         Picture.Background = null;
-        if (!IsLoaded || string.IsNullOrEmpty(FilePath) || !Uri.TryCreate(FilePath, UriKind.Absolute, out var uri))
+        var path = FilePath;
+        if (!IsLoaded || string.IsNullOrEmpty(path))
         {
             return;
         }
 
-        var bitmap = new BitmapImage { DecodePixelWidth = DecodeWidth, DecodePixelType = DecodePixelType.Logical };
-        bitmap.ImageOpened += (_, _) =>
+        try
         {
+            var file = await StorageFile.GetFileFromPathAsync(path);
+            using var stream = await file.OpenReadAsync();
+            if (version != _version) return;
+            var bitmap = new BitmapImage { DecodePixelWidth = DecodeWidth, DecodePixelType = DecodePixelType.Logical };
+            await bitmap.SetSourceAsync(stream);
             if (version != _version) return;
             Picture.Background = new ImageBrush { ImageSource = bitmap, Stretch = Stretch.UniformToFill };
             Picture.Visibility = Visibility.Visible;
-        };
-        bitmap.UriSource = uri;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or System.Runtime.InteropServices.COMException)
+        {
+            // Missing or unreadable file: the tile stays.
+        }
     }
 }

@@ -444,7 +444,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
             CompletedSaleLines.Add(new CartLineViewModel(
                 number, line.VariantId, line.Name, line.Sku, line.Quantity,
                 CurrencyFormat.Amount(_settings.Rates.FromBase(line.UnitPrice, _currency), _currency, _localizer.Culture),
-                Show(line.LineTotal), null, static (_, _) => { }, _images.ThumbnailOfVariant(line.VariantId)));
+                Show(line.LineTotal), null, static (_, _) => { }, _images.ThumbnailOfVariant(line.VariantId), _images.InitialOfVariant(line.VariantId)));
         }
 
         CompletedPaymentLines.Clear();
@@ -671,7 +671,8 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
                 Show(line.LineTotal),
                 StockNote(onHand, line.Quantity),
                 SetQuantity,
-                _images.ThumbnailOfVariant(line.VariantId)));
+                _images.ThumbnailOfVariant(line.VariantId),
+                _images.InitialOfVariant(line.VariantId)));
         }
 
         PaymentLines.Clear();

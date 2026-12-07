@@ -21,6 +21,9 @@ public interface IProductImages
     /// <summary>Full path of the main thumbnail of the product that has this article, or null.</summary>
     string? ThumbnailOfVariant(string articleId);
 
+    /// <summary>The placeholder letters of the product that has this article: brand and model label initials (empty when unknown).</summary>
+    string InitialOfVariant(string articleId);
+
     /// <summary>Full path of the main full-size picture of a product, or null.</summary>
     string? MasterOfProduct(string productId);
 
@@ -36,6 +39,7 @@ public sealed class DbProductImages(IAppDatabase database, IProductImageStore st
     private readonly object _gate = new();
     private Dictionary<int, (string Master, string Thumbnail)>? _main;
     private readonly Dictionary<int, int> _productOfVariant = [];
+    private readonly Dictionary<int, string> _initialOfVariant = [];
 
     public string? ThumbnailOfProduct(string productId) =>
         Main().TryGetValue(CatalogQueries.Id(productId), out var main) ? store.Resolve(main.Thumbnail) : null;
@@ -58,6 +62,28 @@ public sealed class DbProductImages(IAppDatabase database, IProductImageStore st
         }
 
         return productId == 0 ? null : ThumbnailOfProduct(productId.ToString(CultureInfo.InvariantCulture));
+    }
+
+    public string InitialOfVariant(string articleId)
+    {
+        var variantId = CatalogQueries.Id(articleId);
+        lock (_gate)
+        {
+            if (_initialOfVariant.TryGetValue(variantId, out var cached))
+            {
+                return cached;
+            }
+
+            using var context = database.Open();
+            var names = (from v in context.ProductVariants.AsNoTracking()
+                         join p in context.Products.AsNoTracking() on v.ProductId equals p.ProductId
+                         join b in context.Brands.AsNoTracking() on p.BrandId equals b.BrandId
+                         where v.VariantId == variantId
+                         select new { b.BrandName, p.ModelLabel, p.ProductName }).FirstOrDefault();
+            var initial = names is null ? string.Empty : ViewModels.Inventory.ProductInitials.Of(names.BrandName, names.ModelLabel, names.ProductName);
+            _initialOfVariant[variantId] = initial;
+            return initial;
+        }
     }
 
     public IReadOnlyList<ProductImageInfo> List(string productId)

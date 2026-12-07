@@ -77,7 +77,7 @@ Built on sample data (`ICatalogService`, `DbCatalogService`); the rules are in `
 - Edit mode ([[inventory]]) loads the stored pictures in the background (the pop-up opens at once). Removing one deletes its row on Save and its files after the save commits; picked files are imported; the main picture can be changed. Pictures keep the order of the strip (there is no drag re-ordering).
 - A file that cannot be decoded is skipped; the rest still save. A failed save deletes the files it had written.
 - Image work runs off the UI thread (`IProductImageStore`, `SkiaProductImageStore`, SkiaSharp, MIT).
-- Lists and the sale cart use the thumbnail decoded at display size through `Controls/ProductPicture` (tile when there is no picture or the file is missing: the Inventory table and detail show the brand and model label initials, e.g. "AE"; the cart shows the name's first letter). The pop-up and the detail panel use the master.
+- Lists and the sale cart use the thumbnail decoded at display size through `Controls/ProductPicture` (it reads the file as a stream, like the pop-up, never from a bare path; tile when there is no picture or the file is missing: every placeholder shows the brand and model label initials, e.g. "AE": Inventory table and detail, sale cart and receipt lines). The pop-up and the detail panel use the master.
 - Not encrypted at rest for now: see Q22 in [[open-questions]].
 - Products saved before this change had no stored paths (nothing was persisted), so they simply show the first-letter tile.
 
