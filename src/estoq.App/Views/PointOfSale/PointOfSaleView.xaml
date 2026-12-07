@@ -7,6 +7,7 @@
     xmlns:services="using:Estoq.App.Services"
     xmlns:local="using:Estoq.App.Views.PointOfSale"
     xmlns:vm="using:Estoq.App.ViewModels.PointOfSale"
+    xmlns:views="using:Estoq.App.Views"
     xmlns:core="using:Estoq.Core.Sales">
 
   <UserControl.Resources>
@@ -161,16 +162,26 @@
                   <DataTemplate x:DataType="services:SaleVariant">
                     <Grid ColumnSpacing="12">
                       <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                       </Grid.ColumnDefinitions>
-                      <StackPanel Grid.Column="0">
+                      <!-- Picture (or first letter) with the variant's colour dot at the bottom right. -->
+                      <Grid Grid.Column="0" Width="52" Height="52" VerticalAlignment="Center">
+                        <controls:ProductPicture Width="52" Height="52" CornerRadius="{StaticResource EqRadiusMd}"
+                                                 FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="104"
+                                                 FontSize="{StaticResource EqFont2xl}" />
+                        <Ellipse Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"
+                                 Fill="{x:Bind views:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                                 Visibility="{x:Bind local:PosBindings.Visible(HasColour)}" />
+                      </Grid>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
                                    Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Text="{x:Bind Sku}" Style="{StaticResource EqSecondaryStyle}" />
                         <TextBlock Text="{x:Bind Barcode}" Style="{StaticResource EqSecondaryStyle}" />
                       </StackPanel>
-                      <TextBlock Grid.Column="1" Text="{x:Bind OnHand}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{x:Bind OnHand}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" />
                     </Grid>
                   </DataTemplate>
                 </controls:SearchLookup.ItemTemplate>
@@ -229,13 +240,18 @@
                                 <ColumnDefinition Width="*" />
                               </Grid.ColumnDefinitions>
                               <!-- Thumbnail of the main picture; the first letter shows when the product has none. -->
-                              <controls:ProductPicture Grid.Column="0" Width="52" Height="52" CornerRadius="{StaticResource EqRadiusMd}" VerticalAlignment="Center"
-                                                       FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="104"
-                                                       FontSize="{StaticResource EqFont2xl}" />
+                              <Grid Grid.Column="0" Width="52" Height="52" VerticalAlignment="Center">
+                                <controls:ProductPicture Width="52" Height="52" CornerRadius="{StaticResource EqRadiusMd}"
+                                                         FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="104"
+                                                         FontSize="{StaticResource EqFont2xl}" />
+                                <Ellipse Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"
+                                         Fill="{x:Bind views:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                                         Visibility="{x:Bind local:PosBindings.Visible(HasColour)}" />
+                              </Grid>
                               <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                 <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="15"
                                            Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{x:Bind Sku}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{x:Bind Barcode}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
                                 <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind StockNoteVisibility}">
                                   <FontIcon Glyph="&#xF083;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontMd}"
                                             Foreground="{ThemeResource EqWarningBrush}" VerticalAlignment="Center" />
@@ -350,6 +366,16 @@
                                              FontSize="{StaticResource EqFontLg}" Foreground="{ThemeResource EqTextBrush}" VerticalAlignment="Center" Margin="4,0" />
                                   <Border Grid.Column="1" Height="40" Background="{ThemeResource EqSurfaceBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
                                           BorderThickness="1" CornerRadius="{StaticResource EqRadiusMd}">
+                                    <Border.Resources>
+                                      <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                                      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                                      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                                      <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+                                      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                                      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+                                      <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+                                      <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+                                    </Border.Resources>
                                     <Border.RenderTransform>
                                       <CompositeTransform />
                                     </Border.RenderTransform>
@@ -688,55 +714,62 @@
                        Foreground="{ThemeResource EqSuccessBrush}" FontSize="{StaticResource EqFont2xl}" />
           </Grid>
           <!-- Buttons. The Confirm slot shows the label, then a check, then "New sale"; Cancel becomes Close; Reprint receipt appears. -->
-          <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Padding="0,8,0,0">
-            <Button x:Name="ReviewLeftButton" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnReviewLeftClick">
-              <Grid>
-                <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Common_Cancel')}" Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsReviewing), Mode=OneWay}">
-                  <TextBlock.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                  </TextBlock.OpacityTransition>
-                </TextBlock>
-                <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Popup_Close')}" Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsSaved), Mode=OneWay}">
-                  <TextBlock.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                  </TextBlock.OpacityTransition>
-                </TextBlock>
-              </Grid>
-            </Button>
-            <Button x:Name="ReprintButton" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnReprintClick"
-                    Visibility="{x:Bind local:PosBindings.Visible(ViewModel.IsDone), Mode=OneWay}"
-                    Opacity="{x:Bind local:PosBindings.Fade(ViewModel.ActionsReady), Mode=OneWay}">
-              <Button.OpacityTransition>
-                <ScalarTransition Duration="0:0:0.1" />
-              </Button.OpacityTransition>
-              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <FontIcon Glyph="&#xEF6E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqGoldInkBrush}" />
-                <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Pos_ReprintReceipt')}" VerticalAlignment="Center" />
-              </StackPanel>
-            </Button>
-            <Button x:Name="ReviewPrimaryButton" Style="{StaticResource EqPrimaryButtonStyle}" MinWidth="148" Click="OnReviewPrimaryClick">
-              <Grid>
-                <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqOnGoldBrush}" Text="{x:Bind services:Loc.Get('Pos_ConfirmSale')}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsReviewing), Mode=OneWay}">
-                  <TextBlock.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                  </TextBlock.OpacityTransition>
-                </TextBlock>
-                <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqOnGoldBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                          Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsSavedCheck), Mode=OneWay}">
-                  <FontIcon.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                  </FontIcon.OpacityTransition>
-                </FontIcon>
-                <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqOnGoldBrush}" Text="{x:Bind services:Loc.Get('Pos_NewSale')}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsDone), Mode=OneWay}">
-                  <TextBlock.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                  </TextBlock.OpacityTransition>
-                </TextBlock>
-              </Grid>
-            </Button>
-          </StackPanel>
+          <!-- Reprint receipt stays at the left; Close and New sale keep their place at the right. -->
+          <Grid Grid.Row="5" Padding="0,8,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+              <Button x:Name="ReprintButton" Grid.Column="0" HorizontalAlignment="Left" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnReprintClick"
+                      Visibility="{x:Bind local:PosBindings.Visible(ViewModel.IsDone), Mode=OneWay}"
+                      Opacity="{x:Bind local:PosBindings.Fade(ViewModel.ActionsReady), Mode=OneWay}">
+                <Button.OpacityTransition>
+                  <ScalarTransition Duration="0:0:0.1" />
+                </Button.OpacityTransition>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <FontIcon Glyph="&#xEF6E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqGoldInkBrush}" />
+                  <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Pos_ReprintReceipt')}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button x:Name="ReviewLeftButton" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnReviewLeftClick">
+                <Grid>
+                  <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Common_Cancel')}" Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsReviewing), Mode=OneWay}">
+                    <TextBlock.OpacityTransition>
+                      <ScalarTransition Duration="0:0:0.1" />
+                    </TextBlock.OpacityTransition>
+                  </TextBlock>
+                  <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Popup_Close')}" Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsSaved), Mode=OneWay}">
+                    <TextBlock.OpacityTransition>
+                      <ScalarTransition Duration="0:0:0.1" />
+                    </TextBlock.OpacityTransition>
+                  </TextBlock>
+                </Grid>
+              </Button>
+              <Button x:Name="ReviewPrimaryButton" Style="{StaticResource EqPrimaryButtonStyle}" MinWidth="148" Click="OnReviewPrimaryClick">
+                <Grid>
+                  <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqOnGoldBrush}" Text="{x:Bind services:Loc.Get('Pos_ConfirmSale')}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsReviewing), Mode=OneWay}">
+                    <TextBlock.OpacityTransition>
+                      <ScalarTransition Duration="0:0:0.1" />
+                    </TextBlock.OpacityTransition>
+                  </TextBlock>
+                  <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqOnGoldBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsSavedCheck), Mode=OneWay}">
+                    <FontIcon.OpacityTransition>
+                      <ScalarTransition Duration="0:0:0.1" />
+                    </FontIcon.OpacityTransition>
+                  </FontIcon>
+                  <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqOnGoldBrush}" Text="{x:Bind services:Loc.Get('Pos_NewSale')}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsDone), Mode=OneWay}">
+                    <TextBlock.OpacityTransition>
+                      <ScalarTransition Duration="0:0:0.1" />
+                    </TextBlock.OpacityTransition>
+                  </TextBlock>
+                </Grid>
+              </Button>
+            </StackPanel>
+          </Grid>
         </Grid>
       </Border>
     </Border>
