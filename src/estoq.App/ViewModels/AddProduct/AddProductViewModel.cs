@@ -553,8 +553,8 @@ public sealed partial class AddProductViewModel : ObservableObject
     private static bool IsTicked(IEnumerable<ChoiceItemViewModel> items, string? value) =>
         string.IsNullOrEmpty(value) || items.Any(i => i.IsSelected && ProductNaming.Key(i.Value) == ProductNaming.Key(value));
 
-    private string VariantInUseText(IReadOnlyList<VariantRowViewModel> rows) =>
-        string.Format(_localizer.Culture, _localizer["Add_VariantHasStock"], string.Join(", ", rows.Select(r => r.Label)), rows.Sum(r => r.OnHand).ToString("N0", _localizer.Culture));
+    private string VariantKeptText(IReadOnlyList<VariantRowViewModel> rows) =>
+        string.Format(_localizer.Culture, _localizer["Add_VariantKept"], string.Join(", ", rows.Select(r => r.Label)));
 
     /// <summary>Edit mode: existing variants with no stock that are no longer in the list. They are switched off on save, never deleted.</summary>
     private List<VariantRowViewModel> RemovedExistingRows() => _existingRows.Where(r => r.OnHand == 0 && !Variants.Contains(r)).ToList();
@@ -705,6 +705,12 @@ public sealed partial class AddProductViewModel : ObservableObject
             return Name.Length > 0 || Variants.Count > 0 || Images.Count > 0;
         }
     }
+
+    /// <summary>Edit mode: the user wants to change stock; the pop-up host closes this form and opens Stock adjustments with these variants.</summary>
+    public event EventHandler<IReadOnlyList<string>>? AdjustStockRequested;
+
+    [RelayCommand]
+    private void AdjustStock() => AdjustStockRequested?.Invoke(this, [.. _existingRows.Select(row => row.Sku)]);
 
     /// <summary>Back from the confirmation to the form.</summary>
     [RelayCommand]
@@ -920,16 +926,8 @@ public sealed partial class AddProductViewModel : ObservableObject
 
         if (IsEditing && row.IsLocked)
         {
-            // An existing variant: with stock it must be booked off first; without, it is switched off on save (the row is never deleted).
-            if (row.OnHand > 0)
-            {
-                VariantNotice = VariantInUseText([row]);
-                return;
-            }
-
-            VariantNotice = string.Empty;
-            _trashed.Add(row.Sku);
-            RebuildVariants();
+            // An existing variant is never removed in the edit form; stock changes go through Stock adjustments.
+            VariantNotice = VariantKeptText([row]);
             return;
         }
 
@@ -1287,14 +1285,14 @@ public sealed partial class AddProductViewModel : ObservableObject
             var affected = _existingRows
                 .Where(r => ProductNaming.Key(isColour ? r.Colour : r.Size) == ProductNaming.Key(item.Value) && !_trashed.Contains(r.Sku))
                 .ToList();
-            var inUse = item.IsSelected ? new List<VariantRowViewModel>() : affected.Where(r => r.OnHand > 0).ToList();
+            var inUse = item.IsSelected ? new List<VariantRowViewModel>() : affected;
             if (inUse.Count > 0)
             {
-                // Unticking would drop variants that still have stock: put the tick back and say why.
+                // Unticking would drop variants that already exist: put the tick back and say why.
                 _loading = true;
                 item.IsSelected = true;
                 _loading = false;
-                VariantNotice = VariantInUseText(inUse);
+                VariantNotice = VariantKeptText(inUse);
                 return;
             }
 

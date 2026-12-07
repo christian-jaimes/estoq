@@ -593,14 +593,25 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <FontIcon Glyph="&#xF720;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqGoldInkBrush}" />
               <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Add_Variants')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
               <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.VariantsDisclaimer, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
                          Foreground="{ThemeResource EqDangerBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                          TextWrapping="NoWrap" Visibility="{x:Bind ViewModel.ShowVariantsDisclaimer, Mode=OneWay}" />
+              <!-- Edit mode: shortcut to Stock adjustments for this product (asks about unsaved changes first). -->
+              <Button Grid.Column="3" Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Padding="12,0" HorizontalAlignment="Right"
+                      Command="{x:Bind ViewModel.AdjustStockCommand}" Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay}"
+                      ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_AdjustStockTip')}"
+                      AutomationProperties.Name="{x:Bind services:Loc.Get('Add_AdjustStock')}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <FontIcon Glyph="&#xE8D4;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+                  <TextBlock Text="{x:Bind services:Loc.Get('Add_AdjustStock')}" />
+                </StackPanel>
+              </Button>
               <!-- Edit mode: a variant with stock cannot be removed; this says to book it off first. -->
-              <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{x:Bind ViewModel.VariantNotice, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
+              <TextBlock Grid.Row="1" Grid.ColumnSpan="4" Text="{x:Bind ViewModel.VariantNotice, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
                          Foreground="{ThemeResource EqDangerBrush}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.HasVariantNotice, Mode=OneWay}" />
             </Grid>
 
@@ -697,8 +708,9 @@
                               <FontIcon Glyph="&#xE145;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
                             </Button>
                           </Grid>
+                          <!-- Edit mode: a variant that exists is never removed here (stock changes go through Stock adjustments); only a row added in this edit can be taken back. -->
                           <Button Grid.Column="5" Style="{StaticResource EqSecondaryButtonStyle}" Width="36" MinWidth="0" Height="{StaticResource EqControlHeight}" Padding="0"
-                                  Command="{x:Bind RemoveCommand}" VerticalAlignment="Center"
+                                  Command="{x:Bind RemoveCommand}" VerticalAlignment="Center" Visibility="{x:Bind IsEditable}"
                                   ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_RemoveVariant')}"
                                   AutomationProperties.Name="{x:Bind services:Loc.Get('Add_RemoveVariant')}">
                             <FontIcon Glyph="&#xE872;" Style="{StaticResource EqDeleteIconStyle}" />

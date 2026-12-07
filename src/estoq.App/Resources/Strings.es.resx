@@ -162,6 +162,7 @@
   <data name="Add_ColCostPrice" xml:space="preserve"><value>Precio de coste</value></data>
   <data name="Add_ColSellingPrice" xml:space="preserve"><value>Precio de venta</value></data>
   <data name="Add_RemoveVariant" xml:space="preserve"><value>Quitar variante</value></data>
+  <data name="Add_VariantKept" xml:space="preserve"><value>{0} ya existe y no se puede quitar aquí. Cambia su stock con Ajustar stock.</value></data>
   <data name="Add_VariantHasStock" xml:space="preserve"><value>{0} todavía tiene {1} en stock. Dalo de baja con un ajuste de stock antes de quitarla.</value></data>
   <data name="Add_ChangeVariantAdded" xml:space="preserve"><value>Variante añadida</value></data>
   <data name="Add_ChangeVariantRemoved" xml:space="preserve"><value>Variante quitada</value></data>
@@ -697,6 +698,8 @@
   <data name="Add_EditColProduct" xml:space="preserve"><value>Producto / variante</value></data>
   <data name="Popup_DiscardTitle" xml:space="preserve"><value>¿Descartar los cambios sin guardar?</value></data>
   <data name="Popup_DiscardBody" xml:space="preserve"><value>Tienes cambios sin guardar. Si cierras ahora se perderán.</value></data>
+  <data name="Add_AdjustStock" xml:space="preserve"><value>Ajustar stock</value></data>
+  <data name="Add_AdjustStockTip" xml:space="preserve"><value>Cerrar esto y ajustar el stock de este producto</value></data>
   <data name="Add_EditDiscard" xml:space="preserve"><value>Descartar cambios</value></data>
   <data name="Add_EditDiscardTip" xml:space="preserve"><value>Descartar estos cambios y volver a Inventario</value></data>
   <data name="Settings_StaffError_RoleChangeOwnerOnly" xml:space="preserve"><value>No puedes dar ni cambiar roles. Solo el propietario puede nombrar a alguien gerente.</value></data>

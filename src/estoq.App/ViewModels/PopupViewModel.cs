@@ -24,6 +24,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     private readonly SettingsViewModel _settingsForm;
     private readonly LoadingGate _primaryGate;
     private PopupKind? _shown;
+    private IReadOnlyList<string>? _pendingAdjustSkus;
 
     public PopupViewModel(IPopupService popups, ILocalizer localizer, ISessionService session, AddProductViewModel addProduct, ReturnsViewModel returns, StockAdjustmentViewModel adjustment, SettingsViewModel settings, IFeedbackService feedback)
     {
@@ -55,6 +56,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
             }
         };
         _addProduct.CloseRequested += (_, _) => _popups.Close();
+        _addProduct.AdjustStockRequested += (_, skus) => RequestAdjustStock(skus);
 
         // The Returns form decides when its primary action is allowed and what it says (Refund or Exchange).
         _returns.PropertyChanged += (_, e) =>
@@ -198,6 +200,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
         if (IsConfirmingDiscard)
         {
             IsConfirmingDiscard = false;
+            _pendingAdjustSkus = null;
             return;
         }
 
@@ -223,13 +226,46 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     };
 
     [RelayCommand]
-    private void KeepEditing() => IsConfirmingDiscard = false;
+    private void KeepEditing()
+    {
+        IsConfirmingDiscard = false;
+        _pendingAdjustSkus = null;
+    }
 
     [RelayCommand]
     private void DiscardAndClose()
     {
         IsConfirmingDiscard = false;
+        if (_pendingAdjustSkus is { } skus)
+        {
+            _pendingAdjustSkus = null;
+            OpenAdjustStock(skus);
+            return;
+        }
+
         _popups.Close();
+    }
+
+    /// <summary>The shortcut in the edit form: unsaved changes are asked about first, then Stock adjustments opens with the product's variants.</summary>
+    private void RequestAdjustStock(IReadOnlyList<string> skus)
+    {
+        if (HasUnsavedChanges())
+        {
+            _pendingAdjustSkus = skus;
+            IsConfirmingDiscard = true;
+            return;
+        }
+
+        OpenAdjustStock(skus);
+    }
+
+    private void OpenAdjustStock(IReadOnlyList<string> skus)
+    {
+        _popups.Show(PopupKind.StockAdjustments);
+        foreach (var sku in skus)
+        {
+            _adjustment.AddByQuery(sku, exactOnly: true);
+        }
     }
 
     [RelayCommand]
