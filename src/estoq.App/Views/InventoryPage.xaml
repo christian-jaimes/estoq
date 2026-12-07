@@ -254,7 +254,7 @@
                           </Grid.ColumnDefinitions>
 
                           <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                            <!-- Thumbnail of the main picture; the first letter shows when the product has none. -->
+                            <!-- Thumbnail of the main picture; the brand and model label initials show when the product has none. -->
                             <controls:ProductPicture Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}" VerticalAlignment="Center"
                                                      FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="80"
                                                      FontSize="{StaticResource EqFontXl}" />

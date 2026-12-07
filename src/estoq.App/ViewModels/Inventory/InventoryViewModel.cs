@@ -687,7 +687,8 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 text,
                 index % 2 == 1,
                 product.Id == _selectedId,
-                _images.ThumbnailOfProduct(product.Id)));
+                _images.ThumbnailOfProduct(product.Id),
+                product.ModelLabel));
         }
     }
 
@@ -795,7 +796,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 index % 2 == 1))
             .ToList();
 
-        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history, _images.MasterOfProduct(product.Id), product.SupplierBarcode);
+        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history, _images.MasterOfProduct(product.Id), product.SupplierBarcode, product.Brand, product.ModelLabel);
         HasDetail = true;
     }
 

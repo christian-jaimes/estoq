@@ -38,6 +38,26 @@ public static class StatusKinds
 }
 
 
+/// <summary>The letters on a product's placeholder tile (shown only when it has no picture).</summary>
+public static class ProductInitials
+{
+    /// <summary>
+    /// The first letter of the brand and of the model label ("Atlas Label" + "Essential 002" gives "AE"). With only one of them the tile shows that
+    /// letter; with neither it falls back to the first letter of the name.
+    /// </summary>
+    public static string Of(string? brand, string? modelLabel, string name)
+    {
+        var letters = $"{First(brand)}{First(modelLabel)}";
+        return letters.Length > 0 ? letters : First(name);
+    }
+
+    private static string First(string? text)
+    {
+        var trimmed = text?.Trim() ?? string.Empty;
+        return trimmed.Length > 0 ? trimmed[..1].ToUpperInvariant() : string.Empty;
+    }
+}
+
 /// <summary>One row of the product table.</summary>
 public sealed partial class InventoryRowViewModel : ObservableObject
 {
@@ -54,13 +74,14 @@ public sealed partial class InventoryRowViewModel : ObservableObject
         string statusText,
         bool isAlternateRow,
         bool isSelected,
-        string? thumbnailFile = null)
+        string? thumbnailFile = null,
+        string modelLabel = "")
     {
         ThumbnailFile = thumbnailFile;
         Id = id;
         Name = name;
         Code = code;
-        Initial = name.Length > 0 ? name[..1].ToUpperInvariant() : string.Empty;
+        Initial = ProductInitials.Of(brand, modelLabel, name);
         Category = category;
         Brand = brand;
         VariantsText = variantsText;
@@ -78,7 +99,7 @@ public sealed partial class InventoryRowViewModel : ObservableObject
 
     public string Code { get; }
 
-    /// <summary>First-letter tile shown when the product has no picture.</summary>
+    /// <summary>Brand and model label initials, shown on the tile when the product has no picture.</summary>
     public string Initial { get; }
 
     /// <summary>Full path of the main thumbnail, or null.</summary>
@@ -137,13 +158,15 @@ public sealed class ProductDetailViewModel
         IReadOnlyList<VariantRowViewModel> variants,
         IReadOnlyList<MovementRowViewModel> history,
         string? pictureFile = null,
-        string supplierBarcode = "")
+        string supplierBarcode = "",
+        string brand = "",
+        string modelLabel = "")
     {
         PictureFile = pictureFile;
         SupplierBarcode = supplierBarcode;
         Name = name;
         Code = code;
-        Initial = name.Length > 0 ? name[..1].ToUpperInvariant() : string.Empty;
+        Initial = ProductInitials.Of(brand, modelLabel, name);
         Overview = overview;
         Variants = variants;
         History = history;
