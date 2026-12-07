@@ -303,8 +303,7 @@
     </Border>
   </Grid>
 
-    <!-- Add and edit pop-up, over the whole page. -->
-    <local:MasterEditorDialog Canvas.ZIndex="3" />
+    <!-- The add and edit pop-up lives in the shell (ShellPage.xaml) so its dimmed layer covers the whole app, sidebar and top bar included. -->
     <controls:SkeletonLayer x:Name="Skeleton" KpiCount="5" ColumnCount="5" />
   </Grid>
 </Page>

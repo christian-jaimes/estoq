@@ -7,6 +7,9 @@ public static class MasterDataBindings
 {
     public static Visibility Visible(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
+    /// <summary>The name fills the row when the kind has no code field beside it.</summary>
+    public static int NameSpan(bool showCode) => showCode ? 1 : 2;
+
     public static Visibility Hidden(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
 
     /// <summary>Colors show their first field beside the swatch button, so the generic field hides for them.</summary>

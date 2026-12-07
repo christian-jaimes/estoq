@@ -462,27 +462,24 @@ public sealed partial class MasterDataViewModel : ObservableObject, IScreenReset
         {
             case MasterKind.ProductTypes:
                 Line("Code", record.Code);
-                Line("Department", record.Text1);
-                Line("Description", record.Text2);
                 Line("DefaultCategory", record.ParentName);
+                Line("Description", record.Text1);
                 Line("RequiresSize", _localizer[record.Flag ? "MasterData_Yes" : "MasterData_No"]);
                 break;
             case MasterKind.Brands:
                 Line("Code", record.Code);
                 Line("Country", record.Text1);
-                Line("PriceTier", record.Text2);
+                Line("PriceTier", MasterKeys.TierLabel(record.Text2, _localizer));
                 Line("Supplier", record.Text3);
                 Line("Website", record.Text4);
                 break;
             case MasterKind.Categories:
-                Line("Slug", record.Text1);
-                Line("Description", record.Text2);
+                Line("Description", record.Text1);
                 break;
             case MasterKind.Colors:
                 Line("Code", record.Code);
                 Line("Hex", record.Text1);
                 Line("Family", record.Text2);
-                Line("Finish", record.Text3);
                 break;
             default:
                 Line("ProductType", record.ParentName);

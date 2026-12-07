@@ -1122,7 +1122,16 @@
   <data name="MasterData_IsActive" xml:space="preserve"><value>Active</value></data>
   <data name="MasterData_Save" xml:space="preserve"><value>Save</value></data>
   <data name="MasterData_Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="MasterData_CodeHint" xml:space="preserve"><value>Used when SKUs are generated. Leave empty to generate it.</value></data>
+  <data name="MasterData_CodeHint" xml:space="preserve"><value>Generated from the name, up to 5 characters, unique. It cannot be edited.</value></data>
+  <data name="MasterData_CodePlaceholder" xml:space="preserve"><value>Generated when saved</value></data>
+  <data name="MasterData_Tier_Luxury" xml:space="preserve"><value>Luxury</value></data>
+  <data name="MasterData_Tier_AccessibleLuxury" xml:space="preserve"><value>Accessible luxury</value></data>
+  <data name="MasterData_Tier_Premium" xml:space="preserve"><value>Premium</value></data>
+  <data name="MasterData_Tier_Contemporary" xml:space="preserve"><value>Contemporary</value></data>
+  <data name="MasterData_Tier_MidMarket" xml:space="preserve"><value>Mid-market</value></data>
+  <data name="MasterData_Tier_HighStreet" xml:space="preserve"><value>High street</value></data>
+  <data name="MasterData_Tier_FastFashion" xml:space="preserve"><value>Fast fashion</value></data>
+  <data name="MasterData_Tier_Budget" xml:space="preserve"><value>Budget / low cost</value></data>
   <data name="MasterData_HexPlaceholder" xml:space="preserve"><value>#RRGGBB</value></data>
   <data name="MasterData_PickColor" xml:space="preserve"><value>Pick a color</value></data>
   <data name="MasterData_SizeOrderHint" xml:space="preserve"><value>New sizes go last. Rearrange them with the arrows in the table.</value></data>

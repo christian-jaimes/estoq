@@ -35,7 +35,8 @@ public static class MasterDataStore
         public int LinkedCount { get; set; }
         public int SecondaryCount { get; set; }
 
-        public MasterRecord ToRecord() => new(Kind, Id, Name, Code, Text1, Text2, Text3, Text4, ParentId, ParentName, Flag, IsActive, SortOrder, LinkedCount, SecondaryCount);
+        // A colour's family always follows its hex value, whatever an older save stored.
+        public MasterRecord ToRecord() => new(Kind, Id, Name, Code, Text1, Kind == MasterKind.Colors && ColorFamilies.FromHex(Text1) is { Length: > 0 } family ? family : Text2, Text3, Text4, ParentId, ParentName, Flag, IsActive, SortOrder, LinkedCount, SecondaryCount);
     }
 
     /// <summary>The table name written to <c>audit_logs.entity_name</c>.</summary>
@@ -152,8 +153,8 @@ public static class MasterDataStore
                 Id = t.ProductTypeId,
                 Name = t.TypeName,
                 Code = t.SkuCode ?? "",
-                Text1 = t.Department ?? "",
-                Text2 = t.Description ?? "",
+                Text1 = t.Description ?? "",
+                Text2 = "",
                 Text3 = "",
                 Text4 = "",
                 ParentId = t.DefaultCategoryId,
@@ -192,8 +193,8 @@ public static class MasterDataStore
                 Id = c.CategoryId,
                 Name = c.CategoryName,
                 Code = "",
-                Text1 = c.Slug ?? "",
-                Text2 = c.Description ?? "",
+                Text1 = c.Description ?? "",
+                Text2 = "",
                 Text3 = "",
                 Text4 = "",
                 ParentId = null,
@@ -214,7 +215,7 @@ public static class MasterDataStore
                 Code = c.SkuCode ?? "",
                 Text1 = c.HexCode ?? "",
                 Text2 = c.ColorFamily ?? "",
-                Text3 = c.Finish ?? "",
+                Text3 = "",
                 Text4 = "",
                 ParentId = null,
                 ParentName = "",
@@ -306,17 +307,11 @@ public static class MasterDataStore
         }
 
         var name = ProductNaming.Clean(draft.Name);
-        var code = ProductNaming.Clean(draft.Code).ToUpperInvariant();
         using var transaction = context.Database.BeginTransaction();
         var taken = NameTaken(context, draft.Kind, draft.Id, name, draft.ParentId);
         if (taken)
         {
             return new MasterSaveResult(MasterError.NameTaken, draft.Id);
-        }
-
-        if (code.Length > 0 && CodeTaken(context, draft.Kind, draft.Id, code))
-        {
-            return new MasterSaveResult(MasterError.CodeTaken, draft.Id);
         }
 
         var table = TableName(draft.Kind);
@@ -326,7 +321,7 @@ public static class MasterDataStore
             return new MasterSaveResult(MasterError.NotFound, draft.Id);
         }
 
-        var id = Apply(context, draft, name, code);
+        var id = Apply(context, draft, name);
         var after = Snapshot(context, draft.Kind, id)!;
         var key = id.ToString(CultureInfo.InvariantCulture);
         var events = before is null
@@ -446,7 +441,7 @@ public static class MasterDataStore
     private static string? Text(string value) => value.Length == 0 ? null : value;
 
     /// <summary>Writes the draft to its entity (inserting when new) and returns its identifier.</summary>
-    private static int Apply(EstoqDbContext context, MasterDraft draft, string name, string code)
+    private static int Apply(EstoqDbContext context, MasterDraft draft, string name)
     {
         var fields = MasterFields.For(draft.Kind);
         string Value(MasterField field)
@@ -456,15 +451,15 @@ public static class MasterDataStore
             return index < 0 ? string.Empty : ProductNaming.Clean(texts[index]);
         }
 
-        var generated = code.Length > 0 ? code : MasterDataRules.GenerateCode(name, ExistingCodes(context, draft.Kind));
+        // A code is generated from the name when the record is created and then never changes, so labels and SKUs that use it stay valid.
+        var generated = MasterDataRules.GenerateCode(name, ExistingCodes(context, draft.Kind));
         switch (draft.Kind)
         {
             case MasterKind.ProductTypes:
             {
                 var row = draft.Id == 0 ? new ProductType() : context.ProductTypes.Single(t => t.ProductTypeId == draft.Id);
                 row.TypeName = name;
-                row.SkuCode = row.SkuCode is { Length: > 0 } && code.Length == 0 ? row.SkuCode : generated;
-                row.Department = Text(Value(MasterField.Department));
+                row.SkuCode = row.SkuCode is { Length: > 0 } ? row.SkuCode : generated;
                 row.Description = Text(Value(MasterField.Description));
                 row.DefaultCategoryId = draft.ParentId;
                 row.RequiresSize = draft.Flag;
@@ -478,7 +473,7 @@ public static class MasterDataStore
             {
                 var row = draft.Id == 0 ? new Brand() : context.Brands.Single(b => b.BrandId == draft.Id);
                 row.BrandName = name;
-                row.SkuCode = row.SkuCode is { Length: > 0 } && code.Length == 0 ? row.SkuCode : generated;
+                row.SkuCode = row.SkuCode is { Length: > 0 } ? row.SkuCode : generated;
                 row.CountryOfOrigin = Text(Value(MasterField.CountryOfOrigin));
                 row.PriceTier = Text(Value(MasterField.PriceTier));
                 row.DefaultSupplier = Text(Value(MasterField.DefaultSupplier));
@@ -493,8 +488,7 @@ public static class MasterDataStore
             {
                 var row = draft.Id == 0 ? new Category() : context.Categories.Single(c => c.CategoryId == draft.Id);
                 row.CategoryName = name;
-                var slug = Value(MasterField.Slug);
-                row.Slug = slug.Length > 0 ? MasterDataRules.Slugify(slug) : MasterDataRules.Slugify(name);
+                row.Slug = MasterDataRules.Slugify(name);
                 row.Description = Text(Value(MasterField.Description));
                 row.IsActive = draft.IsActive;
                 if (draft.Id == 0) { context.Categories.Add(row); }
@@ -506,10 +500,9 @@ public static class MasterDataStore
             {
                 var row = draft.Id == 0 ? new Color() : context.Colors.Single(c => c.ColorId == draft.Id);
                 row.ColorName = name;
-                row.SkuCode = row.SkuCode is { Length: > 0 } && code.Length == 0 ? row.SkuCode : generated;
+                row.SkuCode = row.SkuCode is { Length: > 0 } ? row.SkuCode : generated;
                 row.HexCode = MasterDataRules.NormalizeHex(Value(MasterField.Hex));
-                row.ColorFamily = Text(Value(MasterField.ColorFamily));
-                row.Finish = Text(Value(MasterField.Finish));
+                row.ColorFamily = Text(ColorFamilies.FromHex(row.HexCode));
                 row.IsActive = draft.IsActive;
                 if (draft.Id == 0) { context.Colors.Add(row); }
                 context.SaveChanges();
@@ -521,7 +514,7 @@ public static class MasterDataStore
                 var row = draft.Id == 0 ? new Size() : context.Sizes.Single(s => s.SizeId == draft.Id);
                 var moved = draft.Id != 0 && row.ProductTypeId != draft.ParentId;
                 row.SizeName = name;
-                row.SkuCode = row.SkuCode is { Length: > 0 } && code.Length == 0 ? row.SkuCode : generated;
+                row.SkuCode = row.SkuCode is { Length: > 0 } ? row.SkuCode : generated;
                 row.Description = Text(Value(MasterField.Description));
                 row.ProductTypeId = draft.ParentId;
                 if (draft.Id == 0 || moved)
@@ -582,16 +575,13 @@ public static class MasterDataStore
 
     private static string Column(MasterField field) => field switch
     {
-        MasterField.Department => "department",
         MasterField.Description => "description",
-        MasterField.Slug => "slug",
         MasterField.CountryOfOrigin => "country_of_origin",
         MasterField.PriceTier => "price_tier",
         MasterField.DefaultSupplier => "default_supplier",
         MasterField.Website => "website",
         MasterField.Hex => "hex_code",
         MasterField.ColorFamily => "color_family",
-        MasterField.Finish => "finish",
         _ => "",
     };
 }

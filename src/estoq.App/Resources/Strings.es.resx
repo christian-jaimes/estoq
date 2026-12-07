@@ -1122,7 +1122,16 @@
   <data name="MasterData_IsActive" xml:space="preserve"><value>Activo</value></data>
   <data name="MasterData_Save" xml:space="preserve"><value>Guardar</value></data>
   <data name="MasterData_Cancel" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="MasterData_CodeHint" xml:space="preserve"><value>Se usa al generar SKUs. Déjalo vacío para generarlo.</value></data>
+  <data name="MasterData_CodeHint" xml:space="preserve"><value>Se genera a partir del nombre, hasta 5 caracteres, único. No se puede editar.</value></data>
+  <data name="MasterData_CodePlaceholder" xml:space="preserve"><value>Se genera al guardar</value></data>
+  <data name="MasterData_Tier_Luxury" xml:space="preserve"><value>Lujo</value></data>
+  <data name="MasterData_Tier_AccessibleLuxury" xml:space="preserve"><value>Lujo accesible</value></data>
+  <data name="MasterData_Tier_Premium" xml:space="preserve"><value>Premium</value></data>
+  <data name="MasterData_Tier_Contemporary" xml:space="preserve"><value>Contemporáneo</value></data>
+  <data name="MasterData_Tier_MidMarket" xml:space="preserve"><value>Gama media</value></data>
+  <data name="MasterData_Tier_HighStreet" xml:space="preserve"><value>Moda urbana</value></data>
+  <data name="MasterData_Tier_FastFashion" xml:space="preserve"><value>Moda rápida</value></data>
+  <data name="MasterData_Tier_Budget" xml:space="preserve"><value>Económico</value></data>
   <data name="MasterData_HexPlaceholder" xml:space="preserve"><value>#RRGGBB</value></data>
   <data name="MasterData_PickColor" xml:space="preserve"><value>Elegir un color</value></data>
   <data name="MasterData_SizeOrderHint" xml:space="preserve"><value>Las tallas nuevas van al final. Reordénalas con las flechas de la tabla.</value></data>

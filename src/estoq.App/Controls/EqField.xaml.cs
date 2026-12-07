@@ -49,6 +49,9 @@ public sealed partial class EqField : UserControl
     public static readonly DependencyProperty ShowLabelProperty =
         DependencyProperty.Register(nameof(ShowLabel), typeof(bool), typeof(EqField), new PropertyMetadata(true, OnDecorationChanged));
 
+    public static readonly DependencyProperty IsReadOnlyProperty =
+        DependencyProperty.Register(nameof(IsReadOnly), typeof(bool), typeof(EqField), new PropertyMetadata(false, OnReadOnlyChanged));
+
     private bool _updatingNumericText;
     private bool _focused;
     private bool _hovered;
@@ -104,6 +107,13 @@ public sealed partial class EqField : UserControl
     {
         get => (bool)GetValue(IsOptionalProperty);
         set => SetValue(IsOptionalProperty, value);
+    }
+
+    /// <summary>A value that is shown but not typed (a generated code): no caret, no gold hover or focus, secondary text.</summary>
+    public bool IsReadOnly
+    {
+        get => (bool)GetValue(IsReadOnlyProperty);
+        set => SetValue(IsReadOnlyProperty, value);
     }
 
     public bool IsPassword
@@ -173,7 +183,17 @@ public sealed partial class EqField : UserControl
     {
         var hasError = !string.IsNullOrEmpty(ErrorText);
         StateBorder.BorderBrush = ThemeBrushes.Get(this, hasError ? "EqDangerBrush" : "EqGoldBrush");
-        StateBorder.Opacity = hasError || (IsEnabled && (_focused || _hovered)) ? 1 : 0;
+        StateBorder.Opacity = hasError || (IsEnabled && !IsReadOnly && (_focused || _hovered)) ? 1 : 0;
+    }
+
+    private static void OnReadOnlyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var field = (EqField)d;
+        var readOnly = (bool)e.NewValue;
+        field.Input.IsReadOnly = readOnly;
+        field.Input.IsTabStop = !readOnly;
+        field.Input.Foreground = readOnly ? ThemeBrushes.Get(field, "EqTextSecondaryBrush") : ThemeBrushes.Get(field, "EqTextBrush");
+        field.UpdateStateBorder();
     }
 
     private static void OnErrorTextVisibilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

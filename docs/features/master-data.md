@@ -8,18 +8,24 @@ Page for the lists behind products: product types, brands, categories, colors, s
 - Filter row: search, status (all, active, inactive), sort (name, linked products, status; size order for sizes), and for sizes a product type filter.
 - Table per kind, 25 rows per batch, loads on scroll.
 - One click on a row opens the detail card (460 px, from the right, 100 ms). Double click opens the edit pop-up. Add opens the same pop-up empty.
+- The edit pop-up lives in the shell, so its dimmed layer covers the whole app (sidebar and top bar included), not only the page. Active and Requires size are toggle switches, like the switches in Settings.
+- Row buttons (arrows for sizes, delete) are the bordered 36 px buttons of the other tables; delete is the red trash icon ([[ui-implementation]], "Tables").
 
 | Kind | Columns beyond name and code | Linked to |
 |---|---|---|
-| Product types | department, requires size | products, sizes |
-| Brands | country, price tier, default supplier, website | products |
-| Categories | slug, description | products, product types |
-| Colors | hex swatch, family, finish | variants |
-| Sizes | product type, order, description | variants |
+| Product types | code, default category, description, requires size | products, sizes |
+| Brands | code, country, price tier, default supplier, website | products |
+| Categories | description (no code) | products, product types |
+| Colors | code, hex swatch, family (automatic) | variants |
+| Sizes | code, product type, order, description | variants |
 
 ## Rules
 
-- Name required, up to 60 characters, unique within its kind (case and accent insensitive, `ProductNaming.Key`). Code up to 12 characters, unique; left empty it is generated from the name (`MasterDataRules.GenerateCode`).
+- Name required, up to 60 characters, unique within its kind (case and accent insensitive, `ProductNaming.Key`).
+- Codes are generated, never typed: the field is read-only ("Generated when saved" while new). Built from the name by `MasterDataRules.GenerateCode`: several words give their initials (up to 5), one word its first 3 letters. When taken, the code grows with more letters of the name ("NIK", then "NIKE"), and when the letters run out a number is added ("NIK2"). Always 1 to 5 letters and digits, unique within the kind. A code is set when the record is created and stays when the record is renamed, so SKUs and labels that use it stay valid. Categories have no code.
+- A brand's price tier is a list (`MasterDataRules.PriceTiers`: Luxury, Accessible Luxury, Premium, Contemporary, Mid-Market, High Street, Fast Fashion, Budget), stored as these English values and shown translated (`MasterData_Tier_*`). A value an older save stored that is not a tier stays selectable until changed.
+- A colour's family is worked out from its hex value (`ColorFamilies.FromHex`: Black, White, Grey, Neutral, Brown, Red, Orange, Yellow, Green, Blue, Purple, Pink), shown read-only in the pop-up and the table, and saved with the colour.
+- Removed from the pop-up: department (product types use the default category), alias / slug (categories; the slug is still set from the name for future use), finish (colors). Their database columns are no longer edited.
 - Colors need a valid hex (`#RRGGBB`, normalised). The pop-up has a colour picker beside the hex field.
 - Sizes need a product type. Their order is generated (appended last) and re-arranged with the up and down arrows; orders stay `1..n` per product type.
 - A record in use cannot be deleted: the delete button is dimmed and explains why. The person deactivates it instead. Deactivated records stay on existing products and in history, and disappear from the pickers of [[add-product]].

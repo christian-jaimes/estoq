@@ -8,6 +8,7 @@
     xmlns:addproduct="using:Estoq.App.Views.AddProduct"
     xmlns:returns="using:Estoq.App.Views.Returns"
     xmlns:settings="using:Estoq.App.Views.Settings"
+    xmlns:masterdata="using:Estoq.App.Views.MasterData"
     xmlns:pos="using:Estoq.App.Views.PointOfSale"
     xmlns:addvm="using:Estoq.App.ViewModels.AddProduct"
     xmlns:local="using:Estoq.App.Views"
@@ -353,6 +354,8 @@
     <controls:SkeletonLayer x:Name="ShellSkeleton" Grid.ColumnSpan="2" Canvas.ZIndex="12" Kind="Shell" KpiCount="5" />
     <!-- Busy pill and toasts (ui-implementation.md, "Loading states" and "Toasts"): above the pop-up scrim, so a save made inside a pop-up is seen. -->
     <controls:FeedbackHost Grid.ColumnSpan="2" Canvas.ZIndex="20" />
+    <!-- Catalog add / edit pop-up: over the whole app (sidebar and top bar too), below the toasts. -->
+    <masterdata:MasterEditorDialog Grid.ColumnSpan="2" Canvas.ZIndex="12" />
     <!-- Pop-up host for F1 to F4: dimmed scrim over the whole window with the shared pop-up shell centred.
          Clicking the scrim, Esc or Close dismisses it. -->
     <!-- x:Load="False": the pop-up forms (point of sale, Add product, Returns, Stock adjustments, Settings and their overlays) are the heaviest part of

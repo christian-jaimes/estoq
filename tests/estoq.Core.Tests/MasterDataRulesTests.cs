@@ -31,10 +31,9 @@ public class MasterDataRulesTests
     }
 
     [Fact]
-    public void CodeIsShortLettersAndDigits()
+    public void ACodeTypedInTheDraftIsIgnoredBecauseCodesAreGenerated()
     {
-        Assert.Equal(MasterError.CodeInvalid, MasterDataRules.Validate(Draft(MasterKind.Brands, code: "A B")));
-        Assert.Equal(MasterError.CodeInvalid, MasterDataRules.Validate(Draft(MasterKind.Brands, code: "ABCDEFGHIJKLM")));
+        Assert.Equal(MasterError.None, MasterDataRules.Validate(Draft(MasterKind.Brands, code: "A B")));
         Assert.Equal(MasterError.None, MasterDataRules.Validate(Draft(MasterKind.Brands, code: "HB2")));
     }
 
@@ -62,8 +61,60 @@ public class MasterDataRulesTests
     {
         Assert.Equal("HB", MasterDataRules.GenerateCode("Hugo Boss", []));
         Assert.Equal("NIK", MasterDataRules.GenerateCode("Nike", []));
-        Assert.Equal("NIK2", MasterDataRules.GenerateCode("Nike", ["NIK"]));
-        Assert.Equal("NIK3", MasterDataRules.GenerateCode("nike", ["nik", "NIK2"]));
+        Assert.Equal("NIKE", MasterDataRules.GenerateCode("Nike", ["NIK"]));
+        Assert.Equal("NIK2", MasterDataRules.GenerateCode("nike", ["nik", "NIKE"]));
+        Assert.Equal("NIK3", MasterDataRules.GenerateCode("nike", ["nik", "NIKE", "NIK2"]));
+    }
+
+    [Theory]
+    [InlineData("Pull and Bear Polo Shirt Deluxe Edition", "PABPS")]
+    [InlineData("Extra Long Name Of A Thing", "ELNOA")]
+    [InlineData("Muy Largo", "ML")]
+    [InlineData("Camiseta", "CAM")]
+    public void GeneratedCodesNeverPassFiveCharacters(string name, string expected)
+    {
+        var code = MasterDataRules.GenerateCode(name, []);
+        Assert.Equal(expected, code);
+        Assert.True(code.Length <= MasterDataRules.MaxCodeLength);
+    }
+
+    [Fact]
+    public void GeneratedCodesStayWithinFiveCharactersEvenWhenEveryOneIsTaken()
+    {
+        var taken = new List<string> { "ABC", "ABCD", "ABCDE" };
+        for (var n = 2; n < 20; n++)
+        {
+            taken.Add("ABC" + n);
+        }
+
+        var code = MasterDataRules.GenerateCode("Abcdefgh", taken);
+        Assert.True(code.Length <= MasterDataRules.MaxCodeLength);
+        Assert.DoesNotContain(code, taken);
+    }
+
+    [Theory]
+    [InlineData("#000000", "Black")]
+    [InlineData("#FFFFFF", "White")]
+    [InlineData("#808080", "Grey")]
+    [InlineData("#FF0000", "Red")]
+    [InlineData("#0000FF", "Blue")]
+    [InlineData("#008000", "Green")]
+    [InlineData("#FFFF00", "Yellow")]
+    [InlineData("#FFA500", "Orange")]
+    [InlineData("#800080", "Purple")]
+    [InlineData("#FFC0CB", "Pink")]
+    [InlineData("#5C4033", "Brown")]
+    [InlineData("#D2B48C", "Neutral")]
+    [InlineData("not a colour", "")]
+    public void AColourFamilyFollowsItsHexValue(string hex, string expected) => Assert.Equal(expected, ColorFamilies.FromHex(hex));
+
+    [Fact]
+    public void EveryFamilyTheRuleReturnsIsInTheFamilyList()
+    {
+        foreach (var hex in new[] { "#000000", "#FFFFFF", "#808080", "#FF0000", "#0000FF", "#008000", "#FFFF00", "#FFA500", "#800080", "#FFC0CB", "#5C4033", "#D2B48C" })
+        {
+            Assert.Contains(ColorFamilies.FromHex(hex), ColorFamilies.All);
+        }
     }
 
     [Fact]
