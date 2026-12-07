@@ -195,6 +195,40 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
             return;
         }
 
+        if (IsConfirmingDiscard)
+        {
+            IsConfirmingDiscard = false;
+            return;
+        }
+
+        if (HasUnsavedChanges())
+        {
+            IsConfirmingDiscard = true;
+            return;
+        }
+
+        _popups.Close();
+    }
+
+    /// <summary>True while the "Discard unsaved changes?" question is showing over the pop-up.</summary>
+    [ObservableProperty]
+    public partial bool IsConfirmingDiscard { get; set; }
+
+    /// <summary>The Add / Edit product form and Settings hold work that closing would lose; the other pop-ups close at once.</summary>
+    private bool HasUnsavedChanges() => _popups.Current switch
+    {
+        PopupKind.AddItems => _addProduct.HasUnsavedChanges,
+        PopupKind.Settings => _settingsForm.CanSave,
+        _ => false,
+    };
+
+    [RelayCommand]
+    private void KeepEditing() => IsConfirmingDiscard = false;
+
+    [RelayCommand]
+    private void DiscardAndClose()
+    {
+        IsConfirmingDiscard = false;
         _popups.Close();
     }
 
@@ -229,6 +263,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     /// </summary>
     public void ResetForSignOut()
     {
+        IsConfirmingDiscard = false;
         _popups.Close();
         _addProduct.Reset();
         _returns.Reset();
@@ -251,6 +286,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     {
         if (_popups.Current is not { } kind)
         {
+            IsConfirmingDiscard = false;
             // Closing the pop-up also dismisses the Add product confirmation so it never shows over another pop-up.
             if (_addProduct.IsReviewOpen)
             {

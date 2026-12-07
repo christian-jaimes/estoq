@@ -300,6 +300,10 @@ A save that leaves the pop-up open (Settings) must say so on the button; it neve
 - Every save also raises a toast (see Toasts): the button is the local signal, the toast the confirmation.
 - Settings also scrolls its section area back to the top whenever the section changes or the pop-up opens (`SettingsViewModel.ScrollToTopRequested`), and highlights the selected section on open (Account).
 
+### Unsaved changes
+
+Closing a pop-up (X, Esc or the dimmed area) with unsaved work asks "Discard unsaved changes?" (`PopupViewModel.IsConfirmingDiscard`, `DiscardOverlay` in `ShellPage.xaml`). **Discard changes** closes; **Keep editing** (or Esc) returns to the form. Covered: Add / Edit product (edit: any change from the stored product; add: anything typed, chosen or pictured; not after a save) and Settings (`CanSave`). Other pop-ups close at once. Related: [[add-product]].
+
 ## Loading states (CPT33)
 
 Work that finishes quickly shows nothing. A spinner that flashes for 100 ms looks like a glitch.

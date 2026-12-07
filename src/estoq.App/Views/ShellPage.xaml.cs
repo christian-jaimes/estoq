@@ -406,6 +406,13 @@ public sealed partial class ShellPage : Page
 
     private void OnPopupPrimaryInvoked(object? sender, EventArgs e) => PopupState.PrimaryCommand.Execute(null);
 
+    // Esc on the unsaved-changes question keeps editing; it never closes the pop-up behind it.
+    private void OnDiscardEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        PopupState.KeepEditingCommand.Execute(null);
+        args.Handled = true;
+    }
+
     private void OnScrimTapped(object sender, TappedRoutedEventArgs e) => PopupState.CloseCommand.Execute(null);
 
     /// <summary>

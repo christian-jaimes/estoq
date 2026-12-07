@@ -684,6 +684,28 @@ public sealed partial class AddProductViewModel : ObservableObject
         return list;
     }
 
+    /// <summary>
+    /// True while the form holds work that closing the pop-up would lose: in edit mode any change from the stored product,
+    /// when adding anything typed or chosen. A saved product (the "added" confirmation) holds nothing.
+    /// </summary>
+    public bool HasUnsavedChanges
+    {
+        get
+        {
+            if (IsEditing)
+            {
+                return BuildEditChanges().Count > 0;
+            }
+
+            if (IsReviewOpen && ConfirmPhase != ProductConfirmPhase.Review)
+            {
+                return false;
+            }
+
+            return Name.Length > 0 || Variants.Count > 0 || Images.Count > 0;
+        }
+    }
+
     /// <summary>Back from the confirmation to the form.</summary>
     [RelayCommand]
     private void CancelConfirm() => IsConfirmingEdit = false;

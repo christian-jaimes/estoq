@@ -695,6 +695,8 @@
   <data name="Add_EditBack" xml:space="preserve"><value>Keep editing</value></data>
   <data name="Add_EditConfirm" xml:space="preserve"><value>Confirm and save</value></data>
   <data name="Add_EditColProduct" xml:space="preserve"><value>Product / variant</value></data>
+  <data name="Popup_DiscardTitle" xml:space="preserve"><value>Discard unsaved changes?</value></data>
+  <data name="Popup_DiscardBody" xml:space="preserve"><value>You have changes that are not saved. If you close now they will be lost.</value></data>
   <data name="Add_EditDiscard" xml:space="preserve"><value>Discard changes</value></data>
   <data name="Add_EditDiscardTip" xml:space="preserve"><value>Throw away these changes and go back to Inventory</value></data>
   <data name="Settings_StaffError_RoleChangeOwnerOnly" xml:space="preserve"><value>You cannot give or change roles. Only the owner can make someone a manager.</value></data>
