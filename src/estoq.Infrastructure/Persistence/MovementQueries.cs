@@ -298,6 +298,8 @@ public static class MovementQueries
                               where EF.Functions.Like(p.ProductName, pattern, QueryParts.LikeEscape)
                                   || EF.Functions.Like(b.BrandName + " " + t.TypeName + ", " + p.ModelLabel, pattern, QueryParts.LikeEscape)
                                   || EF.Functions.Like(v.Sku, pattern, QueryParts.LikeEscape)
+                                  || (v.InternalBarcode != null && EF.Functions.Like(v.InternalBarcode, pattern, QueryParts.LikeEscape))
+                                  || (v.SupplierBarcode != null && EF.Functions.Like(v.SupplierBarcode, pattern, QueryParts.LikeEscape))
                                   || EF.Functions.Like(s.SizeName, pattern, QueryParts.LikeEscape)
                                   || EF.Functions.Like(k.ColorName, pattern, QueryParts.LikeEscape)
                               select v.VariantId).ToList();

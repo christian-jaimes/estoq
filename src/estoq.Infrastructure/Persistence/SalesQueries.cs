@@ -54,6 +54,8 @@ public static class SalesQueries
             var variantIds = (from v in context.ProductVariants.AsNoTracking()
                               join p in context.Products.AsNoTracking() on v.ProductId equals p.ProductId
                               where EF.Functions.Like(v.Sku, pattern, QueryParts.LikeEscape) || EF.Functions.Like(p.ProductName, pattern, QueryParts.LikeEscape)
+                                  || (v.InternalBarcode != null && EF.Functions.Like(v.InternalBarcode, pattern, QueryParts.LikeEscape))
+                                  || (v.SupplierBarcode != null && EF.Functions.Like(v.SupplierBarcode, pattern, QueryParts.LikeEscape))
                               select v.VariantId).ToList();
             var userIds = context.Users.AsNoTracking()
                 .Where(u => EF.Functions.Like(u.FullName, pattern, QueryParts.LikeEscape))

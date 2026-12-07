@@ -184,7 +184,7 @@
               </Grid.ColumnDefinitions>
               <FontIcon Grid.Column="0" Glyph="&#xF206;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}"
                         Foreground="{ThemeResource EqTextSecondaryBrush}" VerticalAlignment="Center" />
-              <TextBox Grid.Column="1" Style="{StaticResource ReturnBareTextBoxStyle}"
+              <TextBox x:Name="ReturnScanBox" Grid.Column="1" Style="{StaticResource ReturnBareTextBoxStyle}"
                        Text="{x:Bind ViewModel.ReturnScanText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                        PlaceholderText="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}" KeyDown="OnReturnScanKeyDown"
                        AutomationProperties.Name="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}">

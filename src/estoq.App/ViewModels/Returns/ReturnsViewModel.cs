@@ -347,9 +347,12 @@ public sealed partial class ReturnsViewModel : ObservableObject
 
     /// <summary>Enter in the scan box (return without a receipt): adds the item at today's price.</summary>
     [RelayCommand]
-    private void ScanReturnItem()
+    private void ScanReturnItem() => ScanReturnCode(false);
+
+    /// <summary>Adds the item the return scan box names; a scanned barcode (<paramref name="exactOnly"/>) must match a barcode or SKU exactly.</summary>
+    public void ScanReturnCode(bool exactOnly)
     {
-        var variant = Find(ReturnScanText);
+        var variant = Find(ReturnScanText, exactOnly);
         if (variant is null)
         {
             ScanError = ReturnScanText.Trim().Length == 0 ? string.Empty : _localizer.Format("Ret_ErrNoItem", ReturnScanText.Trim());
@@ -394,9 +397,9 @@ public sealed partial class ReturnsViewModel : ObservableObject
     }
 
     /// <summary>Enter in the exchange search box without choosing a suggestion: a scanned code or the best match.</summary>
-    public bool AddExchangeByQuery(string text)
+    public bool AddExchangeByQuery(string text, bool exactOnly = false)
     {
-        var variant = Find(text);
+        var variant = Find(text, exactOnly);
         if (variant is null)
         {
             ScanError = text.Trim().Length == 0 ? string.Empty : _localizer.Format("Ret_ErrNoItem", text.Trim());
@@ -580,10 +583,10 @@ public sealed partial class ReturnsViewModel : ObservableObject
         }
     }
 
-    private SaleVariant? Find(string text)
+    private SaleVariant? Find(string text, bool exactOnly = false)
     {
         var query = text.Trim();
-        return query.Length == 0 ? null : _pointOfSale.FindByCode(query) ?? _pointOfSale.Search(query, 1).FirstOrDefault();
+        return query.Length == 0 ? null : _pointOfSale.FindByCode(query) ?? (exactOnly ? null : _pointOfSale.Search(query, 1).FirstOrDefault());
     }
 
     private List<ReturnedLine> SelectedLines() => Lines

@@ -116,7 +116,7 @@ public sealed partial class StockAdjustmentView : UserControl
         sender.IsSuggestionListOpen = false;
         var added = args.ChosenSuggestion is StockItem item
             ? ViewModel.AddItem(item)
-            : ViewModel.AddByQuery(args.QueryText);
+            : ViewModel.AddByQuery(args.QueryText, args.IsScan);
 
         // Ready for the next scan; a failed match keeps the text so it can be corrected.
         if (added)
