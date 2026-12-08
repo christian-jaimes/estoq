@@ -736,8 +736,18 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 index % 2 == 1,
                 product.Id == _selectedId,
                 _images.ThumbnailOfProduct(product.Id),
-                product.ModelLabel));
+                product.ModelLabel,
+                SharedColourHex(product)));
         }
+    }
+
+    /// <summary>The hex of the colour every variant of the product has, or null when the variants differ in colour or have none.</summary>
+    private string? SharedColourHex(InventoryProduct product)
+    {
+        var colours = product.Variants.Select(v => v.Colour).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return colours.Count == 1 && colours[0] is { Length: > 0 } colour
+            ? _catalog.Colours.FirstOrDefault(c => string.Equals(c.Key, colour, StringComparison.OrdinalIgnoreCase))?.Hex
+            : null;
     }
 
     private void UpdateShowing()
@@ -832,7 +842,9 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                     index % 2 == 1,
                     v.OnHand,
                     v.Size ?? string.Empty,
-                    v.Colour ?? string.Empty);
+                    v.Colour ?? string.Empty,
+                    _images.ThumbnailOfVariant(v.ArticleId),
+                    _images.InitialOfVariant(v.ArticleId));
             })
             .ToList();
 

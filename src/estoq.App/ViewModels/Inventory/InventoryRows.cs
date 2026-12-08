@@ -61,6 +61,11 @@ public static class ProductInitials
 /// <summary>One row of the product table.</summary>
 public sealed partial class InventoryRowViewModel : ObservableObject
 {
+    /// <summary>The colour of the product when all its variants share one; empty when they differ (no dot is drawn).</summary>
+    public string? Hex { get; }
+
+    public bool HasColour => Hex is { Length: 7 };
+
     public InventoryRowViewModel(
         string id,
         string name,
@@ -75,9 +80,11 @@ public sealed partial class InventoryRowViewModel : ObservableObject
         bool isAlternateRow,
         bool isSelected,
         string? thumbnailFile = null,
-        string modelLabel = "")
+        string modelLabel = "",
+        string? hex = null)
     {
         ThumbnailFile = thumbnailFile;
+        Hex = hex;
         Id = id;
         Name = name;
         Code = code;
@@ -143,8 +150,13 @@ public sealed record VariantRowViewModel(
     bool IsAlternateRow,
     int OnHand = 0,
     string Size = "",
-    string Colour = "")
+    string Colour = "",
+    string? ThumbnailFile = null,
+    string Initial = "")
 {
+    /// <summary>The colour dot at the picture's bottom right (the variant's colour).</summary>
+    public bool HasColour => Hex is { Length: 7 };
+
     /// <summary>A variant with nothing on hand is listed last and dimmed.</summary>
     public bool IsOutOfStock => OnHand <= 0;
 

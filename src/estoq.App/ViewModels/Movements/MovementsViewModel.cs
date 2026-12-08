@@ -21,6 +21,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     /// <summary>Rows added each time the table is scrolled near its end (no pager).</summary>
     public const int BatchSize = 25;
 
+    private readonly IProductImages _images;
     private readonly IMovementsService _movements;
     private readonly ISessionService _session;
     private readonly ILocalizer _localizer;
@@ -59,8 +60,10 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         IGlobalSearchService globalSearch,
         IInventoryService inventory,
         IDisplayFormat display,
-        ICsvExportService exporter)
+        ICsvExportService exporter,
+        IProductImages images)
     {
+        _images = images;
         _display = display;
         _exporter = exporter;
         _inventory = inventory;
@@ -580,7 +583,8 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     {
         foreach (var movement in movements)
         {
-            Rows.Add(new MovementRowViewModel(movement, _localizer, Rows.Count % 2 == 1));
+            Rows.Add(new MovementRowViewModel(movement, _localizer, Rows.Count % 2 == 1,
+                _images.ThumbnailOfVariant(movement.ArticleId), _images.InitialOfVariant(movement.ArticleId)));
         }
     }
 

@@ -208,16 +208,16 @@
 
             <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}" Padding="20,0,20,0" CornerRadius="12,12,0,0">
               <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="132" />
                 <ColumnDefinition Width="*" MinWidth="200" />
+                <ColumnDefinition Width="132" />
                 <ColumnDefinition Width="128" />
                 <ColumnDefinition Width="116" />
                 <ColumnDefinition Width="80" />
                 <ColumnDefinition Width="96" />
                 <ColumnDefinition Width="170" />
               </Grid.ColumnDefinitions>
-              <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Inventory_ColStatus')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-              <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Inventory_ColProduct')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Inventory_ColStatus')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+              <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Inventory_ColProduct')}" Style="{StaticResource EqTableHeaderTextStyle}" />
               <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Inventory_ColCategory')}" Style="{StaticResource EqTableHeaderTextStyle}" />
               <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Inventory_ColBrand')}" Style="{StaticResource EqTableHeaderTextStyle}" />
               <TextBlock Grid.Column="4" Text="{x:Bind services:Loc.Get('Inventory_ColVariants')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
@@ -244,8 +244,8 @@
                                 Visibility="{x:Bind local:InventoryBindings.Visible(IsSelected), Mode=OneWay}" />
                         <Grid Padding="20,8,20,8" ColumnSpacing="8">
                           <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="132" />
                             <ColumnDefinition Width="*" MinWidth="200" />
+                            <ColumnDefinition Width="132" />
                             <ColumnDefinition Width="128" />
                             <ColumnDefinition Width="116" />
                             <ColumnDefinition Width="80" />
@@ -253,11 +253,16 @@
                             <ColumnDefinition Width="170" />
                           </Grid.ColumnDefinitions>
 
-                          <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                          <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
                             <!-- Thumbnail of the main picture; the brand and model label initials show when the product has none. -->
-                            <controls:ProductPicture Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}" VerticalAlignment="Center"
-                                                     FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="80"
-                                                     FontSize="{StaticResource EqFontXl}" />
+                            <Grid Width="40" Height="40" VerticalAlignment="Center">
+                              <controls:ProductPicture Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}"
+                                                       FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="80"
+                                                       FontSize="{StaticResource EqFontXl}" />
+                              <Ellipse Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"
+                                       Fill="{x:Bind local:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                                       Visibility="{x:Bind HasColour}" />
+                            </Grid>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                               <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="15"
                                          Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
@@ -269,7 +274,7 @@
                           <TextBlock Grid.Column="4" Text="{x:Bind VariantsText}" Style="{StaticResource EqTableCellStyle}" HorizontalAlignment="Right" />
                           <TextBlock Grid.Column="5" Text="{x:Bind StockText}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Right" />
                           <TextBlock Grid.Column="6" Text="{x:Bind PriceText}" Style="{StaticResource EqTableCellStyle}" HorizontalAlignment="Right" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                          <controls:StatusBadge Grid.Column="0" Kind="{x:Bind StatusKind}" Text="{x:Bind StatusText}" VerticalAlignment="Center" />
+                          <controls:StatusBadge Grid.Column="1" Kind="{x:Bind StatusKind}" Text="{x:Bind StatusText}" VerticalAlignment="Center" />
                         </Grid>
                       </Grid>
                     </DataTemplate>
@@ -407,10 +412,12 @@
                           </Grid.ColumnDefinitions>
                           <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Grid Width="40" Height="40" VerticalAlignment="Center">
-                              <Ellipse Fill="{x:Bind local:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1" />
-                              <TextBlock Text="{x:Bind SizeText}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontXs}"
-                                         Foreground="{x:Bind local:InventoryBindings.SwatchInk(UseDarkText)}" TextTrimming="Clip" TextWrapping="NoWrap"
-                                         HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="32" />
+                              <controls:ProductPicture Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}"
+                                                       FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="80"
+                                                       FontSize="{StaticResource EqFontXl}" />
+                              <Ellipse Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"
+                                       Fill="{x:Bind local:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                                       Visibility="{x:Bind HasColour}" />
                             </Grid>
                             <StackPanel VerticalAlignment="Center" Spacing="1">
                               <TextBlock Text="{x:Bind Title}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
