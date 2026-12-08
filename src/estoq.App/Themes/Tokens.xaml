@@ -79,6 +79,9 @@
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="#242321" />
       <Color x:Key="EqGoldTintColor">#E6D9C2</Color>
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="{StaticResource EqGoldTintColor}" />
+      <!-- The printed sticker is white paper with black ink in every theme (Store settings, label mock-up). -->
+      <SolidColorBrush x:Key="EqLabelPaperBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="EqLabelInkBrush" Color="#1A1A1A" />
       <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="{StaticResource EqGoldTintColor}" />
       <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="{StaticResource EqGoldTintColor}" />
       <!-- Translucent selected tint for overlays drawn above content (KPI cards, active filters): the content stays visible. -->
@@ -140,6 +143,9 @@
       <!-- Accent subtle (#3A3226): selected backgrounds. Hover fill is a step lighter than the surface. -->
       <Color x:Key="EqGoldTintColor">#3A3226</Color>
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="{StaticResource EqGoldTintColor}" />
+      <!-- The printed sticker is white paper with black ink in every theme (Store settings, label mock-up). -->
+      <SolidColorBrush x:Key="EqLabelPaperBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="EqLabelInkBrush" Color="#1A1A1A" />
       <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="{StaticResource EqGoldTintColor}" />
       <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="{StaticResource EqGoldTintColor}" />
       <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="#2EB7985E" Opacity="1" />
@@ -194,6 +200,8 @@
       <SolidColorBrush x:Key="EqGoldInkBrush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="EqLabelPaperBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="EqLabelInkBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.25" />
       <SolidColorBrush x:Key="EqHoverFillBrush" Color="{ThemeResource SystemColorWindowColor}" />

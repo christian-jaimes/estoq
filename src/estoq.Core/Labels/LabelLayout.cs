@@ -20,9 +20,10 @@ public enum LabelAlign
 }
 
 /// <summary>
-/// Where everything goes on one sticker. One fixed generic layout for every printer, top to bottom: the product name in bold,
-/// the Size, Color, SKU and Price lines, the barcode, and its digits centered underneath. It scales with the sticker size: on
-/// small stickers the lines that matter least (SKU, then Color, then Size) are left out so the barcode keeps room to be read.
+/// Where everything goes on one sticker. One fixed generic layout for every printer, top to bottom: the product name in bold and
+/// centered, then two columns (Size and Color on the left, SKU and Price on the right), then the barcode with its digits centered
+/// underneath. It scales with the sticker size: on small stickers the lines that matter least (SKU, then Color, then Size) are left
+/// out so the barcode keeps room to be read.
 /// The renderer only draws these boxes, so the layout is tested without a printer.
 /// </summary>
 public sealed record LabelLayout(
@@ -40,6 +41,9 @@ public sealed record LabelLayout(
     /// <summary>The least height, in millimetres, that keeps bars scannable.</summary>
     public const double MinBarcodeHeight = 6;
 
+    /// <summary>Space between the two columns of lines, in millimetres.</summary>
+    public const double ColumnGap = 2;
+
     public static LabelLayout Build(LabelSize size, LabelData data)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -52,46 +56,64 @@ public sealed record LabelLayout(
 
         var barcode = BarcodeEncoder.For(data.BarcodeValue);
         var words = data.Words;
-        var fields = new List<(string Text, int Rank)>();
+        var left = new List<(string Text, int Rank)>();
+        var right = new List<(string Text, int Rank)>();
         if (data.Size.Length > 0)
         {
-            fields.Add(($"{words.Size} {data.Size}", 2));
+            left.Add(($"{words.Size} {data.Size}", 2));
         }
 
         if (data.Colour.Length > 0)
         {
-            fields.Add(($"{words.Colour} {data.Colour}", 1));
+            left.Add(($"{words.Colour} {data.Colour}", 1));
         }
 
         if (data.Sku.Length > 0)
         {
-            fields.Add(($"{words.Sku} {data.Sku}", 0));
+            right.Add(($"{words.Sku} {data.Sku}", 0));
         }
 
         if (data.PriceText.Length > 0)
         {
-            fields.Add(($"{words.Price} {data.PriceText}", 3));
+            right.Add(($"{words.Price} {data.PriceText}", 3));
         }
 
-        // Keep as many lines as leave the bars their minimum height; the least important go first (SKU, Color, Size).
+        // Keep as many rows as leave the bars their minimum height; the least important lines go first (SKU, Color, Size).
         var fixedH = titleH + (barcode is null ? 0 : digitsH + MinBarcodeHeight);
         var room = (int)Math.Floor(Math.Max(0, height - fixedH) / line);
-        var kept = fields.OrderByDescending(f => f.Rank).Take(room).Select(f => f.Rank).ToHashSet();
-        var shown = fields.Where(f => kept.Contains(f.Rank)).ToList();
+        while (Math.Max(left.Count, right.Count) > room && left.Count + right.Count > 0)
+        {
+            var lowest = left.Concat(right).MinBy(f => f.Rank);
+            left.Remove(lowest);
+            right.Remove(lowest);
+        }
 
         var texts = new List<LabelText>();
         var y = Margin;
         if (titleH > 0)
         {
-            texts.Add(new LabelText(data.ProductName, new LabelBox(Margin, y, width, titleH), titleH * 0.72, true));
+            texts.Add(new LabelText(data.ProductName, new LabelBox(Margin, y, width, titleH), titleH * 0.72, true, LabelAlign.Center));
             y += titleH;
         }
 
-        foreach (var field in shown)
+        // Two columns; a lone column takes the full width from the left edge.
+        var both = left.Count > 0 && right.Count > 0;
+        var columnWidth = both ? (width - ColumnGap) / 2 : width;
+        var rightX = both ? Margin + columnWidth + ColumnGap : Margin;
+        for (var row = 0; row < Math.Max(left.Count, right.Count); row++)
         {
-            texts.Add(new LabelText(field.Text, new LabelBox(Margin, y, width, line), line * 0.78, false));
-            y += line;
+            if (row < left.Count)
+            {
+                texts.Add(new LabelText(left[row].Text, new LabelBox(Margin, y + (row * line), columnWidth, line), line * 0.78, false));
+            }
+
+            if (row < right.Count)
+            {
+                texts.Add(new LabelText(right[row].Text, new LabelBox(rightX, y + (row * line), columnWidth, line), line * 0.78, false));
+            }
         }
+
+        y += Math.Max(left.Count, right.Count) * line;
 
         LabelBox? barcodeBox = null;
         if (barcode is not null)

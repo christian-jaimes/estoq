@@ -1219,4 +1219,16 @@
   <data name="Settings_DataColDuration" xml:space="preserve"><value>Duración</value></data>
   <data name="Settings_DataSeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Settings_DataMinutes" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="Labels_SampleName" xml:space="preserve">
+    <value>Pantalón Chino Harbor</value>
+  </data>
+  <data name="Labels_SampleSize" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="Labels_SampleColour" xml:space="preserve">
+    <value>Azul marino</value>
+  </data>
+  <data name="Store_LabelPreviewTitle" xml:space="preserve">
+    <value>Vista previa de la etiqueta</value>
+  </data>
 </root>

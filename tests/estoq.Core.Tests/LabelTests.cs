@@ -150,35 +150,57 @@ public class LabelTests
             Assert.True(box.Right <= width - LabelLayout.Margin + 0.001);
             Assert.True(box.Bottom <= height - LabelLayout.Margin + 0.001);
         });
-        for (var i = 1; i < boxes.Count; i++)
+        // Boxes that share horizontal space never overlap vertically (the two columns sit side by side).
+        for (var i = 0; i < boxes.Count; i++)
         {
-            Assert.True(boxes[i].Y >= boxes[i - 1].Bottom - 0.001);
+            for (var j = i + 1; j < boxes.Count; j++)
+            {
+                var sideBySide = boxes[i].Right <= boxes[j].X + 0.001 || boxes[j].Right <= boxes[i].X + 0.001;
+                Assert.True(sideBySide || boxes[j].Y >= boxes[i].Bottom - 0.001);
+            }
         }
 
         Assert.True(layout.BarcodeBox!.Height >= LabelLayout.MinBarcodeHeight - 0.001);
     }
 
     [Fact]
-    public void TallLabelShowsEveryLineInTheDocumentedOrder()
+    public void TallLabelShowsEveryLineInTwoColumnsUnderACenteredName()
     {
         var layout = LabelLayout.Build(new LabelSize(60, 40), Sample(InternalBarcode.FromSequence(7)));
         Assert.Equal(
-            ["Hugo Boss T-shirt, Red graphic", "Size: L", "Color: White", "SKU: TS001-W-L", "Price: $24.00", InternalBarcode.FromSequence(7)],
+            ["Hugo Boss T-shirt, Red graphic", "Size: L", "SKU: TS001-W-L", "Color: White", "Price: $24.00", InternalBarcode.FromSequence(7)],
             layout.Texts.Select(t => t.Text).ToArray());
         Assert.True(layout.Texts[0].Bold);
+        Assert.Equal(LabelAlign.Center, layout.Texts[0].Align);
         Assert.Equal(LabelAlign.Center, layout.Texts[^1].Align);
+
+        // Size and Color on the left, SKU and Price on the right, barcode below.
+        var size = layout.Texts.Single(t => t.Text == "Size: L").Box;
+        var colour = layout.Texts.Single(t => t.Text == "Color: White").Box;
+        var sku = layout.Texts.Single(t => t.Text.StartsWith("SKU:", StringComparison.Ordinal)).Box;
+        var price = layout.Texts.Single(t => t.Text.StartsWith("Price:", StringComparison.Ordinal)).Box;
+        Assert.Equal(size.X, colour.X);
+        Assert.Equal(sku.X, price.X);
+        Assert.True(sku.X >= size.Right);
+        Assert.Equal(size.Y, sku.Y);
+        Assert.Equal(colour.Y, price.Y);
+        Assert.True(layout.BarcodeBox!.Y >= colour.Bottom - 0.001);
     }
 
     [Fact]
     public void SmallLabelsDropSkuThenColorThenSizeButKeepThePrice()
     {
+        // Two columns fit two rows on 50 x 25 mm: everything stays.
         var small = LabelLayout.Build(new LabelSize(50, 25), Sample(InternalBarcode.FromSequence(7)));
-        Assert.DoesNotContain(small.Texts, t => t.Text.StartsWith("SKU:", StringComparison.Ordinal));
+        Assert.Contains(small.Texts, t => t.Text.StartsWith("SKU:", StringComparison.Ordinal));
         Assert.Contains(small.Texts, t => t.Text.StartsWith("Price:", StringComparison.Ordinal));
 
+        // Only one row fits on 40 x 20 mm: SKU and Color go, Size and Price stay.
         var tiny = LabelLayout.Build(new LabelSize(40, 20), Sample(InternalBarcode.FromSequence(7)));
         Assert.Contains(tiny.Texts, t => t.Text.StartsWith("Price:", StringComparison.Ordinal));
+        Assert.Contains(tiny.Texts, t => t.Text.StartsWith("Size:", StringComparison.Ordinal));
         Assert.DoesNotContain(tiny.Texts, t => t.Text.StartsWith("SKU:", StringComparison.Ordinal));
+        Assert.DoesNotContain(tiny.Texts, t => t.Text.StartsWith("Color:", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -235,7 +257,9 @@ public class LabelTests
     {
         var some = new LabelContent(true, false, true, false, true, false);
         Assert.Equal(some, LabelContent.FromKey(some.ToKey()));
-        Assert.Equal(LabelContent.All, LabelContent.FromKey(string.Empty));
+        Assert.Equal(LabelContent.Default, LabelContent.FromKey(string.Empty));
+        Assert.False(LabelContent.Default.Sku);
+        Assert.True(LabelContent.Default.Price);
         Assert.Equal(new LabelContent(false, false, false, false, false, false), LabelContent.FromKey("-"));
     }
 
