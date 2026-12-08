@@ -64,7 +64,8 @@ public sealed class DbCatalogService : ICatalogService
             .Select(s => new SizeInfo(s.SizeName, s.SortOrder, s.ProductTypeId is { } id ? CatalogQueries.Text(id) : string.Empty, s.IsActive))];
         _types = [.. context.ProductTypes.AsNoTracking().OrderBy(t => t.ProductTypeId).AsEnumerable().Select(t => new ProductTypeInfo(
             t.TypeName,
-            t.RequiresSize ? [.. _sizes.Where(s => s.IsActive && s.ProductTypeId == CatalogQueries.Text(t.ProductTypeId)).Select(s => s.Name)] : [],
+            // Whatever sizes the type has in the catalog are offered, also when its "requires size" flag is off: the flag must not hide sizes that exist.
+            [.. _sizes.Where(s => s.IsActive && s.ProductTypeId == CatalogQueries.Text(t.ProductTypeId)).Select(s => s.Name)],
             CatalogQueries.Text(t.ProductTypeId),
             t.IsActive))];
         _colours = [.. context.Colors.AsNoTracking().OrderBy(c => c.ColorId).AsEnumerable()
@@ -84,8 +85,6 @@ public sealed class DbCatalogService : ICatalogService
                         select new { p.ProductId, Brand = b.BrandName, Type = t.TypeName, p.ModelLabel, p.ProductName }).ToList();
         _products.AddRange(products.Select(p => new ExistingProduct(
             CatalogQueries.Text(p.ProductId), new ProductIdentity(p.Brand, p.Type, p.ModelLabel!), p.ProductName)));
-
-        NextBarcodeSequence = (context.ProductVariants.AsNoTracking().Max(v => (int?)v.VariantId) ?? 0) + 1L;
     }
 
     public string DefaultCurrencyCode => _settings.GetStore().BaseCurrency;
@@ -106,11 +105,20 @@ public sealed class DbCatalogService : ICatalogService
 
     public IReadOnlySet<string> TakenSkus => _skus;
 
-    /// <summary>
-    /// The sequence the next variant's internal barcode would get (the barcode is built from the variant id). The id decides in the
-    /// end: a saved variant always gets the barcode of its own id.
-    /// </summary>
-    public long NextBarcodeSequence { get; private set; } = 1;
+    public ExistingProduct? FindProductByBarcode(string barcode)
+    {
+        var code = barcode.Trim();
+        if (code.Length == 0)
+        {
+            return null;
+        }
+
+        using var context = _database.Open();
+        var productId = context.ProductVariants.AsNoTracking()
+            .Where(v => v.IsActive && (v.SupplierBarcode == code || v.InternalBarcode == code))
+            .Select(v => (int?)v.ProductId).FirstOrDefault();
+        return productId is null ? null : _products.FirstOrDefault(p => p.Id == CatalogQueries.Text(productId.Value));
+    }
 
     public async Task<IReadOnlyList<AddedArticle>> SaveAsync(NewProduct product)
     {
@@ -118,6 +126,12 @@ public sealed class DbCatalogService : ICatalogService
         _guard.Require(_actors.Current, Permission.AddProductOrReceiveStock);
         using var context = _database.Open();
         using var transaction = context.Database.BeginTransaction();
+
+        // A product name is brand + type + model label, so that combination exists once.
+        if (ProductDuplicateCheck.Find(_products, new ProductIdentity(product.Brand, product.ProductType, product.ModelLabel)) is { } duplicate)
+        {
+            throw new InvalidOperationException($"{duplicate.Name} already exists.");
+        }
 
         var brandId = BrandId(context, product.Brand);
         var typeId = TypeId(context, product.ProductType);
@@ -141,8 +155,10 @@ public sealed class DbCatalogService : ICatalogService
         context.SaveChanges();
 
         var added = AddVariants(context, entity, product.Variants, product.SupplierBarcode, product.CostPrice, product.SellingPrice, product.Name);
-        var choices = product.ImagePaths.Select((path, index) => new ImageChoice(null, path, index == product.MainImageIndex)).ToList();
+        var choices = product.ImagePaths.Select((path, index) => new ImageChoice(null, path, index == product.MainImageIndex,
+            product.ImageVariantSkus is { } skus && index < skus.Count ? skus[index] : null)).ToList();
         var imageChanges = await ApplyImagesAsync(context, entity.ProductId, choices);
+        ProductImageNamer.Apply(context, entity.ProductId, entity.ProductName);
         AuditWriter.Add(context,
         [
             new AuditEvent(AuditEvents.ProductAdded, "products", CatalogQueries.Text(entity.ProductId), "name", null, entity.ProductName,
@@ -165,7 +181,6 @@ public sealed class DbCatalogService : ICatalogService
             CatalogQueries.Text(entity.ProductId),
             new ProductIdentity(product.Brand, product.ProductType, product.ModelLabel),
             product.Name));
-        NextBarcodeSequence = Math.Max(NextBarcodeSequence, (context.ProductVariants.Max(v => (int?)v.VariantId) ?? 0) + 1L);
         return added;
     }
 
@@ -190,6 +205,13 @@ public sealed class DbCatalogService : ICatalogService
         {
             productId = context.ProductVariants.AsNoTracking().Where(v => v.VariantId == CatalogQueries.Id(edit.Variants[0].ArticleId))
                 .Select(v => v.ProductId).FirstOrDefault();
+        }
+
+        var editedIdentity = new ProductIdentity(brand, type, ProductNaming.Clean(edit.ModelLabel));
+        if (editedIdentity != original
+            && ProductDuplicateCheck.Find(_products.Where(existing => existing.Id != CatalogQueries.Text(productId)), editedIdentity) is { } duplicate)
+        {
+            throw new InvalidOperationException($"{duplicate.Name} already exists.");
         }
 
         var product = context.Products.Find(productId) ?? throw new InvalidOperationException("The product does not exist.");
@@ -252,12 +274,29 @@ public sealed class DbCatalogService : ICatalogService
             variant.UpdatedAt = now;
         }
 
+        // Stock added to variants that already exist: one "add" movement each. Quantities never go down here (that is a stock adjustment).
+        if (edit.Receipts is { Count: > 0 })
+        {
+            var location = CatalogQueries.DefaultLocationId(context, _store);
+            foreach (var receipt in edit.Receipts.Where(r => r.Quantity > 0))
+            {
+                var variantId = CatalogQueries.Id(receipt.ArticleId);
+                var variant = variants.FirstOrDefault(v => v.VariantId == variantId) ?? throw new InvalidOperationException("The variant does not belong to this product.");
+                StockLedger.Apply(context, new MovementEntry(
+                    variant.VariantId, "add", receipt.Quantity, now, _session.CurrentUser?.StaffId ?? 0, location,
+                    CostPrice: variant.CostPrice ?? product.CostPrice,
+                    SellingPrice: variant.SellingPrice ?? product.SellingPrice));
+                Track($"Stock {variant.Sku}", null, $"+{receipt.Quantity}");
+            }
+        }
+
         // Variants added in edit mode become new rows, each with its opening stock movement.
         var newVariants = edit.NewVariants.Where(v => v.OpeningStock > 0).ToList();
-        EnsureVariantChoices(context, typeId, newVariants);
+        EnsureVariantChoices(context, typeId, edit.NewVariants);
         context.SaveChanges();
         AddVariants(context, product, newVariants, edit.SupplierBarcode, null, 0m, name);
         var imageChanges = edit.Images is null ? ImageChanges.None : await ApplyImagesAsync(context, productId, edit.Images);
+        ProductImageNamer.Apply(context, productId, name);
 
         changes.AddRange(imageChanges.Audit);
         foreach (var (field, before, after) in changes)
@@ -296,7 +335,6 @@ public sealed class DbCatalogService : ICatalogService
             _products[index] = _products[index] with { Identity = new ProductIdentity(brand, type, model), Name = name };
         }
 
-        NextBarcodeSequence = Math.Max(NextBarcodeSequence, (context.ProductVariants.Max(v => (int?)v.VariantId) ?? 0) + 1L);
     }
 
     /// <summary>Files to delete once the save is final (<see cref="Removed"/>) or if it fails (<see cref="Added"/>).</summary>
@@ -331,13 +369,17 @@ public sealed class DbCatalogService : ICatalogService
         try
         {
             var stored = context.ProductImages.Where(i => i.ProductId == productId).ToList();
+            var variantLinkChanged = false;
             var byId = stored.ToDictionary(i => CatalogQueries.Text(i.ProductImageId));
-            var kept = new List<(ProductImage Row, bool IsMain)>();
+            var kept = new List<(ProductImage Row, ImageChoice Choice)>();
+            var variantIds = context.ProductVariants.AsNoTracking().Where(v => v.ProductId == productId).Select(v => new { v.VariantId, v.Sku }).ToList();
+            var idOfSku = variantIds.ToDictionary(v => v.Sku, v => v.VariantId, StringComparer.OrdinalIgnoreCase);
+            var skuOfId = variantIds.ToDictionary(v => v.VariantId, v => v.Sku);
             foreach (var choice in choices.Take(ProductImageRules.MaxImages))
             {
                 if (choice.ImageId is not null && byId.TryGetValue(choice.ImageId, out var existing))
                 {
-                    kept.Add((existing, choice.IsMain));
+                    kept.Add((existing, choice));
                 }
                 else if (choice.SourcePath is { Length: > 0 } source)
                 {
@@ -347,7 +389,7 @@ public sealed class DbCatalogService : ICatalogService
                         changes.Added.Add(file);
                         var row = new ProductImage { ProductId = productId, ImagePath = file.MasterPath, ThumbnailPath = file.ThumbnailPath, CreatedAt = DateTime.UtcNow };
                         context.ProductImages.Add(row);
-                        kept.Add((row, choice.IsMain));
+                        kept.Add((row, choice));
                     }
                     catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
                     {
@@ -358,7 +400,7 @@ public sealed class DbCatalogService : ICatalogService
 
             // Audit lines (file names only, never the full path on the user's disk): one per removed and added picture, and the main picture's position.
             var diff = ImageDiff.Compare(
-                [.. stored.OrderBy(i => i.SortOrder).ThenBy(i => i.ProductImageId).Select(i => CatalogQueries.Text(i.ProductImageId))],
+                [.. stored.OrderByDescending(i => i.IsMain).ThenBy(i => i.SortOrder).ThenBy(i => i.ProductImageId).Select(i => CatalogQueries.Text(i.ProductImageId))],
                 stored.FirstOrDefault(i => i.IsMain) is { } oldMain ? CatalogQueries.Text(oldMain.ProductImageId) : null,
                 [.. choices.Take(ProductImageRules.MaxImages).Select(c => new ImageSlot(c.ImageId, c.IsMain))]);
             foreach (var id in diff.RemovedIds)
@@ -369,6 +411,11 @@ public sealed class DbCatalogService : ICatalogService
             foreach (var name in choices.Take(ProductImageRules.MaxImages).Where(c => c.ImageId is null && c.SourcePath is { Length: > 0 }).Select(c => Path.GetFileName(c.SourcePath!)))
             {
                 changes.Audit.Add(("image_added", null, name));
+            }
+
+            if (diff.OrderChanged)
+            {
+                changes.Audit.Add(("image_order", null, string.Join(",", choices.Take(ProductImageRules.MaxImages).Where(c => c.ImageId is not null).Select(c => "#" + c.ImageId))));
             }
 
             if (diff.MainChanged)
@@ -384,14 +431,36 @@ public sealed class DbCatalogService : ICatalogService
                 context.ProductImages.Remove(row);
             }
 
-            var main = kept.FindIndex(k => k.IsMain);
+            // The first picture is the main one.
             for (var index = 0; index < kept.Count; index++)
             {
                 kept[index].Row.SortOrder = index;
-                kept[index].Row.IsMain = index == Math.Max(0, main);
+                kept[index].Row.IsMain = index == 0;
             }
 
-            if (changes.Added.Count > 0 || changes.Removed.Count > 0)
+            // The variant each picture shows; a SKU that is not (or no longer) a variant of this product leaves the picture on the whole product.
+            foreach (var (row, choice) in kept)
+            {
+                if (choice.KeepVariant)
+                {
+                    continue;
+                }
+
+                int? target = choice.VariantSku is { Length: > 0 } sku && idOfSku.TryGetValue(sku, out var variantId) ? variantId : null;
+                if (row.VariantId != target)
+                {
+                    if (row.ProductImageId != 0)
+                    {
+                        changes.Audit.Add(("image_variant", row.VariantId is { } old && skuOfId.TryGetValue(old, out var oldSku) ? oldSku : null,
+                            target is { } now && skuOfId.TryGetValue(now, out var newSku) ? newSku : null));
+                        variantLinkChanged = true;
+                    }
+
+                    row.VariantId = target;
+                }
+            }
+
+            if (changes.Added.Count > 0 || changes.Removed.Count > 0 || diff.OrderChanged || variantLinkChanged)
             {
                 var owner = context.Products.Find(productId);
                 if (owner is not null)
@@ -417,6 +486,14 @@ public sealed class DbCatalogService : ICatalogService
         var location = CatalogQueries.DefaultLocationId(context, _store);
         var now = DateTime.UtcNow;
 
+        // The product's main barcode: the one its variants already carry, else its supplier barcode, else a generated one.
+        var existingBarcodes = context.ProductVariants.Where(v => v.ProductId == product.ProductId && v.InternalBarcode != null)
+            .Select(v => v.InternalBarcode!).ToList();
+        var mainBarcode = existingBarcodes.Count > 0
+            ? ProductBarcode.MainOf(existingBarcodes[0])
+            : BarcodeAssigner.ChooseMain(supplierBarcode, product.ProductId, context.ProductVariants.Select(v => v.InternalBarcode!).ToHashSet());
+        var variantNumber = ProductBarcode.NextNumber(existingBarcodes);
+
         // Variants without opening stock are not created, so their SKUs stay free.
         foreach (var variant in variants.Where(v => v.OpeningStock > 0))
         {
@@ -441,8 +518,7 @@ public sealed class DbCatalogService : ICatalogService
             context.ProductVariants.Add(entity);
             context.SaveChanges();
 
-            // The internal barcode is derived from the variant's own id.
-            entity.InternalBarcode = InternalBarcode.FromSequence(entity.VariantId);
+            entity.InternalBarcode = ProductBarcode.ForVariant(mainBarcode, variantNumber++);
             StockLedger.Apply(context, new MovementEntry(
                 entity.VariantId, "add", variant.OpeningStock, now, userId, location,
                 CostPrice: variant.CostPrice is { } c ? Scaled.From(c) : null,
@@ -450,7 +526,7 @@ public sealed class DbCatalogService : ICatalogService
             _skus.Add(variant.Sku);
             added.Add(new AddedArticle(
                 CatalogQueries.Text(entity.VariantId), name, variant.Size, variant.Colour, variant.Sku, variant.OpeningStock,
-                variant.CostPrice ?? cost, variant.SellingPrice ?? price));
+                variant.CostPrice ?? cost, variant.SellingPrice ?? price, entity.InternalBarcode));
         }
 
         context.SaveChanges();
@@ -582,7 +658,6 @@ public sealed class DbCatalogService : ICatalogService
                 SkuCode = CreateSkuCode(colourName, codes),
                 HexCode = hex,
                 ColorFamily = "Custom",
-                Finish = "Solid",
             });
             context.SaveChanges();
             _colours.Add(new ColourInfo(colourName, hex, false, "Custom"));

@@ -58,6 +58,8 @@ public sealed class EstoqDatabase : IBackupSource
         var database = new EstoqDatabase(path, key, options);
         using var context = database.CreateContext();
         context.Database.Migrate();
+        BarcodeAssigner.Run(context);
+        ProductImageNamer.Backfill(context);
         return database;
     }
 

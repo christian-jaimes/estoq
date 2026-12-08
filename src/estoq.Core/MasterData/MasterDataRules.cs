@@ -7,13 +7,14 @@ namespace Estoq.Core.MasterData;
 public static partial class MasterDataRules
 {
     public const int MaxNameLength = 60;
-    public const int MaxCodeLength = 12;
+    public const int MaxCodeLength = 5;
+
+    /// <summary>The price tiers a brand can have, from the top of the market to the bottom. Stored as these English values, shown translated (<c>MasterData_Tier_*</c>).</summary>
+    public static readonly IReadOnlyList<string> PriceTiers =
+        ["Luxury", "Accessible Luxury", "Premium", "Contemporary", "Mid-Market", "High Street", "Fast Fashion", "Budget"];
 
     [GeneratedRegex("^#[0-9A-Fa-f]{6}$")]
     private static partial Regex HexPattern();
-
-    [GeneratedRegex("^[A-Za-z0-9]+$")]
-    private static partial Regex CodePattern();
 
     /// <summary>Upper-case "#RRGGBB" for a valid colour (with or without the "#"), or null when the text is not a colour.</summary>
     public static string? NormalizeHex(string? text)
@@ -54,12 +55,6 @@ public static partial class MasterDataRules
             return MasterError.NameTooLong;
         }
 
-        var code = ProductNaming.Clean(draft.Code);
-        if (code.Length > 0 && (code.Length > MaxCodeLength || !CodePattern().IsMatch(code)))
-        {
-            return MasterError.CodeInvalid;
-        }
-
         if (MasterFields.ParentRequired(draft.Kind) && draft.ParentId is null)
         {
             return MasterError.ParentRequired;
@@ -88,54 +83,48 @@ public static partial class MasterDataRules
         return value.Length == 0 || (!value.Contains(' ', StringComparison.Ordinal) && value.Contains('.', StringComparison.Ordinal) && value.Length <= 200);
     }
 
-    /// <summary>A short upper-case code from a name that is not in <paramref name="existing"/>: initials of up to three words, or the first three letters, then a number when taken.</summary>
+    /// <summary>
+    /// A code of up to <see cref="MaxCodeLength"/> upper-case letters and digits built from a name, not in <paramref name="existing"/>. Codes are never typed: they come from here.
+    /// Several words give their initials (up to five), one word its first three letters. When that is taken the code grows with more letters of the name
+    /// ("NIK", then "NIKE"), and when the letters run out a number is added ("NIK2").
+    /// </summary>
     public static string GenerateCode(string name, IEnumerable<string?> existing)
     {
         ArgumentNullException.ThrowIfNull(existing);
         var used = existing.Where(code => !string.IsNullOrEmpty(code)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var words = ProductNaming.Clean(name).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var letters = new string([.. name.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant)]);
+        var letters = new string([.. ProductNaming.Key(name).Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant)]);
         var baseCode = words.Length > 1
-            ? string.Concat(words.Take(3).Select(word => char.ToUpperInvariant(word[0])))
+            ? new string([.. words.Select(word => ProductNaming.Key(word)).Where(word => word.Length > 0).Take(MaxCodeLength).Select(word => char.ToUpperInvariant(word[0]))])
             : letters[..Math.Min(3, letters.Length)];
         if (baseCode.Length == 0)
         {
-            baseCode = "BRD";
+            baseCode = "GEN";
         }
 
-        if (!used.Contains(baseCode))
+        var candidates = new List<string> { baseCode };
+        for (var length = baseCode.Length + 1; length <= Math.Min(MaxCodeLength, letters.Length); length++)
         {
-            return baseCode;
+            candidates.Add(letters[..length]);
         }
 
-        for (var suffix = 2; ; suffix++)
+        foreach (var candidate in candidates)
         {
-            var candidate = $"{baseCode}{suffix}";
             if (!used.Contains(candidate))
             {
                 return candidate;
             }
         }
-    }
 
-    /// <summary>A URL-friendly slug: lower case, accents removed, words joined by "-".</summary>
-    public static string Slugify(string name)
-    {
-        var key = ProductNaming.Key(name).ToLowerInvariant();
-        var builder = new System.Text.StringBuilder(key.Length);
-        foreach (var c in key)
+        for (var suffix = 2; ; suffix++)
         {
-            if (char.IsLetterOrDigit(c))
+            var digits = suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var candidate = baseCode[..Math.Min(baseCode.Length, MaxCodeLength - digits.Length)] + digits;
+            if (!used.Contains(candidate))
             {
-                builder.Append(c);
-            }
-            else if (builder.Length > 0 && builder[^1] != '-')
-            {
-                builder.Append('-');
+                return candidate;
             }
         }
-
-        return builder.ToString().Trim('-');
     }
 
     /// <summary>The order of <paramref name="ids"/> after moving <paramref name="id"/> one place up (<paramref name="direction"/> -1) or down (+1); unchanged at either end or when the id is not listed.</summary>

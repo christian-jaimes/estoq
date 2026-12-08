@@ -42,6 +42,27 @@ public sealed class ProductImageRulesTests
         Assert.Equal(expected, ProductImageRules.IsSupportedInput(path));
 }
 
+public sealed class ImageNameTests
+{
+    [Fact]
+    public void A_picture_is_named_after_the_product_and_its_number()
+    {
+        Assert.Equal("Zara Shoes, Chelsea boots 1", ProductImageRules.ImageName("Zara Shoes, Chelsea boots", 1, null));
+    }
+
+    [Fact]
+    public void A_picture_linked_to_a_variant_adds_the_colour_only()
+    {
+        Assert.Equal("Zara Shoes, Chelsea boots 3 Black", ProductImageRules.ImageName("Zara Shoes, Chelsea boots", 3, "Black"));
+    }
+
+    [Fact]
+    public void Characters_a_file_name_cannot_hold_are_dropped_and_spaces_collapsed()
+    {
+        Assert.Equal("Levis 501 2 Light Blue", ProductImageRules.ImageName("Levi/s  501", 2, " Light  Blue "));
+    }
+}
+
 public sealed class ImageDiffTests
 {
     private static ImageSlot Stored(string id, bool main = false) => new(id, main);
@@ -51,6 +72,33 @@ public sealed class ImageDiffTests
     [Fact]
     public void An_unchanged_list_has_no_changes() =>
         Assert.False(ImageDiff.Compare(["a", "b"], "a", [Stored("a", true), Stored("b")]).HasChanges);
+
+    [Fact]
+    public void Dragging_a_picture_to_another_place_is_an_order_change()
+    {
+        var diff = ImageDiff.Compare(["a", "b", "c"], "a", [Stored("a", true), Stored("c"), Stored("b")]);
+
+        Assert.True(diff.OrderChanged);
+        Assert.False(diff.MainChanged);
+        Assert.True(diff.HasChanges);
+    }
+
+    [Fact]
+    public void Moving_a_picture_first_changes_the_main_picture_and_the_order()
+    {
+        var diff = ImageDiff.Compare(["a", "b"], "a", [Stored("b", true), Stored("a")]);
+
+        Assert.True(diff.MainChanged);
+        Assert.True(diff.OrderChanged);
+        Assert.Equal(1, diff.OldMainPosition);
+    }
+
+    [Fact]
+    public void Adding_or_removing_alone_is_not_an_order_change()
+    {
+        Assert.False(ImageDiff.Compare(["a", "b"], "a", [Stored("a", true), Stored("b"), Picked()]).OrderChanged);
+        Assert.False(ImageDiff.Compare(["a", "b", "c"], "a", [Stored("a", true), Stored("c")]).OrderChanged);
+    }
 
     [Fact]
     public void Removing_one_is_a_change_and_names_the_picture()

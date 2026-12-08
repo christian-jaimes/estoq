@@ -177,26 +177,40 @@ public sealed partial class ShellPage : Page
 
     private void OnPointOfSaleAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        ViewModel.OpenPointOfSaleCommand.Execute(null);
+        Toggle(PopupState.IsPointOfSale, ViewModel.OpenPointOfSaleCommand);
         args.Handled = true;
     }
 
     private void OnAddItemsAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        ViewModel.OpenAddItemsCommand.Execute(null);
+        Toggle(PopupState.IsAddProduct, ViewModel.OpenAddItemsCommand);
         args.Handled = true;
     }
 
     private void OnStockAdjustmentsAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        ViewModel.OpenStockAdjustmentsCommand.Execute(null);
+        Toggle(PopupState.IsStockAdjustment, ViewModel.OpenStockAdjustmentsCommand);
         args.Handled = true;
     }
 
     private void OnReturnsAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        ViewModel.OpenReturnsCommand.Execute(null);
+        Toggle(PopupState.IsReturns, ViewModel.OpenReturnsCommand);
         args.Handled = true;
+    }
+
+    /// <summary>F1 to F4: the key opens its pop-up and, while it is open, closes it through the same path as Esc and the X, so unsaved work is asked about first.</summary>
+    private void Toggle(bool isOpen, System.Windows.Input.ICommand open)
+    {
+        // Another pop-up with unsaved work is asked about too, so switching never loses it.
+        if (PopupState.IsOpen && (isOpen || PopupState.HasUnsavedChanges()))
+        {
+            PopupState.CloseCommand.Execute(null);
+        }
+        else
+        {
+            open.Execute(null);
+        }
     }
 
     private void OnFocusSearch(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
@@ -220,12 +234,39 @@ public sealed partial class ShellPage : Page
     /// <summary>Choosing a result (click, or Enter on the highlighted one) opens its page with that receipt or product selected. Enter without a highlighted result opens the first one, so a scanned barcode or a typed receipt number goes straight to its record.</summary>
     private void OnSearchQuerySubmitted(SearchLookup sender, SearchQuerySubmittedEventArgs args)
     {
+        if (args.IsScan && args.ChosenSuggestion is null)
+        {
+            // A scan: the dropdown is already open with its spinner; the lookup runs in the background and fills it in.
+            args.Defer();
+            _ = ShowScanResultsAsync(sender, args.QueryText);
+            return;
+        }
+
         var hit = args.ChosenSuggestion as SearchHit
             ?? (ViewModel.UpdateSearchResults(args.QueryText) ? ViewModel.SearchResults[0] : null);
         if (hit is not null)
         {
             sender.IsSuggestionListOpen = false;
             ViewModel.OpenSearchResult(hit);
+        }
+    }
+
+    /// <summary>Fills the open dropdown with the scanned code's results. A code that matches exactly one record opens it, as before; several stay listed to choose from.</summary>
+    private async Task ShowScanResultsAsync(SearchLookup sender, string code)
+    {
+        try
+        {
+            await ViewModel.UpdateSearchResultsAsync(code);
+        }
+        finally
+        {
+            sender.EndLoading();
+        }
+
+        if (ViewModel.SearchResults.Count == 1)
+        {
+            sender.IsSuggestionListOpen = false;
+            ViewModel.OpenSearchResult(ViewModel.SearchResults[0]);
         }
     }
 
@@ -265,6 +306,7 @@ public sealed partial class ShellPage : Page
         {
             _warmTimer?.Stop();
             DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, EnsurePopupHost);
+            ViewModel.WarmSearch();
         };
         _warmTimer.Start();
     }
@@ -377,6 +419,29 @@ public sealed partial class ShellPage : Page
     private void OnPopupCloseRequested(object? sender, EventArgs e) => PopupState.CloseCommand.Execute(null);
 
     private void OnPopupPrimaryInvoked(object? sender, EventArgs e) => PopupState.PrimaryCommand.Execute(null);
+
+    // Deferred like "Keep editing" on Confirm changes: hiding the question inside the click lets the tap that follows land on the dimmed area
+    // behind it, which asks again (a second click was needed).
+    private void OnDiscardKeepEditingClick(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.KeepEditingCommand.Execute(null));
+
+    // The "same item?" buttons sit over the pop-up's dimmed area; running their action after the click has finished keeps the click from
+    // reaching the dimmed area (which would close the pop-up) once the question has gone.
+    private void OnStartFreshClick(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.AddProduct.StartFreshCommand.Execute(null));
+
+    private void OnUseExistingClick(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.AddProduct.UseExistingCommand.Execute(null));
+
+    private void OnDiscardAndCloseClick(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.DiscardAndCloseCommand.Execute(null));
+
+    // Esc on the unsaved-changes question keeps editing; it never closes the pop-up behind it.
+    private void OnDiscardEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        PopupState.KeepEditingCommand.Execute(null);
+        args.Handled = true;
+    }
 
     private void OnScrimTapped(object sender, TappedRoutedEventArgs e) => PopupState.CloseCommand.Execute(null);
 

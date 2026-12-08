@@ -31,11 +31,16 @@
                 <ColumnDefinition Width="*" MinWidth="0" />
               </Grid.ColumnDefinitions>
               <controls:EqField Label="{x:Bind services:Loc.Get('MasterData_Col_Name')}" IsRequired="True"
+                                Grid.ColumnSpan="{x:Bind local:MasterDataBindings.NameSpan(ViewModel.ShowCode), Mode=OneWay}"
                                 Text="{x:Bind ViewModel.Name, Mode=TwoWay}" ErrorText="{x:Bind ViewModel.NameError, Mode=OneWay}" />
-              <controls:EqField Grid.Column="1" Label="{x:Bind services:Loc.Get('MasterData_Col_Code')}" IsOptional="True"
-                                Text="{x:Bind ViewModel.Code, Mode=TwoWay}" ErrorText="{x:Bind ViewModel.CodeError, Mode=OneWay}" />
+              <!-- The code is generated from the name and never typed: read-only, shown as it will be (or is) stored. -->
+              <controls:EqField Grid.Column="1" Label="{x:Bind services:Loc.Get('MasterData_Col_Code')}" IsReadOnly="True"
+                                Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.ShowCode), Mode=OneWay}"
+                                PlaceholderText="{x:Bind ViewModel.CodePlaceholder, Mode=OneWay}"
+                                Text="{x:Bind ViewModel.Code, Mode=OneWay}" />
             </Grid>
-            <TextBlock Text="{x:Bind ViewModel.CodeHint, Mode=OneWay}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Bind ViewModel.CodeHint, Mode=OneWay}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap"
+                       Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.ShowCode), Mode=OneWay}" />
 
             <!-- Colors: the first text field is the hex value, with a swatch button that opens a colour picker. -->
             <Grid ColumnSpacing="8" Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.IsColor), Mode=OneWay}">
@@ -55,10 +60,39 @@
               </StackPanel>
             </Grid>
 
+            <!-- Colors: the family follows the hex value and is shown, never typed. -->
+            <controls:EqField Label="{x:Bind ViewModel.FamilyLabel, Mode=OneWay}" IsReadOnly="True"
+                              Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.ShowFamily), Mode=OneWay}"
+                              Text="{x:Bind ViewModel.FamilyText, Mode=OneWay}" />
+
             <!-- The other text fields, in form order; only the ones the kind has are shown. -->
             <controls:EqField Label="{x:Bind ViewModel.Label1, Mode=OneWay}" IsOptional="True"
                               Visibility="{x:Bind local:MasterDataBindings.VisibleUnlessColor(ViewModel.Show1, ViewModel.IsColor), Mode=OneWay}"
                               Text="{x:Bind ViewModel.Text1, Mode=TwoWay}" ErrorText="{x:Bind ViewModel.Error1, Mode=OneWay}" />
+
+            <!-- Brands: the price tier is picked from the list of tiers. -->
+            <StackPanel Spacing="6" Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.ShowTier), Mode=OneWay}">
+              <TextBlock Text="{x:Bind services:Loc.Get('MasterData_Col_PriceTier')}" Style="{StaticResource EqLabelStyle}" />
+              <Border Style="{StaticResource EqComboFieldStyle}">
+                <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                          ItemsSource="{x:Bind ViewModel.TierChoices, Mode=OneWay}" DisplayMemberPath="Label" SelectedItem="{x:Bind ViewModel.SelectedTier, Mode=TwoWay}"
+                          AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_Col_PriceTier')}">
+                  <ComboBox.Resources>
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="Transparent" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="Transparent" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="Transparent" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="Transparent" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="Transparent" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="Transparent" />
+                  </ComboBox.Resources>
+                </ComboBox>
+              </Border>
+            </StackPanel>
             <controls:EqField Label="{x:Bind ViewModel.Label2, Mode=OneWay}" IsOptional="True"
                               Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.Show2), Mode=OneWay}"
                               Text="{x:Bind ViewModel.Text2, Mode=TwoWay}" ErrorText="{x:Bind ViewModel.Error2, Mode=OneWay}" />
@@ -95,15 +129,25 @@
                          Visibility="{x:Bind local:MasterDataBindings.VisibleWhenText(ViewModel.ParentError), Mode=OneWay}" />
             </StackPanel>
 
-            <!-- Switches: requires size (product types) and active (when editing). -->
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <ToggleButton Style="{StaticResource EqChoiceToggleStyle}" Height="36" MinWidth="0" Padding="16,0" CornerRadius="{StaticResource EqRadiusMd}"
-                            IsChecked="{x:Bind ViewModel.Flag, Mode=TwoWay}" Content="{x:Bind services:Loc.Get('MasterData_Col_RequiresSize')}"
-                            Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.ShowFlag), Mode=OneWay}" />
-              <ToggleButton Style="{StaticResource EqChoiceToggleStyle}" Height="36" MinWidth="0" Padding="16,0" CornerRadius="{StaticResource EqRadiusMd}"
-                            IsChecked="{x:Bind ViewModel.IsActive, Mode=TwoWay}" Content="{x:Bind services:Loc.Get('MasterData_IsActive')}"
-                            Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.ShowActive), Mode=OneWay}" />
-            </StackPanel>
+            <!-- Switches: requires size (product types) and active (when editing), as toggles like the Settings switches. -->
+            <Grid ColumnSpacing="12" Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.ShowFlag), Mode=OneWay}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{x:Bind services:Loc.Get('MasterData_Col_RequiresSize')}" Style="{StaticResource EqLabelStyle}" VerticalAlignment="Center" />
+              <ToggleSwitch Grid.Column="1" MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" IsOn="{x:Bind ViewModel.Flag, Mode=TwoWay}"
+                            AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_Col_RequiresSize')}" />
+            </Grid>
+            <Grid ColumnSpacing="12" Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.ShowActive), Mode=OneWay}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{x:Bind services:Loc.Get('MasterData_IsActive')}" Style="{StaticResource EqLabelStyle}" VerticalAlignment="Center" />
+              <ToggleSwitch Grid.Column="1" MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" IsOn="{x:Bind ViewModel.IsActive, Mode=TwoWay}"
+                            AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_IsActive')}" />
+            </Grid>
 
             <TextBlock Text="{x:Bind ViewModel.OrderHint, Mode=OneWay}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap"
                        Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.ShowOrderHint), Mode=OneWay}" />

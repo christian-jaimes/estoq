@@ -1,0 +1,15 @@
+<UserControl
+    x:Class="Estoq.App.Controls.LabelPreview"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+
+  <!-- A mock-up of one sticker, drawn from the real label layout: white paper, black ink (tokens EqLabelPaperBrush and EqLabelInkBrush). -->
+  <Grid>
+    <Rectangle x:Name="InkSwatch" Width="0" Height="0" Fill="{ThemeResource EqLabelInkBrush}" />
+    <Border x:Name="Paper" Background="{ThemeResource EqLabelPaperBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
+            CornerRadius="4" HorizontalAlignment="Left">
+      <Canvas x:Name="Surface" />
+    </Border>
+  </Grid>
+</UserControl>

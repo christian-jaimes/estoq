@@ -17,9 +17,10 @@ public sealed record NewVariant(string? Size, string? Colour, string Sku, string
 
 /// <summary>
 /// One picture in the final list of a product. <see cref="ImageId"/> names a stored picture that stays; <see cref="SourcePath"/> is a file the user
-/// picked that is imported on save. Exactly one of them is set.
+/// picked that is imported on save. Exactly one of them is set. <see cref="VariantSku"/> is the SKU of the variant the picture shows (null: the whole
+/// product); <see cref="KeepVariant"/> leaves a stored picture's link untouched (a picture the pop-up could not show).
 /// </summary>
-public sealed record ImageChoice(string? ImageId, string? SourcePath, bool IsMain);
+public sealed record ImageChoice(string? ImageId, string? SourcePath, bool IsMain, string? VariantSku = null, bool KeepVariant = false);
 
 /// <summary>Everything the Add product pop-up hands over on Save (docs/features/add-product.md).</summary>
 public sealed record NewProduct(
@@ -34,7 +35,8 @@ public sealed record NewProduct(
     decimal SellingPrice,
     IReadOnlyList<string> ImagePaths,
     IReadOnlyList<NewVariant> Variants,
-    int MainImageIndex = 0);
+    int MainImageIndex = 0,
+    IReadOnlyList<string?>? ImageVariantSkus = null);
 
 /// <summary>The new prices of one existing variant, by article id. A null cost leaves the cost unchanged.</summary>
 public sealed record EditedVariant(string ArticleId, decimal SellingPrice, decimal? CostPrice);
@@ -59,10 +61,14 @@ public sealed record ProductEdit(
     IReadOnlyList<EditedVariant> Variants,
     IReadOnlyList<NewVariant> NewVariants,
     IReadOnlyList<string> RemovedArticleIds,
-    IReadOnlyList<ImageChoice>? Images = null);
+    IReadOnlyList<ImageChoice>? Images = null,
+    IReadOnlyList<StockReceipt>? Receipts = null);
+
+/// <summary>Units received for an existing variant of a product being edited (recorded as an "add" stock movement).</summary>
+public sealed record StockReceipt(string ArticleId, int Quantity);
 
 /// <summary>One article (variant) created by a save: a row of the article dimension table and its opening stock.</summary>
-public sealed record AddedArticle(string ArticleId, string Name, string? Size, string? Colour, string Sku, int OpeningStock, decimal? CostPrice, decimal SellingPrice);
+public sealed record AddedArticle(string ArticleId, string Name, string? Size, string? Colour, string Sku, int OpeningStock, decimal? CostPrice, decimal SellingPrice, string Barcode = "");
 
 /// <summary>
 /// Master data and products for the Add product flow. The CSV implementation keeps master data and articles in the dummy data files;
@@ -88,11 +94,13 @@ public interface ICatalogService
     /// <summary>The products that exist, for the duplicate check.</summary>
     IReadOnlyList<Estoq.Core.Products.ExistingProduct> ExistingProducts { get; }
 
+    /// <summary>The product that already has a variant with this barcode (supplier or internal), or null. A barcode is a pointer to the item, not proof of it: the owner decides.</summary>
+    Estoq.Core.Products.ExistingProduct? FindProductByBarcode(string barcode);
+
     /// <summary>Every SKU in use, so generated and typed SKUs stay unique.</summary>
     IReadOnlySet<string> TakenSkus { get; }
 
     /// <summary>The next unused internal barcode sequence number.</summary>
-    long NextBarcodeSequence { get; }
 
     /// <summary>
     /// Creates the product and its variants, and any category, brand or product type that is new. Only variants with opening

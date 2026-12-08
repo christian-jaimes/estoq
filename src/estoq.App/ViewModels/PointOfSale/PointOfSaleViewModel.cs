@@ -25,6 +25,8 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     private readonly ILocalizer _localizer;
     private readonly SaleCart _cart = new();
     private readonly Dictionary<string, int> _onHand = [];
+    private readonly Dictionary<string, string?> _colourHex = [];
+    private readonly Dictionary<string, string> _barcodes = [];
     private readonly List<PaymentLine> _payments = [];
 
     private SaleSettings _settings;
@@ -246,10 +248,14 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
         _wasPointOfSaleOpen = isPointOfSaleOpen;
     }
 
+    /// <summary>The picture (or first letter) shown beside a search result, as in the inventory table.</summary>
+    private SaleVariant WithPicture(SaleVariant variant) =>
+        variant with { ThumbnailFile = _images.ThumbnailOfVariant(variant.VariantId), Initial = _images.InitialOfVariant(variant.VariantId) };
+
     partial void OnSearchTextChanged(string value)
     {
         ScanMessage = string.Empty;
-        Suggestions.SyncWith(value.Trim().Length >= 2 ? _service.Search(value, MaxSuggestions) : []);
+        Suggestions.SyncWith(value.Trim().Length >= 2 ? _service.Search(value, MaxSuggestions).Select(WithPicture).ToList() : []);
 
         OnPropertyChanged(nameof(HasSuggestions));
     }
@@ -304,6 +310,8 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     public void AddVariant(SaleVariant variant)
     {
         _onHand[variant.VariantId] = variant.OnHand;
+        _colourHex[variant.VariantId] = variant.Hex;
+        _barcodes[variant.VariantId] = variant.Barcode;
         _cart.Add(variant.VariantId, variant.Name, variant.Sku, variant.UnitPrice);
         SearchText = string.Empty;
         Recalculate();
@@ -444,7 +452,7 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
             CompletedSaleLines.Add(new CartLineViewModel(
                 number, line.VariantId, line.Name, line.Sku, line.Quantity,
                 CurrencyFormat.Amount(_settings.Rates.FromBase(line.UnitPrice, _currency), _currency, _localizer.Culture),
-                Show(line.LineTotal), null, static (_, _) => { }, _images.ThumbnailOfVariant(line.VariantId)));
+                Show(line.LineTotal), null, static (_, _) => { }, _images.ThumbnailOfVariant(line.VariantId), _images.InitialOfVariant(line.VariantId)));
         }
 
         CompletedPaymentLines.Clear();
@@ -575,6 +583,8 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
     {
         _cart.Clear();
         _onHand.Clear();
+        _colourHex.Clear();
+        _barcodes.Clear();
         _payments.Clear();
         _discountPercent = 0m;
         SearchText = string.Empty;
@@ -671,7 +681,10 @@ public sealed partial class PointOfSaleViewModel : ObservableObject
                 Show(line.LineTotal),
                 StockNote(onHand, line.Quantity),
                 SetQuantity,
-                _images.ThumbnailOfVariant(line.VariantId)));
+                _images.ThumbnailOfVariant(line.VariantId),
+                _images.InitialOfVariant(line.VariantId),
+                _colourHex.GetValueOrDefault(line.VariantId),
+                _barcodes.GetValueOrDefault(line.VariantId)));
         }
 
         PaymentLines.Clear();

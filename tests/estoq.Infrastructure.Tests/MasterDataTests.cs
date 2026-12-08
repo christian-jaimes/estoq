@@ -71,8 +71,41 @@ public sealed class MasterDataTests : IDisposable
         Assert.Equal(MasterError.NameTaken, Save(MasterDraft.Blank(MasterKind.Brands) with { Name = " test  brand " }).Error);
         var first = Save(MasterDraft.Blank(MasterKind.Brands) with { Name = "Nike", Code = "NK" });
         Assert.True(first.IsOk);
-        Assert.Equal(MasterError.CodeTaken, Save(MasterDraft.Blank(MasterKind.Brands) with { Name = "Nikon", Code = "nk" }).Error);
         Assert.Equal(2, Rows(All(MasterKind.Brands)).Count);
+    }
+
+    [Fact]
+    public void CodesAreGeneratedFromTheNameUniqueAndNeverTyped()
+    {
+        var nike = Save(MasterDraft.Blank(MasterKind.Brands) with { Name = "Nike", Code = "TYPED" });
+        var nikon = Save(MasterDraft.Blank(MasterKind.Brands) with { Name = "Nikon" });
+        Assert.True(nike.IsOk && nikon.IsOk);
+
+        using var context = _db.Context();
+        var first = MasterDataStore.Get(context, MasterKind.Brands, nike.Id)!;
+        var second = MasterDataStore.Get(context, MasterKind.Brands, nikon.Id)!;
+        Assert.Equal("NIK", first.Code);
+        Assert.NotEqual(first.Code, second.Code);
+        Assert.All(new[] { first.Code, second.Code }, code => Assert.InRange(code.Length, 1, 5));
+    }
+
+    [Fact]
+    public void ACodeStaysWhenTheRecordIsRenamed()
+    {
+        var created = Save(MasterDraft.Blank(MasterKind.Brands) with { Name = "Nike" });
+        using var context = _db.Context();
+        var before = MasterDataStore.Get(context, MasterKind.Brands, created.Id)!;
+        Assert.True(MasterDataStore.Save(context, MasterDraft.From(before) with { Name = "Adidas", Code = "ZZZ" }, _f.UserId, Now).IsOk);
+        Assert.Equal(before.Code, MasterDataStore.Get(context, MasterKind.Brands, created.Id)!.Code);
+    }
+
+    [Fact]
+    public void AColourFamilyIsWorkedOutFromItsHexAndSavedWithIt()
+    {
+        var created = Save(MasterDraft.Blank(MasterKind.Colors) with { Name = "Navy", Text1 = "#0000FF", Text2 = "Typed", Text3 = "Matte" });
+        Assert.True(created.IsOk);
+        using var context = _db.Context();
+        Assert.Equal("Blue", MasterDataStore.Get(context, MasterKind.Colors, created.Id)!.Text2);
     }
 
     [Fact]
@@ -131,7 +164,6 @@ public sealed class MasterDataTests : IDisposable
         var record = MasterDataStore.Get(context, MasterKind.Categories, category.Id)!;
         Assert.Equal(1, record.SecondaryCount);
         Assert.Equal(MasterError.InUse, MasterDataStore.Remove(context, MasterKind.Categories, category.Id, _f.UserId, Now));
-        Assert.Equal("tops", record.Text1);
     }
 
     [Fact]

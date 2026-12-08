@@ -132,37 +132,41 @@ public static class BackupBundle
     }
 
     /// <summary>
-    /// Prepares the pictures of a restore: unpacks them into <c>ProductImages.restore</c> (an empty folder when the backup has none, so the pictures always
-    /// match the restored database). Nothing live changes. A failure removes what was written and rethrows, so a partly unpacked folder is never staged.
+    /// Prepares the pictures of a restore: unpacks them into <c>ProductImages.restore</c>. A plain database backup carries no pictures, so nothing is staged
+    /// and the pictures in use stay (a backup made while the folder was empty must not wipe pictures the restored rows point to). Nothing live changes.
+    /// A failure removes what was written and rethrows, so a partly unpacked folder is never staged.
     /// </summary>
     public static void StageImages(string backupPath, string key, string imagesFolder)
     {
         var staged = StagedPath(imagesFolder);
+        if (!IsBundle(backupPath))
+        {
+            DeleteFolder(staged);
+            return;
+        }
+
         var temporary = staged + ".tmp";
         DeleteFolder(temporary);
         try
         {
             Directory.CreateDirectory(temporary);
-            if (IsBundle(backupPath))
+            var zipPath = temporary + ".zip";
+            try
             {
-                var zipPath = temporary + ".zip";
-                try
+                using (var stream = File.OpenRead(backupPath))
                 {
-                    using (var stream = File.OpenRead(backupPath))
-                    {
-                        var header = ReadHeader(stream) ?? throw new InvalidDataException("Not a backup bundle.");
-                        Require(header, stream.Length);
-                        stream.Position = HeaderLength + header.DatabaseLength;
-                        using var zipOutput = File.Create(zipPath);
-                        Decrypt(stream, header.ImagesLength, zipOutput, ImageKey(key));
-                    }
+                    var header = ReadHeader(stream) ?? throw new InvalidDataException("Not a backup bundle.");
+                    Require(header, stream.Length);
+                    stream.Position = HeaderLength + header.DatabaseLength;
+                    using var zipOutput = File.Create(zipPath);
+                    Decrypt(stream, header.ImagesLength, zipOutput, ImageKey(key));
+                }
 
-                    Unpack(zipPath, temporary);
-                }
-                finally
-                {
-                    File.Delete(zipPath);
-                }
+                Unpack(zipPath, temporary);
+            }
+            finally
+            {
+                File.Delete(zipPath);
             }
 
             DeleteFolder(staged);

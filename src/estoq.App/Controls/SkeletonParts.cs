@@ -145,7 +145,10 @@ internal static class SkeletonParts
             var row = new Grid { Style = Res("EqTableRowStyle"), Height = rowHeight, Padding = new Thickness(20, 0, 20, 0) };
             if (index % 2 == 1)
             {
-                row.Children.Add(new Border { Style = Res("EqTableBandStyle"), Margin = new Thickness(-20, 0, -20, 0) });
+                // The band covers the whole row, under every column.
+                var band = new Border { Style = Res("EqTableBandStyle"), Margin = new Thickness(-20, 0, -20, 0) };
+                Grid.SetColumnSpan(band, columns);
+                row.Children.Add(band);
             }
 
             AddColumns(row, columns);

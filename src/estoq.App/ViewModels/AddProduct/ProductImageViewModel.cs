@@ -39,7 +39,30 @@ public sealed partial class ProductImageViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
 
+    /// <summary>The variant row this picture shows (for example the black one); null means the product as a whole.</summary>
+    [ObservableProperty]
+    public partial VariantRowViewModel? LinkedRow { get; set; }
+
+    public Visibility LinkVisibility => LinkedRow is null ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>Colour of the linked variant for the dot on the thumbnail (null when it has no colour or the picture is not linked).</summary>
+    public Brush? LinkBrush => LinkedRow?.SwatchBrush;
+
+    partial void OnLinkedRowChanged(VariantRowViewModel? value)
+    {
+        OnPropertyChanged(nameof(LinkVisibility));
+        OnPropertyChanged(nameof(LinkBrush));
+    }
+
+    /// <summary>True for the first picture of the list: the main one, shown in lists and the cart.</summary>
+    [ObservableProperty]
+    public partial bool IsMain { get; set; }
+
     public Visibility SelectionVisibility => IsSelected ? Visibility.Visible : Visibility.Collapsed;
 
+    public Visibility MainVisibility => IsMain ? Visibility.Visible : Visibility.Collapsed;
+
     partial void OnIsSelectedChanged(bool value) => OnPropertyChanged(nameof(SelectionVisibility));
+
+    partial void OnIsMainChanged(bool value) => OnPropertyChanged(nameof(MainVisibility));
 }

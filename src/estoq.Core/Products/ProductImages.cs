@@ -32,6 +32,21 @@ public static class ProductImageRules
     public static string ThumbnailPath(int productId, string token) => $"{ProductFolder(productId)}/{token}_t{Extension}";
 
     /// <summary>
+    /// The descriptive name of a picture: the product name, the picture's number and, when it shows one variant, the colour (never the size,
+    /// because the product is the same, only smaller). For example "Zara Shoes, Chelsea boots 2 Black". Characters a file name cannot hold are dropped.
+    /// </summary>
+    public static string ImageName(string productName, int number, string? colour)
+    {
+        var parts = new[] { productName, number.ToString(System.Globalization.CultureInfo.InvariantCulture), colour }
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Select(p => p!.Trim());
+        var text = string.Join(' ', parts);
+        var invalid = System.IO.Path.GetInvalidFileNameChars();
+        var cleaned = new string([.. text.Where(c => !invalid.Contains(c) && !char.IsControl(c))]);
+        return string.Join(' ', cleaned.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    /// <summary>
     /// True for a relative path that stays inside the images folder: no root, no drive, no "..", only forward slashes.
     /// Anything else (a damaged row, an old absolute path) is ignored, never opened or deleted.
     /// </summary>
@@ -101,9 +116,10 @@ public sealed record ImageSlot(string? Id, bool IsMain);
 /// <param name="OldMainPosition">1-based position of the stored main picture, or 0 when there was none.</param>
 /// <param name="NewMainPosition">1-based position of the main picture in the new list, or 0 when the list is empty.</param>
 /// <param name="MainChanged">The stored main picture is still there but another picture is main now.</param>
-public sealed record ImageDiff(IReadOnlyList<string> RemovedIds, int AddedCount, int OldMainPosition, int NewMainPosition, bool MainChanged)
+/// <param name="OrderChanged">The stored pictures that are still there were put in a different order.</param>
+public sealed record ImageDiff(IReadOnlyList<string> RemovedIds, int AddedCount, int OldMainPosition, int NewMainPosition, bool MainChanged, bool OrderChanged = false)
 {
-    public bool HasChanges => RemovedIds.Count > 0 || AddedCount > 0 || MainChanged;
+    public bool HasChanges => RemovedIds.Count > 0 || AddedCount > 0 || MainChanged || OrderChanged;
 
     /// <summary>
     /// Compares the stored pictures (in display order, with the main one's id) with the list the user ended up with. Pure, so the edit summary
@@ -124,6 +140,8 @@ public sealed record ImageDiff(IReadOnlyList<string> RemovedIds, int AddedCount,
 
         var oldMain = storedMainId is null ? -1 : storedIds.ToList().IndexOf(storedMainId);
         var mainChanged = storedMainId is not null && kept.Contains(storedMainId) && newMain >= 0 && current[newMain].Id != storedMainId;
-        return new ImageDiff(removed, added, oldMain + 1, newMain + 1, mainChanged);
+        var keptStored = storedIds.Where(kept.Contains).ToList();
+        var orderChanged = !keptStored.SequenceEqual(current.Where(slot => slot.Id is not null && keptStored.Contains(slot.Id)).Select(slot => slot.Id!));
+        return new ImageDiff(removed, added, oldMain + 1, newMain + 1, mainChanged, orderChanged);
     }
 }

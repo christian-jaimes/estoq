@@ -114,7 +114,8 @@ public sealed class DbInventoryService(IAppDatabase database, IActorProvider act
                 AppDatabase.Local(group.Select(row => row.Variant.UpdatedAt).Max()),
                 variants,
                 first.Product.Description ?? string.Empty,
-                first.Variant.SupplierBarcode ?? string.Empty));
+                first.Variant.SupplierBarcode ?? string.Empty,
+                group.Select(row => ProductBarcode.MainOf(row.Variant.InternalBarcode)).FirstOrDefault(main => main.Length > 0) ?? string.Empty));
         }
 
         return result;

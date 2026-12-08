@@ -161,7 +161,7 @@ public sealed class DbPointOfSaleService(
     private static SaleVariant ToSaleVariant(VariantRow row)
     {
         var name = row.VariantText.Length > 0 ? $"{row.Product.ProductName} - {row.VariantText}" : row.Product.ProductName;
-        return new SaleVariant(row.ArticleId, name, row.Variant.Sku, row.Barcode, CatalogQueries.Money(row.SellingPrice), Math.Max(0, row.Variant.OnHandQuantity));
+        return new SaleVariant(row.ArticleId, name, row.Variant.Sku, row.Barcode, CatalogQueries.Money(row.SellingPrice), Math.Max(0, row.Variant.OnHandQuantity), row.Hex);
     }
 
     private static List<SalePaymentRecord> SavedPayments(SaleRequest request, PaymentSettlement settlement)

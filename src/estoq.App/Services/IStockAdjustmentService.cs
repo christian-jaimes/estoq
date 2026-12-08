@@ -3,8 +3,31 @@ using Estoq.Core.Stock;
 namespace Estoq.App.Services;
 
 /// <summary>An article (variant) as the Stock adjustments pop-up sees it: stock on hand is the sum of its movements.</summary>
-public sealed record StockItem(string ArticleId, string Name, string? Size, string? Colour, string Sku, string Barcode, int OnHand)
+public sealed record StockItem(
+    string ArticleId,
+    string Name,
+    string? Size,
+    string? Colour,
+    string Sku,
+    string Barcode,
+    int OnHand,
+    string? Hex = null,
+    string? ThumbnailFile = null,
+    string Initial = "")
 {
+    /// <summary>The name with the variant, as the point of sale lists it: "Zara Shoes, Chelsea boots - Black / 40".</summary>
+    public string DisplayName
+    {
+        get
+        {
+            var variant = string.Join(" / ", new[] { Colour, Size }.Where(part => !string.IsNullOrWhiteSpace(part)));
+            return variant.Length > 0 ? $"{Name} - {variant}" : Name;
+        }
+    }
+
+    /// <summary>True when the variant has a colour to show as a dot on its picture.</summary>
+    public bool HasColour => Hex is { Length: 7 };
+
     /// <summary>For example "Beige · M"; empty for a one-size item without a colour.</summary>
     public string VariantText => string.Join(" · ", new[] { Colour, Size }.Where(part => !string.IsNullOrWhiteSpace(part)));
 

@@ -22,11 +22,14 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     private readonly ReturnsViewModel _returns;
     private readonly StockAdjustmentViewModel _adjustment;
     private readonly SettingsViewModel _settingsForm;
+    private readonly PointOfSale.PointOfSaleViewModel _pointOfSale;
     private readonly LoadingGate _primaryGate;
     private PopupKind? _shown;
+    private IReadOnlyList<string>? _pendingAdjustSkus;
 
-    public PopupViewModel(IPopupService popups, ILocalizer localizer, ISessionService session, AddProductViewModel addProduct, ReturnsViewModel returns, StockAdjustmentViewModel adjustment, SettingsViewModel settings, IFeedbackService feedback)
+    public PopupViewModel(IPopupService popups, ILocalizer localizer, ISessionService session, AddProductViewModel addProduct, ReturnsViewModel returns, StockAdjustmentViewModel adjustment, SettingsViewModel settings, IFeedbackService feedback, PointOfSale.PointOfSaleViewModel pointOfSale)
     {
+        _pointOfSale = pointOfSale;
         _popups = popups;
         _localizer = localizer;
         _session = session;
@@ -48,6 +51,13 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
             {
                 Title = AddProductTitle();
             }
+            if (e.PropertyName == nameof(AddProductViewModel.IsReceiving) && _popups.Current == PopupKind.AddItems)
+            {
+                // "Open existing item" turned the form into adding stock to that item.
+                Title = AddProductTitle();
+                Subtitle = Text("Items", _addProduct.IsReceiving ? "ReceiveSubtitle" : _addProduct.IsEditing ? "EditSubtitle" : "Subtitle");
+                PrimaryText = Text("Items", _addProduct.IsReceiving ? "ReceivePrimary" : _addProduct.IsEditing ? "EditPrimary" : "Primary");
+            }
             if (e.PropertyName is nameof(AddProductViewModel.CanSave) or nameof(AddProductViewModel.IsReviewOpen) && _popups.Current == PopupKind.AddItems)
             {
                 // The form's primary action stays off while the confirmation is showing.
@@ -55,6 +65,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
             }
         };
         _addProduct.CloseRequested += (_, _) => _popups.Close();
+        _addProduct.AdjustStockRequested += (_, skus) => RequestAdjustStock(skus);
 
         // The Returns form decides when its primary action is allowed and what it says (Refund or Exchange).
         _returns.PropertyChanged += (_, e) =>
@@ -195,7 +206,95 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
             return;
         }
 
+        if (IsConfirmingDiscard)
+        {
+            IsConfirmingDiscard = false;
+            _pendingAdjustSkus = null;
+            return;
+        }
+
+        if (HasUnsavedChanges())
+        {
+            IsConfirmingDiscard = true;
+            return;
+        }
+
         _popups.Close();
+    }
+
+    /// <summary>True while the "Discard unsaved changes?" question is showing over the pop-up.</summary>
+    [ObservableProperty]
+    public partial bool IsConfirmingDiscard { get; set; }
+
+    /// <summary>
+    /// Every pop-up holds work that closing would lose: the Add / Edit product form, Settings edits, items in the sale, the return or the adjustment.
+    /// Once a sale, return or adjustment is saved (its confirmation is in the done state) nothing is left to lose.
+    /// </summary>
+    public bool HasUnsavedChanges() => _popups.Current switch
+    {
+        PopupKind.AddItems => _addProduct.HasUnsavedChanges,
+        PopupKind.Settings => _settingsForm.CanSave,
+        PopupKind.PointOfSale => !_pointOfSale.IsCartEmpty && !(_pointOfSale.IsReviewOpen && _pointOfSale.IsSaved),
+        PopupKind.StockAdjustments => _adjustment.Rows.Count > 0 && !(_adjustment.IsReviewOpen && !_adjustment.IsReviewing),
+        PopupKind.Returns => (_returns.Lines.Count > 0 || _returns.ExchangeLines.Count > 0) && !(_returns.IsReviewOpen && !_returns.IsReviewing),
+        _ => false,
+    };
+
+    [RelayCommand]
+    private void KeepEditing()
+    {
+        IsConfirmingDiscard = false;
+        _pendingAdjustSkus = null;
+    }
+
+    [RelayCommand]
+    private void DiscardAndClose()
+    {
+        IsConfirmingDiscard = false;
+        if (_pendingAdjustSkus is { } skus)
+        {
+            _pendingAdjustSkus = null;
+            OpenAdjustStock(skus);
+            return;
+        }
+
+        // Discarding empties the form, so the next open starts clean.
+        switch (_popups.Current)
+        {
+            case PopupKind.PointOfSale:
+                _pointOfSale.NewSaleCommand.Execute(null);
+                break;
+            case PopupKind.StockAdjustments:
+                _adjustment.Reset();
+                break;
+            case PopupKind.Returns:
+                _returns.Reset();
+                break;
+        }
+
+        _popups.Close();
+    }
+
+    /// <summary>The shortcut in the edit form: unsaved changes are asked about first, then Stock adjustments opens with the product's variants.</summary>
+    private void RequestAdjustStock(IReadOnlyList<string> skus)
+    {
+        if (HasUnsavedChanges())
+        {
+            _pendingAdjustSkus = skus;
+            IsConfirmingDiscard = true;
+            return;
+        }
+
+        OpenAdjustStock(skus);
+    }
+
+    private void OpenAdjustStock(IReadOnlyList<string> skus)
+    {
+        _popups.Show(PopupKind.StockAdjustments);
+        foreach (var sku in skus)
+        {
+            _adjustment.AddByQuery(sku, exactOnly: true);
+        }
     }
 
     [RelayCommand]
@@ -229,6 +328,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     /// </summary>
     public void ResetForSignOut()
     {
+        IsConfirmingDiscard = false;
         _popups.Close();
         _addProduct.Reset();
         _returns.Reset();
@@ -241,7 +341,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
 
     private string AddProductTitle()
     {
-        var title = Text("Items", _addProduct.IsEditing ? "EditTitle" : "Title");
+        var title = Text("Items", _addProduct.IsReceiving ? "ReceiveTitle" : _addProduct.IsEditing ? "EditTitle" : "Title");
         return _addProduct.Name.Length == 0 ? title : $"{title} – {_addProduct.Name}";
     }
 
@@ -251,6 +351,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     {
         if (_popups.Current is not { } kind)
         {
+            IsConfirmingDiscard = false;
             // Closing the pop-up also dismisses the Add product confirmation so it never shows over another pop-up.
             if (_addProduct.IsReviewOpen)
             {
@@ -358,8 +459,8 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
         if (kind == PopupKind.AddItems)
         {
             Title = AddProductTitle();
-            Subtitle = Text("Items", _addProduct.IsEditing ? "EditSubtitle" : "Subtitle");
-            PrimaryText = Text("Items", _addProduct.IsEditing ? "EditPrimary" : "Primary");
+            Subtitle = Text("Items", _addProduct.IsReceiving ? "ReceiveSubtitle" : _addProduct.IsEditing ? "EditSubtitle" : "Subtitle");
+            PrimaryText = Text("Items", _addProduct.IsReceiving ? "ReceivePrimary" : _addProduct.IsEditing ? "EditPrimary" : "Primary");
         }
 
         _shown = kind;

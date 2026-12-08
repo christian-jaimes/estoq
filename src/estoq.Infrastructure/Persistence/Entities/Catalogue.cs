@@ -16,7 +16,6 @@ public sealed class Category
 {
     public int CategoryId { get; set; }
     public string CategoryName { get; set; } = "";
-    public string? Slug { get; set; }
     public string? Description { get; set; }
     public bool IsActive { get; set; } = true;
 }
@@ -28,7 +27,6 @@ public sealed class ProductType
     public int? DefaultCategoryId { get; set; }
     public string? SkuCode { get; set; }
     public string? Description { get; set; }
-    public string? Department { get; set; }
     public bool RequiresSize { get; set; }
     public bool IsActive { get; set; } = true;
 }
@@ -51,7 +49,6 @@ public sealed class Color
     public string? SkuCode { get; set; }
     public string? HexCode { get; set; }
     public string? ColorFamily { get; set; }
-    public string? Finish { get; set; }
     public bool IsActive { get; set; } = true;
 }
 
@@ -85,6 +82,10 @@ public sealed class ProductImage
     public string ThumbnailPath { get; set; } = "";
     public int SortOrder { get; set; }
     public bool IsMain { get; set; }
+    /// <summary>The variant this picture shows (for example the black one); null means it shows the product as a whole.</summary>
+    public int? VariantId { get; set; }
+    /// <summary>The descriptive name (product name, number, colour of the linked variant), without extension; kept in step on every save. Disk files keep random names so a changed picture never hits a cached one.</summary>
+    public string? ImageName { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 

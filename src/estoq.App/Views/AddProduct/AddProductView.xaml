@@ -54,6 +54,16 @@
       <Setter Property="FontSize" Value="{StaticResource EqFontMd}" />
       <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
     </Style>
+    <!-- A thumbnail in the picture strip: no padding or selection chrome, 8 px below each one. -->
+    <Style x:Key="ImageThumbnailItemStyle" TargetType="ListViewItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
     <Style x:Key="RemoveThumbnailButtonStyle" TargetType="Button">
       <Setter Property="Background" Value="{ThemeResource EqDangerBrush}" />
       <Setter Property="Foreground" Value="{ThemeResource EqTextBrush}" />
@@ -91,21 +101,6 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <!-- Duplicate found: brand, product type and model label already exist. -->
-    <Border Grid.Row="0" Visibility="{x:Bind ViewModel.HasDuplicate, Mode=OneWay}" Style="{StaticResource EqCardStyle}" Padding="16,12"
-            BorderBrush="{ThemeResource EqWarningBrush}">
-      <Grid ColumnSpacing="12">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <FontIcon Glyph="&#xF083;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqWarningBrush}"
-                  VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DuplicateMessage, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}"
-                   Foreground="{ThemeResource EqTextBrush}" VerticalAlignment="Center" />
-      </Grid>
-    </Border>
-
     <Grid Grid.Row="1" ColumnSpacing="12">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="2*" MinWidth="0" />
@@ -128,17 +123,28 @@
               <RowDefinition Height="*" />
               <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <Grid ColumnSpacing="12">
+            <!-- Fixed height: the "Open existing item" button appearing must not move anything below. -->
+            <Grid ColumnSpacing="12" Height="36">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <FontIcon Grid.Column="0" Glyph="&#xEF6E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqGoldInkBrush}" />
               <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Add_General')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
               <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.GeneralDisclaimer, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
                          Foreground="{ThemeResource EqDangerBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                          TextWrapping="NoWrap" Visibility="{x:Bind ViewModel.ShowGeneralDisclaimer, Mode=OneWay}" />
+              <!-- The form points at an item that already exists (same brand, type and model label, or a barcode already booked): open it to add stock. -->
+              <Button Grid.Column="3" Style="{StaticResource EqSecondaryButtonStyle}" Height="32" Padding="12,0" VerticalAlignment="Center"
+                      Command="{x:Bind ViewModel.OpenExistingCommand}" Visibility="{x:Bind ViewModel.HasExistingMatch, Mode=OneWay}"
+                      AutomationProperties.Name="{x:Bind services:Loc.Get('Add_OpenExisting')}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <FontIcon Glyph="&#xE1A1;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqGoldInkBrush}" />
+                  <TextBlock Text="{x:Bind services:Loc.Get('Add_OpenExisting')}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
             </Grid>
 
             <Grid Grid.Row="1" ColumnSpacing="10">
@@ -194,7 +200,8 @@
               </StackPanel>
               <controls:EqField Grid.Column="1" MinWidth="0" Label="{x:Bind services:Loc.Get('Add_ModelLabel')}" IsRequired="True"
                                 PlaceholderText="{x:Bind services:Loc.Get('Add_ModelLabelHint')}"
-                                Text="{x:Bind ViewModel.ModelLabel, Mode=TwoWay}" />
+                                Text="{x:Bind ViewModel.ModelLabel, Mode=TwoWay}"
+                                ErrorText="{x:Bind ViewModel.ModelLabelError, Mode=OneWay}" />
             </Grid>
 
             <Grid Grid.Row="3" RowSpacing="6">
@@ -313,11 +320,19 @@
           </Grid.ColumnDefinitions>
         <Border Grid.Column="0" Style="{StaticResource EqCardStyle}" Padding="12" Height="240" VerticalAlignment="Top">
             <StackPanel Spacing="8">
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <FontIcon Glyph="&#xE1A1;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqGoldInkBrush}" />
-                <TextBlock Text="{x:Bind services:Loc.Get('Add_Image')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
-              </StackPanel>
-              <Grid Height="170" HorizontalAlignment="Stretch" AllowDrop="True" DragOver="OnProductImageDragOver" Drop="OnProductImageDrop"
+              <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <FontIcon Glyph="&#xE1A1;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqGoldInkBrush}" />
+                  <TextBlock Text="{x:Bind services:Loc.Get('Add_Image')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+                </StackPanel>
+                <!-- Info icon: the reorder and main picture hint shows in a tooltip on hover. -->
+                <FontIcon Grid.Column="1" Glyph="&#xE88E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}"
+                          Foreground="{ThemeResource EqTextSecondaryBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"
+                          ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_ImagesHint')}"
+                          AutomationProperties.Name="{x:Bind services:Loc.Get('Add_ImagesHint')}" />
+              </Grid>
+              <Grid x:Name="ImageGallery" Height="170" HorizontalAlignment="Stretch" AllowDrop="True"
                     KeyDown="OnProductImageKeyDown">
                 <Border Style="{StaticResource EqInputContainerStyle}" Height="170" CornerRadius="{StaticResource EqRadiusMd}"
                         Background="{ThemeResource EqSurfaceBrush}" Padding="0"
@@ -344,7 +359,7 @@
                 <Grid ColumnSpacing="10" Height="170" HorizontalAlignment="Stretch" Visibility="{x:Bind ViewModel.HasMainImage, Mode=OneWay}">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MinWidth="0" />
-                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="78" />
                   </Grid.ColumnDefinitions>
                   <Border Grid.Column="0" Height="170" CornerRadius="{StaticResource EqRadiusMd}"
                           Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1">
@@ -361,49 +376,92 @@
                           </Rectangle.Fill>
                         </Rectangle>
                       </Button>
-                      <Button Width="48" Height="48" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10"
-                              Command="{x:Bind ViewModel.AddImageCommand}" IsEnabled="{x:Bind ViewModel.CanAddImage, Mode=OneWay}"
-                              ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_AddImage')}"
-                              AutomationProperties.Name="{x:Bind services:Loc.Get('Add_AddImage')}">
-                        <FontIcon Glyph="&#xE145;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont4xl}" />
+                      <!-- Actions, right-aligned and one size: set as main at the top; variant link and add at the bottom. -->
+                      <Button Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Width="36" Height="36" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10"
+                              Command="{x:Bind ViewModel.SetMainImageCommand}"
+                              Visibility="{x:Bind ViewModel.CanSetMainImage, Mode=OneWay}"
+                              ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_SetMainImage')}"
+                              AutomationProperties.Name="{x:Bind services:Loc.Get('Add_SetMainImage')}">
+                        <!-- The icon font subset has no star, so the glyph is a vector path (Material "star"), scaled like the pencil on the Inventory detail. -->
+                        <Viewbox Width="18" Height="18">
+                          <PathIcon Width="24" Height="24"
+                                    Data="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                        </Viewbox>
                       </Button>
+                      <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10" Spacing="8">
+                        <!-- Variant picker: links the picture shown here to one of the product's variants (or the whole product). The ring is the variant colour, the text its size. -->
+                        <Button x:Name="LinkVariantButton" Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Width="36" Height="36" Padding="0"
+                                Visibility="{x:Bind ViewModel.CanLinkVariant, Mode=OneWay}" Click="OnLinkVariantClick"
+                                ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_LinkVariant')}"
+                                AutomationProperties.Name="{x:Bind services:Loc.Get('Add_LinkVariant')}">
+                          <Grid>
+                            <Viewbox Width="18" Height="18" Visibility="{x:Bind ViewModel.HasNoShownImageVariant, Mode=OneWay}">
+                              <PathIcon Width="24" Height="24"
+                                        Data="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z" />
+                            </Viewbox>
+                            <Ellipse Width="28" Height="28" Fill="{x:Bind ViewModel.ShownImageVariant.SwatchBrush, Mode=OneWay}"
+                                     Visibility="{x:Bind ViewModel.HasShownImageVariantWithoutSize, Mode=OneWay}" />
+                            <Ellipse Width="28" Height="28" Stroke="{x:Bind ViewModel.ShownImageVariant.SwatchBrush, Mode=OneWay}" StrokeThickness="3"
+                                     Visibility="{x:Bind ViewModel.HasShownImageVariantSize, Mode=OneWay}" />
+                            <TextBlock Text="{x:Bind ViewModel.ShownImageVariant.SizeBadge, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
+                                       FontFamily="{StaticResource EqUiFontSemiBold}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Visibility="{x:Bind ViewModel.HasShownImageVariantSize, Mode=OneWay}" />
+                          </Grid>
+                        </Button>
+                        <Button Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Width="36" Height="36" Padding="0"
+                                Command="{x:Bind ViewModel.AddImageCommand}" IsEnabled="{x:Bind ViewModel.CanAddImage, Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_AddImage')}"
+                                AutomationProperties.Name="{x:Bind services:Loc.Get('Add_AddImage')}">
+                          <FontIcon Glyph="&#xE145;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+                        </Button>
+                      </StackPanel>
                     </Grid>
                   </Border>
-                  <ScrollViewer x:Name="ImageThumbnailScrollViewer" Grid.Column="1" Width="70" Height="170"
-                                VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Images}">
-                      <ItemsRepeater.Layout><StackLayout Spacing="8" /></ItemsRepeater.Layout>
-                      <ItemsRepeater.ItemTemplate>
-                        <DataTemplate x:DataType="vm:ProductImageViewModel">
-                          <Grid Width="70" Height="70" PointerEntered="OnThumbnailPointerEntered" PointerExited="OnThumbnailPointerExited">
-                            <Border CornerRadius="{StaticResource EqRadiusMd}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1">
-                              <Border.Background>
-                                <ImageBrush ImageSource="{x:Bind Preview}" Stretch="UniformToFill" />
-                              </Border.Background>
-                              <Button Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
-                                      Padding="0" Command="{x:Bind SelectCommand}" KeyDown="OnProductImageKeyDown"
-                                      MinWidth="0" MinHeight="0"
-                                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
-                                      AutomationProperties.Name="{x:Bind services:Loc.Get('Add_Image')}" />
-                            </Border>
-                            <Border CornerRadius="{StaticResource EqRadiusMd}" BorderThickness="3" BorderBrush="{ThemeResource EqGoldInkBrush}"
-                                    IsHitTestVisible="False" Visibility="{x:Bind SelectionVisibility, Mode=OneWay}" />
-                            <Button x:Name="RemoveThumbnailButton" Style="{StaticResource RemoveThumbnailButtonStyle}"
-                                    Width="28" Height="28"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="3"
-                                    Opacity="0"
-                                    IsTabStop="True" Command="{x:Bind RemoveCommand}"
-                                    ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_RemoveImage')}"
-                                    AutomationProperties.Name="{x:Bind services:Loc.Get('Add_RemoveImage')}">
-                              <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontMd}"
-                                        Foreground="{ThemeResource EqTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Button>
-                          </Grid>
-                        </DataTemplate>
-                      </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                  </ScrollViewer>
+                  <!-- Thumbnails: click shows the picture large, drag reorders (the first is the main one), the cross removes. -->
+                  <ListView x:Name="ImageThumbnailList" Grid.Column="1" Width="78" Height="170" ItemsSource="{x:Bind ViewModel.Images}"
+                            SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnThumbnailClick"
+                            CanReorderItems="True" CanDragItems="True" AllowDrop="True" Padding="0"
+                            ScrollViewer.VerticalScrollBarVisibility="Hidden" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            ItemContainerStyle="{StaticResource ImageThumbnailItemStyle}">
+                    <ListView.Resources>
+                      <SolidColorBrush x:Key="ListViewItemBackground" Color="Transparent" />
+                      <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent" />
+                      <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="Transparent" />
+                      <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="Transparent" />
+                      <SolidColorBrush x:Key="ListViewItemBackgroundDragging" Color="Transparent" />
+                    </ListView.Resources>
+                    <ListView.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ProductImageViewModel">
+                        <Grid Width="70" Height="70" PointerEntered="OnThumbnailPointerEntered" PointerExited="OnThumbnailPointerExited">
+                          <Border CornerRadius="{StaticResource EqRadiusMd}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1">
+                            <Border.Background>
+                              <ImageBrush ImageSource="{x:Bind Preview}" Stretch="UniformToFill" />
+                            </Border.Background>
+                          </Border>
+                          <Border CornerRadius="{StaticResource EqRadiusMd}" BorderThickness="3" BorderBrush="{ThemeResource EqGoldInkBrush}"
+                                  IsHitTestVisible="False" Visibility="{x:Bind SelectionVisibility, Mode=OneWay}" />
+                          <Ellipse Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4"
+                                   Fill="{x:Bind LinkBrush, Mode=OneWay}" Stroke="{ThemeResource EqGoldBrush}" StrokeThickness="1.5"
+                                   IsHitTestVisible="False" Visibility="{x:Bind LinkVisibility, Mode=OneWay}" />
+                          <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4" Padding="6,1" CornerRadius="{StaticResource EqRadiusSm}"
+                                  Background="{ThemeResource EqGoldInkBrush}" IsHitTestVisible="False" Visibility="{x:Bind MainVisibility, Mode=OneWay}">
+                            <TextBlock Text="{x:Bind services:Loc.Get('Add_MainImage')}" FontSize="{StaticResource EqFontXs}"
+                                       Foreground="{ThemeResource EqBgBrush}" FontFamily="{StaticResource EqUiFontSemiBold}" />
+                          </Border>
+                          <Button x:Name="RemoveThumbnailButton" Style="{StaticResource RemoveThumbnailButtonStyle}"
+                                  Width="28" Height="28"
+                                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="3"
+                                  Opacity="0"
+                                  IsTabStop="True" Command="{x:Bind RemoveCommand}"
+                                  ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_RemoveImage')}"
+                                  AutomationProperties.Name="{x:Bind services:Loc.Get('Add_RemoveImage')}">
+                            <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontMd}"
+                                      Foreground="{ThemeResource EqTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ListView.ItemTemplate>
+                  </ListView>
                 </Grid>
               </Grid>
             </StackPanel>
@@ -532,14 +590,25 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <FontIcon Glyph="&#xF720;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqGoldInkBrush}" />
               <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Add_Variants')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
               <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.VariantsDisclaimer, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
                          Foreground="{ThemeResource EqDangerBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                          TextWrapping="NoWrap" Visibility="{x:Bind ViewModel.ShowVariantsDisclaimer, Mode=OneWay}" />
+              <!-- Edit mode: shortcut to Stock adjustments for this product (asks about unsaved changes first). -->
+              <Button Grid.Column="3" Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Padding="12,0" HorizontalAlignment="Right"
+                      Command="{x:Bind ViewModel.AdjustStockCommand}" Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay}"
+                      ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_AdjustStockTip')}"
+                      AutomationProperties.Name="{x:Bind services:Loc.Get('Add_AdjustStock')}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <FontIcon Glyph="&#xE8D4;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+                  <TextBlock Text="{x:Bind services:Loc.Get('Add_AdjustStock')}" />
+                </StackPanel>
+              </Button>
               <!-- Edit mode: a variant with stock cannot be removed; this says to book it off first. -->
-              <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{x:Bind ViewModel.VariantNotice, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
+              <TextBlock Grid.Row="1" Grid.ColumnSpan="4" Text="{x:Bind ViewModel.VariantNotice, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
                          Foreground="{ThemeResource EqDangerBrush}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.HasVariantNotice, Mode=OneWay}" />
             </Grid>
 
@@ -582,7 +651,7 @@
                             <ScalarTransition Duration="0:0:0.1" />
                           </Border.OpacityTransition>
                         </Border>
-                        <Grid MinHeight="64" Padding="12,7,8,7" ColumnSpacing="10">
+                        <Grid MinHeight="64" Padding="12,7,8,7" ColumnSpacing="10" Opacity="{x:Bind RowOpacity}">
                           <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.45*" MinWidth="150" />
                             <ColumnDefinition Width="1.1*" MinWidth="112" />
@@ -617,11 +686,13 @@
                                             Text="{x:Bind SellingPriceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                           <!-- Edit mode: an existing variant shows its stock as text; it changes only through a stock adjustment. -->
                           <TextBlock Grid.Column="4" Text="{x:Bind OnHandText}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="{StaticResource EqFontMd}"
-                                     HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind IsLocked}" />
-                          <Grid Grid.Column="4" ColumnSpacing="1" VerticalAlignment="Center" Height="{StaticResource EqControlHeight}" Visibility="{x:Bind IsEditable}">
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ShowStockText}" />
+                          <!-- New rows, and existing rows while adding stock to an existing item: the total can go up, and never below what is on hand (red and shaking if typed lower). -->
+                          <Grid x:Name="StockBox" Grid.Column="4" ColumnSpacing="1" VerticalAlignment="Center" Height="{StaticResource EqControlHeight}" Visibility="{x:Bind ShowStockStepper}">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
                             <Button Style="{StaticResource EqSecondaryButtonStyle}" Grid.Column="0" MinWidth="0" Width="32" Height="34" Padding="0"
-                                    Command="{x:Bind DecreaseOpeningStockCommand}" AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_QtyDecrease')}">
+                                    Command="{x:Bind DecreaseOpeningStockCommand}" IsEnabled="{x:Bind CanDecrease, Mode=OneWay}"
+                                    AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_QtyDecrease')}">
                               <FontIcon Glyph="&#xE15B;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
                             </Button>
                             <TextBox Grid.Column="1" Style="{StaticResource VariantStockInputStyle}"
@@ -635,9 +706,13 @@
                                     Command="{x:Bind IncreaseOpeningStockCommand}" AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_QtyIncrease')}">
                               <FontIcon Glyph="&#xE145;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
                             </Button>
+                            <Border Grid.ColumnSpan="3" BorderBrush="{ThemeResource EqDangerBrush}" BorderThickness="{StaticResource EqStateBorderThickness}"
+                                    CornerRadius="{StaticResource EqRadiusMd}" IsHitTestVisible="False"
+                                    Visibility="{x:Bind HasStockError, Mode=OneWay}" />
                           </Grid>
+                          <!-- Edit mode: a variant that exists is never removed here (stock changes go through Stock adjustments); only a row added in this edit can be taken back. -->
                           <Button Grid.Column="5" Style="{StaticResource EqSecondaryButtonStyle}" Width="36" MinWidth="0" Height="{StaticResource EqControlHeight}" Padding="0"
-                                  Command="{x:Bind RemoveCommand}" VerticalAlignment="Center"
+                                  Command="{x:Bind RemoveCommand}" VerticalAlignment="Center" Visibility="{x:Bind IsEditable}"
                                   ToolTipService.ToolTip="{x:Bind services:Loc.Get('Add_RemoveVariant')}"
                                   AutomationProperties.Name="{x:Bind services:Loc.Get('Add_RemoveVariant')}">
                             <FontIcon Glyph="&#xE872;" Style="{StaticResource EqDeleteIconStyle}" />

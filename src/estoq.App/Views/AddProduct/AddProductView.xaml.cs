@@ -22,6 +22,8 @@ public sealed partial class AddProductView : UserControl
     {
         ViewModel = App.Current.Services.GetRequiredService<AddProductViewModel>();
         InitializeComponent();
+        ImageGallery.AddHandler(UIElement.DragOverEvent, new DragEventHandler(OnProductImageDragOver), true);
+        ImageGallery.AddHandler(UIElement.DropEvent, new DragEventHandler(OnProductImageDrop), true);
         CostField.ErrorTextChanged += OnPricingFieldErrorChanged;
         SellingField.ErrorTextChanged += OnPricingFieldErrorChanged;
         ViewModel.PropertyChanged += OnAddProductPropertyChanged;
@@ -217,15 +219,75 @@ public sealed partial class AddProductView : UserControl
     private void CenterSelectedThumbnail()
     {
         if (!ViewModel.HasImages) return;
-        var selectedIndex = ViewModel.Images.ToList().FindIndex(image => ReferenceEquals(image.Preview, ViewModel.MainImage));
-        if (selectedIndex < 0) return;
-        var viewportHeight = ImageThumbnailScrollViewer.ViewportHeight > 0
-            ? ImageThumbnailScrollViewer.ViewportHeight
-            : ImageThumbnailScrollViewer.ActualHeight;
-        const double thumbnailStride = 78;
-        const double thumbnailExtent = 70;
-        var offset = selectedIndex * thumbnailStride - (viewportHeight - thumbnailExtent) / 2;
-        ImageThumbnailScrollViewer.ChangeView(null, Math.Clamp(offset, 0, ImageThumbnailScrollViewer.ScrollableHeight), null, true);
+        var selected = ViewModel.Images.FirstOrDefault(image => ReferenceEquals(image.Preview, ViewModel.MainImage));
+        if (selected is not null) ImageThumbnailList.ScrollIntoView(selected);
+    }
+
+    /// <summary>The variant circle on the large picture: a list of the product's variants (and "whole product") to link the shown picture to.</summary>
+    private void OnLinkVariantClick(object sender, RoutedEventArgs e)
+    {
+        var resources = Application.Current.Resources;
+        var flyout = new Flyout
+        {
+            Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.TopEdgeAlignedRight,
+            FlyoutPresenterStyle = (Style)resources["EqDropdownFlyoutPresenterStyle"],
+        };
+
+        Microsoft.UI.Xaml.Controls.Primitives.ToggleButton Choice(string label, Brush? swatch, bool isCurrent, VariantRowViewModel? row)
+        {
+            var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+            content.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse
+            {
+                Width = 18,
+                Height = 18,
+                Fill = swatch,
+                Stroke = (Brush)resources["EqBorderBrush"],
+                StrokeThickness = 1,
+                Visibility = swatch is null ? Visibility.Collapsed : Visibility.Visible,
+            });
+            content.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            var choice = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton
+            {
+                Style = (Style)resources["EqChoiceToggleStyle"],
+                IsChecked = isCurrent,
+                Content = content,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Padding = new Thickness(10, 6, 10, 6),
+            };
+            choice.Click += (_, _) =>
+            {
+                flyout.Hide();
+                ViewModel.LinkShownImage(row);
+            };
+            return choice;
+        }
+
+        var current = ViewModel.ShownImageVariant;
+        var list = new StackPanel { Spacing = 4 };
+        foreach (var row in ViewModel.LinkableVariants)
+        {
+            list.Children.Add(Choice(row.Label, row.SwatchBrush, ReferenceEquals(row, current), row));
+        }
+
+        flyout.Content = new StackPanel
+        {
+            Spacing = 8,
+            Width = 240,
+            Children =
+            {
+                new TextBlock { Text = Loc.Get("Add_LinkVariant"), Style = (Style)resources["EqLabelStyle"] },
+                Choice(Loc.Get("Add_LinkWholeProduct"), null, current is null, null),
+                new ScrollViewer { MaxHeight = 220, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = list },
+            },
+        };
+        flyout.ShowAt(LinkVariantButton);
+    }
+
+    /// <summary>A click on a thumbnail shows that picture large (dragging reorders; the first picture is the main one).</summary>
+    private void OnThumbnailClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is ProductImageViewModel image) image.SelectCommand.Execute(null);
     }
 
     private void OnThumbnailPointerEntered(object sender, PointerRoutedEventArgs e) => SetThumbnailRemoveOpacity(sender, 1);
@@ -265,18 +327,57 @@ public sealed partial class AddProductView : UserControl
         var raw = textBox.Text;
         var filtered = new string(raw.Where(character => character is >= '0' and <= '9').ToArray());
         if (int.TryParse(filtered, out var units) && units > 1_000_000) filtered = "1000000";
-        if (raw == filtered) return;
+        if (raw == filtered)
+        {
+            ShakeWhenBelowStock(textBox);
+            return;
+        }
 
         var caret = Math.Min(textBox.SelectionStart, filtered.Length);
         textBox.Text = filtered;
         textBox.SelectionStart = caret;
+        ShakeWhenBelowStock(textBox);
     }
 
+    /// <summary>
+    /// Adding stock to an existing item: a total below what is on hand is not accepted. The field turns red (its row binds that) and shakes once
+    /// when the error appears.
+    /// </summary>
+    private void ShakeWhenBelowStock(TextBox textBox)
+    {
+        if (textBox.DataContext is not VariantRowViewModel { AllowsReceiving: true } row)
+        {
+            return;
+        }
+
+        var below = !int.TryParse(textBox.Text, out var units) || units < row.MinStock;
+        if (!below)
+        {
+            row.StockErrorShown = false;
+            return;
+        }
+
+        if (row.StockErrorShown || textBox.Parent is not Grid box)
+        {
+            return;
+        }
+
+        row.StockErrorShown = true;
+        var transform = ShakeMotion.Prepare(box);
+        var storyboard = new Storyboard();
+        ShakeMotion.Add(storyboard, transform, 35, -4, 4, -2, 0);
+        storyboard.Completed += (_, _) => transform.TranslateX = 0;
+        storyboard.Begin();
+    }
+
+    /// <summary>
+    /// Files dropped anywhere on the gallery add pictures. Registered with handled events too, because the thumbnail list handles drags itself
+    /// for its own reordering; a drag that carries no files is left alone so that reordering keeps working.
+    /// </summary>
     private void OnProductImageDragOver(object sender, DragEventArgs e)
     {
-        e.AcceptedOperation = e.DataView.Contains(StandardDataFormats.StorageItems)
-            ? DataPackageOperation.Copy
-            : DataPackageOperation.None;
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        e.AcceptedOperation = DataPackageOperation.Copy;
         e.Handled = true;
     }
 

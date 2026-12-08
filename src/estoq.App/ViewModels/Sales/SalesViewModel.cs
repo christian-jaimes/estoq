@@ -264,6 +264,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
 
         ReturnSelectedCommand.NotifyCanExecuteChanged();
         VoidSelectedCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanVoidDetail));
 
         if (!_building)
         {
@@ -519,6 +520,7 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
         DetailReceipt = sale.ReceiptNumber;
         DetailStatus = sale.Status;
         DetailStatusKind = row.StatusKind;
+        OnPropertyChanged(nameof(CanVoidDetail));
         DetailStatusText = row.StatusText;
         DetailDateText = row.DateText;
         DetailStaffText = _localizer.Format("Sales_StaffLine", sale.Staff);
@@ -708,6 +710,9 @@ public sealed partial class SalesViewModel : ObservableObject, IDisposable
     }
 
     private bool CanVoidSelected() => Selected is { } row && CanVoid(row);
+
+    /// <summary>Whether the detail shows the Void button: only while a void is allowed for the open sale.</summary>
+    public bool CanVoidDetail => CanVoidSelected();
 
     /// <summary>Opens the void confirmation for a sale with an empty form.</summary>
     public void StartVoid(SaleRowViewModel row)

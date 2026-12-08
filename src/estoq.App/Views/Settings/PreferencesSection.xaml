@@ -2,14 +2,17 @@
     x:Class="Estoq.App.Views.Settings.PreferencesSection"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Estoq.App.Controls"
     xmlns:services="using:Estoq.App.Services">
 
   <!-- Preferences: how the app looks and reads for this person, in three groups. Applied with Save changes. -->
   <StackPanel Spacing="20">
     <!-- Appearance -->
     <StackPanel Spacing="2">
-      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefAppearance')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
-      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefAppearanceHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefAppearance')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+        <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_PrefAppearanceHint')}" />
+      </StackPanel>
     </StackPanel>
     <!-- Theme, Frosted and Transparency share one row. Frosted and Transparency apply live and are saved with Save changes. -->
     <Grid ColumnSpacing="16">
@@ -31,7 +34,10 @@
       </StackPanel>
       <StackPanel Grid.Column="1" Spacing="6">
         <Grid>
-          <TextBlock Text="{x:Bind services:Loc.Get('Settings_GlassFrost')}" Style="{StaticResource EqLabelStyle}" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{x:Bind services:Loc.Get('Settings_GlassFrost')}" Style="{StaticResource EqLabelStyle}" />
+            <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_GlassHint')}" />
+          </StackPanel>
           <TextBlock Text="{x:Bind ViewModel.GlassFrostText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Right" />
         </Grid>
         <Grid Height="36">
@@ -41,7 +47,10 @@
       </StackPanel>
       <StackPanel Grid.Column="2" Spacing="6">
         <Grid>
-          <TextBlock Text="{x:Bind services:Loc.Get('Settings_GlassTransparency')}" Style="{StaticResource EqLabelStyle}" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{x:Bind services:Loc.Get('Settings_GlassTransparency')}" Style="{StaticResource EqLabelStyle}" />
+            <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_GlassHint')}" />
+          </StackPanel>
           <TextBlock Text="{x:Bind ViewModel.GlassTransparencyText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" HorizontalAlignment="Right" />
         </Grid>
         <Grid Height="36">
@@ -50,14 +59,15 @@
         </Grid>
       </StackPanel>
     </Grid>
-    <TextBlock Text="{x:Bind services:Loc.Get('Settings_GlassHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" Margin="0,-12,0,0" />
 
     <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
 
     <!-- Date and time -->
     <StackPanel Spacing="2">
-      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefDateTime')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
-      <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefDateTimeHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_PrefDateTime')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+        <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_PrefDateTimeHint')}" />
+      </StackPanel>
     </StackPanel>
     <Grid ColumnSpacing="16" RowSpacing="16">
       <Grid.RowDefinitions>

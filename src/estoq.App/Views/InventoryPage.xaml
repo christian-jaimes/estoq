@@ -208,16 +208,16 @@
 
             <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}" Padding="20,0,20,0" CornerRadius="12,12,0,0">
               <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="132" />
                 <ColumnDefinition Width="*" MinWidth="200" />
+                <ColumnDefinition Width="132" />
                 <ColumnDefinition Width="128" />
                 <ColumnDefinition Width="116" />
                 <ColumnDefinition Width="80" />
                 <ColumnDefinition Width="96" />
                 <ColumnDefinition Width="170" />
               </Grid.ColumnDefinitions>
-              <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Inventory_ColStatus')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-              <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Inventory_ColProduct')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Inventory_ColStatus')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+              <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Inventory_ColProduct')}" Style="{StaticResource EqTableHeaderTextStyle}" />
               <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Inventory_ColCategory')}" Style="{StaticResource EqTableHeaderTextStyle}" />
               <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Inventory_ColBrand')}" Style="{StaticResource EqTableHeaderTextStyle}" />
               <TextBlock Grid.Column="4" Text="{x:Bind services:Loc.Get('Inventory_ColVariants')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
@@ -244,8 +244,8 @@
                                 Visibility="{x:Bind local:InventoryBindings.Visible(IsSelected), Mode=OneWay}" />
                         <Grid Padding="20,8,20,8" ColumnSpacing="8">
                           <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="132" />
                             <ColumnDefinition Width="*" MinWidth="200" />
+                            <ColumnDefinition Width="132" />
                             <ColumnDefinition Width="128" />
                             <ColumnDefinition Width="116" />
                             <ColumnDefinition Width="80" />
@@ -253,11 +253,16 @@
                             <ColumnDefinition Width="170" />
                           </Grid.ColumnDefinitions>
 
-                          <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                            <!-- Thumbnail of the main picture; the first letter shows when the product has none. -->
-                            <controls:ProductPicture Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}" VerticalAlignment="Center"
-                                                     FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="80"
-                                                     FontSize="{StaticResource EqFontXl}" />
+                          <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <!-- Thumbnail of the main picture; the brand and model label initials show when the product has none. -->
+                            <Grid Width="40" Height="40" VerticalAlignment="Center">
+                              <controls:ProductPicture Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}"
+                                                       FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="80"
+                                                       FontSize="{StaticResource EqFontXl}" />
+                              <Ellipse Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"
+                                       Fill="{x:Bind local:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                                       Visibility="{x:Bind HasColour}" />
+                            </Grid>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                               <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="15"
                                          Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
@@ -269,7 +274,7 @@
                           <TextBlock Grid.Column="4" Text="{x:Bind VariantsText}" Style="{StaticResource EqTableCellStyle}" HorizontalAlignment="Right" />
                           <TextBlock Grid.Column="5" Text="{x:Bind StockText}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Right" />
                           <TextBlock Grid.Column="6" Text="{x:Bind PriceText}" Style="{StaticResource EqTableCellStyle}" HorizontalAlignment="Right" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                          <controls:StatusBadge Grid.Column="0" Kind="{x:Bind StatusKind}" Text="{x:Bind StatusText}" VerticalAlignment="Center" />
+                          <controls:StatusBadge Grid.Column="1" Kind="{x:Bind StatusKind}" Text="{x:Bind StatusText}" VerticalAlignment="Center" />
                         </Grid>
                       </Grid>
                     </DataTemplate>
@@ -319,13 +324,6 @@
               <TextBlock Text="{x:Bind ViewModel.Detail.Code, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
-              <!-- Print labels: one sticker per unit in stock for every variant. Variant rows (Variants tab) print a single sticker. -->
-              <Button Style="{StaticResource EqPlainIconButtonStyle}"
-                      Command="{x:Bind ViewModel.PrintLabelsCommand}"
-                      AutomationProperties.Name="{x:Bind services:Loc.Get('Labels_PrintAll')}"
-                      ToolTipService.ToolTip="{x:Bind services:Loc.Get('Labels_PrintAll')}">
-                <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="18" />
-              </Button>
               <!-- The icon font has no pencil, so the glyph is a vector path (Material "edit"). Opens the Add product pop-up in edit mode (managers and owners). -->
               <Button Style="{StaticResource EqPlainIconButtonStyle}"
                       Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.CanEdit), Mode=OneWay}"
@@ -359,7 +357,8 @@
           </Border>
 
           <!-- The right padding is the scroll bar's own gutter: the bar sits at the right edge and never covers text. -->
-          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,16,0">
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,16,0"
+                        Visibility="{x:Bind local:InventoryBindings.Hidden(ViewModel.IsHistoryTab), Mode=OneWay}">
             <Grid>
 
               <!-- Overview -->
@@ -370,8 +369,9 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="0,9">
                       <Rectangle Grid.ColumnSpan="2" Height="1" VerticalAlignment="Top" Fill="{ThemeResource EqBorderBrush}"
                                  Visibility="{x:Bind local:InventoryBindings.Visible(ShowDivider)}" />
-                      <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{x:Bind Value}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
+                      <TextBlock Text="{x:Bind Label}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                 Margin="{x:Bind local:InventoryBindings.OverviewTextMargin(ShowDivider)}" />
+                      <TextBlock Grid.Column="1" Margin="{x:Bind local:InventoryBindings.OverviewTextMargin(ShowDivider)}" Text="{x:Bind Value}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
                                  Foreground="{ThemeResource EqTextBrush}" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" />
                     </Grid>
                   </DataTemplate>
@@ -395,9 +395,15 @@
                 <ItemsControl Grid.Row="1" ItemsSource="{x:Bind ViewModel.Detail.Variants, Mode=OneWay}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:VariantRowViewModel">
-                      <Grid MinHeight="60" Style="{StaticResource EqTableRowStyle}">
+                      <Grid MinHeight="60" Background="Transparent" Style="{StaticResource EqTableRowStyle}"
+                            PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                         <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind local:InventoryBindings.Visible(IsAlternateRow)}" />
-                        <Grid Padding="12,8,20,8" ColumnSpacing="8">
+                        <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                          <Border.OpacityTransition>
+                            <ScalarTransition Duration="0:0:0.1" />
+                          </Border.OpacityTransition>
+                        </Border>
+                        <Grid Padding="12,8,20,8" ColumnSpacing="8" Opacity="{x:Bind RowOpacity}">
                           <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="48" />
@@ -406,10 +412,12 @@
                           </Grid.ColumnDefinitions>
                           <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Grid Width="40" Height="40" VerticalAlignment="Center">
-                              <Ellipse Fill="{x:Bind local:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1" />
-                              <TextBlock Text="{x:Bind SizeText}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontXs}"
-                                         Foreground="{x:Bind local:InventoryBindings.SwatchInk(UseDarkText)}" TextTrimming="Clip" TextWrapping="NoWrap"
-                                         HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="32" />
+                              <controls:ProductPicture Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}"
+                                                       FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="80"
+                                                       FontSize="{StaticResource EqFontXl}" />
+                              <Ellipse Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"
+                                       Fill="{x:Bind local:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                                       Visibility="{x:Bind HasColour}" />
                             </Grid>
                             <StackPanel VerticalAlignment="Center" Spacing="1">
                               <TextBlock Text="{x:Bind Title}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
@@ -434,46 +442,64 @@
                 </ItemsControl>
               </Grid>
 
-              <!-- History: stock movements, newest first -->
-              <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8"
-                    Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsHistoryTab), Mode=OneWay}">
-                <Button Grid.Row="0" Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Left"
-                        Content="{x:Bind services:Loc.Get('Inventory_ViewMovements')}"
-                        Command="{x:Bind ViewModel.ViewMovementsCommand}" />
-                <Grid Grid.Row="1" Style="{StaticResource EqTableHeaderStyle}" Padding="12,0,20,0">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="56" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Inventory_ColMovement')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-                  <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Inventory_ColQty')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
-                </Grid>
-                <ItemsControl Grid.Row="2" ItemsSource="{x:Bind ViewModel.Detail.History, Mode=OneWay}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:MovementRowViewModel">
-                      <Grid MinHeight="56" Style="{StaticResource EqTableRowStyle}">
-                        <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind local:InventoryBindings.Visible(IsAlternateRow)}" />
-                        <Grid Padding="12,8,20,8" ColumnSpacing="8">
-                          <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="56" />
-                          </Grid.ColumnDefinitions>
-                          <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="1">
-                            <TextBlock Text="{x:Bind TypeText}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
-                                       Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind WhenText}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind Location}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-                          </StackPanel>
-                          <TextBlock Grid.Column="1" Text="{x:Bind QuantityText}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="{StaticResource EqFontMd}" />
-                        </Grid>
-                      </Grid>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </Grid>
-
             </Grid>
           </ScrollViewer>
+
+          <!-- History: stock movements, newest first. Its own scroll area with lazy loading, so the footer (count and the accent "View in Movements" action) stays put. -->
+          <Grid Grid.Row="2" RowDefinitions="Auto,*,Auto" RowSpacing="8"
+                Visibility="{x:Bind local:InventoryBindings.Visible(ViewModel.IsHistoryTab), Mode=OneWay}">
+            <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}" Padding="12,0,20,0" Margin="0,0,16,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="56" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Inventory_ColMovement')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Inventory_ColQty')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
+            </Grid>
+            <ScrollViewer x:Name="HistoryScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,16,0"
+                          ViewChanged="OnHistoryViewChanged" SizeChanged="OnHistorySizeChanged">
+              <Grid>
+              <controls:EmptyState IsCompact="True" Margin="0,24" Glyph="&#xEF7A;"
+                                   Title="{x:Bind services:Loc.Get('Inventory_HistoryNone')}" Hint="{x:Bind services:Loc.Get('Inventory_HistoryNoneHint')}"
+                                   Visibility="{x:Bind local:InventoryBindings.Hidden(ViewModel.Detail.HasHistory), Mode=OneWay}" />
+              <ItemsControl ItemsSource="{x:Bind ViewModel.HistoryRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MovementRowViewModel">
+                    <Grid MinHeight="56" Background="Transparent" Style="{StaticResource EqTableRowStyle}"
+                          PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited" DoubleTapped="OnMovementDoubleTapped">
+                      <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind local:InventoryBindings.Visible(IsAlternateRow)}" />
+                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                        <Border.OpacityTransition>
+                          <ScalarTransition Duration="0:0:0.1" />
+                        </Border.OpacityTransition>
+                      </Border>
+                      <Grid Padding="12,8,20,8" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="56" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="1">
+                          <TextBlock Text="{x:Bind TypeText}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
+                                     Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{x:Bind WhenText}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{x:Bind Location}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{x:Bind QuantityText}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="{StaticResource EqFontMd}" />
+                      </Grid>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              </Grid>
+            </ScrollViewer>
+            <!-- Footer: count of loaded movements on the left, the accent action on the right, like the main table's footer. -->
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Style="{StaticResource EqTableFooterStyle}" Padding="12,0,0,0">
+              <TextBlock Text="{x:Bind ViewModel.HistoryShowingText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center"
+                         TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="1" Style="{StaticResource EqPrimaryButtonStyle}" Content="{x:Bind services:Loc.Get('Inventory_ViewMovements')}"
+                      Command="{x:Bind ViewModel.ViewMovementsCommand}" />
+            </Grid>
+          </Grid>
         </Grid>
       </Grid>
     </Border>

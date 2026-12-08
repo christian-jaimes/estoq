@@ -24,6 +24,9 @@ public sealed partial class EqField : UserControl
     public static readonly DependencyProperty SuffixProperty =
         DependencyProperty.Register(nameof(Suffix), typeof(string), typeof(EqField), new PropertyMetadata(string.Empty, OnDecorationChanged));
 
+    public static readonly DependencyProperty InfoProperty =
+        DependencyProperty.Register(nameof(Info), typeof(string), typeof(EqField), new PropertyMetadata(string.Empty, OnDecorationChanged));
+
     public static readonly DependencyProperty IsRequiredProperty =
         DependencyProperty.Register(nameof(IsRequired), typeof(bool), typeof(EqField), new PropertyMetadata(false, OnDecorationChanged));
 
@@ -49,6 +52,9 @@ public sealed partial class EqField : UserControl
     public static readonly DependencyProperty ShowLabelProperty =
         DependencyProperty.Register(nameof(ShowLabel), typeof(bool), typeof(EqField), new PropertyMetadata(true, OnDecorationChanged));
 
+    public static readonly DependencyProperty IsReadOnlyProperty =
+        DependencyProperty.Register(nameof(IsReadOnly), typeof(bool), typeof(EqField), new PropertyMetadata(false, OnReadOnlyChanged));
+
     private bool _updatingNumericText;
     private bool _focused;
     private bool _hovered;
@@ -59,6 +65,8 @@ public sealed partial class EqField : UserControl
         InitializeComponent();
         Box.PointerEntered += (_, _) => { _hovered = true; UpdateStateBorder(); };
         Box.PointerExited += (_, _) => { _hovered = false; UpdateStateBorder(); };
+        Box.PointerPressed += (_, _) => HideErrorTip();
+        Unloaded += (_, _) => HideErrorTip(immediate: true);
         Loaded += (_, _) => ApplyDecoration();
         VisualStateManager.GoToState(this, "Unfocused", false);
         VisualStateManager.GoToState(this, "Valid", false);
@@ -94,6 +102,13 @@ public sealed partial class EqField : UserControl
         set => SetValue(SuffixProperty, value);
     }
 
+    /// <summary>An explanation of the field, shown as a tooltip on an information icon (i) beside the label instead of a hint line.</summary>
+    public string Info
+    {
+        get => (string)GetValue(InfoProperty);
+        set => SetValue(InfoProperty, value);
+    }
+
     public bool IsRequired
     {
         get => (bool)GetValue(IsRequiredProperty);
@@ -104,6 +119,13 @@ public sealed partial class EqField : UserControl
     {
         get => (bool)GetValue(IsOptionalProperty);
         set => SetValue(IsOptionalProperty, value);
+    }
+
+    /// <summary>A value that is shown but not typed (a generated code): no caret, no gold hover or focus, secondary text.</summary>
+    public bool IsReadOnly
+    {
+        get => (bool)GetValue(IsReadOnlyProperty);
+        set => SetValue(IsReadOnlyProperty, value);
     }
 
     public bool IsPassword
@@ -157,7 +179,7 @@ public sealed partial class EqField : UserControl
     {
         var field = (EqField)d;
         var hasError = !string.IsNullOrEmpty((string)e.NewValue);
-        field.ErrorBlock.Visibility = hasError && field.ShowErrorText ? Visibility.Visible : Visibility.Collapsed;
+        if (hasError) field.ShowErrorTip(); else field.HideErrorTip();
         VisualStateManager.GoToState(field, hasError ? "Invalid" : "Valid", true);
         field.Box.BorderBrush = hasError
             ? ThemeBrushes.Get(field, "EqDangerBrush")
@@ -165,6 +187,11 @@ public sealed partial class EqField : UserControl
                 ? ThemeBrushes.Get(field, "EqBorderBrush")
                 : ThemeBrushes.Get(field, "EqGoldBrush");
         field.UpdateStateBorder();
+        if (hasError && string.IsNullOrEmpty((string?)e.OldValue))
+        {
+            field.ShakeFieldContainer();
+        }
+
         field.ErrorTextChanged?.Invoke(field, EventArgs.Empty);
     }
 
@@ -173,15 +200,23 @@ public sealed partial class EqField : UserControl
     {
         var hasError = !string.IsNullOrEmpty(ErrorText);
         StateBorder.BorderBrush = ThemeBrushes.Get(this, hasError ? "EqDangerBrush" : "EqGoldBrush");
-        StateBorder.Opacity = hasError || (IsEnabled && (_focused || _hovered)) ? 1 : 0;
+        StateBorder.Opacity = hasError || (IsEnabled && !IsReadOnly && (_focused || _hovered)) ? 1 : 0;
+    }
+
+    private static void OnReadOnlyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var field = (EqField)d;
+        var readOnly = (bool)e.NewValue;
+        field.Input.IsReadOnly = readOnly;
+        field.Input.IsTabStop = !readOnly;
+        field.Input.Foreground = readOnly ? ThemeBrushes.Get(field, "EqTextSecondaryBrush") : ThemeBrushes.Get(field, "EqTextBrush");
+        field.UpdateStateBorder();
     }
 
     private static void OnErrorTextVisibilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var field = (EqField)d;
-        field.ErrorBlock.Visibility = field.ShowErrorText && !string.IsNullOrEmpty(field.ErrorText)
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        if (!field.ShowErrorText) field.HideErrorTip(immediate: true);
     }
 
     private static void OnDecorationChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
@@ -190,6 +225,8 @@ public sealed partial class EqField : UserControl
     private void ApplyDecoration()
     {
         LabelContainer.Visibility = ShowLabel ? Visibility.Visible : Visibility.Collapsed;
+        InfoIcon.Text = Info;
+        InfoIcon.Visibility = string.IsNullOrEmpty(Info) ? Visibility.Collapsed : Visibility.Visible;
         RequiredMark.Visibility = IsRequired ? Visibility.Visible : Visibility.Collapsed;
         OptionalMark.Visibility = IsOptional && !IsRequired ? Visibility.Visible : Visibility.Collapsed;
         Input.Visibility = IsPassword ? Visibility.Collapsed : Visibility.Visible;
@@ -258,6 +295,61 @@ public sealed partial class EqField : UserControl
             }
         }
         return result.ToString();
+    }
+
+    private DispatcherTimer? _tipTimer;
+
+    /// <summary>Shows the error text as a tip under the field; it fades out after 3 seconds.</summary>
+    private void ShowErrorTip()
+    {
+        if (!ShowErrorText || string.IsNullOrEmpty(ErrorText) || XamlRoot is null)
+        {
+            return;
+        }
+
+        ErrorPopup.XamlRoot = XamlRoot;
+        ErrorPopup.HorizontalOffset = -13;
+        ErrorPopup.VerticalOffset = Box.ActualHeight + 3;
+        ErrorPopup.IsOpen = true;
+        ErrorTip.Opacity = 1;
+        _tipTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _tipTimer.Tick -= OnTipTimerTick;
+        _tipTimer.Tick += OnTipTimerTick;
+        _tipTimer.Stop();
+        _tipTimer.Start();
+    }
+
+    private void OnTipTimerTick(object? sender, object e) => HideErrorTip();
+
+    private void OnErrorTipTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e) => HideErrorTip();
+
+    /// <summary>Fades the tip out (100 ms) and closes it; the red border stays while the error lasts.</summary>
+    private void HideErrorTip(bool immediate = false)
+    {
+        _tipTimer?.Stop();
+        if (!ErrorPopup.IsOpen)
+        {
+            return;
+        }
+
+        if (immediate)
+        {
+            ErrorTip.Opacity = 0;
+            ErrorPopup.IsOpen = false;
+            return;
+        }
+
+        ErrorTip.Opacity = 0;
+        var close = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(110) };
+        close.Tick += (_, _) =>
+        {
+            close.Stop();
+            if (ErrorTip.Opacity == 0)
+            {
+                ErrorPopup.IsOpen = false;
+            }
+        };
+        close.Start();
     }
 
     private void ShakeFieldContainer()

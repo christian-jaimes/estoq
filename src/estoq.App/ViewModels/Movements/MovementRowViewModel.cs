@@ -9,8 +9,10 @@ namespace Estoq.App.ViewModels.Movements;
 /// <summary>One row of the movements table, with every value already formatted for the current language.</summary>
 public sealed partial class MovementRowViewModel : ObservableObject
 {
-    public MovementRowViewModel(MovementRecord movement, ILocalizer localizer, bool isAlternateRow)
+    public MovementRowViewModel(MovementRecord movement, ILocalizer localizer, bool isAlternateRow, string? thumbnailFile = null, string initial = "")
     {
+        ThumbnailFile = thumbnailFile;
+        Initial = initial;
         Movement = movement;
         IsAlternateRow = isAlternateRow;
         var culture = localizer.Culture;
@@ -57,6 +59,13 @@ public sealed partial class MovementRowViewModel : ObservableObject
     public bool HasVariant => VariantText.Length > 0;
 
     public string ColourHex { get; }
+
+    /// <summary>The picture of the variant (or its product); null shows the placeholder letters.</summary>
+    public string? ThumbnailFile { get; }
+
+    public string Initial { get; }
+
+    public bool HasColour => ColourHex.Length == 7;
 
     public bool HasSwatch { get; }
 

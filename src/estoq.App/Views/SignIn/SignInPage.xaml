@@ -178,7 +178,12 @@
                   IsEnabled="{x:Bind ViewModel.IsNotLocked, Mode=OneWay}">
             <StackPanel Orientation="Horizontal" Spacing="12">
               <TextBlock Text="{x:Bind services:Loc.Get('SignIn_Button')}" VerticalAlignment="Center" />
-              <FontIcon Glyph="&#xE5C8;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" VerticalAlignment="Center" />
+              <Grid VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE5C8;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" VerticalAlignment="Center"
+                          Visibility="{x:Bind ViewModel.IsNotChecking, Mode=OneWay}" />
+                <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsChecking, Mode=OneWay}" Foreground="{ThemeResource EqOnGoldBrush}"
+                              Visibility="{x:Bind ViewModel.IsChecking, Mode=OneWay}" />
+              </Grid>
             </StackPanel>
           </Button>
 

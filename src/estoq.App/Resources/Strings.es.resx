@@ -162,14 +162,25 @@
   <data name="Add_ColCostPrice" xml:space="preserve"><value>Precio de coste</value></data>
   <data name="Add_ColSellingPrice" xml:space="preserve"><value>Precio de venta</value></data>
   <data name="Add_RemoveVariant" xml:space="preserve"><value>Quitar variante</value></data>
+  <data name="Add_VariantKept" xml:space="preserve"><value>{0} ya existe y no se puede quitar aquí. Cambia su stock con Ajustar stock.</value></data>
   <data name="Add_VariantHasStock" xml:space="preserve"><value>{0} todavía tiene {1} en stock. Dalo de baja con un ajuste de stock antes de quitarla.</value></data>
   <data name="Add_ChangeVariantAdded" xml:space="preserve"><value>Variante añadida</value></data>
   <data name="Add_ChangeVariantRemoved" xml:space="preserve"><value>Variante quitada</value></data>
   <data name="Add_ChangeImages" xml:space="preserve"><value>Imágenes</value></data>
   <data name="Add_ChangeImagesRemoved" xml:space="preserve"><value>quitadas: {0}</value></data>
   <data name="Add_ChangeImagesAdded" xml:space="preserve"><value>añadidas: {0}</value></data>
+  <data name="Add_ChangeImageOrder" xml:space="preserve"><value>Orden de imágenes</value></data>
+  <data name="Add_ChangeImageOrderValue" xml:space="preserve"><value>Cambiado</value></data>
+  <data name="Add_SetMainImage" xml:space="preserve"><value>Usar como imagen principal</value></data>
+  <data name="Add_MainImage" xml:space="preserve"><value>Principal</value></data>
+  <data name="Add_ImagesHint" xml:space="preserve"><value>Arrastra para reordenar. La primera imagen es la principal.</value></data>
+  <data name="Add_ChangeImageVariants" xml:space="preserve"><value>Variantes de imágenes</value></data>
+  <data name="Add_ChangeImageVariantsValue" xml:space="preserve"><value>{0} cambiadas</value></data>
+  <data name="Add_LinkVariant" xml:space="preserve"><value>Vincular a una variante</value></data>
+  <data name="Add_LinkWholeProduct" xml:space="preserve"><value>Producto completo (sin variante)</value></data>
   <data name="Add_ChangeMainImage" xml:space="preserve"><value>Imagen principal (posición)</value></data>
   <data name="Add_PlainVariant" xml:space="preserve"><value>Variante única</value></data>
+  <data name="Add_DuplicateShort" xml:space="preserve"><value>Ya existe: {0}</value></data>
   <data name="Add_Duplicate" xml:space="preserve"><value>Ya existe un producto con esta marca, tipo y modelo: {0}. Agrega variantes o existencias a ese producto.</value></data>
   <data name="Add_SizeOne" xml:space="preserve"><value>talla</value></data>
   <data name="Add_SizeMany" xml:space="preserve"><value>tallas</value></data>
@@ -457,6 +468,9 @@
   <data name="Inventory_DetailOverview" xml:space="preserve"><value>Resumen</value></data>
   <data name="Inventory_DetailVariants" xml:space="preserve"><value>Variantes</value></data>
   <data name="Inventory_DetailHistory" xml:space="preserve"><value>Historial</value></data>
+  <data name="Inventory_HistoryShowing" xml:space="preserve"><value>Mostrando {0} de {1} movimientos</value></data>
+  <data name="Inventory_HistoryNone" xml:space="preserve"><value>Aún no hay movimientos</value></data>
+  <data name="Inventory_HistoryNoneHint" xml:space="preserve"><value>Las ventas, entregas y ajustes de este producto aparecerán aquí.</value></data>
   <data name="Inventory_ViewMovements" xml:space="preserve"><value>Ver en Movimientos</value></data>
   <data name="Inventory_DetailType" xml:space="preserve"><value>Tipo de producto</value></data>
   <data name="Inventory_DetailSupplier" xml:space="preserve"><value>Proveedor</value></data>
@@ -683,6 +697,10 @@
   <data name="Add_EditBack" xml:space="preserve"><value>Seguir editando</value></data>
   <data name="Add_EditConfirm" xml:space="preserve"><value>Confirmar y guardar</value></data>
   <data name="Add_EditColProduct" xml:space="preserve"><value>Producto / variante</value></data>
+  <data name="Popup_DiscardTitle" xml:space="preserve"><value>¿Descartar los cambios sin guardar?</value></data>
+  <data name="Popup_DiscardBody" xml:space="preserve"><value>Tienes cambios sin guardar. Si cierras ahora se perderán.</value></data>
+  <data name="Add_AdjustStock" xml:space="preserve"><value>Ajustar stock</value></data>
+  <data name="Add_AdjustStockTip" xml:space="preserve"><value>Cerrar esto y ajustar el stock de este producto</value></data>
   <data name="Add_EditDiscard" xml:space="preserve"><value>Descartar cambios</value></data>
   <data name="Add_EditDiscardTip" xml:space="preserve"><value>Descartar estos cambios y volver a Inventario</value></data>
   <data name="Settings_StaffError_RoleChangeOwnerOnly" xml:space="preserve"><value>No puedes dar ni cambiar roles. Solo el propietario puede nombrar a alguien gerente.</value></data>
@@ -773,13 +791,14 @@
   <data name="Store_LabelAuto" xml:space="preserve"><value>Imprimir etiquetas automáticamente</value></data>
   <data name="Store_LabelAutoHelp" xml:space="preserve"><value>Al añadir un producto se imprime una etiqueta por unidad.</value></data>
   <data name="Labels_Print" xml:space="preserve"><value>Imprimir etiquetas</value></data>
+  <data name="Labels_Copies" xml:space="preserve"><value>¿Cuántas etiquetas?</value></data>
+  <data name="Labels_PrintShort" xml:space="preserve"><value>Imprimir</value></data>
   <data name="Labels_PrintOne" xml:space="preserve"><value>Imprimir etiqueta</value></data>
   <data name="Labels_PrintAll" xml:space="preserve"><value>Imprimir todas las etiquetas</value></data>
   <data name="Labels_PrintedOne" xml:space="preserve"><value>1 etiqueta enviada a la impresora</value></data>
   <data name="Labels_Printed" xml:space="preserve"><value>{0} etiquetas enviadas a la impresora</value></data>
   <data name="Labels_NoPrinter" xml:space="preserve"><value>No se pudieron imprimir las etiquetas. Elige una impresora de etiquetas en Ajustes &gt; Tienda.</value></data>
   <data name="Labels_Failed" xml:space="preserve"><value>No se pudieron imprimir las etiquetas. Comprueba que la impresora esté encendida y tenga etiquetas.</value></data>
-  <data name="Labels_AutoHint" xml:space="preserve"><value>Elige una impresora de etiquetas en Ajustes &gt; Tienda para imprimirlas automáticamente.</value></data>
   <data name="Labels_NothingToPrint" xml:space="preserve"><value>No hay nada que imprimir para este producto.</value></data>
   <data name="Busy_PrintingLabels" xml:space="preserve"><value>Imprimiendo etiquetas…</value></data>
   <data name="Labels_Size" xml:space="preserve"><value>Talla:</value></data>
@@ -823,6 +842,20 @@
   <data name="Toast_StaffSaved" xml:space="preserve"><value>Personal guardado</value></data>
   <data name="Toast_StaffStatus" xml:space="preserve"><value>Estado del personal actualizado</value></data>
   <data name="Toast_DiscountsSaved" xml:space="preserve"><value>Descuentos guardados</value></data>
+  <data name="Toast_ProductDuplicate" xml:space="preserve"><value>{0} ya existe. El nombre del producto (marca, tipo y modelo) debe ser único.</value></data>
+  <data name="Popup_Items_ReceiveTitle" xml:space="preserve"><value>Agregar existencias</value></data>
+  <data name="Popup_Items_ReceiveSubtitle" xml:space="preserve"><value>Agrega unidades a este artículo. El total puede subir desde lo que hay; quitar existencias es un ajuste de inventario</value></data>
+  <data name="Popup_Items_ReceivePrimary" xml:space="preserve"><value>Agregar existencias</value></data>
+  <data name="Add_ChangeStockReceived" xml:space="preserve"><value>Existencias recibidas</value></data>
+  <data name="Error_StockBelowOnHand" xml:space="preserve"><value>El total no puede ser menor que lo que hay. Usa Ajustes de inventario para quitar existencias.</value></data>
+  <data name="Toast_StockAdded" xml:space="preserve"><value>Existencias agregadas</value></data>
+  <data name="Toast_ExistingNotFound" xml:space="preserve"><value>No se encontró ese artículo</value></data>
+  <data name="Add_OpenExisting" xml:space="preserve"><value>Abrir artículo existente</value></data>
+  <data name="Add_OpenExistingTitle" xml:space="preserve"><value>¿Es el mismo artículo?</value></data>
+  <data name="Add_OpenExistingSubtitle" xml:space="preserve"><value>Ya tienes este artículo. Agrégale existencias, o empieza de cero si solo se parece.</value></data>
+  <data name="Add_OpenExistingAccept" xml:space="preserve"><value>Agregar existencias a este artículo</value></data>
+  <data name="Add_OpenExistingFresh" xml:space="preserve"><value>Empezar de cero</value></data>
+  <data name="Add_ExistingOnHand" xml:space="preserve"><value>En existencia</value></data>
   <data name="Toast_ProductUpdated" xml:space="preserve"><value>Producto actualizado</value></data>
   <data name="Toast_ExportSaved" xml:space="preserve"><value>Exportación guardada</value></data>
   <data name="Skeleton_Loading" xml:space="preserve"><value>Cargando</value></data>
@@ -1103,7 +1136,16 @@
   <data name="MasterData_IsActive" xml:space="preserve"><value>Activo</value></data>
   <data name="MasterData_Save" xml:space="preserve"><value>Guardar</value></data>
   <data name="MasterData_Cancel" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="MasterData_CodeHint" xml:space="preserve"><value>Se usa al generar SKUs. Déjalo vacío para generarlo.</value></data>
+  <data name="MasterData_CodeHint" xml:space="preserve"><value>Se genera a partir del nombre, hasta 5 caracteres, único. No se puede editar.</value></data>
+  <data name="MasterData_CodePlaceholder" xml:space="preserve"><value>Se genera al guardar</value></data>
+  <data name="MasterData_Tier_Luxury" xml:space="preserve"><value>Lujo</value></data>
+  <data name="MasterData_Tier_AccessibleLuxury" xml:space="preserve"><value>Lujo accesible</value></data>
+  <data name="MasterData_Tier_Premium" xml:space="preserve"><value>Premium</value></data>
+  <data name="MasterData_Tier_Contemporary" xml:space="preserve"><value>Contemporáneo</value></data>
+  <data name="MasterData_Tier_MidMarket" xml:space="preserve"><value>Gama media</value></data>
+  <data name="MasterData_Tier_HighStreet" xml:space="preserve"><value>Moda urbana</value></data>
+  <data name="MasterData_Tier_FastFashion" xml:space="preserve"><value>Moda rápida</value></data>
+  <data name="MasterData_Tier_Budget" xml:space="preserve"><value>Económico</value></data>
   <data name="MasterData_HexPlaceholder" xml:space="preserve"><value>#RRGGBB</value></data>
   <data name="MasterData_PickColor" xml:space="preserve"><value>Elegir un color</value></data>
   <data name="MasterData_SizeOrderHint" xml:space="preserve"><value>Las tallas nuevas van al final. Reordénalas con las flechas de la tabla.</value></data>
@@ -1177,4 +1219,26 @@
   <data name="Settings_DataColDuration" xml:space="preserve"><value>Duración</value></data>
   <data name="Settings_DataSeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Settings_DataMinutes" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="Labels_SampleName" xml:space="preserve">
+    <value>Pantalón Chino Harbor</value>
+  </data>
+  <data name="Labels_SampleSize" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="Labels_SampleColour" xml:space="preserve">
+    <value>Azul marino</value>
+  </data>
+  <data name="Store_LabelPreviewTitle" xml:space="preserve">
+    <value>Vista previa de la etiqueta</value>
+  </data>
+  <data name="Store_SecProfileTitle" xml:space="preserve"><value>Perfil de la tienda</value></data>
+  <data name="Store_SecProfileDesc" xml:space="preserve"><value>El logotipo, el nombre y los datos de contacto de tu tienda.</value></data>
+  <data name="Store_SecRegionTitle" xml:space="preserve"><value>Idioma, moneda e impuesto</value></data>
+  <data name="Store_SecRegionDesc" xml:space="preserve"><value>El idioma de los recibos y las etiquetas, la moneda de los precios y cómo se aplica el impuesto.</value></data>
+  <data name="Store_SecReceiptsTitle" xml:space="preserve"><value>Recibos</value></data>
+  <data name="Store_SecReceiptsDesc" xml:space="preserve"><value>La impresora y el ancho de papel de los recibos de venta.</value></data>
+  <data name="Store_SecLabelsTitle" xml:space="preserve"><value>Etiquetas</value></data>
+  <data name="Store_SecLabelsDesc" xml:space="preserve"><value>La impresora, el tamaño de la etiqueta y las líneas que se imprimen en las etiquetas de producto.</value></data>
+  <data name="Store_SecAlertsTitle" xml:space="preserve"><value>Cierre de sesión y alertas de stock</value></data>
+  <data name="Store_SecAlertsDesc" xml:space="preserve"><value>Cuándo se cierra la sesión de una pantalla inactiva y cuándo un artículo cuenta como stock bajo.</value></data>
 </root>

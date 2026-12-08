@@ -16,13 +16,17 @@ public sealed partial class SignInViewModel : ObservableObject
     private readonly ISessionService _session;
     private readonly ILocalizer _localizer;
     private readonly IUserPreferenceSync _preferences;
+    private readonly Estoq.Core.Feedback.LoadingGate _checkGate;
     private DispatcherQueueTimer? _lockTimer;
     private bool _isNormalizing;
     private int? _previewedFor;
     private ThemePreference? _themeBeforePreview;
 
-    public SignInViewModel(IAccountService accounts, ISessionService session, ILocalizer localizer, IUserPreferenceSync preferences)
+    public SignInViewModel(IAccountService accounts, ISessionService session, ILocalizer localizer, IUserPreferenceSync preferences, IFeedbackService feedback)
     {
+        // The Sign in button shows a spinner only when the credential check outlasts the loading delay (ui-implementation.md, "Loading states").
+        _checkGate = feedback.CreateGate();
+        _checkGate.Changed += (_, _) => IsChecking = _checkGate.IsVisible;
         _accounts = accounts;
         _session = session;
         _localizer = localizer;
@@ -35,7 +39,26 @@ public sealed partial class SignInViewModel : ObservableObject
 
         _session.ClearSignOutReason();
         ResumeLockIfAny();
+        WarmUp();
     }
+
+    /// <summary>
+    /// Runs the first database lookups and the password hash once in the background while the form is shown, so the real check on submit is fast
+    /// (the first call otherwise pays for query compilation and JIT, which made the skeleton appear late).
+    /// </summary>
+    private void WarmUp() => _ = Task.Run(() =>
+    {
+        try
+        {
+            _accounts.FindStaffId("000000");
+            _accounts.FindStaffId("warm@up.local");
+            PasswordHasher.Hash("warm-up");
+        }
+        catch
+        {
+            // Warming is best effort; the real sign-in reports any problem.
+        }
+    });
 
     /// <summary>Raised after a successful sign-in; the page then opens the shell.</summary>
     public event EventHandler? SignedIn;
@@ -76,6 +99,14 @@ public sealed partial class SignInViewModel : ObservableObject
     public string RevealToolTip => _localizer[IsPasswordRevealed ? "SignIn_HidePassword" : "SignIn_ShowPassword"];
 
     public bool IsNotLocked => !IsLocked;
+
+    /// <summary>True while the credential check is still running after the loading delay; the button then shows a spinner.</summary>
+    [ObservableProperty]
+    public partial bool IsChecking { get; set; }
+
+    public bool IsNotChecking => !IsChecking;
+
+    partial void OnIsCheckingChanged(bool value) => OnPropertyChanged(nameof(IsNotChecking));
 
     partial void OnIdentifierChanged(string value)
     {
@@ -133,9 +164,6 @@ public sealed partial class SignInViewModel : ObservableObject
     /// <summary>Set by the page: shows the skeleton and returns once it is painted, so it is on screen before the sign-in work blocks the window.</summary>
     public Func<Task>? BeforeSignIn { get; set; }
 
-    /// <summary>Raised when a sign-in attempt did not succeed (wrong code or password, locked out), so the page can take the skeleton down.</summary>
-    public event EventHandler? SignInFailed;
-
     private bool _isSigningIn;
 
     [RelayCommand]
@@ -149,22 +177,37 @@ public sealed partial class SignInViewModel : ObservableObject
         if (!SignInRules.CanSubmit(Identifier, Password))
         {
             ShowError(_localizer["SignIn_Incomplete"]);
+            FailureAnimationRequested?.Invoke(IsEmailMode);
             return;
         }
 
-        // Read the input first: the form is hidden behind the skeleton while it paints.
         var identifier = Identifier;
         var password = IsEmailMode ? Password : null;
         _isSigningIn = true;
         try
         {
+            // The credentials are checked before anything animates: a failure only shows the field error state.
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            SignInResult result;
+            using (_checkGate.Begin())
+            {
+                result = await Task.Run(() => _accounts.SignIn(identifier, password));
+            }
+
+            System.Diagnostics.Debug.WriteLine($"[signin] check {watch.ElapsedMilliseconds} ms");
+
+            if (result.Outcome != SignInOutcome.Success || result.User is not { } user)
+            {
+                HandleFailure(result.Outcome == SignInOutcome.LockedOut);
+                return;
+            }
+
+            // Success: the skeleton is painted first so it is on screen before the sign-in work below blocks the window.
+            // A code signs in on the sixth digit, so its theme was not known earlier. The reveal grows from the sign-in form to the skeleton, which is built
+            // behind the old picture already in the new theme. It animates on the compositor, so it keeps playing while the work below blocks the UI thread.
             var paint = BeforeSignIn ?? (() => Task.CompletedTask);
             var painted = false;
-
-            // A code signs in on the sixth digit, so its theme was not known earlier. The reveal grows from the sign-in form to the skeleton, which is built
-            // behind the old picture already in the new theme. It animates on the compositor, so it keeps playing while the sign-in work below blocks the UI thread.
-            var id = SignInRules.CanSubmit(identifier, "x") ? _accounts.FindStaffId(identifier) : null;
-            if (id is { } staff && id != _previewedFor)
+            if (user.StaffId != _previewedFor)
             {
                 if (_themeBeforePreview is { } before)
                 {
@@ -172,8 +215,8 @@ public sealed partial class SignInViewModel : ObservableObject
                     _themeBeforePreview = null;
                 }
 
-                _previewedFor = id;
-                _themeBeforePreview = await _preferences.PreviewThemeBehindAsync(staff, paint);
+                _previewedFor = user.StaffId;
+                _themeBeforePreview = await _preferences.PreviewThemeBehindAsync(user.StaffId, paint);
                 painted = true;
             }
 
@@ -182,7 +225,7 @@ public sealed partial class SignInViewModel : ObservableObject
                 await _preferences.CoverBehindAsync(paint);
             }
 
-            SignInWith(identifier, password);
+            CompleteSignIn(user, watch);
         }
         finally
         {
@@ -190,40 +233,33 @@ public sealed partial class SignInViewModel : ObservableObject
         }
     }
 
-    private void SignInWith(string identifier, string? password)
+    private void CompleteSignIn(SessionUser user, System.Diagnostics.Stopwatch watch)
     {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        var result = _accounts.SignIn(identifier, password);
-        System.Diagnostics.Debug.WriteLine($"[signin] check {watch.ElapsedMilliseconds} ms");
-        switch (result.Outcome)
-        {
-            case SignInOutcome.Success when result.User is { } user:
-                ClearMessage();
-                Password = string.Empty;
-                _previewedFor = null;
-                _themeBeforePreview = null;
+        ClearMessage();
+        Password = string.Empty;
+        _previewedFor = null;
+        _themeBeforePreview = null;
 
-                // This person's own theme, language and glass look come back before the shell opens.
-                _preferences.Apply(user.StaffId);
-                System.Diagnostics.Debug.WriteLine($"[signin] preferences applied at {watch.ElapsedMilliseconds} ms");
-                _session.SignIn(user);
-                System.Diagnostics.Debug.WriteLine($"[signin] session started at {watch.ElapsedMilliseconds} ms");
-                SignedIn?.Invoke(this, EventArgs.Empty);
-                break;
-            case SignInOutcome.LockedOut:
-                PreviewThemeFor(string.Empty);
-                SignInFailed?.Invoke(this, EventArgs.Empty);
-                FailureAnimationRequested?.Invoke(IsEmailMode);
-                ResetInputAfterFailure();
-                StartLock();
-                break;
-            default:
-                PreviewThemeFor(string.Empty);
-                SignInFailed?.Invoke(this, EventArgs.Empty);
-                FailureAnimationRequested?.Invoke(IsEmailMode);
-                ResetInputAfterFailure();
-                ShowError(_localizer["SignIn_Failed"]);
-                break;
+        // This person's own theme, language and glass look come back before the shell opens.
+        _preferences.Apply(user.StaffId);
+        System.Diagnostics.Debug.WriteLine($"[signin] preferences applied at {watch.ElapsedMilliseconds} ms");
+        _session.SignIn(user);
+        System.Diagnostics.Debug.WriteLine($"[signin] session started at {watch.ElapsedMilliseconds} ms");
+        SignedIn?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void HandleFailure(bool lockedOut)
+    {
+        PreviewThemeFor(string.Empty);
+        FailureAnimationRequested?.Invoke(IsEmailMode);
+        ResetInputAfterFailure();
+        if (lockedOut)
+        {
+            StartLock();
+        }
+        else
+        {
+            ShowError(_localizer["SignIn_Failed"]);
         }
     }
 

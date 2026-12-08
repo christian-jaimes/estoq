@@ -118,6 +118,55 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
 
     public ObservableCollection<InventoryRowViewModel> Rows { get; } = [];
 
+    /// <summary>Movements the History tab has loaded so far; the tab loads more as it is scrolled (lazy load, as the table does).</summary>
+    public ObservableCollection<MovementRowViewModel> HistoryRows { get; } = [];
+
+    private IReadOnlyList<MovementRowViewModel> _history = [];
+
+    private int _historyShown;
+
+    /// <summary>"Showing 25 of 120 movements" under the History list.</summary>
+    [ObservableProperty]
+    public partial string HistoryShowingText { get; set; } = string.Empty;
+
+    /// <summary>True while the product has more movements than the History tab lists so far.</summary>
+    public bool HasMoreHistory => _historyShown < _history.Count;
+
+    /// <summary>Lazy load: appends the next batch of movements when the History list is scrolled near its end.</summary>
+    public void LoadMoreHistory()
+    {
+        if (!HasMoreHistory)
+        {
+            return;
+        }
+
+        var to = Math.Min(_historyShown + PageSize, _history.Count);
+        for (var index = _historyShown; index < to; index++)
+        {
+            HistoryRows.Add(_history[index]);
+        }
+
+        _historyShown = to;
+        UpdateHistoryShowing();
+    }
+
+    private void ResetHistory(IReadOnlyList<MovementRowViewModel> history)
+    {
+        _history = history;
+        _historyShown = 0;
+        HistoryRows.Clear();
+        LoadMoreHistory();
+        UpdateHistoryShowing();
+    }
+
+    private void UpdateHistoryShowing()
+    {
+        var culture = _localizer.Culture;
+        HistoryShowingText = _history.Count == 0
+            ? _localizer["Inventory_HistoryNone"]
+            : _localizer.Format("Inventory_HistoryShowing", _historyShown.ToString("N0", culture), _history.Count.ToString("N0", culture));
+    }
+
     [ObservableProperty]
     public partial string TotalProductsText { get; set; } = "0";
 
@@ -199,24 +248,23 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
     [RelayCommand]
     private void ShowAll() => SelectTab(InventoryTab.All);
 
-    /// <summary>
-    /// Print labels in the detail panel header: one sticker per unit in stock for every variant of the open product
-    /// (docs/features/label-printing.md). Every role can print labels; they show no costs.
-    /// </summary>
-    [RelayCommand]
-    private Task PrintLabelsAsync() =>
-        Detail is { } detail
-            ? _labels.PrintAsync([.. detail.Variants.Where(v => v.OnHand > 0).Select(v => LabelFor(detail, v, LabelCopies.ForUnits(v.OnHand)))])
-            : Task.CompletedTask;
-
-    /// <summary>The print icon on a variant row: one sticker of that variant (a damaged or missing label).</summary>
-    public Task PrintVariantLabelAsync(string sku) =>
+    /// <summary>The print icon on a variant row: the chosen number of stickers of that variant (a damaged or missing label).</summary>
+    public Task PrintVariantLabelAsync(string sku, int copies) =>
         Detail is { } detail && detail.Variants.FirstOrDefault(v => v.Sku == sku) is { } variant
-            ? _labels.PrintAsync([LabelFor(detail, variant, 1)])
+            ? _labels.PrintAsync([LabelFor(detail, variant, copies)])
             : Task.CompletedTask;
 
     private LabelJob LabelFor(ProductDetailViewModel detail, VariantRowViewModel variant, int copies) =>
         _labels.Job(new LabelSource(detail.Name, variant.Size, variant.Colour, variant.Sku, variant.Barcode, detail.SupplierBarcode, variant.PriceText), copies);
+
+    /// <summary>Double-click on a History row: opens the Movements page with that movement selected.</summary>
+    public void OpenMovement(MovementRowViewModel row)
+    {
+        if (row.MovementId.Length > 0)
+        {
+            _movementNavigator.Open(row.MovementId);
+        }
+    }
 
     /// <summary>The History tab's link: opens Movements narrowed to the open product.</summary>
     [RelayCommand]
@@ -390,7 +438,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         var rows = _filtered.Take(Rows.Count).Select(product => (IReadOnlyList<string>)
         [
             product.Name,
-            product.Code,
+            product.Barcode,
             product.Category,
             product.Brand,
             product.Variants.Count.ToString(culture),
@@ -677,7 +725,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
             Rows.Add(new InventoryRowViewModel(
                 product.Id,
                 product.Name,
-                product.Code,
+                product.Barcode,
                 product.Category,
                 product.Brand,
                 product.Variants.Count.ToString("N0", culture),
@@ -687,8 +735,19 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 text,
                 index % 2 == 1,
                 product.Id == _selectedId,
-                _images.ThumbnailOfProduct(product.Id)));
+                _images.ThumbnailOfProduct(product.Id),
+                product.ModelLabel,
+                SharedColourHex(product)));
         }
+    }
+
+    /// <summary>The hex of the colour every variant of the product has, or null when the variants differ in colour or have none.</summary>
+    private string? SharedColourHex(InventoryProduct product)
+    {
+        var colours = product.Variants.Select(v => v.Colour).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return colours.Count == 1 && colours[0] is { Length: > 0 } colour
+            ? _catalog.Colours.FirstOrDefault(c => string.Equals(c.Key, colour, StringComparison.OrdinalIgnoreCase))?.Hex
+            : null;
     }
 
     private void UpdateShowing()
@@ -760,10 +819,11 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         overview.Add(new DetailLine(_localizer["Inventory_ColStock"], total.ToString("N0", culture), false));
         overview.Add(new DetailLine(_localizer["Inventory_DetailThreshold"], _stockSettings.LowStockThreshold.ToString("N0", culture), false));
 
-        // Grouped by colour, then in size order.
+        // Variants with stock first and those with none last (dimmed); inside each group by colour, then in size order.
         var sizeOrder = _catalog.Sizes.Select(size => size.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var variants = product.Variants
-            .OrderBy(v => v.Colour ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(v => v.OnHand > 0 ? 0 : 1)
+            .ThenBy(v => v.Colour ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(v => v.Size is null ? -1 : sizeOrder.FindIndex(name => string.Equals(name, v.Size, StringComparison.OrdinalIgnoreCase)) is var order and >= 0 ? order : int.MaxValue)
             .ThenBy(v => v.Size, StringComparer.CurrentCultureIgnoreCase)
             .Select((v, index) =>
@@ -782,7 +842,9 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                     index % 2 == 1,
                     v.OnHand,
                     v.Size ?? string.Empty,
-                    v.Colour ?? string.Empty);
+                    v.Colour ?? string.Empty,
+                    _images.ThumbnailOfVariant(v.ArticleId),
+                    _images.InitialOfVariant(v.ArticleId));
             })
             .ToList();
 
@@ -792,10 +854,12 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
                 (m.Quantity > 0 ? "+" : string.Empty) + m.Quantity.ToString("N0", culture),
                 m.Location,
                 m.CreatedAt == default ? "—" : _display.DateAndTime(m.CreatedAt),
-                index % 2 == 1))
+                index % 2 == 1,
+                m.MovementId))
             .ToList();
 
-        Detail = new ProductDetailViewModel(product.Name, product.Code, overview, variants, history, _images.MasterOfProduct(product.Id), product.SupplierBarcode);
+        ResetHistory(history);
+        Detail = new ProductDetailViewModel(product.Name, product.Barcode, overview, variants, history, _images.MasterOfProduct(product.Id), product.SupplierBarcode, product.Brand, product.ModelLabel);
         HasDetail = true;
     }
 
@@ -828,6 +892,7 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         || ProductNaming.Key(product.Brand).Contains(key, StringComparison.Ordinal)
         || ProductNaming.Key(product.Supplier).Contains(key, StringComparison.Ordinal)
         || ProductNaming.Key(product.Code).Contains(key, StringComparison.Ordinal)
+        || ProductNaming.Key(product.Barcode).Contains(key, StringComparison.Ordinal)
         || product.Variants.Any(v => ProductNaming.Key(v.Sku).Contains(key, StringComparison.Ordinal)
             || ProductNaming.Key(v.Barcode).Contains(key, StringComparison.Ordinal));
 

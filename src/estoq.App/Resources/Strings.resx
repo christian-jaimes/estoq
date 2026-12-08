@@ -162,14 +162,25 @@
   <data name="Add_ColCostPrice" xml:space="preserve"><value>Cost price</value></data>
   <data name="Add_ColSellingPrice" xml:space="preserve"><value>Selling price</value></data>
   <data name="Add_RemoveVariant" xml:space="preserve"><value>Remove variant</value></data>
+  <data name="Add_VariantKept" xml:space="preserve"><value>{0} already exists and cannot be removed here. Change its stock with Adjust stock.</value></data>
   <data name="Add_VariantHasStock" xml:space="preserve"><value>{0} still has {1} in stock. Book it off with a stock adjustment first, then remove it.</value></data>
   <data name="Add_ChangeVariantAdded" xml:space="preserve"><value>Variant added</value></data>
   <data name="Add_ChangeVariantRemoved" xml:space="preserve"><value>Variant removed</value></data>
   <data name="Add_ChangeImages" xml:space="preserve"><value>Images</value></data>
   <data name="Add_ChangeImagesRemoved" xml:space="preserve"><value>removed: {0}</value></data>
   <data name="Add_ChangeImagesAdded" xml:space="preserve"><value>added: {0}</value></data>
+  <data name="Add_ChangeImageOrder" xml:space="preserve"><value>Image order</value></data>
+  <data name="Add_ChangeImageOrderValue" xml:space="preserve"><value>Changed</value></data>
+  <data name="Add_SetMainImage" xml:space="preserve"><value>Set as main image</value></data>
+  <data name="Add_MainImage" xml:space="preserve"><value>Main</value></data>
+  <data name="Add_ImagesHint" xml:space="preserve"><value>Drag to reorder. The first picture is the main one.</value></data>
+  <data name="Add_ChangeImageVariants" xml:space="preserve"><value>Image variants</value></data>
+  <data name="Add_ChangeImageVariantsValue" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="Add_LinkVariant" xml:space="preserve"><value>Link to a variant</value></data>
+  <data name="Add_LinkWholeProduct" xml:space="preserve"><value>Whole product (no variant)</value></data>
   <data name="Add_ChangeMainImage" xml:space="preserve"><value>Main image (position)</value></data>
   <data name="Add_PlainVariant" xml:space="preserve"><value>Single variant</value></data>
+  <data name="Add_DuplicateShort" xml:space="preserve"><value>Already exists: {0}</value></data>
   <data name="Add_Duplicate" xml:space="preserve"><value>A product with this brand, type and model label already exists: {0}. Add variants or stock to that product instead.</value></data>
   <data name="Add_SizeOne" xml:space="preserve"><value>size</value></data>
   <data name="Add_SizeMany" xml:space="preserve"><value>sizes</value></data>
@@ -457,6 +468,9 @@
   <data name="Inventory_DetailOverview" xml:space="preserve"><value>Overview</value></data>
   <data name="Inventory_DetailVariants" xml:space="preserve"><value>Variants</value></data>
   <data name="Inventory_DetailHistory" xml:space="preserve"><value>History</value></data>
+  <data name="Inventory_HistoryShowing" xml:space="preserve"><value>Showing {0} of {1} movements</value></data>
+  <data name="Inventory_HistoryNone" xml:space="preserve"><value>No movements yet</value></data>
+  <data name="Inventory_HistoryNoneHint" xml:space="preserve"><value>Sales, deliveries and adjustments of this product will show here.</value></data>
   <data name="Inventory_ViewMovements" xml:space="preserve"><value>View in Movements</value></data>
   <data name="Inventory_DetailType" xml:space="preserve"><value>Product type</value></data>
   <data name="Inventory_DetailSupplier" xml:space="preserve"><value>Supplier</value></data>
@@ -683,6 +697,10 @@
   <data name="Add_EditBack" xml:space="preserve"><value>Keep editing</value></data>
   <data name="Add_EditConfirm" xml:space="preserve"><value>Confirm and save</value></data>
   <data name="Add_EditColProduct" xml:space="preserve"><value>Product / variant</value></data>
+  <data name="Popup_DiscardTitle" xml:space="preserve"><value>Discard unsaved changes?</value></data>
+  <data name="Popup_DiscardBody" xml:space="preserve"><value>You have changes that are not saved. If you close now they will be lost.</value></data>
+  <data name="Add_AdjustStock" xml:space="preserve"><value>Adjust stock</value></data>
+  <data name="Add_AdjustStockTip" xml:space="preserve"><value>Close this and adjust the stock of this product</value></data>
   <data name="Add_EditDiscard" xml:space="preserve"><value>Discard changes</value></data>
   <data name="Add_EditDiscardTip" xml:space="preserve"><value>Throw away these changes and go back to Inventory</value></data>
   <data name="Settings_StaffError_RoleChangeOwnerOnly" xml:space="preserve"><value>You cannot give or change roles. Only the owner can make someone a manager.</value></data>
@@ -773,13 +791,14 @@
   <data name="Store_LabelAuto" xml:space="preserve"><value>Print labels automatically</value></data>
   <data name="Store_LabelAutoHelp" xml:space="preserve"><value>After a product is added, one label per unit is printed.</value></data>
   <data name="Labels_Print" xml:space="preserve"><value>Print labels</value></data>
+  <data name="Labels_Copies" xml:space="preserve"><value>How many labels?</value></data>
+  <data name="Labels_PrintShort" xml:space="preserve"><value>Print</value></data>
   <data name="Labels_PrintOne" xml:space="preserve"><value>Print label</value></data>
   <data name="Labels_PrintAll" xml:space="preserve"><value>Print all labels</value></data>
   <data name="Labels_PrintedOne" xml:space="preserve"><value>1 label sent to the printer</value></data>
   <data name="Labels_Printed" xml:space="preserve"><value>{0} labels sent to the printer</value></data>
   <data name="Labels_NoPrinter" xml:space="preserve"><value>Could not print labels. Choose a label printer in Settings &gt; Store.</value></data>
   <data name="Labels_Failed" xml:space="preserve"><value>Could not print labels. Check that the label printer is on and has stickers.</value></data>
-  <data name="Labels_AutoHint" xml:space="preserve"><value>Choose a label printer in Settings &gt; Store to print labels automatically.</value></data>
   <data name="Labels_NothingToPrint" xml:space="preserve"><value>There is nothing to print for this product.</value></data>
   <data name="Busy_PrintingLabels" xml:space="preserve"><value>Printing labels…</value></data>
   <data name="Labels_Size" xml:space="preserve"><value>Size:</value></data>
@@ -823,6 +842,20 @@
   <data name="Toast_StaffSaved" xml:space="preserve"><value>Staff member saved</value></data>
   <data name="Toast_StaffStatus" xml:space="preserve"><value>Staff status updated</value></data>
   <data name="Toast_DiscountsSaved" xml:space="preserve"><value>Discounts saved</value></data>
+  <data name="Toast_ProductDuplicate" xml:space="preserve"><value>{0} already exists. A product name (brand, type and model label) must be unique.</value></data>
+  <data name="Popup_Items_ReceiveTitle" xml:space="preserve"><value>Add stock</value></data>
+  <data name="Popup_Items_ReceiveSubtitle" xml:space="preserve"><value>Add units to this item. A total can go up from what is on hand; taking stock off is a stock adjustment</value></data>
+  <data name="Popup_Items_ReceivePrimary" xml:space="preserve"><value>Add stock</value></data>
+  <data name="Add_ChangeStockReceived" xml:space="preserve"><value>Stock received</value></data>
+  <data name="Error_StockBelowOnHand" xml:space="preserve"><value>A total cannot be lower than what is on hand. Use Stock adjustments to take stock off.</value></data>
+  <data name="Toast_StockAdded" xml:space="preserve"><value>Stock added</value></data>
+  <data name="Toast_ExistingNotFound" xml:space="preserve"><value>That item could not be found</value></data>
+  <data name="Add_OpenExisting" xml:space="preserve"><value>Open existing item</value></data>
+  <data name="Add_OpenExistingTitle" xml:space="preserve"><value>Is this the same item?</value></data>
+  <data name="Add_OpenExistingSubtitle" xml:space="preserve"><value>You already have this item. Add stock to it, or start from scratch if it only looks alike.</value></data>
+  <data name="Add_OpenExistingAccept" xml:space="preserve"><value>Add stock to this item</value></data>
+  <data name="Add_OpenExistingFresh" xml:space="preserve"><value>Start from scratch</value></data>
+  <data name="Add_ExistingOnHand" xml:space="preserve"><value>On hand</value></data>
   <data name="Toast_ProductUpdated" xml:space="preserve"><value>Product updated</value></data>
   <data name="Toast_ExportSaved" xml:space="preserve"><value>Export saved</value></data>
   <data name="Skeleton_Loading" xml:space="preserve"><value>Loading</value></data>
@@ -1103,7 +1136,16 @@
   <data name="MasterData_IsActive" xml:space="preserve"><value>Active</value></data>
   <data name="MasterData_Save" xml:space="preserve"><value>Save</value></data>
   <data name="MasterData_Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="MasterData_CodeHint" xml:space="preserve"><value>Used when SKUs are generated. Leave empty to generate it.</value></data>
+  <data name="MasterData_CodeHint" xml:space="preserve"><value>Generated from the name, up to 5 characters, unique. It cannot be edited.</value></data>
+  <data name="MasterData_CodePlaceholder" xml:space="preserve"><value>Generated when saved</value></data>
+  <data name="MasterData_Tier_Luxury" xml:space="preserve"><value>Luxury</value></data>
+  <data name="MasterData_Tier_AccessibleLuxury" xml:space="preserve"><value>Accessible luxury</value></data>
+  <data name="MasterData_Tier_Premium" xml:space="preserve"><value>Premium</value></data>
+  <data name="MasterData_Tier_Contemporary" xml:space="preserve"><value>Contemporary</value></data>
+  <data name="MasterData_Tier_MidMarket" xml:space="preserve"><value>Mid-market</value></data>
+  <data name="MasterData_Tier_HighStreet" xml:space="preserve"><value>High street</value></data>
+  <data name="MasterData_Tier_FastFashion" xml:space="preserve"><value>Fast fashion</value></data>
+  <data name="MasterData_Tier_Budget" xml:space="preserve"><value>Budget / low cost</value></data>
   <data name="MasterData_HexPlaceholder" xml:space="preserve"><value>#RRGGBB</value></data>
   <data name="MasterData_PickColor" xml:space="preserve"><value>Pick a color</value></data>
   <data name="MasterData_SizeOrderHint" xml:space="preserve"><value>New sizes go last. Rearrange them with the arrows in the table.</value></data>
@@ -1177,4 +1219,26 @@
   <data name="Settings_DataColDuration" xml:space="preserve"><value>Duration</value></data>
   <data name="Settings_DataSeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Settings_DataMinutes" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="Labels_SampleName" xml:space="preserve">
+    <value>Harbor Studio Chinos</value>
+  </data>
+  <data name="Labels_SampleSize" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="Labels_SampleColour" xml:space="preserve">
+    <value>Navy</value>
+  </data>
+  <data name="Store_LabelPreviewTitle" xml:space="preserve">
+    <value>Sticker preview</value>
+  </data>
+  <data name="Store_SecProfileTitle" xml:space="preserve"><value>Store profile</value></data>
+  <data name="Store_SecProfileDesc" xml:space="preserve"><value>Your store's logo, name and contact details.</value></data>
+  <data name="Store_SecRegionTitle" xml:space="preserve"><value>Language, currency and tax</value></data>
+  <data name="Store_SecRegionDesc" xml:space="preserve"><value>The language of receipts and labels, the currency prices are shown in and how tax is applied.</value></data>
+  <data name="Store_SecReceiptsTitle" xml:space="preserve"><value>Receipts</value></data>
+  <data name="Store_SecReceiptsDesc" xml:space="preserve"><value>The printer and paper width used for sale receipts.</value></data>
+  <data name="Store_SecLabelsTitle" xml:space="preserve"><value>Labels</value></data>
+  <data name="Store_SecLabelsDesc" xml:space="preserve"><value>The printer, sticker size and the lines printed on product labels.</value></data>
+  <data name="Store_SecAlertsTitle" xml:space="preserve"><value>Sign-out and stock alerts</value></data>
+  <data name="Store_SecAlertsDesc" xml:space="preserve"><value>When an idle screen signs out and when an item counts as low stock.</value></data>
 </root>

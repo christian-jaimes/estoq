@@ -79,6 +79,9 @@
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="#242321" />
       <Color x:Key="EqGoldTintColor">#E6D9C2</Color>
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="{StaticResource EqGoldTintColor}" />
+      <!-- The printed sticker is white paper with black ink in every theme (Store settings, label mock-up). -->
+      <SolidColorBrush x:Key="EqLabelPaperBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="EqLabelInkBrush" Color="#1A1A1A" />
       <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="{StaticResource EqGoldTintColor}" />
       <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="{StaticResource EqGoldTintColor}" />
       <!-- Translucent selected tint for overlays drawn above content (KPI cards, active filters): the content stays visible. -->
@@ -92,6 +95,7 @@
       <SolidColorBrush x:Key="EqSuccessBrush" Color="#2E7D32" />
       <SolidColorBrush x:Key="EqWarningBrush" Color="#A87532" />
       <SolidColorBrush x:Key="EqDangerBrush" Color="#C14A44" />
+      <SolidColorBrush x:Key="EqOnDangerBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="EqInfoBrush" Color="#3B6FB6" />
       <SolidColorBrush x:Key="EqChart1Brush" Color="#C4912A" />
       <SolidColorBrush x:Key="EqChart2Brush" Color="#2563D9" />
@@ -139,6 +143,9 @@
       <!-- Accent subtle (#3A3226): selected backgrounds. Hover fill is a step lighter than the surface. -->
       <Color x:Key="EqGoldTintColor">#3A3226</Color>
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="{StaticResource EqGoldTintColor}" />
+      <!-- The printed sticker is white paper with black ink in every theme (Store settings, label mock-up). -->
+      <SolidColorBrush x:Key="EqLabelPaperBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="EqLabelInkBrush" Color="#1A1A1A" />
       <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="{StaticResource EqGoldTintColor}" />
       <SolidColorBrush x:Key="EqDropdownSelectedBrush" Color="{StaticResource EqGoldTintColor}" />
       <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="#2EB7985E" Opacity="1" />
@@ -150,6 +157,7 @@
       <SolidColorBrush x:Key="EqSuccessBrush" Color="#81C784" />
       <SolidColorBrush x:Key="EqWarningBrush" Color="#E0B66C" />
       <SolidColorBrush x:Key="EqDangerBrush" Color="#E57373" />
+      <SolidColorBrush x:Key="EqOnDangerBrush" Color="#1F1C18" />
       <SolidColorBrush x:Key="EqInfoBrush" Color="#64A6E7" />
       <SolidColorBrush x:Key="EqChart1Brush" Color="#BC8A26" />
       <SolidColorBrush x:Key="EqChart2Brush" Color="#3B82F6" />
@@ -192,12 +200,15 @@
       <SolidColorBrush x:Key="EqGoldInkBrush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqOnGoldBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
       <SolidColorBrush x:Key="EqGoldTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="EqLabelPaperBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="EqLabelInkBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqPickerSelectedDayBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqSelectedOverlayBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.25" />
       <SolidColorBrush x:Key="EqHoverFillBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqSuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqWarningBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqDangerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="EqOnDangerBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqInfoBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqChart1Brush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqChartMutedBrush" Color="{ThemeResource SystemColorGrayTextColor}" />

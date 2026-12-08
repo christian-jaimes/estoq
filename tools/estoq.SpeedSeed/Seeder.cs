@@ -139,10 +139,10 @@ internal sealed partial class Seeder(SqliteConnection c, int variantTarget, int 
         var now = Db.Utc(DateTime.UtcNow);
         // Categories
         string[] categories = ["Menswear", "Womenswear", "Kidswear", "Unisex", "Footwear", "Accessories", "Sportswear", "Outerwear", "Denim", "Formalwear", "Swimwear", "Underwear"];
-        var cat = Stmt.Insert(c, "categories", "category_id", "category_name", "slug", "description", "is_active").Transaction(_tx);
+        var cat = Stmt.Insert(c, "categories", "category_id", "category_name", "description", "is_active").Transaction(_tx);
         for (var i = 0; i < categories.Length; i++)
         {
-            cat.Run(i + 1, categories[i], categories[i].ToLowerInvariant(), categories[i] + " for the speed check", 1);
+            cat.Run(i + 1, categories[i], categories[i] + " for the speed check", 1);
         }
 
         // Colours

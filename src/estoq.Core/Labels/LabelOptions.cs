@@ -18,6 +18,9 @@ public sealed record LabelContent(bool Name, bool Size, bool Colour, bool Sku, b
 {
     public static LabelContent All { get; } = new(true, true, true, true, true, true);
 
+    /// <summary>What a store that never chose shows: every line except the SKU (the barcode already identifies the variant).</summary>
+    public static LabelContent Default { get; } = All with { Sku = false };
+
     /// <summary>"name,size,colour,sku,price,digits" in the settings; "-" when every line is off.</summary>
     public string ToKey()
     {
@@ -31,12 +34,12 @@ public sealed record LabelContent(bool Name, bool Size, bool Colour, bool Sku, b
         return parts.Count == 0 ? "-" : string.Join(',', parts);
     }
 
-    /// <summary>Reads a stored key; nothing stored means everything shows.</summary>
+    /// <summary>Reads a stored key; nothing stored means the defaults (everything except the SKU).</summary>
     public static LabelContent FromKey(string? key)
     {
         if (string.IsNullOrWhiteSpace(key))
         {
-            return All;
+            return Default;
         }
 
         var parts = key.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);

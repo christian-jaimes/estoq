@@ -21,6 +21,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     /// <summary>Rows added each time the table is scrolled near its end (no pager).</summary>
     public const int BatchSize = 25;
 
+    private readonly IProductImages _images;
     private readonly IMovementsService _movements;
     private readonly ISessionService _session;
     private readonly ILocalizer _localizer;
@@ -59,8 +60,10 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         IGlobalSearchService globalSearch,
         IInventoryService inventory,
         IDisplayFormat display,
-        ICsvExportService exporter)
+        ICsvExportService exporter,
+        IProductImages images)
     {
+        _images = images;
         _display = display;
         _exporter = exporter;
         _inventory = inventory;
@@ -226,9 +229,20 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool DetailHasReceipt { get; set; }
 
-    /// <summary>True when the open movement is not a sale and its product is still listed in Inventory, so "View product" is offered.</summary>
+    /// <summary>True when the open movement's product is still listed in Inventory, so "View product" is offered (every type; sales and returns also offer "View sale").</summary>
     [ObservableProperty]
     public partial bool DetailHasProduct { get; set; }
+
+    /// <summary>"View product" sits beside "View sale" (second column) for sales and returns, and fills the row alone for every other type.</summary>
+    public int DetailProductColumn => DetailHasReceipt ? 1 : 0;
+
+    public int DetailProductSpan => DetailHasReceipt ? 1 : 2;
+
+    partial void OnDetailHasReceiptChanged(bool value)
+    {
+        OnPropertyChanged(nameof(DetailProductColumn));
+        OnPropertyChanged(nameof(DetailProductSpan));
+    }
 
     public void Dispose()
     {
@@ -569,7 +583,8 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
     {
         foreach (var movement in movements)
         {
-            Rows.Add(new MovementRowViewModel(movement, _localizer, Rows.Count % 2 == 1));
+            Rows.Add(new MovementRowViewModel(movement, _localizer, Rows.Count % 2 == 1,
+                _images.ThumbnailOfVariant(movement.ArticleId), _images.InitialOfVariant(movement.ArticleId)));
         }
     }
 
@@ -628,7 +643,7 @@ public sealed partial class MovementsViewModel : ObservableObject, IDisposable
         DetailValueText = (movement.Value < 0 ? "−" : string.Empty) + CurrencyFormat.Amount(Math.Abs(movement.Value), Currency, culture);
         DetailReferenceText = row.ReferenceText;
         DetailHasReceipt = MovementKinds.HasReceipt(movement.Kind) && movement.ReceiptNumber.Length > 0;
-        _detailProductId = movement.Kind == MovementKind.Sale ? string.Empty : _inventory.FindProductId(movement.ArticleId) ?? string.Empty;
+        _detailProductId = _inventory.FindProductId(movement.ArticleId) ?? string.Empty;
         DetailHasProduct = _detailProductId.Length > 0;
         DetailNoteText = movement.Description;
         DetailHasNote = movement.Description.Length > 0;

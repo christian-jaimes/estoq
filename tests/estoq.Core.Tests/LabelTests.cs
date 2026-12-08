@@ -150,51 +150,61 @@ public class LabelTests
             Assert.True(box.Right <= width - LabelLayout.Margin + 0.001);
             Assert.True(box.Bottom <= height - LabelLayout.Margin + 0.001);
         });
-        for (var i = 1; i < boxes.Count; i++)
+        // Boxes that share horizontal space never overlap vertically (the two columns sit side by side).
+        for (var i = 0; i < boxes.Count; i++)
         {
-            Assert.True(boxes[i].Y >= boxes[i - 1].Bottom - 0.001);
+            for (var j = i + 1; j < boxes.Count; j++)
+            {
+                var sideBySide = boxes[i].Right <= boxes[j].X + 0.001 || boxes[j].Right <= boxes[i].X + 0.001;
+                Assert.True(sideBySide || boxes[j].Y >= boxes[i].Bottom - 0.001);
+            }
         }
 
         Assert.True(layout.BarcodeBox!.Height >= LabelLayout.MinBarcodeHeight - 0.001);
     }
 
     [Fact]
-    public void TallLabelShowsEveryLineInTheDocumentedOrder()
+    public void TallLabelCentersNameThenVariantLeftPriceRightThenBarcode()
     {
         var layout = LabelLayout.Build(new LabelSize(60, 40), Sample(InternalBarcode.FromSequence(7)));
         Assert.Equal(
-            ["Hugo Boss T-shirt, Red graphic", "Size: L", "Color: White", "SKU: TS001-W-L", "Price: $24.00", InternalBarcode.FromSequence(7)],
+            ["Hugo Boss T-shirt, Red graphic", "L  White", "$24.00", InternalBarcode.FromSequence(7)],
             layout.Texts.Select(t => t.Text).ToArray());
         Assert.True(layout.Texts[0].Bold);
+        Assert.Equal(LabelAlign.Center, layout.Texts[0].Align);
         Assert.Equal(LabelAlign.Center, layout.Texts[^1].Align);
+        Assert.DoesNotContain(layout.Texts, t => t.Text.Contains("SKU", StringComparison.Ordinal));
+
+        // Variant at the left, price at the right, both inside the bars and above them.
+        var variant = layout.Texts[1];
+        var price = layout.Texts[2];
+        Assert.Equal(LabelAlign.Left, variant.Align);
+        Assert.Equal(LabelAlign.Right, price.Align);
+        Assert.Equal(variant.Box.Y, price.Box.Y);
+        Assert.True(price.Box.Right <= layout.BarcodeBox!.Right + 0.001);
+        Assert.True(variant.Box.X >= layout.BarcodeBox.X - 0.001);
+        Assert.True(layout.BarcodeBox.Y >= variant.Box.Bottom - 0.001);
+
+        // The block is centered top to bottom.
+        Assert.Equal(layout.Texts[0].Box.Y, 40 - layout.Texts[^1].Box.Bottom, 3);
     }
 
     [Fact]
-    public void SmallLabelsDropSkuThenColorThenSizeButKeepThePrice()
+    public void TinyLabelsDropTheInfoLineButKeepTheBarcode()
     {
         var small = LabelLayout.Build(new LabelSize(50, 25), Sample(InternalBarcode.FromSequence(7)));
-        Assert.DoesNotContain(small.Texts, t => t.Text.StartsWith("SKU:", StringComparison.Ordinal));
-        Assert.Contains(small.Texts, t => t.Text.StartsWith("Price:", StringComparison.Ordinal));
+        Assert.Contains(small.Texts, t => t.Text == "L  White");
 
-        var tiny = LabelLayout.Build(new LabelSize(40, 20), Sample(InternalBarcode.FromSequence(7)));
-        Assert.Contains(tiny.Texts, t => t.Text.StartsWith("Price:", StringComparison.Ordinal));
-        Assert.DoesNotContain(tiny.Texts, t => t.Text.StartsWith("SKU:", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void CaptionsFollowTheStoreLanguage()
-    {
-        var data = Sample(InternalBarcode.FromSequence(7)) with { Captions = new LabelCaptions("Talla:", "Color:", "SKU:", "Precio:") };
-        var layout = LabelLayout.Build(new LabelSize(60, 40), data);
-        Assert.Contains(layout.Texts, t => t.Text == "Talla: L");
-        Assert.Contains(layout.Texts, t => t.Text == "Precio: $24.00");
+        var tiny = LabelLayout.Build(new LabelSize(40, 16), Sample(InternalBarcode.FromSequence(7)));
+        Assert.DoesNotContain(tiny.Texts, t => t.Text == "L  White");
+        Assert.True(tiny.BarcodeBox!.Height >= LabelLayout.MinBarcodeHeight - 0.001);
     }
 
     [Fact]
     public void OneSizeItemsLeaveOutTheEmptyLines()
     {
         var layout = LabelLayout.Build(new LabelSize(60, 40), Sample(InternalBarcode.FromSequence(7), size: string.Empty, colour: string.Empty));
-        Assert.DoesNotContain(layout.Texts, t => t.Text.StartsWith("Size:", StringComparison.Ordinal) || t.Text.StartsWith("Color:", StringComparison.Ordinal));
+        Assert.Contains(layout.Texts, t => t.Text == "$24.00");
     }
 
     [Fact]
@@ -235,7 +245,9 @@ public class LabelTests
     {
         var some = new LabelContent(true, false, true, false, true, false);
         Assert.Equal(some, LabelContent.FromKey(some.ToKey()));
-        Assert.Equal(LabelContent.All, LabelContent.FromKey(string.Empty));
+        Assert.Equal(LabelContent.Default, LabelContent.FromKey(string.Empty));
+        Assert.False(LabelContent.Default.Sku);
+        Assert.True(LabelContent.Default.Price);
         Assert.Equal(new LabelContent(false, false, false, false, false, false), LabelContent.FromKey("-"));
     }
 
@@ -269,7 +281,6 @@ public class LabelTests
         var data = Source().ToData(settings, Words);
         Assert.Equal("TS001-W-L", data.BarcodeValue);
         var layout = LabelLayout.Build(new LabelSize(60, 40), data);
-        Assert.DoesNotContain(layout.Texts, t => t.Text.StartsWith("SKU:", StringComparison.Ordinal));
         Assert.NotNull(layout.Barcode);
     }
 
@@ -278,7 +289,7 @@ public class LabelTests
     {
         var settings = LabelPrinterSettings.Default with { Content = new LabelContent(false, false, false, false, true, false) };
         var layout = LabelLayout.Build(new LabelSize(60, 40), Source().ToData(settings, Words));
-        Assert.Equal(["Price: $24.00"], layout.Texts.Select(t => t.Text).ToArray());
+        Assert.Equal(["$24.00"], layout.Texts.Select(t => t.Text).ToArray());
         Assert.NotNull(layout.BarcodeBox);
         Assert.True(layout.BarcodeBox!.Height >= LabelLayout.MinBarcodeHeight);
     }

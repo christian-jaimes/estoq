@@ -133,7 +133,7 @@
             <ColumnDefinition Width="{x:Bind ViewModel.Layout.WidthC, Mode=OneWay}" />
             <ColumnDefinition Width="110" />
             <ColumnDefinition Width="120" />
-            <ColumnDefinition Width="120" />
+            <ColumnDefinition Width="136" />
           </Grid.ColumnDefinitions>
           <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('MasterData_Col_Name')}" Style="{StaticResource EqTableHeaderTextStyle}" />
           <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Layout.HeaderA, Mode=OneWay}" Style="{StaticResource EqTableHeaderTextStyle}" TextTrimming="CharacterEllipsis" />
@@ -168,7 +168,7 @@
                         <ColumnDefinition Width="{x:Bind Layout.WidthC, Mode=OneWay}" />
                         <ColumnDefinition Width="110" />
                         <ColumnDefinition Width="120" />
-                        <ColumnDefinition Width="120" />
+                        <ColumnDefinition Width="136" />
                       </Grid.ColumnDefinitions>
 
                       <!-- Name, with the colour swatch in front for colors. -->
@@ -188,18 +188,18 @@
                       <!-- Actions: arrows for sizes (only while sorted by Order), then the delete icon. -->
                       <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind local:MasterDataBindings.Visible(Layout.ShowOrder), Mode=OneWay}">
-                          <Button Style="{StaticResource EqPlainIconButtonStyle}" Width="32" Height="32" Click="OnMoveUpClick"
+                          <Button Style="{StaticResource EqSecondaryButtonStyle}" Width="36" MinWidth="0" Height="{StaticResource EqControlHeight}" Padding="0" Click="OnMoveUpClick"
                                   Opacity="{x:Bind local:MasterDataBindings.DimUnlessEnabled(CanMoveUp), Mode=OneWay}"
                                   AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_MoveUp')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('MasterData_MoveUp')}">
                             <FontIcon Glyph="&#xE5D8;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
                           </Button>
-                          <Button Style="{StaticResource EqPlainIconButtonStyle}" Width="32" Height="32" Click="OnMoveDownClick"
+                          <Button Style="{StaticResource EqSecondaryButtonStyle}" Width="36" MinWidth="0" Height="{StaticResource EqControlHeight}" Padding="0" Click="OnMoveDownClick"
                                   Opacity="{x:Bind local:MasterDataBindings.DimUnlessEnabled(CanMoveDown), Mode=OneWay}"
                                   AutomationProperties.Name="{x:Bind services:Loc.Get('MasterData_MoveDown')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('MasterData_MoveDown')}">
                             <FontIcon Glyph="&#xE5DB;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
                           </Button>
                         </StackPanel>
-                        <Button Style="{StaticResource EqPlainIconButtonStyle}" Width="32" Height="32" Click="OnRemoveClick"
+                        <Button Style="{StaticResource EqSecondaryButtonStyle}" Width="36" MinWidth="0" Height="{StaticResource EqControlHeight}" Padding="0" Click="OnRemoveClick"
                                 Opacity="{x:Bind local:MasterDataBindings.DimUnlessAllowed(CanRemove)}"
                                 AutomationProperties.Name="{x:Bind RemoveToolTip}" ToolTipService.ToolTip="{x:Bind RemoveToolTip}">
                           <FontIcon Glyph="&#xE872;" Style="{StaticResource EqDeleteIconStyle}" />
@@ -303,8 +303,7 @@
     </Border>
   </Grid>
 
-    <!-- Add and edit pop-up, over the whole page. -->
-    <local:MasterEditorDialog Canvas.ZIndex="3" />
+    <!-- The add and edit pop-up lives in the shell (ShellPage.xaml) so its dimmed layer covers the whole app, sidebar and top bar included. -->
     <controls:SkeletonLayer x:Name="Skeleton" KpiCount="5" ColumnCount="5" />
   </Grid>
 </Page>

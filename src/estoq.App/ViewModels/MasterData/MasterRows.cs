@@ -20,6 +20,12 @@ internal static class MasterKeys
         _ => "",
     };
 
+    /// <summary>A brand's price tier in the app language; a value that is not one of the tiers is shown as stored.</summary>
+    public static string TierLabel(string value, ILocalizer localizer) =>
+        Estoq.Core.MasterData.MasterDataRules.PriceTiers.Any(tier => string.Equals(tier, value, StringComparison.OrdinalIgnoreCase))
+            ? localizer["MasterData_Tier_" + value.Replace(" ", string.Empty).Replace("-", string.Empty)]
+            : value;
+
     /// <summary>"Used by 3 products, 2 sizes", or "Not used yet".</summary>
     public static string Usage(MasterRecord record, ILocalizer localizer)
     {
@@ -83,9 +89,9 @@ public sealed partial class MasterLayout : ObservableObject
         string H(string key) => l["MasterData_Col_" + key];
         (HeaderA, HeaderB, HeaderC, WidthA, WidthB, WidthC) = kind switch
         {
-            MasterKind.ProductTypes => (H("Code"), H("Department"), H("DefaultCategory"), Px(100), Px(150), Px(180)),
+            MasterKind.ProductTypes => (H("Code"), H("DefaultCategory"), string.Empty, Px(100), Px(220), Px(0)),
             MasterKind.Brands => (H("Code"), H("Country"), H("PriceTier"), Px(100), Px(160), Px(140)),
-            MasterKind.Categories => (H("Slug"), H("Description"), string.Empty, Px(180), Px(320), Px(0)),
+            MasterKind.Categories => (H("Description"), string.Empty, string.Empty, Px(420), Px(0), Px(0)),
             MasterKind.Colors => (H("Code"), H("Hex"), H("Family"), Px(100), Px(110), Px(150)),
             _ => (H("ProductType"), H("Code"), H("Order"), Px(180), Px(100), Px(90)),
         };
@@ -106,9 +112,9 @@ public sealed partial class MasterRowViewModel : ObservableObject
         IsAlternateRow = isAlternate;
         (CellA, CellB, CellC) = record.Kind switch
         {
-            MasterKind.ProductTypes => (record.Code, record.Text1, record.ParentName),
-            MasterKind.Brands => (record.Code, record.Text1, record.Text2),
-            MasterKind.Categories => (record.Text1, record.Text2, string.Empty),
+            MasterKind.ProductTypes => (record.Code, record.ParentName, string.Empty),
+            MasterKind.Brands => (record.Code, record.Text1, MasterKeys.TierLabel(record.Text2, localizer)),
+            MasterKind.Categories => (record.Text1, string.Empty, string.Empty),
             MasterKind.Colors => (record.Code, record.Text1, record.Text2),
             _ => (record.ParentName, record.Code, record.SortOrder.ToString("N0", localizer.Culture)),
         };

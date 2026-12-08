@@ -77,15 +77,6 @@ public sealed partial class SalesPage : Page
 
     public SalesViewModel ViewModel { get; }
 
-    private void OnRowMenuClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { DataContext: SaleRowViewModel row } anchor)
-        {
-            ViewModel.View(row);
-            ShowMenu(anchor, row);
-        }
-    }
-
     private void OnDateClick(object sender, RoutedEventArgs e) =>
         FilterFlyouts.ShowDateRange((FrameworkElement)sender, ViewModel.Dates, ViewModel.Culture, ViewModel.ApplyDates);
 
@@ -113,28 +104,4 @@ public sealed partial class SalesPage : Page
 
     /// <summary>Load on scroll: adds the next batch of sales while the end of the table is near, or the rows do not fill the view yet.</summary>
     private void LoadMoreIfNeeded() => TableLazyLoad.LoadMoreIfNeeded(TableScroll, () => ViewModel.HasMore, ViewModel.LoadMore);
-
-    /// <summary>The row menu (the three dots on a table row): view, print receipt, return (docs/features/sales.md). Built here because menu items cannot bind to a row template.</summary>
-    private void ShowMenu(FrameworkElement anchor, SaleRowViewModel row)
-    {
-        var menu = new MenuFlyout();
-        menu.Items.Add(MenuItem("Sales_MenuView", "", () => ViewModel.View(row), isEnabled: true));
-        menu.Items.Add(MenuItem("Sales_MenuPrint", "", () => _ = ViewModel.PrintReceiptOfAsync(row), isEnabled: true));
-        menu.Items.Add(new MenuFlyoutSeparator());
-        menu.Items.Add(MenuItem("Sales_MenuReturn", "", () => ViewModel.StartReturn(row), SalesViewModel.CanReturn(row)));
-        menu.Items.Add(MenuItem("Sales_MenuVoid", "", () => ViewModel.StartVoid(row), ViewModel.CanVoid(row)));
-        menu.ShowAt(anchor);
-    }
-
-    private static MenuFlyoutItem MenuItem(string textKey, string glyph, Action invoke, bool isEnabled)
-    {
-        var item = new MenuFlyoutItem
-        {
-            Text = Loc.Get(textKey),
-            IsEnabled = isEnabled,
-            Icon = new FontIcon { Glyph = glyph, FontFamily = (FontFamily)Application.Current.Resources["EqIconFont"] },
-        };
-        item.Click += (_, _) => invoke();
-        return item;
-    }
 }

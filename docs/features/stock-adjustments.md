@@ -39,8 +39,10 @@ Cancel or Esc in the confirmation goes back to the form with everything kept. Af
 - The counted quantity is the new stock, so there is no separate "new stock" column: the input column is the new stock, and the stepper and the difference beside it stay in step with it.
 - Damaged and Lost can only decrease stock (counted quantity cannot be above current stock). Recount and Sold without stock may go either way. Stock never goes below zero.
 - Scanning or choosing an item that is already in the list does not add it twice.
+- The search results look like the point of sale search ([[point-of-sale]]): picture (or first letter) with the variant's colour dot at its bottom right, the name with colour and size, SKU, barcode and stock on hand.
 - Sample data: each changed item appends one row to `data/dummy_stock_movements.csv` with movement type `recount`, `correction` (sold without stock), `defect` (damaged) or `lost`, and the signed difference as `stock_quantity`. Items without a difference write nothing. The reference and notes go in `movement_description` and the signed-in person in `staff_id`; the reason is kept by the back end's audit log.
 - Confirm step (CPT26): Apply adjustment opens the "Confirm adjustment" overlay over the whole pop-up with the changed items; only Confirm writes to the sample data. Same button morph as the sale and Add product confirmations ([[point-of-sale]], [[add-product]]; "Confirm button morph" in ui-implementation.md): Confirm, check (about 0.7 s), "New adjustment"; Cancel becomes Close. Phases live in `AdjustmentConfirmPhase` on `StockAdjustmentViewModel`; Esc steps back before saving and closes after.
 - Not built yet: opening the pop-up from a "sold without stock" notification with that item already added (notifications do not carry the article yet).
 
 Sample data: each adjusted item is appended to `data/dummy_stock_movements.csv` with `movement_description` set to `<reference> - <note>` (one of them alone when the other is empty).
+The adjustment table shows the same picture and colour dot as the search results: the first picture linked to the variant, else the product picture, else the placeholder letters.

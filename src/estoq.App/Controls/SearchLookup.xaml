@@ -9,6 +9,9 @@
        accordion height and sliding rows. Hosts change only the content (ItemsSource, ItemTemplate, Header) and the size. -->
   <Grid x:Name="Host">
     <TextBox x:Name="Input" Style="{StaticResource EqSearchTextBoxStyle}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+    <!-- Shown from the first typed or scanned character until the results are in, so the person knows the search is working. -->
+    <ProgressRing x:Name="ScanBusy" Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,46,0"
+                  IsActive="False" Visibility="Collapsed" IsHitTestVisible="False" Foreground="{ThemeResource EqGoldBrush}" />
     <Popup x:Name="Dropdown" ShouldConstrainToRootBounds="False" IsLightDismissEnabled="False">
       <Border x:Name="ResultsPanel" Padding="6" Margin="0,4,0,0" controls:AccordionMotion.IsEnabled="True"
               Background="{ThemeResource EqDropdownBackgroundBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"

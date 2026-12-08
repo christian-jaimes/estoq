@@ -190,17 +190,17 @@
 
           <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}" Padding="20,0,20,0" CornerRadius="12,12,0,0" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="150" />
-              <ColumnDefinition Width="150" />
               <ColumnDefinition Width="*" MinWidth="220" />
+              <ColumnDefinition Width="150" />
+              <ColumnDefinition Width="150" />
               <ColumnDefinition Width="130" />
               <ColumnDefinition Width="80" />
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Movements_ColDate')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+            <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Movements_ColProduct')}" Style="{StaticResource EqTableHeaderTextStyle}" />
             <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Movements_ColType')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-            <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Movements_ColProduct')}" Style="{StaticResource EqTableHeaderTextStyle}" />
-            <TextBlock Grid.Column="4" Text="{x:Bind services:Loc.Get('Movements_ColQuantity')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Movements_ColDate')}" Style="{StaticResource EqTableHeaderTextStyle}" />
             <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Movements_ColStaff')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+            <TextBlock Grid.Column="4" Text="{x:Bind services:Loc.Get('Movements_ColQuantity')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
           </Grid>
 
           <ScrollViewer x:Name="TableScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
@@ -222,30 +222,36 @@
                               Visibility="{x:Bind local:MovementsBindings.Visible(IsSelected), Mode=OneWay}" />
                       <Grid Padding="20,8,20,8" ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" MinWidth="220" />
                           <ColumnDefinition Width="150" />
-              <ColumnDefinition Width="150" />
-              <ColumnDefinition Width="*" MinWidth="220" />
-              <ColumnDefinition Width="130" />
-              <ColumnDefinition Width="80" />
+                          <ColumnDefinition Width="150" />
+                          <ColumnDefinition Width="130" />
+                          <ColumnDefinition Width="80" />
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Column="0" Text="{x:Bind DateText}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" />
-
-                        <!-- Type: the shared StatusBadge (dot plus words). -->
-                        <controls:StatusBadge Grid.Column="1" Kind="{x:Bind KindBadge}" Text="{x:Bind KindText}" HorizontalAlignment="Left" VerticalAlignment="Center" />
-
-                        <!-- Product: colour swatch, name, and size / colour below. -->
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                          <Ellipse Width="28" Height="28" VerticalAlignment="Center"
-                                   Fill="{x:Bind views:InventoryBindings.SwatchFill(ColourHex)}"
-                                   Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
-                                   Visibility="{x:Bind local:MovementsBindings.Visible(HasSwatch)}" />
+                        <!-- Product: picture (variant picture, else the product picture) with the colour dot, name, and size / colour below. -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                          <Grid Width="40" Height="40" VerticalAlignment="Center">
+                            <controls:ProductPicture Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}"
+                                                     FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="80"
+                                                     FontSize="{StaticResource EqFontXl}" />
+                            <Ellipse Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"
+                                     Fill="{x:Bind views:InventoryBindings.SwatchFill(ColourHex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                                     Visibility="{x:Bind HasColour}" />
+                          </Grid>
                           <StackPanel VerticalAlignment="Center" Spacing="1">
                             <TextBlock Text="{x:Bind ProductName}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{x:Bind VariantText}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis"
                                        Visibility="{x:Bind local:MovementsBindings.Visible(HasVariant)}" />
                           </StackPanel>
                         </StackPanel>
+
+                        <!-- Type: the shared StatusBadge (dot plus words). -->
+                        <controls:StatusBadge Grid.Column="1" Kind="{x:Bind KindBadge}" Text="{x:Bind KindText}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+
+                        <TextBlock Grid.Column="2" Text="{x:Bind DateText}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" />
+
+                        <TextBlock Grid.Column="3" Text="{x:Bind StaffText}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" />
 
                         <!-- Quantity: green when stock went up, red when it went down. -->
                         <TextBlock Grid.Column="4" Text="{x:Bind QuantityText}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Right"
@@ -254,8 +260,6 @@
                         <TextBlock Grid.Column="4" Text="{x:Bind QuantityText}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Right"
                                    Foreground="{ThemeResource EqDangerBrush}"
                                    Visibility="{x:Bind local:MovementsBindings.Hidden(IsIncoming)}" />
-
-                        <TextBlock Grid.Column="3" Text="{x:Bind StaffText}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" />
                       </Grid>
                     </Grid>
                   </DataTemplate>
@@ -373,9 +377,9 @@
           </StackPanel>
         </ScrollViewer>
 
-        <!-- Detail actions: View sale (sales and returns) and View product (every type except a sale). -->
-        <StackPanel Grid.Row="1" Spacing="8">
-          <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
+        <!-- Detail actions: sales and returns show View sale and View product side by side; every other type shows View product alone. -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+          <Button Grid.Column="0" Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
                   Command="{x:Bind ViewModel.ViewSaleCommand}"
                   Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.DetailHasReceipt), Mode=OneWay}">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -383,7 +387,8 @@
               <TextBlock Text="{x:Bind services:Loc.Get('Movements_ViewSale')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Button>
-          <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
+          <Button Grid.Column="{x:Bind ViewModel.DetailProductColumn, Mode=OneWay}" Grid.ColumnSpan="{x:Bind ViewModel.DetailProductSpan, Mode=OneWay}"
+                  Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Stretch"
                   Command="{x:Bind ViewModel.ViewProductCommand}"
                   Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.DetailHasProduct), Mode=OneWay}">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -391,7 +396,7 @@
               <TextBlock Text="{x:Bind services:Loc.Get('Movements_ViewProduct')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Button>
-        </StackPanel>
+        </Grid>
       </Grid>
     </Border>
   </Grid>

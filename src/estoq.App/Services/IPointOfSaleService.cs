@@ -5,7 +5,20 @@ using Estoq.Core.Setup;
 namespace Estoq.App.Services;
 
 /// <summary>A sellable variant as the till sees it. The price is in the base currency.</summary>
-public sealed record SaleVariant(string VariantId, string Name, string Sku, string Barcode, decimal UnitPrice, int OnHand);
+public sealed record SaleVariant(
+    string VariantId,
+    string Name,
+    string Sku,
+    string Barcode,
+    decimal UnitPrice,
+    int OnHand,
+    string? Hex = null,
+    string? ThumbnailFile = null,
+    string Initial = "")
+{
+    /// <summary>True when the variant has a colour to show as a dot on its picture.</summary>
+    public bool HasColour => Hex is { Length: 7 };
+}
 
 /// <summary>The store settings the till reads: currencies and rates, tax, discount rules (docs/features/point-of-sale.md).</summary>
 public sealed record SaleSettings(

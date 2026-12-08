@@ -102,7 +102,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
     public partial bool LabelShowColour { get; set; } = true;
 
     [ObservableProperty]
-    public partial bool LabelShowSku { get; set; } = true;
+    public partial bool LabelShowSku { get; set; }
 
     [ObservableProperty]
     public partial bool LabelShowPrice { get; set; } = true;
@@ -263,6 +263,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         StoreNameError = EmailError = BaseCurrencyError = TaxRateError = TimeoutError = LowStockError = string.Empty;
         Suggestions.Clear();
         _loading = false;
+        RefreshLabelPreview();
         OnPropertyChanged(nameof(NoAcceptedText));
         OnPropertyChanged(nameof(IsDirty));
         _ = LoadPreviewAsync();
@@ -280,6 +281,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         BuildLabelBarcodeChoices();
         LabelBarcodeIndex = keepBarcode;
         _loading = false;
+        RefreshLabelPreview();
         OnPropertyChanged(nameof(TaxModeText));
         OnPropertyChanged(nameof(NoAcceptedText));
         OnPropertyChanged(nameof(LogoButtonText));
@@ -517,7 +519,32 @@ public sealed partial class StoreSettingsViewModel : ObservableObject
         }
     }
 
-    private void Touch() => OnPropertyChanged(nameof(IsDirty));
+    private void Touch()
+    {
+        OnPropertyChanged(nameof(IsDirty));
+        RefreshLabelPreview();
+    }
+
+    /// <summary>
+    /// The sticker as it would print with the choices on screen: the real layout (<see cref="LabelLayout"/>) built from a sample
+    /// variant, so the mock-up follows every switch, the size and the barcode choice, and the language of the captions.
+    /// </summary>
+    public LabelLayout? LabelPreviewLayout { get; private set; }
+
+    /// <summary>The size of the sticker in the mock-up, for example "50 × 25 mm".</summary>
+    public string LabelPreviewSizeText => LabelChoice().Size.Display;
+
+    private void RefreshLabelPreview()
+    {
+        var options = LabelChoice();
+        var sample = new LabelSource(
+            _localizer["Labels_SampleName"], _localizer["Labels_SampleSize"], _localizer["Labels_SampleColour"], "HSC-NVY-M",
+            Estoq.Core.Products.InternalBarcode.FromSequence(47087), "7141768612869", "$104.99");
+        var captions = new LabelCaptions(_localizer["Labels_Size"], _localizer["Labels_Colour"], _localizer["Labels_Sku"], _localizer["Labels_Price"]);
+        LabelPreviewLayout = LabelLayout.Build(options.Size, sample.ToData(options, captions));
+        OnPropertyChanged(nameof(LabelPreviewLayout));
+        OnPropertyChanged(nameof(LabelPreviewSizeText));
+    }
 
     partial void OnStoreNameChanged(string value) { StoreNameError = string.Empty; Touch(); }
 

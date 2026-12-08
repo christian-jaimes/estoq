@@ -50,12 +50,12 @@ public sealed partial class InventoryPage : Page
         }
     }
 
-    /// <summary>The print icon on a variant row (Variants tab).</summary>
+    /// <summary>The print icon on a variant row (Variants tab): asks how many labels, then prints them.</summary>
     private void OnPrintVariantLabel(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: string sku })
+        if (sender is FrameworkElement { Tag: string sku } anchor)
         {
-            _ = ViewModel.PrintVariantLabelAsync(sku);
+            PrintCopiesFlyout.Show(anchor, copies => _ = ViewModel.PrintVariantLabelAsync(sku, copies));
         }
     }
 
@@ -118,6 +118,23 @@ public sealed partial class InventoryPage : Page
     private void OnTableViewChanged(object? sender, ScrollViewerViewChangedEventArgs e) => LoadMoreIfNeeded();
 
     private void OnTableSizeChanged(object sender, SizeChangedEventArgs e) => LoadMoreIfNeeded();
+
+    /// <summary>Double-clicking a movement in the History tab opens the Movements page on that movement.</summary>
+    private void OnMovementDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: MovementRowViewModel row })
+        {
+            ViewModel.OpenMovement(row);
+            e.Handled = true;
+        }
+    }
+
+    private void OnHistoryViewChanged(object? sender, ScrollViewerViewChangedEventArgs e) => LoadMoreHistoryIfNeeded();
+
+    private void OnHistorySizeChanged(object sender, SizeChangedEventArgs e) => LoadMoreHistoryIfNeeded();
+
+    /// <summary>Lazy load for the detail panel's History tab, same rule as the table.</summary>
+    private void LoadMoreHistoryIfNeeded() => TableLazyLoad.LoadMoreIfNeeded(HistoryScroll, () => ViewModel.HasMoreHistory, ViewModel.LoadMoreHistory);
 
     /// <summary>Lazy load: adds the next batch of rows while the end of the table is near, or the rows do not fill the view yet.</summary>
     private void LoadMoreIfNeeded() => TableLazyLoad.LoadMoreIfNeeded(TableScroll, () => ViewModel.HasMore, ViewModel.LoadMore);

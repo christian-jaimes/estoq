@@ -116,15 +116,42 @@ public sealed partial class ShellViewModel : ObservableObject, IScreenReset
     /// </summary>
     public bool UpdateSearchResults(string text)
     {
-        var found = _search.Search(text, _searchFilter);
-        if (_searchFilter is { } chosen
-            && (chosen == SearchHitKind.Receipt ? found.ReceiptCount : found.ProductCount) == 0)
+        var (found, resetFilter) = Find(text, _searchFilter);
+        if (resetFilter)
         {
-            // The chosen type has nothing for this text: its chip disappears, so go back to all results.
             SetSearchFilter(null);
-            found = _search.Search(text, null);
         }
 
+        return ApplyResults(found);
+    }
+
+    /// <summary>The same as <see cref="UpdateSearchResults"/>, with the lookup running on a background thread (a scan), so the window stays free while it works.</summary>
+    public async Task<bool> UpdateSearchResultsAsync(string text)
+    {
+        var filter = _searchFilter;
+        var (found, resetFilter) = await Task.Run(() => Find(text, filter));
+        if (resetFilter)
+        {
+            SetSearchFilter(null);
+        }
+
+        return ApplyResults(found);
+    }
+
+    private (SearchResultSet Found, bool ResetFilter) Find(string text, SearchHitKind? filter)
+    {
+        var found = _search.Search(text, filter);
+        if (filter is { } chosen && (chosen == SearchHitKind.Receipt ? found.ReceiptCount : found.ProductCount) == 0)
+        {
+            // The chosen type has nothing for this text: its chip disappears, so go back to all results.
+            return (_search.Search(text, null), true);
+        }
+
+        return (found, false);
+    }
+
+    private bool ApplyResults(SearchResultSet found)
+    {
         SearchResults.SyncWith(found.Hits);
 
         var culture = _localizer.Culture;
@@ -135,6 +162,22 @@ public sealed partial class ShellViewModel : ObservableObject, IScreenReset
         HasSearchProducts = found.ProductCount > 0;
         return found.Total > 0;
     }
+
+    /// <summary>
+    /// Runs one search in the background so the first real one (often a barcode scan right after the app opens) does not pay for loading the catalogue
+    /// and compiling its queries on the UI thread. The results are thrown away.
+    /// </summary>
+    public void WarmSearch() => _ = Task.Run(() =>
+    {
+        try
+        {
+            _search.Search("0");
+        }
+        catch
+        {
+            // Warming is best effort; a real search reports its own problems.
+        }
+    });
 
     /// <summary>Sign-out: the top bar search is emptied, its results and type chip cleared, and any result waiting for a page dropped.</summary>
     public void ResetForSignOut()
