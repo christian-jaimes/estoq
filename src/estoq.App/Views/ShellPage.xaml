@@ -611,6 +611,78 @@
         </Grid>
       </Border>
     </Border>
+    <!-- Existing item found (same brand, type and model label, or a barcode already booked): asks whether it is the same item. Accepting rebuilds the form
+         from it to add stock; "start from scratch" keeps the form as it is. -->
+    <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
+            Visibility="{x:Bind PopupState.AddProduct.IsConfirmingOpenExisting, Mode=OneWay}">
+      <Border Width="620" MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
+              Background="{ThemeResource EqGlassPopupBrush}">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+          <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="{x:Bind services:Loc.Get('Add_OpenExistingTitle')}" Style="{StaticResource EqCardTitleStyle}" />
+            <TextBlock Text="{x:Bind services:Loc.Get('Add_OpenExistingSubtitle')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Grid Grid.Row="1" ColumnSpacing="14">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <controls:ProductPicture Width="72" Height="72" CornerRadius="{StaticResource EqRadiusMd}" VerticalAlignment="Center"
+                                     FilePath="{x:Bind PopupState.AddProduct.ExistingThumbnail, Mode=OneWay}" Initial="{x:Bind PopupState.AddProduct.ExistingInitial, Mode=OneWay}"
+                                     DecodeWidth="144" FontSize="{StaticResource EqFont3xl}" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{x:Bind PopupState.AddProduct.ExistingName, Mode=OneWay}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontXl}"
+                         Foreground="{ThemeResource EqTextBrush}" TextWrapping="Wrap" />
+              <TextBlock Text="{x:Bind PopupState.AddProduct.ExistingDetails, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+          <ScrollViewer Grid.Row="2" MaxHeight="280" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+            <StackPanel>
+              <Grid Style="{StaticResource EqTableHeaderStyle}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="1.4*" />
+                  <ColumnDefinition Width="1.4*" />
+                  <ColumnDefinition Width="Auto" MinWidth="72" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Add_ColVariant')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Add_ColBarcode')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+                <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Add_ExistingOnHand')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
+              </Grid>
+              <ItemsControl ItemsSource="{x:Bind PopupState.AddProduct.ExistingVariants}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="addvm:ExistingVariantViewModel">
+                    <Grid MinHeight="44" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
+                      <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
+                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                        <Border.OpacityTransition>
+                          <ScalarTransition Duration="0:0:0.1" />
+                        </Border.OpacityTransition>
+                      </Border>
+                      <Grid Padding="12,8,8,8" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="1.4*" />
+                          <ColumnDefinition Width="1.4*" />
+                          <ColumnDefinition Width="Auto" MinWidth="72" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{x:Bind Label}" Style="{StaticResource EqTableCellStrongStyle}" TextAlignment="Left" HorizontalAlignment="Left" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind Code}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Text="{x:Bind OnHand}" Style="{StaticResource EqTableCellStrongStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                      </Grid>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+          <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Padding="0,8,0,0">
+            <Button Grid.Column="0" Style="{StaticResource EqSecondaryButtonStyle}" Content="{x:Bind services:Loc.Get('Add_OpenExistingFresh')}"
+                    Click="OnStartFreshClick" />
+            <Button Grid.Column="2" Style="{StaticResource EqPrimaryButtonStyle}" Content="{x:Bind services:Loc.Get('Add_OpenExistingAccept')}"
+                    Click="OnUseExistingClick" />
+          </Grid>
+        </Grid>
+      </Border>
+    </Border>
     <!-- Unsaved changes: asked when the pop-up is closed (X, Esc or the dimmed area) with work in the form. Discard closes, Keep editing returns. -->
     <Border x:Name="DiscardOverlay" Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.IsConfirmingDiscard, Mode=OneWay}">

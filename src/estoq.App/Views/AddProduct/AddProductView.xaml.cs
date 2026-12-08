@@ -327,11 +327,47 @@ public sealed partial class AddProductView : UserControl
         var raw = textBox.Text;
         var filtered = new string(raw.Where(character => character is >= '0' and <= '9').ToArray());
         if (int.TryParse(filtered, out var units) && units > 1_000_000) filtered = "1000000";
-        if (raw == filtered) return;
+        if (raw == filtered)
+        {
+            ShakeWhenBelowStock(textBox);
+            return;
+        }
 
         var caret = Math.Min(textBox.SelectionStart, filtered.Length);
         textBox.Text = filtered;
         textBox.SelectionStart = caret;
+        ShakeWhenBelowStock(textBox);
+    }
+
+    /// <summary>
+    /// Adding stock to an existing item: a total below what is on hand is not accepted. The field turns red (its row binds that) and shakes once
+    /// when the error appears.
+    /// </summary>
+    private void ShakeWhenBelowStock(TextBox textBox)
+    {
+        if (textBox.DataContext is not VariantRowViewModel { AllowsReceiving: true } row)
+        {
+            return;
+        }
+
+        var below = !int.TryParse(textBox.Text, out var units) || units < row.MinStock;
+        if (!below)
+        {
+            row.StockErrorShown = false;
+            return;
+        }
+
+        if (row.StockErrorShown || textBox.Parent is not Grid box)
+        {
+            return;
+        }
+
+        row.StockErrorShown = true;
+        var transform = ShakeMotion.Prepare(box);
+        var storyboard = new Storyboard();
+        ShakeMotion.Add(storyboard, transform, 35, -4, 4, -2, 0);
+        storyboard.Completed += (_, _) => transform.TranslateX = 0;
+        storyboard.Begin();
     }
 
     /// <summary>

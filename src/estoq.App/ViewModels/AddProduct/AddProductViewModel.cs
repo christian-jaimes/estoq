@@ -55,12 +55,14 @@ public sealed partial class AddProductViewModel : ObservableObject
 
     private readonly IProductImages _productImages;
     private readonly ILabelService _labels;
+    private readonly IInventoryService _inventory;
 
     // The stickers of the products just added, for the automatic print and for Print labels on the confirmation.
     private List<LabelJob> _doneLabels = [];
 
-    public AddProductViewModel(ICatalogService catalog, ILocalizer localizer, ISessionService session, ILogoPickerService imagePicker, IProductImages productImages, ILabelService labels)
+    public AddProductViewModel(ICatalogService catalog, ILocalizer localizer, ISessionService session, ILogoPickerService imagePicker, IProductImages productImages, ILabelService labels, IInventoryService inventory)
     {
+        _inventory = inventory;
         _productImages = productImages;
         _labels = labels;
         Images.CollectionChanged += (_, _) => OnImagesChanged();
@@ -134,7 +136,11 @@ public sealed partial class AddProductViewModel : ObservableObject
 
     public bool HasNoEditChanges => EditChanges.Count == 0;
 
-    partial void OnIsEditingChanged(bool value) => OnPropertyChanged(nameof(IsNotEditing));
+    partial void OnIsEditingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsNotEditing));
+        OnPropertyChanged(nameof(HasExistingMatch));
+    }
 
     /// <summary>The articles created by the last save, one per variant.</summary>
     public ObservableCollection<AddedItemViewModel> CompletedItems { get; } = [];
@@ -236,6 +242,40 @@ public sealed partial class AddProductViewModel : ObservableObject
     [ObservableProperty]
     public partial string DuplicateMessage { get; set; } = string.Empty;
 
+    /// <summary>The product the form points at: one with the same brand, type and model label, or one that has the supplier barcode typed or scanned. Empty when none.</summary>
+    [ObservableProperty]
+    public partial string ExistingMatchId { get; set; } = string.Empty;
+
+    /// <summary>The "Open existing item" button shows beside the General heading while the form points at an existing product.</summary>
+    public bool HasExistingMatch => ExistingMatchId.Length > 0 && !IsEditing;
+
+    partial void OnExistingMatchIdChanged(string value) => OnPropertyChanged(nameof(HasExistingMatch));
+
+    /// <summary>The question "add stock to this item or start from scratch?" is showing, with the item's picture, details and stock.</summary>
+    [ObservableProperty]
+    public partial bool IsConfirmingOpenExisting { get; set; }
+
+    [ObservableProperty]
+    public partial string ExistingName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ExistingDetails { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string? ExistingThumbnail { get; set; }
+
+    [ObservableProperty]
+    public partial string ExistingInitial { get; set; } = string.Empty;
+
+    /// <summary>The variants of the item the owner is asked about, with what is on hand.</summary>
+    public ObservableCollection<ExistingVariantViewModel> ExistingVariants { get; } = [];
+
+    /// <summary>Adding stock to an existing product: its variants' totals start at what is on hand and can only go up.</summary>
+    [ObservableProperty]
+    public partial bool IsReceiving { get; set; }
+
+    private bool _receivingPending;
+
     [ObservableProperty]
     public partial ImageSource? MainImage { get; set; }
 
@@ -325,7 +365,9 @@ public sealed partial class AddProductViewModel : ObservableObject
     {
         _loading = true;
         IsEditing = false;
-        IsConfirmingEdit = false;
+        IsReceiving = false;
+        IsConfirmingOpenExisting = false;
+        ExistingMatchId = string.Empty;
         EditChanges.Clear();
         _editOriginal = null;
         _storedImageIds.Clear();
@@ -398,6 +440,8 @@ public sealed partial class AddProductViewModel : ObservableObject
     private void ApplyEdit(InventoryProduct edit)
     {
         IsEditing = true;
+        IsReceiving = _receivingPending;
+        _receivingPending = false;
         _editBrand = edit.Brand;
         _editType = edit.ProductType;
         _editModel = edit.ModelLabel;
@@ -438,7 +482,14 @@ public sealed partial class AddProductViewModel : ObservableObject
             {
                 IsLocked = true,
                 OnHand = variant.OnHand,
+                AllowsReceiving = IsReceiving,
             };
+            if (IsReceiving)
+            {
+                // The table shows the total each variant will hold: what is on hand now, to be raised by what arrives.
+                row.OpeningStockText = variant.OnHand.ToString(CultureInfo.InvariantCulture);
+            }
+
             row.SetDefaultPrices(CostText, SellingText);
             if (variant.SellingPrice != selling)
             {
@@ -636,6 +687,15 @@ public sealed partial class AddProductViewModel : ObservableObject
             }
         }
 
+        foreach (var row in Variants.Where(v => v.AllowsReceiving))
+        {
+            if (StockReceiptRules.Received(row.OnHand, row.OpeningStockUnits) is > 0 and var received)
+            {
+                list.Add(new EditChangeViewModel(row.Label, _localizer["Add_ChangeStockReceived"], row.OnHandText,
+                    $"{row.OpeningStockUnits.ToString("N0", _localizer.Culture)} (+{received.ToString("N0", _localizer.Culture)})", false));
+            }
+        }
+
         foreach (var row in Variants.Where(v => !v.IsLocked && v.OpeningStockUnits > 0))
         {
             list.Add(new EditChangeViewModel(original.Name, _localizer["Add_ChangeVariantAdded"], "—", $"{row.Label} ({row.OpeningStockUnits.ToString("N0", _localizer.Culture)})", false));
@@ -704,6 +764,54 @@ public sealed partial class AddProductViewModel : ObservableObject
         }
     }
 
+    /// <summary>"Open existing item": asks whether to add stock to the item the form points at or to start from scratch.</summary>
+    [RelayCommand]
+    private void OpenExisting()
+    {
+        var product = _inventory.GetProducts().FirstOrDefault(p => p.Id == ExistingMatchId);
+        if (product is null)
+        {
+            UserFeedback.Error("Toast_ExistingNotFound");
+            return;
+        }
+
+        ExistingName = product.Name;
+        ExistingDetails = string.Join(" · ", new[] { product.Brand, product.ProductType, product.Category }.Where(part => part.Length > 0));
+        ExistingThumbnail = _productImages.ThumbnailOfProduct(product.Id);
+        ExistingInitial = Inventory.ProductInitials.Of(product.Brand, product.ModelLabel, product.Name);
+        ExistingVariants.Clear();
+        foreach (var variant in product.Variants)
+        {
+            ExistingVariants.Add(new ExistingVariantViewModel(
+                VariantLabel(variant.Size, variant.Colour),
+                variant.Barcode.Length > 0 ? variant.Barcode : variant.Sku,
+                variant.OnHand.ToString("N0", _localizer.Culture),
+                ExistingVariants.Count % 2 == 1));
+        }
+
+        IsConfirmingOpenExisting = true;
+    }
+
+    /// <summary>The two items only look alike: back to the form, nothing changes.</summary>
+    [RelayCommand]
+    private void StartFresh() => IsConfirmingOpenExisting = false;
+
+    /// <summary>The owner confirmed it is the same item: the form is rebuilt from it, to add stock (and variants) but never to take stock off.</summary>
+    [RelayCommand]
+    private void UseExisting()
+    {
+        IsConfirmingOpenExisting = false;
+        var product = _inventory.GetProducts().FirstOrDefault(p => p.Id == ExistingMatchId);
+        if (product is null)
+        {
+            return;
+        }
+
+        _pendingEdit = product;
+        _receivingPending = true;
+        Reset();
+    }
+
     /// <summary>Edit mode: the user wants to change stock; the pop-up host closes this form and opens Stock adjustments with these variants.</summary>
     public event EventHandler<IReadOnlyList<string>>? AdjustStockRequested;
 
@@ -754,6 +862,10 @@ public sealed partial class AddProductViewModel : ObservableObject
                 ShowCost ? ParsePrice(v.CostPriceText, out _) ?? costDefault : null))
             .ToList();
         var removedIds = RemovedExistingRows().Select(r => _editArticleIds[r.Sku]).ToList();
+        var receipts = Variants
+            .Where(v => v.AllowsReceiving && StockReceiptRules.Received(v.OnHand, v.OpeningStockUnits) is > 0)
+            .Select(v => new StockReceipt(_editArticleIds[v.Sku], StockReceiptRules.Received(v.OnHand, v.OpeningStockUnits) ?? 0))
+            .ToList();
         var edit = new ProductEdit(
             _editBrand,
             _editType,
@@ -775,13 +887,20 @@ public sealed partial class AddProductViewModel : ObservableObject
                 .ToList(),
             addedVariants,
             removedIds,
-            _storedImagesLoaded ? ImageChoices() : null);
+            _storedImagesLoaded ? ImageChoices() : null,
+            receipts);
         var newLabels = Variants
             .Where(v => !v.IsLocked && v.OpeningStockUnits > 0)
             .Select(v => LabelFor(edit.Name, v.Size, v.Colour, v.Sku.Trim(), v.InternalBarcode, edit.SupplierBarcode, ParsePrice(v.SellingPriceText, out _) ?? sellingDefault, v.OpeningStockUnits))
             .ToList();
+
+        // Stickers for the units that arrived on variants that already existed.
+        newLabels.AddRange(Variants
+            .Where(v => v.AllowsReceiving && StockReceiptRules.Received(v.OnHand, v.OpeningStockUnits) is > 0)
+            .Select(v => LabelFor(edit.Name, v.Size, v.Colour, v.Sku.Trim(), v.InternalBarcode, edit.SupplierBarcode, ParsePrice(v.SellingPriceText, out _) ?? sellingDefault,
+                StockReceiptRules.Received(v.OnHand, v.OpeningStockUnits) ?? 0)));
         await UserFeedback.RunAsync("Busy_Saving", () => _catalog.UpdateProductAsync(edit));
-        UserFeedback.Success("Toast_ProductUpdated");
+        UserFeedback.Success(receipts.Count > 0 ? "Toast_StockAdded" : "Toast_ProductUpdated");
         Saved?.Invoke(this, EventArgs.Empty);
         if (_labels.AutoPrintEnabled && newLabels.Count > 0)
         {
@@ -825,7 +944,14 @@ public sealed partial class AddProductViewModel : ObservableObject
 
     partial void OnDescriptionChanged(string value) => OnFormChanged();
 
-    partial void OnSupplierBarcodeChanged(string value) => OnFormChanged();
+    partial void OnSupplierBarcodeChanged(string value)
+    {
+        OnFormChanged();
+        if (!_loading)
+        {
+            UpdateDuplicate();
+        }
+    }
 
     partial void OnCostTextChanged(string value)
     {
@@ -1366,12 +1492,17 @@ public sealed partial class AddProductViewModel : ObservableObject
         {
             DuplicateMessage = string.Empty;
             DuplicateName = string.Empty;
+            ExistingMatchId = string.Empty;
             return;
         }
 
         var found = ProductDuplicateCheck.Find(_catalog.ExistingProducts, new ProductIdentity(Brand, ProductType, ModelLabel));
         DuplicateMessage = found is null ? string.Empty : _localizer.Format("Add_Duplicate", found.Name);
         DuplicateName = found?.Name ?? string.Empty;
+
+        // A barcode already booked points at the same item. It never blocks saving: two different items can arrive with one barcode.
+        var byBarcode = IsEditing ? null : _catalog.FindProductByBarcode(SupplierBarcode);
+        ExistingMatchId = (found ?? byBarcode)?.Id ?? string.Empty;
     }
 
     private void RefreshColourLists()
@@ -1765,6 +1896,11 @@ public sealed partial class AddProductViewModel : ObservableObject
                 _ => "",
             };
         }
+        else if (IsReceiving && Variants.Any(row => row.HasStockError))
+        {
+            message = _localizer["Error_StockBelowOnHand"];
+            section = "variants";
+        }
         else if (HasDuplicate)
         {
             message = _localizer.Format("Add_DuplicateShort", DuplicateName);
@@ -1819,6 +1955,9 @@ public sealed partial class AddProductViewModel : ObservableObject
         foreach (var value in values) target.Add(new MasterDataSuggestion(value, false));
     }
 }
+
+/// <summary>One variant of the item the owner is asked about: its label, the code to recognise it by and what is on hand.</summary>
+public sealed record ExistingVariantViewModel(string Label, string Code, string OnHand, bool IsAlternateRow);
 
 /// <summary>A selectable master-data value, or an inline create action for an unmatched value.</summary>
 public sealed record MasterDataSuggestion(string Value, bool IsCreate)

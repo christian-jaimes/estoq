@@ -843,6 +843,19 @@
   <data name="Toast_StaffStatus" xml:space="preserve"><value>Estado del personal actualizado</value></data>
   <data name="Toast_DiscountsSaved" xml:space="preserve"><value>Descuentos guardados</value></data>
   <data name="Toast_ProductDuplicate" xml:space="preserve"><value>{0} ya existe. El nombre del producto (marca, tipo y modelo) debe ser único.</value></data>
+  <data name="Popup_Items_ReceiveTitle" xml:space="preserve"><value>Agregar existencias</value></data>
+  <data name="Popup_Items_ReceiveSubtitle" xml:space="preserve"><value>Agrega unidades a este artículo. El total puede subir desde lo que hay; quitar existencias es un ajuste de inventario</value></data>
+  <data name="Popup_Items_ReceivePrimary" xml:space="preserve"><value>Agregar existencias</value></data>
+  <data name="Add_ChangeStockReceived" xml:space="preserve"><value>Existencias recibidas</value></data>
+  <data name="Error_StockBelowOnHand" xml:space="preserve"><value>El total no puede ser menor que lo que hay. Usa Ajustes de inventario para quitar existencias.</value></data>
+  <data name="Toast_StockAdded" xml:space="preserve"><value>Existencias agregadas</value></data>
+  <data name="Toast_ExistingNotFound" xml:space="preserve"><value>No se encontró ese artículo</value></data>
+  <data name="Add_OpenExisting" xml:space="preserve"><value>Abrir artículo existente</value></data>
+  <data name="Add_OpenExistingTitle" xml:space="preserve"><value>¿Es el mismo artículo?</value></data>
+  <data name="Add_OpenExistingSubtitle" xml:space="preserve"><value>Ya tienes este artículo. Agrégale existencias, o empieza de cero si solo se parece.</value></data>
+  <data name="Add_OpenExistingAccept" xml:space="preserve"><value>Agregar existencias a este artículo</value></data>
+  <data name="Add_OpenExistingFresh" xml:space="preserve"><value>Empezar de cero</value></data>
+  <data name="Add_ExistingOnHand" xml:space="preserve"><value>En existencia</value></data>
   <data name="Toast_ProductUpdated" xml:space="preserve"><value>Producto actualizado</value></data>
   <data name="Toast_ExportSaved" xml:space="preserve"><value>Exportación guardada</value></data>
   <data name="Skeleton_Loading" xml:space="preserve"><value>Cargando</value></data>

@@ -843,6 +843,19 @@
   <data name="Toast_StaffStatus" xml:space="preserve"><value>Staff status updated</value></data>
   <data name="Toast_DiscountsSaved" xml:space="preserve"><value>Discounts saved</value></data>
   <data name="Toast_ProductDuplicate" xml:space="preserve"><value>{0} already exists. A product name (brand, type and model label) must be unique.</value></data>
+  <data name="Popup_Items_ReceiveTitle" xml:space="preserve"><value>Add stock</value></data>
+  <data name="Popup_Items_ReceiveSubtitle" xml:space="preserve"><value>Add units to this item. A total can go up from what is on hand; taking stock off is a stock adjustment</value></data>
+  <data name="Popup_Items_ReceivePrimary" xml:space="preserve"><value>Add stock</value></data>
+  <data name="Add_ChangeStockReceived" xml:space="preserve"><value>Stock received</value></data>
+  <data name="Error_StockBelowOnHand" xml:space="preserve"><value>A total cannot be lower than what is on hand. Use Stock adjustments to take stock off.</value></data>
+  <data name="Toast_StockAdded" xml:space="preserve"><value>Stock added</value></data>
+  <data name="Toast_ExistingNotFound" xml:space="preserve"><value>That item could not be found</value></data>
+  <data name="Add_OpenExisting" xml:space="preserve"><value>Open existing item</value></data>
+  <data name="Add_OpenExistingTitle" xml:space="preserve"><value>Is this the same item?</value></data>
+  <data name="Add_OpenExistingSubtitle" xml:space="preserve"><value>You already have this item. Add stock to it, or start from scratch if it only looks alike.</value></data>
+  <data name="Add_OpenExistingAccept" xml:space="preserve"><value>Add stock to this item</value></data>
+  <data name="Add_OpenExistingFresh" xml:space="preserve"><value>Start from scratch</value></data>
+  <data name="Add_ExistingOnHand" xml:space="preserve"><value>On hand</value></data>
   <data name="Toast_ProductUpdated" xml:space="preserve"><value>Product updated</value></data>
   <data name="Toast_ExportSaved" xml:space="preserve"><value>Export saved</value></data>
   <data name="Skeleton_Loading" xml:space="preserve"><value>Loading</value></data>

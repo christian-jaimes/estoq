@@ -49,6 +49,13 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
             {
                 Title = AddProductTitle();
             }
+            if (e.PropertyName == nameof(AddProductViewModel.IsReceiving) && _popups.Current == PopupKind.AddItems)
+            {
+                // "Open existing item" turned the form into adding stock to that item.
+                Title = AddProductTitle();
+                Subtitle = Text("Items", _addProduct.IsReceiving ? "ReceiveSubtitle" : _addProduct.IsEditing ? "EditSubtitle" : "Subtitle");
+                PrimaryText = Text("Items", _addProduct.IsReceiving ? "ReceivePrimary" : _addProduct.IsEditing ? "EditPrimary" : "Primary");
+            }
             if (e.PropertyName is nameof(AddProductViewModel.CanSave) or nameof(AddProductViewModel.IsReviewOpen) && _popups.Current == PopupKind.AddItems)
             {
                 // The form's primary action stays off while the confirmation is showing.
@@ -312,7 +319,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
 
     private string AddProductTitle()
     {
-        var title = Text("Items", _addProduct.IsEditing ? "EditTitle" : "Title");
+        var title = Text("Items", _addProduct.IsReceiving ? "ReceiveTitle" : _addProduct.IsEditing ? "EditTitle" : "Title");
         return _addProduct.Name.Length == 0 ? title : $"{title} – {_addProduct.Name}";
     }
 
@@ -430,8 +437,8 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
         if (kind == PopupKind.AddItems)
         {
             Title = AddProductTitle();
-            Subtitle = Text("Items", _addProduct.IsEditing ? "EditSubtitle" : "Subtitle");
-            PrimaryText = Text("Items", _addProduct.IsEditing ? "EditPrimary" : "Primary");
+            Subtitle = Text("Items", _addProduct.IsReceiving ? "ReceiveSubtitle" : _addProduct.IsEditing ? "EditSubtitle" : "Subtitle");
+            PrimaryText = Text("Items", _addProduct.IsReceiving ? "ReceivePrimary" : _addProduct.IsEditing ? "EditPrimary" : "Primary");
         }
 
         _shown = kind;

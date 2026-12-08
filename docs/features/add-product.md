@@ -38,7 +38,14 @@ Opened from the Edit icon in the Inventory detail panel or by double-clicking a 
 
 ## Receiving stock
 
-Same pop-up. The duplicate check opens the existing product; added quantities are recorded as stock received movements. New products record opening balance movements.
+Same pop-up, started from an existing item.
+
+- **Open existing item:** a button at the top right of General appears when the form points at an item that already exists: the same brand, product type and model label (which also blocks Save), or a supplier barcode already booked on a variant. A barcode only points at the item and never blocks, because two different items can arrive with the same barcode ([[barcodes]]).
+- **Question first:** the button opens "Is this the same item?" with the item's picture, details and its variants with stock on hand. "Start from scratch" returns to the form unchanged; "Add stock to this item" rebuilds the form from the item.
+- **Receiving mode:** title and button read "Add stock". It behaves like [[add-product#Edit mode]], and each existing variant's stock field starts at what is on hand. A total can go up; the minus button is disabled at the on-hand quantity, and typing a lower total turns the field red with a shake, shows an error beside Variants and blocks saving (`StockReceiptRules`). Taking stock off is a stock adjustment ([[stock-adjustments]]). Ticking a new size or colour still adds a variant with opening stock.
+- **Saving:** the confirmation lists "Stock received" rows (before, after and the units added). Each increase is one `add` movement on that variant ([[movements]]), recorded with `ProductEdit.Receipts`; stickers print for the units received when automatic printing is on ([[label-printing]]). Toast: "Stock added".
+
+New products record opening balance movements.
 
 ## Layout guidance
 

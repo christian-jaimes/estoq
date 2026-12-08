@@ -105,6 +105,21 @@ public sealed class DbCatalogService : ICatalogService
 
     public IReadOnlySet<string> TakenSkus => _skus;
 
+    public ExistingProduct? FindProductByBarcode(string barcode)
+    {
+        var code = barcode.Trim();
+        if (code.Length == 0)
+        {
+            return null;
+        }
+
+        using var context = _database.Open();
+        var productId = context.ProductVariants.AsNoTracking()
+            .Where(v => v.IsActive && (v.SupplierBarcode == code || v.InternalBarcode == code))
+            .Select(v => (int?)v.ProductId).FirstOrDefault();
+        return productId is null ? null : _products.FirstOrDefault(p => p.Id == CatalogQueries.Text(productId.Value));
+    }
+
     public async Task<IReadOnlyList<AddedArticle>> SaveAsync(NewProduct product)
     {
         ArgumentNullException.ThrowIfNull(product);
@@ -257,6 +272,22 @@ public sealed class DbCatalogService : ICatalogService
             Track($"SupplierBarcode {variant.Sku}", variant.SupplierBarcode, edit.SupplierBarcode);
             variant.SupplierBarcode = edit.SupplierBarcode.Length > 0 ? edit.SupplierBarcode : null;
             variant.UpdatedAt = now;
+        }
+
+        // Stock added to variants that already exist: one "add" movement each. Quantities never go down here (that is a stock adjustment).
+        if (edit.Receipts is { Count: > 0 })
+        {
+            var location = CatalogQueries.DefaultLocationId(context, _store);
+            foreach (var receipt in edit.Receipts.Where(r => r.Quantity > 0))
+            {
+                var variantId = CatalogQueries.Id(receipt.ArticleId);
+                var variant = variants.FirstOrDefault(v => v.VariantId == variantId) ?? throw new InvalidOperationException("The variant does not belong to this product.");
+                StockLedger.Apply(context, new MovementEntry(
+                    variant.VariantId, "add", receipt.Quantity, now, _session.CurrentUser?.StaffId ?? 0, location,
+                    CostPrice: variant.CostPrice ?? product.CostPrice,
+                    SellingPrice: variant.SellingPrice ?? product.SellingPrice));
+                Track($"Stock {variant.Sku}", null, $"+{receipt.Quantity}");
+            }
         }
 
         // Variants added in edit mode become new rows, each with its opening stock movement.

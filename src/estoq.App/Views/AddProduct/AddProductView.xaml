@@ -123,17 +123,28 @@
               <RowDefinition Height="*" />
               <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <Grid ColumnSpacing="12">
+            <!-- Fixed height: the "Open existing item" button appearing must not move anything below. -->
+            <Grid ColumnSpacing="12" Height="36">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <FontIcon Grid.Column="0" Glyph="&#xEF6E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqGoldInkBrush}" />
               <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Add_General')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
               <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.GeneralDisclaimer, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
                          Foreground="{ThemeResource EqDangerBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                          TextWrapping="NoWrap" Visibility="{x:Bind ViewModel.ShowGeneralDisclaimer, Mode=OneWay}" />
+              <!-- The form points at an item that already exists (same brand, type and model label, or a barcode already booked): open it to add stock. -->
+              <Button Grid.Column="3" Style="{StaticResource EqSecondaryButtonStyle}" Height="32" Padding="12,0" VerticalAlignment="Center"
+                      Command="{x:Bind ViewModel.OpenExistingCommand}" Visibility="{x:Bind ViewModel.HasExistingMatch, Mode=OneWay}"
+                      AutomationProperties.Name="{x:Bind services:Loc.Get('Add_OpenExisting')}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <FontIcon Glyph="&#xE1A1;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqGoldInkBrush}" />
+                  <TextBlock Text="{x:Bind services:Loc.Get('Add_OpenExisting')}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontSm}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
             </Grid>
 
             <Grid Grid.Row="1" ColumnSpacing="10">
@@ -675,11 +686,13 @@
                                             Text="{x:Bind SellingPriceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                           <!-- Edit mode: an existing variant shows its stock as text; it changes only through a stock adjustment. -->
                           <TextBlock Grid.Column="4" Text="{x:Bind OnHandText}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="{StaticResource EqFontMd}"
-                                     HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind IsLocked}" />
-                          <Grid Grid.Column="4" ColumnSpacing="1" VerticalAlignment="Center" Height="{StaticResource EqControlHeight}" Visibility="{x:Bind IsEditable}">
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ShowStockText}" />
+                          <!-- New rows, and existing rows while adding stock to an existing item: the total can go up, and never below what is on hand (red and shaking if typed lower). -->
+                          <Grid x:Name="StockBox" Grid.Column="4" ColumnSpacing="1" VerticalAlignment="Center" Height="{StaticResource EqControlHeight}" Visibility="{x:Bind ShowStockStepper}">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
                             <Button Style="{StaticResource EqSecondaryButtonStyle}" Grid.Column="0" MinWidth="0" Width="32" Height="34" Padding="0"
-                                    Command="{x:Bind DecreaseOpeningStockCommand}" AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_QtyDecrease')}">
+                                    Command="{x:Bind DecreaseOpeningStockCommand}" IsEnabled="{x:Bind CanDecrease, Mode=OneWay}"
+                                    AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_QtyDecrease')}">
                               <FontIcon Glyph="&#xE15B;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
                             </Button>
                             <TextBox Grid.Column="1" Style="{StaticResource VariantStockInputStyle}"
@@ -693,6 +706,9 @@
                                     Command="{x:Bind IncreaseOpeningStockCommand}" AutomationProperties.Name="{x:Bind services:Loc.Get('Pos_QtyIncrease')}">
                               <FontIcon Glyph="&#xE145;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
                             </Button>
+                            <Border Grid.ColumnSpan="3" BorderBrush="{ThemeResource EqDangerBrush}" BorderThickness="{StaticResource EqStateBorderThickness}"
+                                    CornerRadius="{StaticResource EqRadiusMd}" IsHitTestVisible="False"
+                                    Visibility="{x:Bind HasStockError, Mode=OneWay}" />
                           </Grid>
                           <!-- Edit mode: a variant that exists is never removed here (stock changes go through Stock adjustments); only a row added in this edit can be taken back. -->
                           <Button Grid.Column="5" Style="{StaticResource EqSecondaryButtonStyle}" Width="36" MinWidth="0" Height="{StaticResource EqControlHeight}" Padding="0"

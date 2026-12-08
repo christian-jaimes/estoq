@@ -61,7 +61,11 @@ public sealed record ProductEdit(
     IReadOnlyList<EditedVariant> Variants,
     IReadOnlyList<NewVariant> NewVariants,
     IReadOnlyList<string> RemovedArticleIds,
-    IReadOnlyList<ImageChoice>? Images = null);
+    IReadOnlyList<ImageChoice>? Images = null,
+    IReadOnlyList<StockReceipt>? Receipts = null);
+
+/// <summary>Units received for an existing variant of a product being edited (recorded as an "add" stock movement).</summary>
+public sealed record StockReceipt(string ArticleId, int Quantity);
 
 /// <summary>One article (variant) created by a save: a row of the article dimension table and its opening stock.</summary>
 public sealed record AddedArticle(string ArticleId, string Name, string? Size, string? Colour, string Sku, int OpeningStock, decimal? CostPrice, decimal SellingPrice, string Barcode = "");
@@ -89,6 +93,9 @@ public interface ICatalogService
 
     /// <summary>The products that exist, for the duplicate check.</summary>
     IReadOnlyList<Estoq.Core.Products.ExistingProduct> ExistingProducts { get; }
+
+    /// <summary>The product that already has a variant with this barcode (supplier or internal), or null. A barcode is a pointer to the item, not proof of it: the owner decides.</summary>
+    Estoq.Core.Products.ExistingProduct? FindProductByBarcode(string barcode);
 
     /// <summary>Every SKU in use, so generated and typed SKUs stay unique.</summary>
     IReadOnlySet<string> TakenSkus { get; }

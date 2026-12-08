@@ -63,6 +63,26 @@ public sealed partial class VariantRowViewModel : ObservableObject
 
     public bool IsEditable => !IsLocked;
 
+    /// <summary>Adding stock to an existing product: this existing variant's table total can go up from what is on hand, never below it.</summary>
+    public bool AllowsReceiving { get; init; }
+
+    /// <summary>The lowest total the stock field accepts: what is on hand when receiving, else zero.</summary>
+    public int MinStock => AllowsReceiving ? OnHand : 0;
+
+    /// <summary>An existing variant shows its stock as plain text, unless stock is being added to it.</summary>
+    public bool ShowStockText => IsLocked && !AllowsReceiving;
+
+    /// <summary>The stock stepper: new rows always, existing rows only while receiving.</summary>
+    public bool ShowStockStepper => IsEditable || AllowsReceiving;
+
+    public bool CanDecrease => OpeningStockUnits > MinStock;
+
+    /// <summary>Receiving: the typed total is below what is on hand, which only a stock adjustment may do.</summary>
+    public bool HasStockError => AllowsReceiving && OpeningStockUnits < OnHand;
+
+    /// <summary>Set by the view once it has shaken the field for the current error, so typing on does not shake again.</summary>
+    public bool StockErrorShown { get; set; }
+
     /// <summary>Edit mode: units on hand of an existing variant. A variant with stock cannot be removed until it is booked off.</summary>
     public int OnHand { get; init; }
 
@@ -90,10 +110,16 @@ public sealed partial class VariantRowViewModel : ObservableObject
     [ObservableProperty]
     public partial string OpeningStockText { get; set; } = "0";
 
+    partial void OnOpeningStockTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(CanDecrease));
+        OnPropertyChanged(nameof(HasStockError));
+    }
+
     public int OpeningStockUnits => int.TryParse(OpeningStockText, out var units) ? Math.Clamp(units, 0, 1_000_000) : 0;
 
     [RelayCommand]
-    private void DecreaseOpeningStock() => OpeningStockText = Math.Max(0, OpeningStockUnits - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    private void DecreaseOpeningStock() => OpeningStockText = Math.Max(MinStock, OpeningStockUnits - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     [RelayCommand]
     private void IncreaseOpeningStock()

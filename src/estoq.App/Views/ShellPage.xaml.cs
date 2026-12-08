@@ -411,6 +411,14 @@ public sealed partial class ShellPage : Page
     private void OnDiscardKeepEditingClick(object sender, RoutedEventArgs e) =>
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.KeepEditingCommand.Execute(null));
 
+    // The "same item?" buttons sit over the pop-up's dimmed area; running their action after the click has finished keeps the click from
+    // reaching the dimmed area (which would close the pop-up) once the question has gone.
+    private void OnStartFreshClick(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.AddProduct.StartFreshCommand.Execute(null));
+
+    private void OnUseExistingClick(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.AddProduct.UseExistingCommand.Execute(null));
+
     private void OnDiscardAndCloseClick(object sender, RoutedEventArgs e) =>
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => PopupState.DiscardAndCloseCommand.Execute(null));
 
