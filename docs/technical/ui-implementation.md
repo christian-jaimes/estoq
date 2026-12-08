@@ -121,6 +121,10 @@ The surfaces that sit directly on the silk image (page cards on Dashboard, Inven
 - **Pop-ups are glass too:** the pop-up shell, confirmation overlays, the staff dialog and detail cards use `EqGlassPopupBrush`, the same glass with a tint 0.25 higher (at most 0.95) so forms stay readable; they blur the page and scrim behind them. Cards and small controls inside pop-ups keep `EqCardStyle` / `EqSurfaceBrush`, whose opacity follows Transparency in a narrow range (0.95 to 0.75). Dropdowns and menus stay opaque (`EqDropdownBackgroundBrush`, elevated tokens).
 - **Performance:** one backdrop sample per glass surface (about ten on a page), no animation on the brush, nothing repeated in lists. While the window is inactive, acrylic switches to its fallback colour (the opaque surface); that is the platform behaviour and is intended.
 
+## Info tips
+
+Explanations of a control or section are not hint lines under it. Put `Controls/InfoTip` (the gold (i) icon) beside the title or label it explains and set `Text` from Strings.resx (EN + ES): the text shows as a tooltip on hover (wraps at 320 px). `EqField` has an `Info` property that does the same beside its label. Empty text hides the icon. Used across all [[settings]] sections. Not for results, status and error messages (those stay visible text: error tip, toasts, notices).
+
 ## Empty states
 
 Every list, table, chart and panel with nothing to show uses `Controls/EmptyState`, the POS empty cart as a control: an icon in a gold-tinted circle (`EqGoldTintBrush`, icon `EqGoldInkBrush`), a bold title (`EqCardTitleStyle`) and a secondary hint, centred in the empty area.

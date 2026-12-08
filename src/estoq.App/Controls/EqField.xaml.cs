@@ -24,6 +24,9 @@ public sealed partial class EqField : UserControl
     public static readonly DependencyProperty SuffixProperty =
         DependencyProperty.Register(nameof(Suffix), typeof(string), typeof(EqField), new PropertyMetadata(string.Empty, OnDecorationChanged));
 
+    public static readonly DependencyProperty InfoProperty =
+        DependencyProperty.Register(nameof(Info), typeof(string), typeof(EqField), new PropertyMetadata(string.Empty, OnDecorationChanged));
+
     public static readonly DependencyProperty IsRequiredProperty =
         DependencyProperty.Register(nameof(IsRequired), typeof(bool), typeof(EqField), new PropertyMetadata(false, OnDecorationChanged));
 
@@ -97,6 +100,13 @@ public sealed partial class EqField : UserControl
     {
         get => (string)GetValue(SuffixProperty);
         set => SetValue(SuffixProperty, value);
+    }
+
+    /// <summary>An explanation of the field, shown as a tooltip on an information icon (i) beside the label instead of a hint line.</summary>
+    public string Info
+    {
+        get => (string)GetValue(InfoProperty);
+        set => SetValue(InfoProperty, value);
     }
 
     public bool IsRequired
@@ -215,6 +225,8 @@ public sealed partial class EqField : UserControl
     private void ApplyDecoration()
     {
         LabelContainer.Visibility = ShowLabel ? Visibility.Visible : Visibility.Collapsed;
+        InfoIcon.Text = Info;
+        InfoIcon.Visibility = string.IsNullOrEmpty(Info) ? Visibility.Collapsed : Visibility.Visible;
         RequiredMark.Visibility = IsRequired ? Visibility.Visible : Visibility.Collapsed;
         OptionalMark.Visibility = IsOptional && !IsRequired ? Visibility.Visible : Visibility.Collapsed;
         Input.Visibility = IsPassword ? Visibility.Collapsed : Visibility.Visible;

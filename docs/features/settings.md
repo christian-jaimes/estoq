@@ -87,3 +87,5 @@ Built: the pop-up with the section list (only the sections the role may open), A
 ### Low stock threshold (added after CPT13)
 
 Stock status has three values: In stock, Low stock and No stock. Owners and managers set the low-stock threshold in the Store section ( whole number 1 to 10,000). On hand of 0 or less is No stock; at or below the threshold is Low stock; above it is In stock. Names used: setting key and audit field `LowStockThreshold`, default `5` (`LowStockPolicy.SettingKey` and `LowStockPolicy.DefaultThreshold` in `estoq.Core/Settings/LowStockPolicy.cs`, which also has `Classify(onHand, threshold)` and the `StockLevel` enum). The app reads it from `ISettingsService.LowStockThreshold`. Changes are audited as a Store change. Inventory (CPT10) should call `LowStockPolicy.Classify` with that value once the branches are merged.
+
+Explanations in every section (photo, password, appearance, label content, printers, currencies, timeout, discounts, backups) are shown as a tooltip on an information icon (i) beside the title, not as hint lines. See "Info tips" in [[ui-implementation]].

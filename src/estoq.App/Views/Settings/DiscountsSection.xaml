@@ -8,7 +8,6 @@
 
   <!-- Discounts: the percentages the till offers, one row each, with an on/off switch per role. Managers and owners edit; changes apply at once. -->
   <StackPanel Spacing="16">
-    <TextBlock Text="{x:Bind services:Loc.Get('Settings_DiscountsHelp')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
 
     <!-- New percentage and Add (same place as Add staff). -->
     <Grid ColumnSpacing="12" MinHeight="84">
@@ -17,7 +16,7 @@
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
-      <controls:EqField Label="{x:Bind services:Loc.Get('Settings_DiscountsNew')}" IsRequired="True" Suffix="%"
+      <controls:EqField Label="{x:Bind services:Loc.Get('Settings_DiscountsNew')}" Info="{x:Bind services:Loc.Get('Settings_DiscountsHelp')}" IsRequired="True" Suffix="%"
                         IsNumeric="True" NumericErrorText="{x:Bind services:Loc.Get('Error_InvalidDiscountPercent')}" Text="{x:Bind ViewModel.NewPercentText, Mode=TwoWay}"
                         ErrorText="{x:Bind ViewModel.NewPercentError, Mode=OneWay}" KeyDown="OnNewPercentKeyDown" />
       <!-- The hidden label has the same text style as the field's label, so the button lines up with the 36 px input exactly. -->
