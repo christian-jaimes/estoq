@@ -7,7 +7,7 @@ Product stickers for thermal label printers. Hooks in [[add-product]] and [[inve
 One fixed generic layout, scaled to the sticker size, top to bottom: the product name in bold, centered; then one centered line with Size, Color and Price (values only, separated by spaces; empty values are left out); then the barcode with its digits centered underneath. 
 
 - Barcodes: 13-digit EAN-13 barcodes print as EAN-13 (the standard retail symbol every scanner reads); variant barcodes of 14 or more digits ([[barcodes]]) and SKUs print as Code 128. Bar width is rounded to whole printer dots so the edges stay sharp at 203 and 300 dpi, with the quiet zone scanners need.
-- Sizes: 50 x 25 mm (default), 40 x 30, 60 x 40 and 40 x 20 mm. The bars always keep at least 6 mm of height, so on a very small sticker the info line is left out. Everything is centered horizontally and the block is centered vertically (the bars are capped at 14 mm). Text that does not fit shrinks, and a long name is trimmed with an ellipsis. Code 128 uses the compact digit mode for all-digit SKUs.
+- Sizes: 50 x 25 mm (default), 40 x 30, 60 x 40 and 40 x 20 mm. The bars always keep at least 6 mm of height, so on a very small sticker the info line is left out. The name and barcode are centered, the info line stays inside the bars, and the block is centered vertically (the bars are capped at 14 mm). Text that does not fit shrinks, and a long name is trimmed with an ellipsis. Code 128 uses the compact digit mode for all-digit SKUs.
 
 ## How it prints
 
