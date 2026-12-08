@@ -45,3 +45,4 @@ Cancel or Esc in the confirmation goes back to the form with everything kept. Af
 - Not built yet: opening the pop-up from a "sold without stock" notification with that item already added (notifications do not carry the article yet).
 
 Sample data: each adjusted item is appended to `data/dummy_stock_movements.csv` with `movement_description` set to `<reference> - <note>` (one of them alone when the other is empty).
+The adjustment table shows the same picture and colour dot as the search results: the first picture linked to the variant, else the product picture, else the placeholder letters.

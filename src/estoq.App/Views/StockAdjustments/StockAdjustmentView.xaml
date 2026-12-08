@@ -132,11 +132,14 @@
                             <ColumnDefinition Width="36" />
                           </Grid.ColumnDefinitions>
                           <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                            <Border Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}" Background="{ThemeResource EqSurfaceElevatedBrush}"
-                                    BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1">
-                              <FontIcon Glyph="&#xF720;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont2xl}"
-                                        Foreground="{ThemeResource EqTextSecondaryBrush}" />
-                            </Border>
+                            <Grid Width="40" Height="40" VerticalAlignment="Center">
+                              <controls:ProductPicture Width="40" Height="40" CornerRadius="{StaticResource EqRadiusMd}"
+                                                       FilePath="{x:Bind Item.ThumbnailFile}" Initial="{x:Bind Item.Initial}" DecodeWidth="80"
+                                                       FontSize="{StaticResource EqFontLg}" />
+                              <Ellipse Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"
+                                       Fill="{x:Bind views:InventoryBindings.SwatchFill(Item.Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                                       Visibility="{x:Bind Item.HasColour}" />
+                            </Grid>
                             <StackPanel Spacing="1" VerticalAlignment="Center">
                               <TextBlock Text="{x:Bind Item.Name}" Style="{StaticResource EqLabelStyle}" FontSize="{StaticResource EqFontSm}" TextTrimming="CharacterEllipsis" />
                               <TextBlock Text="{x:Bind Item.DetailText}" Style="{StaticResource EqSecondaryStyle}" FontSize="{StaticResource EqFontXs}" TextTrimming="CharacterEllipsis" />

@@ -220,7 +220,7 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
             return false;
         }
 
-        Rows.Add(new AdjustmentRowViewModel(item, () => CurrentType, RemoveRow, Recalculate, _localizer));
+        Rows.Add(new AdjustmentRowViewModel(WithPicture(item), () => CurrentType, RemoveRow, Recalculate, _localizer));
         Recalculate();
         return true;
     }
