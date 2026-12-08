@@ -13,14 +13,15 @@
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" MinWidth="0" />
       </Grid.ColumnDefinitions>
+      <!-- Without a logo: the empty tile. With one: the logo alone, in its own proportions, at the height of the sidebar brand (28 px, as in the app header). -->
       <Border Width="120" Height="120" Background="{ThemeResource EqBgBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
-              CornerRadius="{StaticResource EqRadiusLg}">
-        <Grid>
-          <Image Source="{x:Bind ViewModel.LogoPreview, Mode=OneWay}" Stretch="Uniform" Margin="12" Visibility="{x:Bind ViewModel.HasLogo, Mode=OneWay}" />
-          <FontIcon Glyph="&#xE9B2;" FontFamily="{StaticResource EqIconFont}" FontSize="40" Foreground="{ThemeResource EqGoldInkBrush}"
-                    HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.HasNoLogo, Mode=OneWay}" />
-        </Grid>
+              CornerRadius="{StaticResource EqRadiusLg}" Visibility="{x:Bind ViewModel.HasNoLogo, Mode=OneWay}">
+        <FontIcon Glyph="&#xE9B2;" FontFamily="{StaticResource EqIconFont}" FontSize="40" Foreground="{ThemeResource EqGoldInkBrush}"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Border>
+      <Image MaxWidth="500" MaxHeight="60" Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Center"
+             Source="{x:Bind ViewModel.LogoPreview, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasLogo, Mode=OneWay}"
+             AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_Logo')}" />
       <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
         <TextBlock Text="{x:Bind services:Loc.Get('Settings_Logo')}" Style="{StaticResource EqLabelStyle}" Foreground="{ThemeResource EqTextBrush}" />
         <TextBlock Text="{x:Bind services:Loc.Get('Store_LogoHint')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
