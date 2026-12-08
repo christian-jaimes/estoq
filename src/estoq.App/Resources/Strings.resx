@@ -180,6 +180,7 @@
   <data name="Add_LinkWholeProduct" xml:space="preserve"><value>Whole product (no variant)</value></data>
   <data name="Add_ChangeMainImage" xml:space="preserve"><value>Main image (position)</value></data>
   <data name="Add_PlainVariant" xml:space="preserve"><value>Single variant</value></data>
+  <data name="Add_DuplicateShort" xml:space="preserve"><value>Already exists: {0}</value></data>
   <data name="Add_Duplicate" xml:space="preserve"><value>A product with this brand, type and model label already exists: {0}. Add variants or stock to that product instead.</value></data>
   <data name="Add_SizeOne" xml:space="preserve"><value>size</value></data>
   <data name="Add_SizeMany" xml:space="preserve"><value>sizes</value></data>
@@ -798,7 +799,6 @@
   <data name="Labels_Printed" xml:space="preserve"><value>{0} labels sent to the printer</value></data>
   <data name="Labels_NoPrinter" xml:space="preserve"><value>Could not print labels. Choose a label printer in Settings &gt; Store.</value></data>
   <data name="Labels_Failed" xml:space="preserve"><value>Could not print labels. Check that the label printer is on and has stickers.</value></data>
-  <data name="Labels_AutoHint" xml:space="preserve"><value>Choose a label printer in Settings &gt; Store to print labels automatically.</value></data>
   <data name="Labels_NothingToPrint" xml:space="preserve"><value>There is nothing to print for this product.</value></data>
   <data name="Busy_PrintingLabels" xml:space="preserve"><value>Printing labels…</value></data>
   <data name="Labels_Size" xml:space="preserve"><value>Size:</value></data>
@@ -842,6 +842,7 @@
   <data name="Toast_StaffSaved" xml:space="preserve"><value>Staff member saved</value></data>
   <data name="Toast_StaffStatus" xml:space="preserve"><value>Staff status updated</value></data>
   <data name="Toast_DiscountsSaved" xml:space="preserve"><value>Discounts saved</value></data>
+  <data name="Toast_ProductDuplicate" xml:space="preserve"><value>{0} already exists. A product name (brand, type and model label) must be unique.</value></data>
   <data name="Toast_ProductUpdated" xml:space="preserve"><value>Product updated</value></data>
   <data name="Toast_ExportSaved" xml:space="preserve"><value>Export saved</value></data>
   <data name="Skeleton_Loading" xml:space="preserve"><value>Loading</value></data>

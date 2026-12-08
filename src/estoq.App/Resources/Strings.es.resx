@@ -180,6 +180,7 @@
   <data name="Add_LinkWholeProduct" xml:space="preserve"><value>Producto completo (sin variante)</value></data>
   <data name="Add_ChangeMainImage" xml:space="preserve"><value>Imagen principal (posición)</value></data>
   <data name="Add_PlainVariant" xml:space="preserve"><value>Variante única</value></data>
+  <data name="Add_DuplicateShort" xml:space="preserve"><value>Ya existe: {0}</value></data>
   <data name="Add_Duplicate" xml:space="preserve"><value>Ya existe un producto con esta marca, tipo y modelo: {0}. Agrega variantes o existencias a ese producto.</value></data>
   <data name="Add_SizeOne" xml:space="preserve"><value>talla</value></data>
   <data name="Add_SizeMany" xml:space="preserve"><value>tallas</value></data>
@@ -798,7 +799,6 @@
   <data name="Labels_Printed" xml:space="preserve"><value>{0} etiquetas enviadas a la impresora</value></data>
   <data name="Labels_NoPrinter" xml:space="preserve"><value>No se pudieron imprimir las etiquetas. Elige una impresora de etiquetas en Ajustes &gt; Tienda.</value></data>
   <data name="Labels_Failed" xml:space="preserve"><value>No se pudieron imprimir las etiquetas. Comprueba que la impresora esté encendida y tenga etiquetas.</value></data>
-  <data name="Labels_AutoHint" xml:space="preserve"><value>Elige una impresora de etiquetas en Ajustes &gt; Tienda para imprimirlas automáticamente.</value></data>
   <data name="Labels_NothingToPrint" xml:space="preserve"><value>No hay nada que imprimir para este producto.</value></data>
   <data name="Busy_PrintingLabels" xml:space="preserve"><value>Imprimiendo etiquetas…</value></data>
   <data name="Labels_Size" xml:space="preserve"><value>Talla:</value></data>
@@ -842,6 +842,7 @@
   <data name="Toast_StaffSaved" xml:space="preserve"><value>Personal guardado</value></data>
   <data name="Toast_StaffStatus" xml:space="preserve"><value>Estado del personal actualizado</value></data>
   <data name="Toast_DiscountsSaved" xml:space="preserve"><value>Descuentos guardados</value></data>
+  <data name="Toast_ProductDuplicate" xml:space="preserve"><value>{0} ya existe. El nombre del producto (marca, tipo y modelo) debe ser único.</value></data>
   <data name="Toast_ProductUpdated" xml:space="preserve"><value>Producto actualizado</value></data>
   <data name="Toast_ExportSaved" xml:space="preserve"><value>Exportación guardada</value></data>
   <data name="Skeleton_Loading" xml:space="preserve"><value>Cargando</value></data>

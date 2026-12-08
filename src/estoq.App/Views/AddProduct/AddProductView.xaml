@@ -101,21 +101,6 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <!-- Duplicate found: brand, product type and model label already exist. -->
-    <Border Grid.Row="0" Visibility="{x:Bind ViewModel.HasDuplicate, Mode=OneWay}" Style="{StaticResource EqCardStyle}" Padding="16,12"
-            BorderBrush="{ThemeResource EqWarningBrush}">
-      <Grid ColumnSpacing="12">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <FontIcon Glyph="&#xF083;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqWarningBrush}"
-                  VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DuplicateMessage, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}"
-                   Foreground="{ThemeResource EqTextBrush}" VerticalAlignment="Center" />
-      </Grid>
-    </Border>
-
     <Grid Grid.Row="1" ColumnSpacing="12">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="2*" MinWidth="0" />
@@ -204,7 +189,8 @@
               </StackPanel>
               <controls:EqField Grid.Column="1" MinWidth="0" Label="{x:Bind services:Loc.Get('Add_ModelLabel')}" IsRequired="True"
                                 PlaceholderText="{x:Bind services:Loc.Get('Add_ModelLabelHint')}"
-                                Text="{x:Bind ViewModel.ModelLabel, Mode=TwoWay}" />
+                                Text="{x:Bind ViewModel.ModelLabel, Mode=TwoWay}"
+                                ErrorText="{x:Bind ViewModel.ModelLabelError, Mode=OneWay}" />
             </Grid>
 
             <Grid Grid.Row="3" RowSpacing="6">

@@ -483,18 +483,14 @@
               <TextBlock Text="{x:Bind services:Loc.Get('Add_DoneTotalPrice')}" Style="{StaticResource EqTableCellStyle}" FontFamily="{StaticResource EqUiFontSemiBold}" />
               <TextBlock Text="{x:Bind PopupState.AddProduct.DoneTotalText, Mode=OneWay}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="{StaticResource EqFont2xl}" />
             </Grid>
-            <!-- Labels: sent automatically when a label printer is chosen (Settings > Store); this button prints them again, or prints them when nothing is set up. -->
-            <Grid ColumnSpacing="12" MinHeight="36" Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsDone), Mode=OneWay}">
-              <Grid.OpacityTransition>
-                <ScalarTransition Duration="0:0:0.1" />
-              </Grid.OpacityTransition>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <TextBlock Text="{x:Bind services:Loc.Get('Labels_AutoHint')}" Style="{StaticResource EqCaptionStyle}" TextWrapping="Wrap" VerticalAlignment="Center"
-                         Visibility="{x:Bind pos:PosBindings.Visible(PopupState.AddProduct.ShowLabelHint), Mode=OneWay}" />
-              <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind PopupState.AddProduct.PrintLabelsCommand}"
+          </StackPanel>
+          <!-- Buttons. Print labels (sent automatically when a label printer is chosen in Settings > Store; this prints them again) stays at the left; the Confirm slot shows the label, then a check, then "Add another product"; Cancel becomes Close. -->
+          <Grid Grid.Row="5" Padding="0,8,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+              <Button Grid.Column="0" HorizontalAlignment="Left" Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsDone), Mode=OneWay}" Style="{StaticResource EqSecondaryButtonStyle}" Command="{x:Bind PopupState.AddProduct.PrintLabelsCommand}"
                       IsEnabled="{x:Bind PopupState.AddProduct.IsDone, Mode=OneWay}"
                       AutomationProperties.Name="{x:Bind services:Loc.Get('Labels_Print')}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -502,47 +498,45 @@
                   <TextBlock Text="{x:Bind services:Loc.Get('Labels_Print')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
               </Button>
-            </Grid>
-          </StackPanel>
-          <!-- Buttons. The Confirm slot shows the label, then a check, then "Add another product"; Cancel becomes Close. -->
-          <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Padding="0,8,0,0">
-            <Button x:Name="AddReviewLeftButton" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnAddReviewLeftClick">
-              <Grid>
-                <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Common_Cancel')}" Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsReviewing), Mode=OneWay}">
-                  <TextBlock.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                  </TextBlock.OpacityTransition>
-                </TextBlock>
-                <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Popup_Close')}" Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsSaved), Mode=OneWay}">
-                  <TextBlock.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                  </TextBlock.OpacityTransition>
-                </TextBlock>
-              </Grid>
-            </Button>
-            <Button x:Name="AddReviewPrimaryButton" Style="{StaticResource EqPrimaryButtonStyle}" MinWidth="220" Click="OnAddReviewPrimaryClick">
-              <Grid>
-                <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqOnGoldBrush}" Text="{x:Bind services:Loc.Get('Add_ReviewConfirm')}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsReviewing), Mode=OneWay}">
-                  <TextBlock.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                  </TextBlock.OpacityTransition>
-                </TextBlock>
-                <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqOnGoldBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                          Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsSavedCheck), Mode=OneWay}">
-                  <FontIcon.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                  </FontIcon.OpacityTransition>
-                </FontIcon>
-                <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqOnGoldBrush}" Text="{x:Bind services:Loc.Get('Add_DoneAnother')}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsDone), Mode=OneWay}">
-                  <TextBlock.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                  </TextBlock.OpacityTransition>
-                </TextBlock>
-              </Grid>
-            </Button>
-          </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button x:Name="AddReviewLeftButton" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnAddReviewLeftClick">
+                <Grid>
+                  <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Common_Cancel')}" Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsReviewing), Mode=OneWay}">
+                    <TextBlock.OpacityTransition>
+                      <ScalarTransition Duration="0:0:0.1" />
+                    </TextBlock.OpacityTransition>
+                  </TextBlock>
+                  <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Popup_Close')}" Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsSaved), Mode=OneWay}">
+                    <TextBlock.OpacityTransition>
+                      <ScalarTransition Duration="0:0:0.1" />
+                    </TextBlock.OpacityTransition>
+                  </TextBlock>
+                </Grid>
+              </Button>
+              <Button x:Name="AddReviewPrimaryButton" Style="{StaticResource EqPrimaryButtonStyle}" MinWidth="220" Click="OnAddReviewPrimaryClick">
+                <Grid>
+                  <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqOnGoldBrush}" Text="{x:Bind services:Loc.Get('Add_ReviewConfirm')}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsReviewing), Mode=OneWay}">
+                    <TextBlock.OpacityTransition>
+                      <ScalarTransition Duration="0:0:0.1" />
+                    </TextBlock.OpacityTransition>
+                  </TextBlock>
+                  <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqOnGoldBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsSavedCheck), Mode=OneWay}">
+                    <FontIcon.OpacityTransition>
+                      <ScalarTransition Duration="0:0:0.1" />
+                    </FontIcon.OpacityTransition>
+                  </FontIcon>
+                  <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqOnGoldBrush}" Text="{x:Bind services:Loc.Get('Add_DoneAnother')}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsDone), Mode=OneWay}">
+                    <TextBlock.OpacityTransition>
+                      <ScalarTransition Duration="0:0:0.1" />
+                    </TextBlock.OpacityTransition>
+                  </TextBlock>
+                </Grid>
+              </Button>
+            </StackPanel>
+          </Grid>
         </Grid>
       </Border>
     </Border>

@@ -142,10 +142,6 @@ public sealed partial class AddProductViewModel : ObservableObject
     [ObservableProperty]
     public partial string DoneArticlesText { get; set; } = string.Empty;
 
-    /// <summary>Shown on the confirmation when labels will not print by themselves (automatic printing is off or no label printer is chosen).</summary>
-    [ObservableProperty]
-    public partial bool ShowLabelHint { get; set; }
-
     /// <summary>True while labels are being sent to the printer.</summary>
     [ObservableProperty]
     public partial bool IsPrintingLabels { get; set; }
@@ -284,6 +280,9 @@ public sealed partial class AddProductViewModel : ObservableObject
 
     public bool HasDuplicate => DuplicateName.Length > 0;
 
+    /// <summary>Red state of the model label field while brand + type + model already exist (its text shows under the field).</summary>
+    public string ModelLabelError => HasDuplicate ? _localizer.Format("Add_DuplicateShort", DuplicateName) : string.Empty;
+
     public bool ShowValidation => ValidationText.Length > 0 && !HasDuplicate;
 
     public bool ShowGeneralDisclaimer => GeneralDisclaimer.Length > 0;
@@ -349,7 +348,6 @@ public sealed partial class AddProductViewModel : ObservableObject
         _pendingProduct = null;
         _pendingRows = [];
         _doneLabels = [];
-        ShowLabelHint = false;
         CompletedItems.Clear();
 
         Fill(ProductTypeNames, _catalog.ProductTypes.Where(t => t.IsActive).Select(t => t.Name));
@@ -854,6 +852,7 @@ public sealed partial class AddProductViewModel : ObservableObject
     partial void OnDuplicateNameChanged(string value)
     {
         OnPropertyChanged(nameof(HasDuplicate));
+        OnPropertyChanged(nameof(ModelLabelError));
         OnPropertyChanged(nameof(ShowValidation));
     }
 
@@ -1076,6 +1075,11 @@ public sealed partial class AddProductViewModel : ObservableObject
     {
         if (!CanSave || IsSaving)
         {
+            if (HasDuplicate)
+            {
+                UserFeedback.Show(Estoq.Core.Feedback.ToastKind.Error, _localizer.Format("Toast_ProductDuplicate", DuplicateName));
+            }
+
             return Task.CompletedTask;
         }
 
@@ -1232,7 +1236,6 @@ public sealed partial class AddProductViewModel : ObservableObject
             var row = rows.FirstOrDefault(r => string.Equals(r.Sku.Trim(), article.Sku, StringComparison.OrdinalIgnoreCase));
             return LabelFor(article.Name, article.Size, article.Colour, article.Sku, article.Barcode, _pendingProduct?.SupplierBarcode ?? string.Empty, article.SellingPrice, article.OpeningStock);
         })];
-        ShowLabelHint = !_labels.AutoPrintEnabled;
 
         // Articles added is the units received in this movement; total price is selling price times units.
         DoneArticlesText = added.Sum(item => item.OpeningStock).ToString("N0", _localizer.Culture);
@@ -1361,14 +1364,14 @@ public sealed partial class AddProductViewModel : ObservableObject
         // The product being edited is of course "found"; only a clash with a different product counts.
         if (IsEditing && new ProductIdentity(Brand, ProductType, ModelLabel) == new ProductIdentity(_editBrand, _editType, _editModel))
         {
-            DuplicateName = string.Empty;
             DuplicateMessage = string.Empty;
+            DuplicateName = string.Empty;
             return;
         }
 
         var found = ProductDuplicateCheck.Find(_catalog.ExistingProducts, new ProductIdentity(Brand, ProductType, ModelLabel));
-        DuplicateName = found?.Name ?? string.Empty;
         DuplicateMessage = found is null ? string.Empty : _localizer.Format("Add_Duplicate", found.Name);
+        DuplicateName = found?.Name ?? string.Empty;
     }
 
     private void RefreshColourLists()
@@ -1764,7 +1767,7 @@ public sealed partial class AddProductViewModel : ObservableObject
         }
         else if (HasDuplicate)
         {
-            message = DuplicateMessage;
+            message = _localizer.Format("Add_DuplicateShort", DuplicateName);
         }
         else if (Variants.Count == 0)
         {

@@ -112,6 +112,12 @@ public sealed class DbCatalogService : ICatalogService
         using var context = _database.Open();
         using var transaction = context.Database.BeginTransaction();
 
+        // A product name is brand + type + model label, so that combination exists once.
+        if (ProductDuplicateCheck.Find(_products, new ProductIdentity(product.Brand, product.ProductType, product.ModelLabel)) is { } duplicate)
+        {
+            throw new InvalidOperationException($"{duplicate.Name} already exists.");
+        }
+
         var brandId = BrandId(context, product.Brand);
         var typeId = TypeId(context, product.ProductType);
         var categoryId = CategoryId(context, product.Category);
@@ -184,6 +190,13 @@ public sealed class DbCatalogService : ICatalogService
         {
             productId = context.ProductVariants.AsNoTracking().Where(v => v.VariantId == CatalogQueries.Id(edit.Variants[0].ArticleId))
                 .Select(v => v.ProductId).FirstOrDefault();
+        }
+
+        var editedIdentity = new ProductIdentity(brand, type, ProductNaming.Clean(edit.ModelLabel));
+        if (editedIdentity != original
+            && ProductDuplicateCheck.Find(_products.Where(existing => existing.Id != CatalogQueries.Text(productId)), editedIdentity) is { } duplicate)
+        {
+            throw new InvalidOperationException($"{duplicate.Name} already exists.");
         }
 
         var product = context.Products.Find(productId) ?? throw new InvalidOperationException("The product does not exist.");

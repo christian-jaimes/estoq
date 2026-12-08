@@ -10,11 +10,8 @@
     <VisualStateManager.VisualStateGroups>
       <VisualStateGroup x:Name="FocusStates">
         <VisualState x:Name="Unfocused" />
-        <VisualState x:Name="Focused">
-          <VisualState.Setters>
-            <Setter Target="Box.BorderBrush" Value="{ThemeResource EqGoldBrush}" />
-          </VisualState.Setters>
-        </VisualState>
+        <!-- Focus colour is set in code (OnInputGotFocus) so an error keeps its fully red border while the field has focus. -->
+        <VisualState x:Name="Focused" />
       </VisualStateGroup>
       <VisualStateGroup x:Name="ValidationStates">
         <VisualState x:Name="Valid" />

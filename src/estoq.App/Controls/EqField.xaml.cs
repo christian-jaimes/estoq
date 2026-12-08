@@ -175,6 +175,11 @@ public sealed partial class EqField : UserControl
                 ? ThemeBrushes.Get(field, "EqBorderBrush")
                 : ThemeBrushes.Get(field, "EqGoldBrush");
         field.UpdateStateBorder();
+        if (hasError && string.IsNullOrEmpty((string?)e.OldValue))
+        {
+            field.ShakeFieldContainer();
+        }
+
         field.ErrorTextChanged?.Invoke(field, EventArgs.Empty);
     }
 
