@@ -177,26 +177,40 @@ public sealed partial class ShellPage : Page
 
     private void OnPointOfSaleAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        ViewModel.OpenPointOfSaleCommand.Execute(null);
+        Toggle(PopupState.IsPointOfSale, ViewModel.OpenPointOfSaleCommand);
         args.Handled = true;
     }
 
     private void OnAddItemsAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        ViewModel.OpenAddItemsCommand.Execute(null);
+        Toggle(PopupState.IsAddProduct, ViewModel.OpenAddItemsCommand);
         args.Handled = true;
     }
 
     private void OnStockAdjustmentsAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        ViewModel.OpenStockAdjustmentsCommand.Execute(null);
+        Toggle(PopupState.IsStockAdjustment, ViewModel.OpenStockAdjustmentsCommand);
         args.Handled = true;
     }
 
     private void OnReturnsAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        ViewModel.OpenReturnsCommand.Execute(null);
+        Toggle(PopupState.IsReturns, ViewModel.OpenReturnsCommand);
         args.Handled = true;
+    }
+
+    /// <summary>F1 to F4: the key opens its pop-up and, while it is open, closes it through the same path as Esc and the X, so unsaved work is asked about first.</summary>
+    private void Toggle(bool isOpen, System.Windows.Input.ICommand open)
+    {
+        // Another pop-up with unsaved work is asked about too, so switching never loses it.
+        if (PopupState.IsOpen && (isOpen || PopupState.HasUnsavedChanges()))
+        {
+            PopupState.CloseCommand.Execute(null);
+        }
+        else
+        {
+            open.Execute(null);
+        }
     }
 
     private void OnFocusSearch(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)

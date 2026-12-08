@@ -22,12 +22,14 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     private readonly ReturnsViewModel _returns;
     private readonly StockAdjustmentViewModel _adjustment;
     private readonly SettingsViewModel _settingsForm;
+    private readonly PointOfSale.PointOfSaleViewModel _pointOfSale;
     private readonly LoadingGate _primaryGate;
     private PopupKind? _shown;
     private IReadOnlyList<string>? _pendingAdjustSkus;
 
-    public PopupViewModel(IPopupService popups, ILocalizer localizer, ISessionService session, AddProductViewModel addProduct, ReturnsViewModel returns, StockAdjustmentViewModel adjustment, SettingsViewModel settings, IFeedbackService feedback)
+    public PopupViewModel(IPopupService popups, ILocalizer localizer, ISessionService session, AddProductViewModel addProduct, ReturnsViewModel returns, StockAdjustmentViewModel adjustment, SettingsViewModel settings, IFeedbackService feedback, PointOfSale.PointOfSaleViewModel pointOfSale)
     {
+        _pointOfSale = pointOfSale;
         _popups = popups;
         _localizer = localizer;
         _session = session;
@@ -224,11 +226,17 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     [ObservableProperty]
     public partial bool IsConfirmingDiscard { get; set; }
 
-    /// <summary>The Add / Edit product form and Settings hold work that closing would lose; the other pop-ups close at once.</summary>
-    private bool HasUnsavedChanges() => _popups.Current switch
+    /// <summary>
+    /// Every pop-up holds work that closing would lose: the Add / Edit product form, Settings edits, items in the sale, the return or the adjustment.
+    /// Once a sale, return or adjustment is saved (its confirmation is in the done state) nothing is left to lose.
+    /// </summary>
+    public bool HasUnsavedChanges() => _popups.Current switch
     {
         PopupKind.AddItems => _addProduct.HasUnsavedChanges,
         PopupKind.Settings => _settingsForm.CanSave,
+        PopupKind.PointOfSale => !_pointOfSale.IsCartEmpty && !(_pointOfSale.IsReviewOpen && _pointOfSale.IsSaved),
+        PopupKind.StockAdjustments => _adjustment.Rows.Count > 0 && !(_adjustment.IsReviewOpen && !_adjustment.IsReviewing),
+        PopupKind.Returns => (_returns.Lines.Count > 0 || _returns.ExchangeLines.Count > 0) && !(_returns.IsReviewOpen && !_returns.IsReviewing),
         _ => false,
     };
 
@@ -248,6 +256,20 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
             _pendingAdjustSkus = null;
             OpenAdjustStock(skus);
             return;
+        }
+
+        // Discarding empties the form, so the next open starts clean.
+        switch (_popups.Current)
+        {
+            case PopupKind.PointOfSale:
+                _pointOfSale.NewSaleCommand.Execute(null);
+                break;
+            case PopupKind.StockAdjustments:
+                _adjustment.Reset();
+                break;
+            case PopupKind.Returns:
+                _returns.Reset();
+                break;
         }
 
         _popups.Close();

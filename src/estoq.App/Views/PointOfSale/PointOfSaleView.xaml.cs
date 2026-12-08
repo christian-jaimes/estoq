@@ -54,7 +54,7 @@ public sealed partial class PointOfSaleView : UserControl
         }
     }
 
-    private void OnCloseClick(object sender, RoutedEventArgs e) => _popups.Close();
+    private void OnCloseClick(object sender, RoutedEventArgs e) => App.Current.Services.GetRequiredService<Estoq.App.ViewModels.PopupViewModel>().CloseCommand.Execute(null);
 
     /// <summary>Esc steps back from the confirmation to the sale; anywhere else it closes the pop-up like the X.</summary>
     private void OnEscapeInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)

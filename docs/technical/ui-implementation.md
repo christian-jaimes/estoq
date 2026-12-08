@@ -303,7 +303,7 @@ A save that leaves the pop-up open (Settings) must say so on the button; it neve
 
 ### Unsaved changes
 
-Closing a pop-up (X, Esc or the dimmed area) with unsaved work asks "Discard unsaved changes?" (`PopupViewModel.IsConfirmingDiscard`, `DiscardOverlay` in `ShellPage.xaml`). **Discard changes** closes; **Keep editing** (or Esc) returns to the form. Covered: Add / Edit product (edit: any change from the stored product; add: anything typed, chosen or pictured; not after a save) and Settings (`CanSave`). Other pop-ups close at once. Related: [[add-product]].
+Closing a pop-up (X, Esc or the dimmed area) with unsaved work asks "Discard unsaved changes?" (`PopupViewModel.IsConfirmingDiscard`, `DiscardOverlay` in `ShellPage.xaml`). **Discard changes** closes; **Keep editing** (or Esc) returns to the form. Covered: Add / Edit product (edit: any change from the stored product; add: anything typed, chosen or pictured; not after a save), Settings (`CanSave`), the F1 sale (items in the cart), the F3 adjustment (items in the list) and the F4 return (lines or exchange items); not once the sale, adjustment or return is saved. Discard also empties the sale, adjustment or return. F1 to F4 toggle their pop-up: the key closes it through the same path as Esc and the X (so the question appears), and pressing another F key over a pop-up with unsaved work asks first. Related: [[add-product]].
 
 ## Loading states (CPT33)
 

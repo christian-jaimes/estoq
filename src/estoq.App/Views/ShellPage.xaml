@@ -683,6 +683,9 @@
         </Grid>
       </Border>
     </Border>
+    <!-- The point of sale has its own layout (mockup 3) and does not use the shared frame. -->
+    <pos:PointOfSaleView x:Name="PosView" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                         Visibility="{x:Bind PopupState.IsPointOfSale, Mode=OneWay}" Tapped="OnPopupTapped" />
     <!-- Unsaved changes: asked when the pop-up is closed (X, Esc or the dimmed area) with work in the form. Discard closes, Keep editing returns. -->
     <Border x:Name="DiscardOverlay" Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.IsConfirmingDiscard, Mode=OneWay}">
@@ -833,9 +836,6 @@
         </Grid>
       </Border>
     </Border>
-      <!-- The point of sale has its own layout (mockup 3) and does not use the shared frame. -->
-      <pos:PointOfSaleView x:Name="PosView" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                           Visibility="{x:Bind PopupState.IsPointOfSale, Mode=OneWay}" Tapped="OnPopupTapped" />
     </Grid>
   </Grid>
 </Page>
