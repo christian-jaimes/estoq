@@ -1231,4 +1231,14 @@
   <data name="Store_LabelPreviewTitle" xml:space="preserve">
     <value>Vista previa de la etiqueta</value>
   </data>
+  <data name="Store_SecProfileTitle" xml:space="preserve"><value>Perfil de la tienda</value></data>
+  <data name="Store_SecProfileDesc" xml:space="preserve"><value>El logotipo, el nombre y los datos de contacto de tu tienda.</value></data>
+  <data name="Store_SecRegionTitle" xml:space="preserve"><value>Idioma, moneda e impuesto</value></data>
+  <data name="Store_SecRegionDesc" xml:space="preserve"><value>El idioma de los recibos y las etiquetas, la moneda de los precios y cómo se aplica el impuesto.</value></data>
+  <data name="Store_SecReceiptsTitle" xml:space="preserve"><value>Recibos</value></data>
+  <data name="Store_SecReceiptsDesc" xml:space="preserve"><value>La impresora y el ancho de papel de los recibos de venta.</value></data>
+  <data name="Store_SecLabelsTitle" xml:space="preserve"><value>Etiquetas</value></data>
+  <data name="Store_SecLabelsDesc" xml:space="preserve"><value>La impresora, el tamaño de la etiqueta y las líneas que se imprimen en las etiquetas de producto.</value></data>
+  <data name="Store_SecAlertsTitle" xml:space="preserve"><value>Cierre de sesión y alertas de stock</value></data>
+  <data name="Store_SecAlertsDesc" xml:space="preserve"><value>Cuándo se cierra la sesión de una pantalla inactiva y cuándo un artículo cuenta como stock bajo.</value></data>
 </root>

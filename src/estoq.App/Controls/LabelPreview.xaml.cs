@@ -56,7 +56,7 @@ public sealed partial class LabelPreview : UserControl
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 TextWrapping = TextWrapping.NoWrap,
                 Width = text.Box.Width * scale,
-                TextAlignment = text.Align == LabelAlign.Center ? TextAlignment.Center : TextAlignment.Left,
+                TextAlignment = text.Align switch { LabelAlign.Center => TextAlignment.Center, LabelAlign.Right => TextAlignment.Right, _ => TextAlignment.Left },
             };
             Canvas.SetLeft(block, text.Box.X * scale);
             Canvas.SetTop(block, text.Box.Y * scale);

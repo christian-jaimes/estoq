@@ -1231,4 +1231,14 @@
   <data name="Store_LabelPreviewTitle" xml:space="preserve">
     <value>Sticker preview</value>
   </data>
+  <data name="Store_SecProfileTitle" xml:space="preserve"><value>Store profile</value></data>
+  <data name="Store_SecProfileDesc" xml:space="preserve"><value>Your store's logo, name and contact details.</value></data>
+  <data name="Store_SecRegionTitle" xml:space="preserve"><value>Language, currency and tax</value></data>
+  <data name="Store_SecRegionDesc" xml:space="preserve"><value>The language of receipts and labels, the currency prices are shown in and how tax is applied.</value></data>
+  <data name="Store_SecReceiptsTitle" xml:space="preserve"><value>Receipts</value></data>
+  <data name="Store_SecReceiptsDesc" xml:space="preserve"><value>The printer and paper width used for sale receipts.</value></data>
+  <data name="Store_SecLabelsTitle" xml:space="preserve"><value>Labels</value></data>
+  <data name="Store_SecLabelsDesc" xml:space="preserve"><value>The printer, sticker size and the lines printed on product labels.</value></data>
+  <data name="Store_SecAlertsTitle" xml:space="preserve"><value>Sign-out and stock alerts</value></data>
+  <data name="Store_SecAlertsDesc" xml:space="preserve"><value>When an idle screen signs out and when an item counts as low stock.</value></data>
 </root>

@@ -7,7 +7,11 @@
     xmlns:vm="using:Estoq.App.ViewModels.Settings">
 
   <StackPanel Spacing="20">
-    <!-- Logo -->
+    <!-- Store profile: logo and contact details. -->
+    <StackPanel Spacing="2">
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecProfileTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecProfileDesc')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+    </StackPanel>
     <Grid ColumnSpacing="20">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" />
@@ -36,9 +40,6 @@
       </StackPanel>
     </Grid>
 
-    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
-
-    <!-- Details -->
     <Grid ColumnSpacing="16" RowSpacing="16">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
@@ -74,7 +75,21 @@
       <controls:EqField Grid.Row="2" Grid.Column="1" Label="{x:Bind services:Loc.Get('Store_Phone')}" IsOptional="True" Text="{x:Bind ViewModel.Phone, Mode=TwoWay}" />
       <controls:EqField Grid.Row="3" Grid.Column="0" Label="{x:Bind services:Loc.Get('Store_Email')}" IsOptional="True" Text="{x:Bind ViewModel.Email, Mode=TwoWay}"
                         ErrorText="{x:Bind ViewModel.EmailError, Mode=OneWay}" />
-      <StackPanel Grid.Row="3" Grid.Column="1" Spacing="6">
+    </Grid>
+
+    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+    <!-- Language, currency and tax. Same controls as the setup wizard. -->
+    <StackPanel Spacing="2">
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecRegionTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecRegionDesc')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+    </StackPanel>
+    <Grid ColumnSpacing="24" MinHeight="84">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="0" />
+        <ColumnDefinition Width="*" MinWidth="0" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="6">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBlock Text="{x:Bind services:Loc.Get('Store_Language')}" Style="{StaticResource EqLabelStyle}" />
           <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_StoreLanguageHelp')}" />
@@ -87,18 +102,7 @@
           </ComboBox>
         </Border>
       </StackPanel>
-    </Grid>
-
-    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
-
-    <!-- Base currency, also-accepted currencies as chips, tax. Same controls as the setup wizard. -->
-    <Grid ColumnSpacing="24" MinHeight="84">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" MinWidth="0" />
-        <ColumnDefinition Width="200" />
-        <ColumnDefinition Width="*" MinWidth="0" />
-      </Grid.ColumnDefinitions>
-      <StackPanel Spacing="6">
+      <StackPanel Grid.Column="1" Spacing="6">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBlock Text="{x:Bind services:Loc.Get('Prefs_BaseCurrency')}" Style="{StaticResource EqLabelStyle}" />
           <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_BaseCurrencyHelp')}" />
@@ -110,9 +114,15 @@
         </Border>
         <TextBlock Text="{x:Bind ViewModel.BaseCurrencyError, Mode=OneWay}" FontSize="{StaticResource EqFontXs}" Foreground="{ThemeResource EqDangerBrush}" />
       </StackPanel>
-      <controls:EqField Grid.Column="1" Label="{x:Bind services:Loc.Get('Prefs_TaxRate')}" IsRequired="True" Suffix="%" Text="{x:Bind ViewModel.TaxRateText, Mode=TwoWay}"
+    </Grid>
+    <Grid ColumnSpacing="24" MinHeight="84">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="200" />
+        <ColumnDefinition Width="*" MinWidth="0" />
+      </Grid.ColumnDefinitions>
+      <controls:EqField Label="{x:Bind services:Loc.Get('Prefs_TaxRate')}" IsRequired="True" Suffix="%" Text="{x:Bind ViewModel.TaxRateText, Mode=TwoWay}"
                         ErrorText="{x:Bind ViewModel.TaxRateError, Mode=OneWay}" />
-      <StackPanel Grid.Column="2" Spacing="6">
+      <StackPanel Grid.Column="1" Spacing="6">
         <TextBlock Text="{x:Bind services:Loc.Get('Prefs_TaxIncluded')}" Style="{StaticResource EqLabelStyle}" />
         <Grid ColumnSpacing="12" MinHeight="36">
           <Grid.ColumnDefinitions>
@@ -172,8 +182,13 @@
       <TextBlock Text="{x:Bind ViewModel.NoAcceptedText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Visibility="{x:Bind ViewModel.HasNoAccepted, Mode=OneWay}" />
     </StackPanel>
 
-    <!-- Receipt printer and paper width (docs/features/receipts.md). Owners and managers. -->
     <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+    <!-- Receipt printer and paper width (docs/features/receipts.md). Owners and managers. -->
+    <StackPanel Spacing="2">
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecReceiptsTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecReceiptsDesc')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+    </StackPanel>
     <Grid ColumnSpacing="24" MinHeight="84">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MinWidth="0" />
@@ -205,8 +220,13 @@
       </StackPanel>
     </Grid>
 
-    <!-- Label printer, sticker size and automatic printing (docs/features/label-printing.md). Owners and managers. -->
     <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+    <!-- Labels: printer, sticker size, automatic printing and the sticker content (docs/features/label-printing.md). Owners and managers. -->
+    <StackPanel Spacing="2">
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecLabelsTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecLabelsDesc')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+    </StackPanel>
     <Grid ColumnSpacing="24" MinHeight="84">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MinWidth="0" />
@@ -288,15 +308,10 @@
             </Grid>
             <Grid Grid.Row="1" Grid.Column="1" ColumnSpacing="12" MinHeight="36">
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-              <ToggleSwitch MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" IsOn="{x:Bind ViewModel.LabelShowSku, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Store_LabelShowSku')}" />
-              <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="{StaticResource EqFontMd}" Text="{x:Bind services:Loc.Get('Store_LabelShowSku')}" />
-            </Grid>
-            <Grid Grid.Row="2" ColumnSpacing="12" MinHeight="36">
-              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
               <ToggleSwitch MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" IsOn="{x:Bind ViewModel.LabelShowPrice, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Store_LabelShowPrice')}" />
               <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="{StaticResource EqFontMd}" Text="{x:Bind services:Loc.Get('Store_LabelShowPrice')}" />
             </Grid>
-            <Grid Grid.Row="2" Grid.Column="1" ColumnSpacing="12" MinHeight="36">
+            <Grid Grid.Row="2" ColumnSpacing="12" MinHeight="36">
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
               <ToggleSwitch MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" IsOn="{x:Bind ViewModel.LabelShowDigits, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Store_LabelShowDigits')}" />
               <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="{StaticResource EqFontMd}" Text="{x:Bind services:Loc.Get('Store_LabelShowDigits')}" />
@@ -323,9 +338,15 @@
       </Grid>
     </StackPanel>
 
+    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+    <!-- Sign-out and stock alerts: automatic log out (owner only, docs/features/sign-in.md) and the low stock threshold (owners and managers). -->
+    <StackPanel Spacing="2">
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecAlertsTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecAlertsDesc')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+    </StackPanel>
     <!-- Owner-only setting: automatic log out (docs/features/sign-in.md). -->
     <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.CanEditTimeout, Mode=OneWay}">
-      <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
       <Grid ColumnSpacing="24" MinHeight="84">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="240" />

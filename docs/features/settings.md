@@ -25,6 +25,8 @@ Profile photo (change, remove; initials when empty), role (read only), full name
 
 ## Store
 
+The Store section is split into titled subsections, each with a short description: Store profile (logo and contact details), Language, currency and tax, Receipts, Labels, and Sign-out and stock alerts.
+
 Store logo (change, remove; once added it shows on its own in its proportions at the height of the sidebar brand, 28 px, not inside a box), store name (required), registration number / tax ID, address, phone, email, store language (receipts and labels), tax rate (default 0 %, first set in the [[setup-wizard]]), and the **receipt printer** and **paper width** (owner and manager): a dropdown of the printers Windows has installed (PDF, XPS, OneNote and Fax are not offered) with "Windows default printer" first, and 58 mm or 80 mm paper (default 80 mm). Saved with Save changes, audited as `ReceiptPrinter` and `ReceiptPaper`; see [[receipts]], Printing. Below it: **label printer**, **label size**, **print labels automatically**, a **label content** switch per line and the **barcode on the label** (internal by default; see [[label-printing]], including how to choose and set up the printer); audited as `LabelPrinter`, `LabelSize`, `LabelAutoPrint`, `LabelBarcode` and `LabelFields`.
 
 ## Staff

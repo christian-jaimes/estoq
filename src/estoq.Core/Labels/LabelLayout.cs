@@ -41,7 +41,10 @@ public sealed record LabelLayout(
     /// <summary>The least height, in millimetres, that keeps bars scannable.</summary>
     public const double MinBarcodeHeight = 6;
 
-    /// <summary>Space between the two columns of lines, in millimetres.</summary>
+    /// <summary>The tallest the bars get, in millimetres, so a tall sticker keeps its content centered rather than stretched.</summary>
+    public const double MaxBarcodeHeight = 14;
+
+    /// <summary>Space between the variant text and the price on the info line, in millimetres.</summary>
     public const double ColumnGap = 2;
 
     public static LabelLayout Build(LabelSize size, LabelData data)
@@ -55,70 +58,63 @@ public sealed record LabelLayout(
         var digitsH = data.ShowBarcodeText ? line * 0.95 : 0;
 
         var barcode = BarcodeEncoder.For(data.BarcodeValue);
-        var words = data.Words;
-        var left = new List<(string Text, int Rank)>();
-        var right = new List<(string Text, int Rank)>();
-        if (data.Size.Length > 0)
-        {
-            left.Add(($"{words.Size} {data.Size}", 2));
-        }
 
-        if (data.Colour.Length > 0)
-        {
-            left.Add(($"{words.Colour} {data.Colour}", 1));
-        }
+        // One line above the bars: Size and Color at the left bar edge, Price at the right bar edge (values only, no captions).
+        var variant = string.Join("  ", new[] { data.Size, data.Colour }.Where(v => v.Length > 0));
+        var price = data.PriceText;
+        var infoH = variant.Length + price.Length > 0 ? line : 0;
 
-        if (data.Sku.Length > 0)
-        {
-            right.Add(($"{words.Sku} {data.Sku}", 0));
-        }
-
-        if (data.PriceText.Length > 0)
-        {
-            right.Add(($"{words.Price} {data.PriceText}", 3));
-        }
-
-        // Keep as many rows as leave the bars their minimum height; the least important lines go first (SKU, Color, Size).
+        // Drop the info line when the barcode would fall under its minimum height.
         var fixedH = titleH + (barcode is null ? 0 : digitsH + MinBarcodeHeight);
-        var room = (int)Math.Floor(Math.Max(0, height - fixedH) / line);
-        while (Math.Max(left.Count, right.Count) > room && left.Count + right.Count > 0)
+        if (infoH > 0 && height - fixedH < infoH)
         {
-            var lowest = left.Concat(right).MinBy(f => f.Rank);
-            left.Remove(lowest);
-            right.Remove(lowest);
+            infoH = 0;
         }
 
+        // The barcode takes the room that is left, up to a cap; the whole block is then centered top to bottom.
+        var barcodeH = 0.0;
+        if (barcode is not null)
+        {
+            barcodeH = Math.Clamp(height - titleH - infoH - digitsH, MinBarcodeHeight, MaxBarcodeHeight);
+        }
+
+        var blockH = titleH + infoH + (barcode is null ? 0 : barcodeH + digitsH);
+        var y = Margin + (Math.Max(0, height - blockH) / 2);
         var texts = new List<LabelText>();
-        var y = Margin;
         if (titleH > 0)
         {
             texts.Add(new LabelText(data.ProductName, new LabelBox(Margin, y, width, titleH), titleH * 0.72, true, LabelAlign.Center));
             y += titleH;
         }
 
-        // Two columns; a lone column takes the full width from the left edge.
-        var both = left.Count > 0 && right.Count > 0;
-        var columnWidth = both ? (width - ColumnGap) / 2 : width;
-        var rightX = both ? Margin + columnWidth + ColumnGap : Margin;
-        for (var row = 0; row < Math.Max(left.Count, right.Count); row++)
+        if (infoH > 0)
         {
-            if (row < left.Count)
+            // Stay inside the bars: inset by the quiet zone, using the module width the printer rounds to at 203 dpi.
+            var inset = 0.0;
+            if (barcode is not null)
             {
-                texts.Add(new LabelText(left[row].Text, new LabelBox(Margin, y + (row * line), columnWidth, line), line * 0.78, false));
+                var module = ModuleWidthMm(barcode, new LabelBox(Margin, 0, width, 0), 203);
+                inset = Math.Max(0, (width - (barcode.Count * module)) / 2);
             }
 
-            if (row < right.Count)
+            var textW = width - (2 * inset);
+            if (variant.Length > 0 && price.Length > 0)
             {
-                texts.Add(new LabelText(right[row].Text, new LabelBox(rightX, y + (row * line), columnWidth, line), line * 0.78, false));
+                var half = (textW - ColumnGap) / 2;
+                texts.Add(new LabelText(variant, new LabelBox(Margin + inset, y, half, infoH), line * 0.78, false));
+                texts.Add(new LabelText(price, new LabelBox(Margin + inset + half + ColumnGap, y, half, infoH), line * 0.78, false, LabelAlign.Right));
             }
+            else
+            {
+                texts.Add(new LabelText(variant.Length > 0 ? variant : price, new LabelBox(Margin + inset, y, textW, infoH), line * 0.78, false, variant.Length > 0 ? LabelAlign.Left : LabelAlign.Right));
+            }
+
+            y += infoH;
         }
-
-        y += Math.Max(left.Count, right.Count) * line;
 
         LabelBox? barcodeBox = null;
         if (barcode is not null)
         {
-            var barcodeH = Math.Max(MinBarcodeHeight, size.HeightMm - Margin - y - digitsH);
             barcodeBox = new LabelBox(Margin, y, width, barcodeH);
             y += barcodeH;
             if (digitsH > 0)
