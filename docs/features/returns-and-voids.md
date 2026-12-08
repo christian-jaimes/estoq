@@ -44,3 +44,5 @@ The sale is never deleted; it stays in history with reason, approver and time. A
 - Opens a confirmation over the page: required reason; a cashier also types a manager's or owner's six-digit code (masked). Managers and owners void on their own. Nothing is saved until "Void sale"; Cancel or a click outside closes it.
 - Messages under the fields: reason required, code required or invalid; under the form: locked ("try again in N min", see lockout in [[roles-and-permissions]]), not same day, already voided or returned, not allowed.
 - Success: toast "Sale voided" with the receipt number, and the table and detail refresh (status Voided).
+
+The item tables and the exchange search show the same picture and colour dot as the point of sale: the first picture linked to the variant, else the product picture, else the placeholder letters. See [[point-of-sale]].

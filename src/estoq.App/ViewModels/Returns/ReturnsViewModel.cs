@@ -22,6 +22,7 @@ public sealed partial class ReturnsViewModel : ObservableObject
     private readonly IPointOfSaleService _pointOfSale;
     private readonly ILocalizer _localizer;
     private readonly IDisplayFormat _display;
+    private readonly IProductImages _images;
     private readonly SaleCart _newItems = new();
     private SaleSettings _settings;
     private SettledSale? _sale;
@@ -34,9 +35,10 @@ public sealed partial class ReturnsViewModel : ObservableObject
     private decimal _pendingBalance;
     private decimal _pendingRefund;
 
-    public ReturnsViewModel(IReturnsService service, IPointOfSaleService pointOfSale, ILocalizer localizer, IDisplayFormat display)
+    public ReturnsViewModel(IReturnsService service, IPointOfSaleService pointOfSale, ILocalizer localizer, IDisplayFormat display, IProductImages images)
     {
         _display = display;
+        _images = images;
         _service = service;
         _pointOfSale = pointOfSale;
         _localizer = localizer;
@@ -303,7 +305,8 @@ public sealed partial class ReturnsViewModel : ObservableObject
         {
             // Lines already returned stay in the table, disabled and marked, so the same item cannot be returned twice.
             var row = new ReturnLineViewModel(Lines.Count + 1, line.VariantId, line.Name, line.Detail, line.Sku, line.UnitPrice,
-                line.Returnable, !ticked && line.Returnable > 0, FormatBase, Recalculate, line.QuantityReturned, line.QuantitySold);
+                line.Returnable, !ticked && line.Returnable > 0, FormatBase, Recalculate, line.QuantityReturned, line.QuantitySold,
+                _images.ThumbnailOfVariant(line.VariantId), _images.InitialOfVariant(line.VariantId), _images.ColourHexOfVariant(line.VariantId));
             ticked |= row.IsSelected;
             Lines.Add(row);
         }
@@ -369,7 +372,8 @@ public sealed partial class ReturnsViewModel : ObservableObject
         }
 
         var row = new ReturnLineViewModel(Lines.Count + 1, variant.VariantId, variant.Name, variant.Sku, variant.Sku, variant.UnitPrice,
-            SaleCart.MaxQuantity, true, FormatBase, Recalculate);
+            SaleCart.MaxQuantity, true, FormatBase, Recalculate,
+            thumbnailFile: _images.ThumbnailOfVariant(variant.VariantId), initial: _images.InitialOfVariant(variant.VariantId), hex: variant.Hex ?? _images.ColourHexOfVariant(variant.VariantId));
         row.RemoveRequested += (_, _) =>
         {
             Lines.Remove(row);
@@ -383,8 +387,11 @@ public sealed partial class ReturnsViewModel : ObservableObject
     public void UpdateExchangeSuggestions(string text)
     {
         var query = text.Trim();
-        ExchangeSuggestions.SyncWith(query.Length == 0 ? [] : _pointOfSale.Search(query, MaxSuggestions));
+        ExchangeSuggestions.SyncWith(query.Length == 0 ? [] : _pointOfSale.Search(query, MaxSuggestions).Select(WithPicture).ToList());
     }
+
+    private SaleVariant WithPicture(SaleVariant variant) =>
+        variant with { ThumbnailFile = _images.ThumbnailOfVariant(variant.VariantId), Initial = _images.InitialOfVariant(variant.VariantId) };
 
     /// <summary>Adds an exchange item the customer takes; returns false when nothing matched.</summary>
     public bool AddExchangeItem(SaleVariant variant)
@@ -649,7 +656,8 @@ public sealed partial class ReturnsViewModel : ObservableObject
         ExchangeLines.Clear();
         foreach (var line in _newItems.Lines)
         {
-            ExchangeLines.Add(new ExchangeLineViewModel(ExchangeLines.Count + 1, line.VariantId, line.Name, line.Sku, line.Quantity, FormatBase(line.LineTotal), SetNewItem));
+            ExchangeLines.Add(new ExchangeLineViewModel(ExchangeLines.Count + 1, line.VariantId, line.Name, line.Sku, line.Quantity, FormatBase(line.LineTotal), SetNewItem,
+                _images.ThumbnailOfVariant(line.VariantId), _images.InitialOfVariant(line.VariantId), _images.ColourHexOfVariant(line.VariantId)));
         }
 
         OnPropertyChanged(nameof(HasExchangeLines));

@@ -24,6 +24,9 @@ public interface IProductImages
     /// <summary>The placeholder letters of the product that has this article: brand and model label initials (empty when unknown).</summary>
     string InitialOfVariant(string articleId);
 
+    /// <summary>The colour of the article as a hex value (for example "#1A2B3C"), or null when it has none.</summary>
+    string? ColourHexOfVariant(string articleId);
+
     /// <summary>Full path of the main full-size picture of a product, or null.</summary>
     string? MasterOfProduct(string productId);
 
@@ -41,6 +44,7 @@ public sealed class DbProductImages(IAppDatabase database, IProductImageStore st
     private Dictionary<int, string>? _thumbnailOfVariant;
     private readonly Dictionary<int, int> _productOfVariant = [];
     private readonly Dictionary<int, string> _initialOfVariant = [];
+    private readonly Dictionary<int, string?> _hexOfVariant = [];
 
     public string? ThumbnailOfProduct(string productId) =>
         Main().TryGetValue(CatalogQueries.Id(productId), out var main) ? store.Resolve(main.Thumbnail) : null;
@@ -76,6 +80,26 @@ public sealed class DbProductImages(IAppDatabase database, IProductImageStore st
         }
 
         return linked is not null ? store.Resolve(linked) : ThumbnailOfProduct(productId.ToString(CultureInfo.InvariantCulture));
+    }
+
+    public string? ColourHexOfVariant(string articleId)
+    {
+        var variantId = CatalogQueries.Id(articleId);
+        lock (_gate)
+        {
+            if (_hexOfVariant.TryGetValue(variantId, out var cached))
+            {
+                return cached;
+            }
+
+            using var context = database.Open();
+            var hex = (from v in context.ProductVariants.AsNoTracking()
+                       join k in context.Colors.AsNoTracking() on v.ColorId equals k.ColorId
+                       where v.VariantId == variantId
+                       select k.HexCode).FirstOrDefault();
+            _hexOfVariant[variantId] = hex;
+            return hex;
+        }
     }
 
     public string InitialOfVariant(string articleId)

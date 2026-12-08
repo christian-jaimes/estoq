@@ -7,8 +7,12 @@ namespace Estoq.App.ViewModels.Returns;
 /// <summary>One new item the customer takes in an exchange. Built again after every change, so it holds plain values.</summary>
 public sealed class ExchangeLineViewModel
 {
-    public ExchangeLineViewModel(int number, string variantId, string name, string sku, int quantity, string totalText, Action<string, int> setQuantity)
+    public ExchangeLineViewModel(int number, string variantId, string name, string sku, int quantity, string totalText, Action<string, int> setQuantity,
+        string? thumbnailFile = null, string initial = "", string? hex = null)
     {
+        ThumbnailFile = thumbnailFile;
+        Initial = initial;
+        Hex = hex;
         IsAlternateRow = number % 2 == 0;
         VariantId = variantId;
         Name = name;
@@ -28,6 +32,14 @@ public sealed class ExchangeLineViewModel
     public string Name { get; }
 
     public string Sku { get; }
+
+    public string? ThumbnailFile { get; }
+
+    public string Initial { get; }
+
+    public string? Hex { get; }
+
+    public bool HasColour => Hex is { Length: 7 };
 
     public int Quantity { get; }
 

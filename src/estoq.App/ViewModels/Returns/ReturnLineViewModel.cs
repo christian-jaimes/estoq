@@ -26,12 +26,17 @@ public sealed partial class ReturnLineViewModel : ObservableObject
         Func<decimal, string> formatPrice,
         Action changed,
         int returnedQuantity = 0,
-        int? soldQuantity = null)
+        int? soldQuantity = null,
+        string? thumbnailFile = null,
+        string? initial = null,
+        string? hex = null)
     {
         IsAlternateRow = number % 2 == 0;
         VariantId = variantId;
         Name = name;
-        Initial = name.Length > 0 ? name[..1].ToUpperInvariant() : string.Empty;
+        Initial = !string.IsNullOrEmpty(initial) ? initial : name.Length > 0 ? name[..1].ToUpperInvariant() : string.Empty;
+        ThumbnailFile = thumbnailFile;
+        Hex = hex;
         Detail = detail;
         Sku = sku;
         UnitPrice = unitPrice;
@@ -57,6 +62,14 @@ public sealed partial class ReturnLineViewModel : ObservableObject
     public string Name { get; }
 
     public string Initial { get; }
+
+    /// <summary>The picture of the variant (or of its product); null shows the placeholder letters.</summary>
+    public string? ThumbnailFile { get; }
+
+    /// <summary>The variant's colour as a hex value, drawn as the dot at the picture's bottom right.</summary>
+    public string? Hex { get; }
+
+    public bool HasColour => Hex is { Length: 7 };
 
     public string Detail { get; }
 
