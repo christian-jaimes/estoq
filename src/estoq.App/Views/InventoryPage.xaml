@@ -398,7 +398,7 @@
                             <ScalarTransition Duration="0:0:0.1" />
                           </Border.OpacityTransition>
                         </Border>
-                        <Grid Padding="12,8,20,8" ColumnSpacing="8">
+                        <Grid Padding="12,8,20,8" ColumnSpacing="8" Opacity="{x:Bind RowOpacity}">
                           <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="48" />

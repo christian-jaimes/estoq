@@ -143,7 +143,13 @@ public sealed record VariantRowViewModel(
     bool IsAlternateRow,
     int OnHand = 0,
     string Size = "",
-    string Colour = "");
+    string Colour = "")
+{
+    /// <summary>A variant with nothing on hand is listed last and dimmed.</summary>
+    public bool IsOutOfStock => OnHand <= 0;
+
+    public double RowOpacity => IsOutOfStock ? 0.5 : 1;
+}
 
 /// <summary>One stock movement in the History tab.</summary>
 public sealed record MovementRowViewModel(string TypeText, string QuantityText, string Location, string WhenText, bool IsAlternateRow, string MovementId = "");

@@ -22,4 +22,5 @@ Visual reference: `6 - inventory mock up.png`. Page. See what is in stock and op
 - The detail panel opens when a row is clicked, floats over the page, updates when another row is clicked and closes on a second click on the same row, a click outside or the close button.
 - Cost price, margin and stock value hidden from cashiers; editing and export are manager and owner only ([[roles-and-permissions]]).
 - Export sits in the table footer, on the right. It writes a CSV of exactly the rows shown: the current filters, sort and search, and only the rows loaded so far (for example 25 rows when nothing more has been scrolled in). Audit-logged.
+- **Variant order (every variants list):** variants with stock come first and variants with nothing on hand last, dimmed to half strength; inside each group, colour then size order. This applies to the detail panel's Variants tab, the existing-item question and the edit table in [[add-product]] (while adding stock, empty variants sort last but are not dimmed because they are active fields).
 - Lazy-loaded on scroll for 10,000 variants.

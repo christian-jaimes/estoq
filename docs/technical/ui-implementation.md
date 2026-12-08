@@ -270,6 +270,7 @@ When a field contains invalid input, give immediate visual feedback before clear
 
 - Change the field container border to `EqDangerBrush` and run a short horizontal shake using `DoubleAnimationUsingKeyFrames` on a `CompositeTransform.TranslateX`.
 - Keep the shake on the field container, not the inner text control, so the border and its contents move together. If the field already has a transform for another motion, reuse that `CompositeTransform` so animations do not overwrite each other.
+- **Error text is a tip, not a row:** `EqField` shows its `ErrorText` in a popup under the field (solid `EqDangerBrush` fill with `EqOnDangerBrush` text) so nothing below it moves. It fades out (100 ms) after 3 seconds, or at once when the field is pressed or the tip is clicked; the red border stays while the error lasts. `ShowErrorText="False"` shows no tip (the numeric price fields explain the error elsewhere).
 - Restore the field's normal border after the shake completes: gold while focused, the standard border when unfocused. Stop an earlier shake before starting another one on the same field.
 - Trigger the feedback from the validation result before the view model clears invalid input. Keep explanatory text alongside the color and motion; color alone must not carry the error.
 - If authentication intentionally returns one generic failure for several credentials, animate all relevant fields together instead of indicating which credential matched or failed.

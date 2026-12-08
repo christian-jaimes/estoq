@@ -92,6 +92,7 @@
       <SolidColorBrush x:Key="EqSuccessBrush" Color="#2E7D32" />
       <SolidColorBrush x:Key="EqWarningBrush" Color="#A87532" />
       <SolidColorBrush x:Key="EqDangerBrush" Color="#C14A44" />
+      <SolidColorBrush x:Key="EqOnDangerBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="EqInfoBrush" Color="#3B6FB6" />
       <SolidColorBrush x:Key="EqChart1Brush" Color="#C4912A" />
       <SolidColorBrush x:Key="EqChart2Brush" Color="#2563D9" />
@@ -150,6 +151,7 @@
       <SolidColorBrush x:Key="EqSuccessBrush" Color="#81C784" />
       <SolidColorBrush x:Key="EqWarningBrush" Color="#E0B66C" />
       <SolidColorBrush x:Key="EqDangerBrush" Color="#E57373" />
+      <SolidColorBrush x:Key="EqOnDangerBrush" Color="#1F1C18" />
       <SolidColorBrush x:Key="EqInfoBrush" Color="#64A6E7" />
       <SolidColorBrush x:Key="EqChart1Brush" Color="#BC8A26" />
       <SolidColorBrush x:Key="EqChart2Brush" Color="#3B82F6" />
@@ -198,6 +200,7 @@
       <SolidColorBrush x:Key="EqSuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqWarningBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqDangerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="EqOnDangerBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="EqInfoBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="EqChart1Brush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="EqChartMutedBrush" Color="{ThemeResource SystemColorGrayTextColor}" />

@@ -62,6 +62,8 @@ public sealed partial class EqField : UserControl
         InitializeComponent();
         Box.PointerEntered += (_, _) => { _hovered = true; UpdateStateBorder(); };
         Box.PointerExited += (_, _) => { _hovered = false; UpdateStateBorder(); };
+        Box.PointerPressed += (_, _) => HideErrorTip();
+        Unloaded += (_, _) => HideErrorTip(immediate: true);
         Loaded += (_, _) => ApplyDecoration();
         VisualStateManager.GoToState(this, "Unfocused", false);
         VisualStateManager.GoToState(this, "Valid", false);
@@ -167,7 +169,7 @@ public sealed partial class EqField : UserControl
     {
         var field = (EqField)d;
         var hasError = !string.IsNullOrEmpty((string)e.NewValue);
-        field.ErrorBlock.Visibility = hasError && field.ShowErrorText ? Visibility.Visible : Visibility.Collapsed;
+        if (hasError) field.ShowErrorTip(); else field.HideErrorTip();
         VisualStateManager.GoToState(field, hasError ? "Invalid" : "Valid", true);
         field.Box.BorderBrush = hasError
             ? ThemeBrushes.Get(field, "EqDangerBrush")
@@ -204,9 +206,7 @@ public sealed partial class EqField : UserControl
     private static void OnErrorTextVisibilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var field = (EqField)d;
-        field.ErrorBlock.Visibility = field.ShowErrorText && !string.IsNullOrEmpty(field.ErrorText)
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        if (!field.ShowErrorText) field.HideErrorTip(immediate: true);
     }
 
     private static void OnDecorationChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
@@ -283,6 +283,61 @@ public sealed partial class EqField : UserControl
             }
         }
         return result.ToString();
+    }
+
+    private DispatcherTimer? _tipTimer;
+
+    /// <summary>Shows the error text as a tip under the field; it fades out after 3 seconds.</summary>
+    private void ShowErrorTip()
+    {
+        if (!ShowErrorText || string.IsNullOrEmpty(ErrorText) || XamlRoot is null)
+        {
+            return;
+        }
+
+        ErrorPopup.XamlRoot = XamlRoot;
+        ErrorPopup.HorizontalOffset = -13;
+        ErrorPopup.VerticalOffset = Box.ActualHeight + 3;
+        ErrorPopup.IsOpen = true;
+        ErrorTip.Opacity = 1;
+        _tipTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _tipTimer.Tick -= OnTipTimerTick;
+        _tipTimer.Tick += OnTipTimerTick;
+        _tipTimer.Stop();
+        _tipTimer.Start();
+    }
+
+    private void OnTipTimerTick(object? sender, object e) => HideErrorTip();
+
+    private void OnErrorTipTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e) => HideErrorTip();
+
+    /// <summary>Fades the tip out (100 ms) and closes it; the red border stays while the error lasts.</summary>
+    private void HideErrorTip(bool immediate = false)
+    {
+        _tipTimer?.Stop();
+        if (!ErrorPopup.IsOpen)
+        {
+            return;
+        }
+
+        if (immediate)
+        {
+            ErrorTip.Opacity = 0;
+            ErrorPopup.IsOpen = false;
+            return;
+        }
+
+        ErrorTip.Opacity = 0;
+        var close = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(110) };
+        close.Tick += (_, _) =>
+        {
+            close.Stop();
+            if (ErrorTip.Opacity == 0)
+            {
+                ErrorPopup.IsOpen = false;
+            }
+        };
+        close.Start();
     }
 
     private void ShakeFieldContainer()

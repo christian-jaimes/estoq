@@ -75,6 +75,9 @@ public sealed partial class VariantRowViewModel : ObservableObject
     /// <summary>The stock stepper: new rows always, existing rows only while receiving.</summary>
     public bool ShowStockStepper => IsEditable || AllowsReceiving;
 
+    /// <summary>Edit mode: an existing variant with nothing on hand is dimmed, unless stock is being added to it (then it is an active field).</summary>
+    public double RowOpacity => IsLocked && !AllowsReceiving && OnHand <= 0 ? 0.5 : 1;
+
     public bool CanDecrease => OpeningStockUnits > MinStock;
 
     /// <summary>Receiving: the typed total is below what is on hand, which only a stock adjustment may do.</summary>

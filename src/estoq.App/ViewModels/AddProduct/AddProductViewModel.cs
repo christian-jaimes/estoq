@@ -780,13 +780,14 @@ public sealed partial class AddProductViewModel : ObservableObject
         ExistingThumbnail = _productImages.ThumbnailOfProduct(product.Id);
         ExistingInitial = Inventory.ProductInitials.Of(product.Brand, product.ModelLabel, product.Name);
         ExistingVariants.Clear();
-        foreach (var variant in product.Variants)
+        foreach (var variant in product.Variants.OrderBy(v => v.OnHand > 0 ? 0 : 1))
         {
             ExistingVariants.Add(new ExistingVariantViewModel(
                 VariantLabel(variant.Size, variant.Colour),
                 variant.Barcode.Length > 0 ? variant.Barcode : variant.Sku,
                 variant.OnHand.ToString("N0", _localizer.Culture),
-                ExistingVariants.Count % 2 == 1));
+                ExistingVariants.Count % 2 == 1,
+                variant.OnHand <= 0));
         }
 
         IsConfirmingOpenExisting = true;
@@ -1674,8 +1675,10 @@ public sealed partial class AddProductViewModel : ObservableObject
     {
         var sizes = Sizes.Where(s => s.IsSelected).ToList();
         var colours = Colours.Where(c => c.IsSelected).ToList();
+        // Existing variants with stock first, those with none last (stable, so each group keeps its size order).
         var rows = _existingRows
             .Where(r => !_trashed.Contains(r.Sku) && IsTicked(Sizes, r.Size) && IsTicked(Colours, r.Colour))
+            .OrderBy(r => r.OnHand > 0 ? 0 : 1)
             .ToList();
         var existingKeys = _existingRows.Select(r => SlotKey(r.Size, r.Colour)).ToHashSet(StringComparer.Ordinal);
         var newRows = new List<VariantRowViewModel>();
@@ -1957,7 +1960,10 @@ public sealed partial class AddProductViewModel : ObservableObject
 }
 
 /// <summary>One variant of the item the owner is asked about: its label, the code to recognise it by and what is on hand.</summary>
-public sealed record ExistingVariantViewModel(string Label, string Code, string OnHand, bool IsAlternateRow);
+public sealed record ExistingVariantViewModel(string Label, string Code, string OnHand, bool IsAlternateRow, bool IsOutOfStock)
+{
+    public double RowOpacity => IsOutOfStock ? 0.5 : 1;
+}
 
 /// <summary>A selectable master-data value, or an inline create action for an unmatched value.</summary>
 public sealed record MasterDataSuggestion(string Value, bool IsCreate)

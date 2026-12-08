@@ -72,10 +72,19 @@
              field (negative margin cancels the 12 px padding and the 1 px border), so nothing shifts, and it shakes with the field. -->
         <Border x:Name="StateBorder" Grid.ColumnSpan="2" Margin="-13,-1,-13,-1" CornerRadius="{StaticResource EqRadiusMd}"
                 BorderThickness="{StaticResource EqStateBorderThickness}" BorderBrush="{ThemeResource EqGoldBrush}" Opacity="0" IsHitTestVisible="False" />
+        <!-- Error text is a floating tip under the field: it takes no layout space (nothing moves), fades after 3 seconds and goes when the field is touched. -->
+        <Popup x:Name="ErrorPopup" IsLightDismissEnabled="False">
+          <Border x:Name="ErrorTip" MaxWidth="320" Padding="10,6" Background="{ThemeResource EqDangerBrush}" BorderBrush="{ThemeResource EqDangerBrush}"
+                  BorderThickness="1" CornerRadius="{StaticResource EqRadiusMd}" Opacity="0" Tapped="OnErrorTipTapped">
+            <Border.OpacityTransition>
+              <ScalarTransition Duration="0:0:0.1" />
+            </Border.OpacityTransition>
+            <TextBlock x:Name="ErrorBlock" Text="{x:Bind ErrorText, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
+                       Foreground="{ThemeResource EqOnDangerBrush}" TextWrapping="Wrap" />
+          </Border>
+        </Popup>
       </Grid>
     </Border>
 
-    <TextBlock x:Name="ErrorBlock" Text="{x:Bind ErrorText, Mode=OneWay}" FontSize="{StaticResource EqFontXs}"
-               Foreground="{ThemeResource EqDangerBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
   </StackPanel>
 </UserControl>

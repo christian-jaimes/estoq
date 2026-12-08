@@ -809,10 +809,11 @@ public sealed partial class InventoryViewModel : ObservableObject, IScreenReset
         overview.Add(new DetailLine(_localizer["Inventory_ColStock"], total.ToString("N0", culture), false));
         overview.Add(new DetailLine(_localizer["Inventory_DetailThreshold"], _stockSettings.LowStockThreshold.ToString("N0", culture), false));
 
-        // Grouped by colour, then in size order.
+        // Variants with stock first and those with none last (dimmed); inside each group by colour, then in size order.
         var sizeOrder = _catalog.Sizes.Select(size => size.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var variants = product.Variants
-            .OrderBy(v => v.Colour ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(v => v.OnHand > 0 ? 0 : 1)
+            .ThenBy(v => v.Colour ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(v => v.Size is null ? -1 : sizeOrder.FindIndex(name => string.Equals(name, v.Size, StringComparison.OrdinalIgnoreCase)) is var order and >= 0 ? order : int.MaxValue)
             .ThenBy(v => v.Size, StringComparer.CurrentCultureIgnoreCase)
             .Select((v, index) =>
