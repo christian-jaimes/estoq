@@ -16,6 +16,9 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
 {
     private const int MaxSuggestions = 6;
 
+    private readonly IProductImages _images;
+    private readonly ICatalogService _catalog;
+
     private readonly IStockAdjustmentService _service;
     private readonly ILocalizer _localizer;
     private readonly ISessionService _session;
@@ -26,8 +29,10 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
     private string _pendingReason = string.Empty;
     private bool _isSaving;
 
-    public StockAdjustmentViewModel(IStockAdjustmentService service, ILocalizer localizer, ISessionService session)
+    public StockAdjustmentViewModel(IStockAdjustmentService service, ILocalizer localizer, ISessionService session, IProductImages images, ICatalogService catalog)
     {
+        _images = images;
+        _catalog = catalog;
         _service = service;
         _localizer = localizer;
         _session = session;
@@ -174,8 +179,16 @@ public sealed partial class StockAdjustmentViewModel : ObservableObject
     public void UpdateSuggestions(string text)
     {
         ScanMessage = string.Empty;
-        Suggestions.SyncWith(_service.Search(text, MaxSuggestions));
+        Suggestions.SyncWith(_service.Search(text, MaxSuggestions).Select(WithPicture).ToList());
     }
+
+    /// <summary>The picture (or first letter) and colour dot shown beside a search result, as in the point of sale.</summary>
+    private StockItem WithPicture(StockItem item) => item with
+    {
+        Hex = _catalog.Colours.FirstOrDefault(c => string.Equals(c.Key, item.Colour, StringComparison.OrdinalIgnoreCase))?.Hex,
+        ThumbnailFile = _images.ThumbnailOfVariant(item.ArticleId),
+        Initial = _images.InitialOfVariant(item.ArticleId),
+    };
 
     /// <summary>Adds the item a scanned code or typed text matches. Returns false when nothing matches.</summary>
     public bool AddByQuery(string text, bool exactOnly = false)

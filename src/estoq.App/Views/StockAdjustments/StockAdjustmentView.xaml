@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Estoq.App.Controls"
     xmlns:services="using:Estoq.App.Services"
+    xmlns:views="using:Estoq.App.Views"
     xmlns:vm="using:Estoq.App.ViewModels.StockAdjustments">
 
   <UserControl.Resources>
@@ -22,15 +23,26 @@
     <DataTemplate x:Key="StockSuggestionTemplate" x:DataType="services:StockItem">
       <Grid ColumnSpacing="12">
         <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <StackPanel Grid.Column="0">
-          <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
+        <!-- Same result row as the point of sale search: picture (or first letter) with the variant's colour dot at the bottom right. -->
+        <Grid Grid.Column="0" Width="52" Height="52" VerticalAlignment="Center">
+          <controls:ProductPicture Width="52" Height="52" CornerRadius="{StaticResource EqRadiusMd}"
+                                   FilePath="{x:Bind ThumbnailFile}" Initial="{x:Bind Initial}" DecodeWidth="104"
+                                   FontSize="{StaticResource EqFont2xl}" />
+          <Ellipse Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"
+                   Fill="{x:Bind views:InventoryBindings.SwatchFill(Hex)}" Stroke="{ThemeResource EqBorderBrush}" StrokeThickness="1"
+                   Visibility="{x:Bind HasColour}" />
+        </Grid>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="{x:Bind DisplayName}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}"
                      Foreground="{ThemeResource EqTextBrush}" TextTrimming="CharacterEllipsis" />
           <TextBlock Text="{x:Bind Sku}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{x:Bind Barcode}" Style="{StaticResource EqSecondaryStyle}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
-        <TextBlock Grid.Column="1" Text="{x:Bind OnHand}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{x:Bind OnHand}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" />
       </Grid>
     </DataTemplate>
   </UserControl.Resources>
