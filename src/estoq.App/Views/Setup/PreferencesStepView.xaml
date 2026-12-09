@@ -22,47 +22,7 @@
     <!-- Also accepted: search, pick, shown as removable chips. -->
     <StackPanel Spacing="8">
       <TextBlock Text="{x:Bind services:Loc.Get('Prefs_AcceptedCurrencies')}" Style="{StaticResource EqLabelStyle}" />
-      <controls:SearchLookup NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Height="36" MaxSuggestionListHeight="240"
-                      PlaceholderText="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}" ItemsSource="{x:Bind ViewModel.Suggestions}"
-                      TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"
-                      AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}">
-                    <controls:SearchLookup.ItemTemplate>
-          <DataTemplate x:DataType="services:CurrencyItem">
-            <TextBlock Text="{x:Bind Display}" />
-          </DataTemplate>
-        </controls:SearchLookup.ItemTemplate>
-      </controls:SearchLookup>
-
-      <ItemsRepeater ItemsSource="{x:Bind ViewModel.Accepted}" Visibility="{x:Bind ViewModel.HasAccepted, Mode=OneWay}">
-        <ItemsRepeater.Layout>
-          <UniformGridLayout MinItemWidth="200" MinRowSpacing="8" MinColumnSpacing="8" ItemsStretch="Fill" />
-        </ItemsRepeater.Layout>
-        <ItemsRepeater.ItemTemplate>
-          <DataTemplate x:DataType="services:CurrencyItem">
-            <Border Background="{ThemeResource EqGoldTintBrush}" BorderBrush="{ThemeResource EqGoldBrush}" BorderThickness="{StaticResource EqStateBorderThickness}"
-                    CornerRadius="{StaticResource EqRadiusLg}" Padding="11,3,3,3">
-              <Grid ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                  <TextBlock Text="{x:Bind Code}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" />
-                  <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <Button Grid.Column="1" Style="{StaticResource EqPlainIconButtonStyle}" Width="28" Height="28"
-                        Tag="{x:Bind Code}" Click="OnRemoveCurrency"
-                        AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_RemoveCurrency')}"
-                        ToolTipService.ToolTip="{x:Bind services:Loc.Get('Prefs_RemoveCurrency')}">
-                  <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
-                </Button>
-              </Grid>
-            </Border>
-          </DataTemplate>
-        </ItemsRepeater.ItemTemplate>
-      </ItemsRepeater>
-      <TextBlock Text="{x:Bind ViewModel.NoAcceptedText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}"
-                 Visibility="{x:Bind ViewModel.HasNoAccepted, Mode=OneWay}" />
+      <controls:CurrencyPicker Picker="{x:Bind ViewModel}" />
     </StackPanel>
 
     <!-- Sales tax: rate, and whether entered prices already include it. -->

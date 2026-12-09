@@ -7,11 +7,9 @@
   <!-- Backing up: a small frosted card over a scrim that covers the Settings pop-up (same pattern as the restore dialog). It shows what is being saved and
        where, the current step, a real progress bar and Cancel. The scrim does not cancel (a stray click must not stop a backup); Esc does. The Tapped handlers
        stop clicks from reaching the pop-up's own scrim, which would close all of Settings. -->
-  <Grid Background="{ThemeResource EqScrimBrush}" CornerRadius="{StaticResource EqRadiusXl}" Padding="24"
+  <Grid x:Name="Scrim" Style="{StaticResource EqDialogScrimStyle}"
         Visibility="{x:Bind ViewModel.IsBackingUp, Mode=OneWay}" Tapped="OnScrimTapped">
-    <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="380"
-            HorizontalAlignment="Center" VerticalAlignment="Center" Tapped="OnCardTapped" KeyboardAcceleratorPlacementMode="Hidden"
-            Background="{ThemeResource EqGlassPopupBrush}">
+    <Border x:Name="DialogCard" Style="{StaticResource EqDialogCardStyle}" Width="380" Tapped="OnCardTapped">
       <Border.KeyboardAccelerators>
         <KeyboardAccelerator Key="Escape" ScopeOwner="{x:Bind DialogCard}" Invoked="OnEscape" />
       </Border.KeyboardAccelerators>

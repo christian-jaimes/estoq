@@ -9,7 +9,7 @@
   <StackPanel Spacing="16">
     <StackPanel Spacing="6">
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="{x:Bind services:Loc.Get('Settings_SecurityKeyTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="16" />
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_SecurityKeyTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontLg}" />
         <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_SecurityHelp')}" />
       </StackPanel>
     </StackPanel>
@@ -17,7 +17,7 @@
     <Button Style="{StaticResource EqSecondaryButtonStyle}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.AskCommand}"
             Visibility="{x:Bind ViewModel.IsNotConfirming, Mode=OneWay}">
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <FontIcon Glyph="&#xE899;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+        <FontIcon Glyph="&#xE899;" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqGoldInkBrush}" />
         <TextBlock Text="{x:Bind services:Loc.Get('Settings_SecurityRotate')}" VerticalAlignment="Center" />
       </StackPanel>
     </Button>

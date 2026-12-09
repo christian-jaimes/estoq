@@ -448,7 +448,7 @@
                             <TextBlock Text="{x:Bind services:Loc.Get('Add_MainImage')}" FontSize="{StaticResource EqFontXs}"
                                        Foreground="{ThemeResource EqBgBrush}" FontFamily="{StaticResource EqUiFontSemiBold}" />
                           </Border>
-                          <Button x:Name="RemoveThumbnailButton" Style="{StaticResource RemoveThumbnailButtonStyle}"
+                          <Button Style="{StaticResource RemoveThumbnailButtonStyle}"
                                   Width="28" Height="28"
                                   HorizontalAlignment="Right" VerticalAlignment="Top" Margin="3"
                                   Opacity="0"
@@ -646,7 +646,7 @@
                       <DataTemplate x:DataType="vm:VariantRowViewModel">
                         <Grid Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                         <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
-                        <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                        <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                           <Border.OpacityTransition>
                             <ScalarTransition Duration="0:0:0.1" />
                           </Border.OpacityTransition>
@@ -688,7 +688,7 @@
                           <TextBlock Grid.Column="4" Text="{x:Bind OnHandText}" Style="{StaticResource EqTableCellStrongStyle}" FontSize="{StaticResource EqFontMd}"
                                      HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ShowStockText}" />
                           <!-- New rows, and existing rows while adding stock to an existing item: the total can go up, and never below what is on hand (red and shaking if typed lower). -->
-                          <Grid x:Name="StockBox" Grid.Column="4" ColumnSpacing="1" VerticalAlignment="Center" Height="{StaticResource EqControlHeight}" Visibility="{x:Bind ShowStockStepper}">
+                          <Grid Grid.Column="4" ColumnSpacing="1" VerticalAlignment="Center" Height="{StaticResource EqControlHeight}" Visibility="{x:Bind ShowStockStepper}">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
                             <Button Style="{StaticResource EqSecondaryButtonStyle}" Grid.Column="0" MinWidth="0" Width="32" Height="34" Padding="0"
                                     Command="{x:Bind DecreaseOpeningStockCommand}" IsEnabled="{x:Bind CanDecrease, Mode=OneWay}"

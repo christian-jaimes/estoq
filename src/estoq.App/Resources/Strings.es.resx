@@ -163,7 +163,6 @@
   <data name="Add_ColSellingPrice" xml:space="preserve"><value>Precio de venta</value></data>
   <data name="Add_RemoveVariant" xml:space="preserve"><value>Quitar variante</value></data>
   <data name="Add_VariantKept" xml:space="preserve"><value>{0} ya existe y no se puede quitar aquí. Cambia su stock con Ajustar stock.</value></data>
-  <data name="Add_VariantHasStock" xml:space="preserve"><value>{0} todavía tiene {1} en stock. Dalo de baja con un ajuste de stock antes de quitarla.</value></data>
   <data name="Add_ChangeVariantAdded" xml:space="preserve"><value>Variante añadida</value></data>
   <data name="Add_ChangeVariantRemoved" xml:space="preserve"><value>Variante quitada</value></data>
   <data name="Add_ChangeImages" xml:space="preserve"><value>Imágenes</value></data>
@@ -408,10 +407,6 @@
   <data name="Sales_Status_Completed" xml:space="preserve"><value>Completada</value></data>
   <data name="Sales_Status_Returned" xml:space="preserve"><value>Devuelta</value></data>
   <data name="Sales_Status_Voided" xml:space="preserve"><value>Anulada</value></data>
-  <data name="Sales_RowActions" xml:space="preserve"><value>Acciones de la venta</value></data>
-  <data name="Sales_MenuView" xml:space="preserve"><value>Ver</value></data>
-  <data name="Sales_MenuPrint" xml:space="preserve"><value>Imprimir recibo</value></data>
-  <data name="Sales_MenuReturn" xml:space="preserve"><value>Devolver artículos</value></data>
   <data name="Sales_Showing" xml:space="preserve"><value>Mostrando {0} de {1} ventas</value></data>
   <data name="Sales_ShowingNone" xml:space="preserve"><value>No hay ventas que mostrar</value></data>
   <data name="Sales_Empty" xml:space="preserve"><value>Ninguna venta coincide con estos filtros.</value></data>
@@ -794,7 +789,6 @@
   <data name="Labels_Copies" xml:space="preserve"><value>¿Cuántas etiquetas?</value></data>
   <data name="Labels_PrintShort" xml:space="preserve"><value>Imprimir</value></data>
   <data name="Labels_PrintOne" xml:space="preserve"><value>Imprimir etiqueta</value></data>
-  <data name="Labels_PrintAll" xml:space="preserve"><value>Imprimir todas las etiquetas</value></data>
   <data name="Labels_PrintedOne" xml:space="preserve"><value>1 etiqueta enviada a la impresora</value></data>
   <data name="Labels_Printed" xml:space="preserve"><value>{0} etiquetas enviadas a la impresora</value></data>
   <data name="Labels_NoPrinter" xml:space="preserve"><value>No se pudieron imprimir las etiquetas. Elige una impresora de etiquetas en Ajustes &gt; Tienda.</value></data>
@@ -810,7 +804,6 @@
   <data name="Store_LabelShowName" xml:space="preserve"><value>Nombre del producto</value></data>
   <data name="Store_LabelShowSize" xml:space="preserve"><value>Talla</value></data>
   <data name="Store_LabelShowColour" xml:space="preserve"><value>Color</value></data>
-  <data name="Store_LabelShowSku" xml:space="preserve"><value>SKU</value></data>
   <data name="Store_LabelShowPrice" xml:space="preserve"><value>Precio</value></data>
   <data name="Store_LabelShowDigits" xml:space="preserve"><value>Número del código</value></data>
   <data name="Store_LabelBarcode" xml:space="preserve"><value>Código de barras de la etiqueta</value></data>
@@ -932,7 +925,6 @@
   <data name="Toast_RatesApiError" xml:space="preserve"><value>No se pudieron obtener las tasas: el servicio devolvió un error.</value></data>
   <data name="Toast_RatesNoCurrencies" xml:space="preserve"><value>Añade primero una moneda para actualizar su tasa.</value></data>
   <data name="Settings_RatesAttribution" xml:space="preserve"><value>Tasas de Exchange Rate API</value></data>
-  <data name="Sales_MenuVoid" xml:space="preserve"><value>Anular venta</value></data>
   <data name="Sales_Void" xml:space="preserve"><value>Anular venta</value></data>
   <data name="Sales_VoidTitle" xml:space="preserve"><value>Anular la venta {0}</value></data>
   <data name="Sales_VoidHint" xml:space="preserve"><value>Cancela la venta completa y devuelve los artículos al inventario. Solo el mismo día. No se puede deshacer.</value></data>
@@ -1043,7 +1035,6 @@
   <data name="Toast_BackupKeyCreated" xml:space="preserve"><value>Clave de recuperación creada</value></data>
   <data name="Toast_DriveConnected" xml:space="preserve"><value>Google Drive conectado</value></data>
   <data name="Toast_DriveDisconnected" xml:space="preserve"><value>Google Drive desconectado</value></data>
-  <data name="Toast_BackupFailed" xml:space="preserve"><value>La copia falló</value></data>
   <data name="Toast_BackupLocalOnly" xml:space="preserve"><value>Copia hecha en este equipo. No se pudo conectar con Google Drive.</value></data>
   <data name="Toast_BackupDone" xml:space="preserve"><value>Copia completada</value></data>
   <data name="Busy_RotatingKey" xml:space="preserve"><value>Rotando clave...</value></data>

@@ -17,7 +17,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <StackPanel Spacing="2">
-          <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataHeatTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="16" />
+          <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataHeatTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontLg}" />
           <TextBlock Text="{x:Bind ViewModel.HeatSummary, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
         </StackPanel>
         <!-- On/off for backups; off disables all the settings below. -->
@@ -160,7 +160,7 @@
     <!-- Step 1: the recovery key. Backups start once it exists. -->
     <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.NoRecoveryKey, Mode=OneWay}">
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataKeyTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="16" />
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataKeyTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontLg}" />
         <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_DataKeyHelp')}" />
       </StackPanel>
       <Button Style="{StaticResource EqPrimaryButtonStyle}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.CreateKeyCommand}"
@@ -170,7 +170,7 @@
     <!-- The key, shown once. -->
     <Border Style="{StaticResource EqCardStyle}" Padding="20" Visibility="{x:Bind ViewModel.IsKeyShown, Mode=OneWay}">
       <StackPanel Spacing="14">
-        <TextBlock Text="{x:Bind ViewModel.ShownKey, Mode=OneWay}" FontFamily="Consolas" FontSize="22" CharacterSpacing="60"
+        <TextBlock Text="{x:Bind ViewModel.ShownKey, Mode=OneWay}" FontFamily="Consolas" FontSize="{StaticResource EqFont3xl}" CharacterSpacing="60"
                    IsTextSelectionEnabled="True" TextWrapping="Wrap" AutomationProperties.Name="{x:Bind services:Loc.Get('Recovery_Heading')}" />
         <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataKeyWarning')}" TextWrapping="Wrap" Foreground="{ThemeResource EqWarningBrush}" />
         <StackPanel Orientation="Horizontal" Spacing="12">
@@ -189,7 +189,7 @@
       <ContentControl IsEnabled="{x:Bind ViewModel.BackupsOn, Mode=OneWay}" IsTabStop="False" Padding="0" HorizontalContentAlignment="Stretch">
       <StackPanel Spacing="8">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataDriveTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="16" />
+          <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataDriveTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontLg}" />
           <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_DataDriveHelp')}" />
         </StackPanel>
         <Grid ColumnSpacing="12">
@@ -210,7 +210,7 @@
 
       <!-- The backups: newest first. -->
       <StackPanel Spacing="8">
-        <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataListTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="16" />
+        <TextBlock Text="{x:Bind services:Loc.Get('Settings_DataListTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontLg}" />
         <TextBlock Text="{x:Bind ViewModel.ListNote, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
         <Grid RowDefinitions="Auto,Auto">
           <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}">
@@ -236,7 +236,7 @@
                 <DataTemplate x:DataType="vm:BackupRowViewModel">
                   <Grid Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                     <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
-                    <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                    <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                       <Border.OpacityTransition>
                         <ScalarTransition Duration="0:0:0.1" />
                       </Border.OpacityTransition>

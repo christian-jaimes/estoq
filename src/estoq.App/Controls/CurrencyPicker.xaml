@@ -1,0 +1,52 @@
+<UserControl
+    x:Class="Estoq.App.Controls.CurrencyPicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Estoq.App.Controls"
+    xmlns:services="using:Estoq.App.Services"
+    IsTabStop="False">
+
+  <!-- "Also accepted" currencies: search, pick, shown as removable chips (hover = 2 px gold overlay, no layout shift). Shared by Settings > Store and the
+       setup wizard; the host supplies the label and the view model (<ICurrencyPicker>). -->
+  <StackPanel Spacing="8">
+    <controls:SearchLookup NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Height="36" MaxSuggestionListHeight="240"
+                           PlaceholderText="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}" ItemsSource="{x:Bind Picker.Suggestions, Mode=OneWay}"
+                           TextChanged="OnSearchTextChanged" SuggestionChosen="OnSuggestionChosen" QuerySubmitted="OnQuerySubmitted"
+                           AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_AcceptedSearch')}">
+      <controls:SearchLookup.ItemTemplate>
+        <DataTemplate x:DataType="services:CurrencyItem">
+          <TextBlock Text="{x:Bind Display}" />
+        </DataTemplate>
+      </controls:SearchLookup.ItemTemplate>
+    </controls:SearchLookup>
+    <ItemsRepeater ItemsSource="{x:Bind Picker.Accepted, Mode=OneWay}" Visibility="{x:Bind Picker.HasAccepted, Mode=OneWay, FallbackValue=Collapsed}">
+      <ItemsRepeater.Layout>
+        <UniformGridLayout MinItemWidth="200" MinRowSpacing="8" MinColumnSpacing="8" ItemsStretch="Fill" />
+      </ItemsRepeater.Layout>
+      <ItemsRepeater.ItemTemplate>
+        <DataTemplate x:DataType="services:CurrencyItem">
+          <Grid Background="Transparent" PointerEntered="OnChipPointerEntered" PointerExited="OnChipPointerExited">
+            <Border Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource EqRadiusLg}" Padding="12,4,4,4">
+              <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{x:Bind Code}" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" />
+                  <TextBlock Text="{x:Bind Name}" Style="{StaticResource EqCaptionStyle}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource EqPlainIconButtonStyle}" Width="28" Height="28" Tag="{x:Bind Code}" Click="OnRemoveCurrency"
+                        AutomationProperties.Name="{x:Bind services:Loc.Get('Prefs_RemoveCurrency')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Prefs_RemoveCurrency')}">
+                  <FontIcon Glyph="&#xE5CD;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFontXl}" />
+                </Button>
+              </Grid>
+            </Border>
+            <Border CornerRadius="{StaticResource EqRadiusLg}" BorderThickness="{StaticResource EqStateBorderThickness}" BorderBrush="{ThemeResource EqGoldBrush}" Opacity="0" IsHitTestVisible="False" />
+          </Grid>
+        </DataTemplate>
+      </ItemsRepeater.ItemTemplate>
+    </ItemsRepeater>
+    <TextBlock Text="{x:Bind Picker.NoAcceptedText, Mode=OneWay, FallbackValue=''}" Style="{StaticResource EqSecondaryStyle}" Visibility="{x:Bind Picker.HasNoAccepted, Mode=OneWay, FallbackValue=Collapsed}" />
+  </StackPanel>
+</UserControl>

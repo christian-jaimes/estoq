@@ -8,7 +8,7 @@ namespace Estoq.App.Controls;
 /// <summary>The small "pop" of the dashboard's hoverable marks (a stacked bar segment, a brand row, a trendline marker): a quick scale of a <see cref="CompositeTransform"/>.</summary>
 internal static class PopMotion
 {
-    private const int Milliseconds = 100;
+    private const int Milliseconds = Motion.UiMilliseconds;
 
     /// <summary>False when Windows animations are off; every motion of the dashboard then applies its end state at once.</summary>
     public static bool AnimationsEnabled => new UISettings().AnimationsEnabled;

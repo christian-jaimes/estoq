@@ -68,8 +68,6 @@ public sealed partial class MasterDataViewModel : ObservableObject, IScreenReset
 
     public MasterLayout Layout { get; } = new();
 
-    public MasterEditorViewModel Editor => _editor;
-
     public bool HasMore => _hasMore;
 
     /// <summary>Reads the counts and the first page. The page calls it when it opens, behind its skeleton.</summary>

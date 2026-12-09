@@ -1,3 +1,4 @@
+using Estoq.App.Controls;
 using Estoq.App.ViewModels.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
@@ -12,6 +13,7 @@ public sealed partial class StaffEditorDialog : UserControl
     {
         ViewModel = App.Current.Services.GetRequiredService<StaffSettingsViewModel>();
         InitializeComponent();
+        DialogScope.Track(Scrim, () => ViewModel.CancelFormCommand.Execute(null));
     }
 
     public StaffSettingsViewModel ViewModel { get; }

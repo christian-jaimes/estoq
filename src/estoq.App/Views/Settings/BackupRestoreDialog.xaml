@@ -8,11 +8,9 @@
   <!-- Restore a backup: a centred card over a scrim that covers the Settings pop-up (same pattern as the delete-backup and staff dialogs).
        Clicking the scrim or Esc cancels. Once "Restore now" is pressed the card shrinks (100 ms, code-behind) into a progress pop-up: what is restored, the
        current step, a bar and Cancel; the scrim no longer cancels then, so a stray click cannot stop a restore. The Tapped handlers stop the click from reaching the pop-up's own scrim, which would close all of Settings. -->
-  <Grid Background="{ThemeResource EqScrimBrush}" CornerRadius="{StaticResource EqRadiusXl}" Padding="24"
+  <Grid x:Name="Scrim" Style="{StaticResource EqDialogScrimStyle}"
         Visibility="{x:Bind ViewModel.IsRestoring, Mode=OneWay}" Tapped="OnScrimTapped">
-    <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="460"
-            HorizontalAlignment="Center" VerticalAlignment="Center" Tapped="OnCardTapped" KeyboardAcceleratorPlacementMode="Hidden"
-            Background="{ThemeResource EqGlassPopupBrush}">
+    <Border x:Name="DialogCard" Style="{StaticResource EqDialogCardStyle}" Width="460" Tapped="OnCardTapped">
       <Border.KeyboardAccelerators>
         <KeyboardAccelerator Key="Escape" ScopeOwner="{x:Bind DialogCard}" Invoked="OnEscape" />
       </Border.KeyboardAccelerators>

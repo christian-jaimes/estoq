@@ -18,7 +18,7 @@ namespace Estoq.App.ViewModels.Settings;
 /// The Store section (mockup 10): logo, store details, currencies, tax and store language, plus the owner-only automatic
 /// log out time. Same field rules as the setup wizard. Edits stay local until <see cref="Apply"/>.
 /// </summary>
-public sealed partial class StoreSettingsViewModel : ObservableObject
+public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrencyPicker
 {
 
     private readonly ISettingsService _settings;

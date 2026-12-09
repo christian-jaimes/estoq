@@ -25,8 +25,6 @@ public static class BackupHeatmap
     /// <summary>How long the history of backup days is kept (a little over a year, so the full-year view is always complete).</summary>
     public const int HistoryDays = 400;
 
-    public const int ShortRangeDays = 30;
-
     public const int YearRangeDays = 365;
 
     /// <param name="backupDays">One entry per backup made (the local calendar day of each); the same day may repeat.</param>

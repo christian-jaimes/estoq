@@ -55,7 +55,7 @@
                 <DataTemplate x:DataType="addvm:AddedItemViewModel">
                   <Grid MinHeight="56" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                     <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind pos:PosBindings.Visible(IsAlternateRow)}" />
-                    <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                    <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                       <Border.OpacityTransition>
                         <ScalarTransition Duration="0:0:0.1" />
                       </Border.OpacityTransition>
@@ -87,7 +87,7 @@
                   <DataTemplate x:DataType="addvm:AddedItemViewModel">
                     <Grid MinHeight="56" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                       <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind pos:PosBindings.Visible(IsAlternateRow)}" />
-                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                      <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                         <Border.OpacityTransition>
                           <ScalarTransition Duration="0:0:0.1" />
                         </Border.OpacityTransition>
@@ -125,7 +125,7 @@
 
         <!-- Buttons. The Confirm slot shows the label, then a check, then "New return"; Cancel becomes Close. -->
         <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Padding="0,8,0,0">
-          <Button x:Name="LeftButton" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnLeftClick">
+          <Button Style="{StaticResource EqSecondaryButtonStyle}" Click="OnLeftClick">
             <Grid>
               <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Common_Cancel')}" Opacity="{x:Bind pos:PosBindings.Fade(ViewModel.IsReviewing), Mode=OneWay}">
                 <TextBlock.OpacityTransition>

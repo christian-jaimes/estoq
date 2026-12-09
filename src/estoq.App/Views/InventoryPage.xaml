@@ -235,7 +235,7 @@
                             PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited" DoubleTapped="OnRowDoubleTapped">
                         <Border Style="{StaticResource EqTableBandStyle}"
                                 Visibility="{x:Bind local:InventoryBindings.Visible(IsAlternateRow)}" />
-                        <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                        <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                           <Border.OpacityTransition>
                             <ScalarTransition Duration="0:0:0.1" />
                           </Border.OpacityTransition>
@@ -398,7 +398,7 @@
                       <Grid MinHeight="60" Background="Transparent" Style="{StaticResource EqTableRowStyle}"
                             PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                         <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind local:InventoryBindings.Visible(IsAlternateRow)}" />
-                        <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                        <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                           <Border.OpacityTransition>
                             <ScalarTransition Duration="0:0:0.1" />
                           </Border.OpacityTransition>
@@ -433,7 +433,7 @@
                           <Button Grid.Column="3" Style="{StaticResource EqPlainIconButtonStyle}" Width="28" Height="28" Tag="{x:Bind Sku}" Click="OnPrintVariantLabel"
                                   HorizontalAlignment="Right" VerticalAlignment="Center"
                                   AutomationProperties.Name="{x:Bind services:Loc.Get('Labels_PrintOne')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Labels_PrintOne')}">
-                            <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="16" />
+                            <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFontLg}" />
                           </Button>
                         </Grid>
                       </Grid>
@@ -468,7 +468,7 @@
                     <Grid MinHeight="56" Background="Transparent" Style="{StaticResource EqTableRowStyle}"
                           PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited" DoubleTapped="OnMovementDoubleTapped">
                       <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind local:InventoryBindings.Visible(IsAlternateRow)}" />
-                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                      <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                         <Border.OpacityTransition>
                           <ScalarTransition Duration="0:0:0.1" />
                         </Border.OpacityTransition>

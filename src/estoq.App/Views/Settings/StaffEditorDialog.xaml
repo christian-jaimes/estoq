@@ -7,11 +7,9 @@
 
   <!-- Add or edit a staff member: a centred card over a scrim that covers the Settings pop-up. Clicking the scrim or Esc cancels.
        The Tapped handlers stop the click from reaching the pop-up's own scrim, which would close all of Settings. -->
-  <Grid Background="{ThemeResource EqScrimBrush}" CornerRadius="{StaticResource EqRadiusXl}" Padding="24"
+  <Grid x:Name="Scrim" Style="{StaticResource EqDialogScrimStyle}"
         Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay}" Tapped="OnScrimTapped">
-    <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="560"
-            HorizontalAlignment="Center" VerticalAlignment="Center" Tapped="OnCardTapped" KeyboardAcceleratorPlacementMode="Hidden"
-            Background="{ThemeResource EqGlassPopupBrush}">
+    <Border x:Name="DialogCard" Style="{StaticResource EqDialogCardStyle}" Width="560" Tapped="OnCardTapped">
       <Border.KeyboardAccelerators>
         <KeyboardAccelerator Key="Escape" ScopeOwner="{x:Bind DialogCard}" Invoked="OnEscape" />
       </Border.KeyboardAccelerators>
@@ -43,20 +41,6 @@
                 <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
                           ItemsSource="{x:Bind ViewModel.FormRoles}" DisplayMemberPath="Name" SelectedItem="{x:Bind ViewModel.FormRole, Mode=TwoWay}"
                           IsEnabled="{x:Bind ViewModel.CanChangeRole, Mode=OneWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_Role')}">
-                  <!-- Disabled: no inner grey box, so the field keeps the container's full size. -->
-                  <ComboBox.Resources>
-                    <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
-                    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="Transparent" />
-                    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="Transparent" />
-                    <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="Transparent" />
-                    <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="Transparent" />
-                    <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="Transparent" />
-                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
-                    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
-                    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
-                    <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="Transparent" />
-                    <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="Transparent" />
-                  </ComboBox.Resources>
                 </ComboBox>
               </Border>
             </StackPanel>

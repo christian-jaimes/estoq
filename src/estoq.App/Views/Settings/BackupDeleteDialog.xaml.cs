@@ -1,3 +1,4 @@
+using Estoq.App.Controls;
 using Estoq.App.ViewModels.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
@@ -12,6 +13,7 @@ public sealed partial class BackupDeleteDialog : UserControl
     {
         ViewModel = App.Current.Services.GetRequiredService<DataSettingsViewModel>();
         InitializeComponent();
+        DialogScope.Track(Scrim, () => ViewModel.CancelDeleteCommand.Execute(null));
     }
 
     public DataSettingsViewModel ViewModel { get; }

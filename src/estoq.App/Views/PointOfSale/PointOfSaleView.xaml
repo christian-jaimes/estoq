@@ -1,6 +1,6 @@
 <UserControl
     x:Class="Estoq.App.Views.PointOfSale.PointOfSaleView"
-    x:Name="RootView"
+   
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Estoq.App.Controls"
@@ -218,7 +218,7 @@
                           <Grid MinHeight="72" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                             <Border Style="{StaticResource EqTableBandStyle}"
                                     Visibility="{x:Bind local:PosBindings.Visible(IsAlternateRow)}" />
-                            <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                            <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                               <Border.OpacityTransition>
                                 <ScalarTransition Duration="0:0:0.1" />
                               </Border.OpacityTransition>
@@ -362,7 +362,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="40" />
                                   </Grid.ColumnDefinitions>
-                                  <TextBlock x:Name="PaymentCurrencySymbol" Grid.Column="0" Text="$" FontFamily="{StaticResource EqUiFontSemiBold}"
+                                  <TextBlock Grid.Column="0" Text="$" FontFamily="{StaticResource EqUiFontSemiBold}"
                                              FontSize="{StaticResource EqFontLg}" Foreground="{ThemeResource EqTextBrush}" VerticalAlignment="Center" Margin="4,0" />
                                   <Border Grid.Column="1" Height="40" Background="{ThemeResource EqSurfaceBrush}" BorderBrush="{ThemeResource EqBorderBrush}"
                                           BorderThickness="1" CornerRadius="{StaticResource EqRadiusMd}">
@@ -418,7 +418,7 @@
                     </StackPanel>
                     <!-- Gold tint rather than a second gold fill: one gold primary per view (design system). -->
                     <!-- Standard secondary button: 2 px gold hover border, gold tint when pressed, dimmed when disabled. -->
-                    <Button x:Name="DiscountButton" Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}"
+                    <Button Grid.Column="1" Style="{StaticResource EqSecondaryButtonStyle}"
                             Height="40" Padding="14,0"
                             IsEnabled="{x:Bind ViewModel.DiscountsEnabled, Mode=OneWay}"
                             ToolTipService.ToolTip="{x:Bind ViewModel.DiscountsOffTip, Mode=OneWay}">
@@ -557,7 +557,7 @@
                               PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                           <Border Style="{StaticResource EqTableBandStyle}"
                                   Visibility="{x:Bind local:PosBindings.Visible(IsAlternateRow)}" />
-                          <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                          <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                             <Border.OpacityTransition>
                               <ScalarTransition Duration="0:0:0.1" />
                             </Border.OpacityTransition>
@@ -612,7 +612,7 @@
 
               <!-- Pinned sale action stays visible while the payment and summary cards scroll. -->
               <Grid Grid.Row="1" Margin="0,0,4,0">
-                <Button x:Name="CompleteButton" KeyboardAcceleratorPlacementMode="Hidden" Grid.Column="0" Style="{StaticResource EqPrimaryButtonStyle}" Height="56" HorizontalAlignment="Stretch"
+                <Button KeyboardAcceleratorPlacementMode="Hidden" Grid.Column="0" Style="{StaticResource EqPrimaryButtonStyle}" Height="56" HorizontalAlignment="Stretch"
                       Command="{x:Bind ViewModel.CompleteCommand}" IsEnabled="{x:Bind ViewModel.CanComplete, Mode=OneWay}"
                       controls:ShortcutHint.Key="Ctrl+Enter" controls:ShortcutHint.Id="pos-complete"
                       ToolTipService.ToolTip="{x:Bind services:Loc.Get('Pos_CompleteTip')}">
@@ -720,7 +720,7 @@
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-              <Button x:Name="ReprintButton" Grid.Column="0" HorizontalAlignment="Left" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnReprintClick"
+              <Button Grid.Column="0" HorizontalAlignment="Left" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnReprintClick"
                       Visibility="{x:Bind local:PosBindings.Visible(ViewModel.IsDone), Mode=OneWay}"
                       Opacity="{x:Bind local:PosBindings.Fade(ViewModel.ActionsReady), Mode=OneWay}">
                 <Button.OpacityTransition>
@@ -732,7 +732,7 @@
                 </StackPanel>
               </Button>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-              <Button x:Name="ReviewLeftButton" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnReviewLeftClick">
+              <Button Style="{StaticResource EqSecondaryButtonStyle}" Click="OnReviewLeftClick">
                 <Grid>
                   <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Common_Cancel')}" Opacity="{x:Bind local:PosBindings.Fade(ViewModel.IsReviewing), Mode=OneWay}">
                     <TextBlock.OpacityTransition>

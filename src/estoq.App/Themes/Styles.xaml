@@ -53,6 +53,19 @@
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
+  <!-- Every ComboBox sits inside an EqComboFieldStyle container that draws the field, so the combo itself stays see-through in every state (no lighter box inside the field). -->
+  <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="Transparent" />
+
 
   <!-- Default text: Manrope, primary text colour. -->
   <Style TargetType="TextBlock">
@@ -151,6 +164,20 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{StaticResource EqRadiusLg}" />
     <Setter Property="Padding" Value="24" />
+  </Style>
+
+  <!-- Dialog over a pop-up (backup delete, restore and progress, staff editor): the scrim covers the pop-up, the card sits centred on it on the glass pop-up surface.
+       Hosts set only Width (and MaxHeight), the Tapped handlers and the Escape accelerator. -->
+  <Style x:Key="EqDialogScrimStyle" TargetType="Grid">
+    <Setter Property="Background" Value="{ThemeResource EqScrimBrush}" />
+    <Setter Property="CornerRadius" Value="{StaticResource EqRadiusXl}" />
+    <Setter Property="Padding" Value="24" />
+  </Style>
+  <Style x:Key="EqDialogCardStyle" TargetType="Border" BasedOn="{StaticResource EqCardStyle}">
+    <Setter Property="Background" Value="{ThemeResource EqGlassPopupBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="KeyboardAcceleratorPlacementMode" Value="Hidden" />
   </Style>
 
   <!-- Frosted glass page card (docs/technical/ui-implementation.md, "Frosted glass"): for cards that sit directly on the shell's silk image (Dashboard,
@@ -288,6 +315,13 @@
     <Setter Property="Background" Value="{ThemeResource EqBgBrush}" />
     <Setter Property="Opacity" Value="0.55" />
     <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <!-- Row hover tint of every table (wired by Controls/TableRowHover, which looks for the child named HoverFill): hidden until the pointer is over the row. OpacityTransition is not a dependency property, so each row sets its 100 ms ScalarTransition itself. -->
+  <Style x:Key="EqTableHoverFillStyle" TargetType="Border">
+    <Setter Property="Background" Value="{ThemeResource EqHoverFillBrush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Opacity" Value="0" />
   </Style>
 
   <Style x:Key="EqTableCellStyle" TargetType="TextBlock">
@@ -798,9 +832,9 @@
       </Setter>
   </Style>
 
-  <!-- Pill used for stock status words. -->
+  <!-- Rounded badge used for stock status words. -->
   <Style x:Key="EqBadgeStyle" TargetType="Border">
-    <Setter Property="CornerRadius" Value="{StaticResource EqRadiusPill}" />
+    <Setter Property="CornerRadius" Value="{StaticResource EqRadiusMd}" />
     <Setter Property="Padding" Value="10,3" />
   </Style>
 

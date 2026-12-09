@@ -58,7 +58,7 @@
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <controls:ChartSwatch ColorIndex="{x:Bind ColorIndex, Mode=OneWay}" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{x:Bind Label, Mode=OneWay}" Style="{StaticResource EqTableCellStyle}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Label, Mode=OneWay}" />
+        <TextBlock Grid.Column="1" Text="{x:Bind Label, Mode=OneWay}" Style="{StaticResource EqTableCellStyle}" FontSize="{StaticResource EqFontMd}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Label, Mode=OneWay}" />
       </controls:PointerGrid>
     </DataTemplate>
 
@@ -133,7 +133,7 @@
                   <ColumnDefinition Width="1" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <FontIcon Glyph="{x:Bind Glyph}" Style="{StaticResource EqIconStyle}" FontSize="24" Foreground="{ThemeResource EqGoldInkBrush}" VerticalAlignment="Center" />
+                <FontIcon Glyph="{x:Bind Glyph}" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFont4xl}" Foreground="{ThemeResource EqGoldInkBrush}" VerticalAlignment="Center" />
                 <Border Grid.Column="1" Background="{ThemeResource EqBorderBrush}" />
                 <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
                   <Grid ColumnSpacing="6">
@@ -145,7 +145,7 @@
                                ToolTipService.ToolTip="{x:Bind Label, Mode=OneWay}" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1" VerticalAlignment="Top" MinHeight="20"
                                 Visibility="{x:Bind local:DashboardBindings.WhenText(Change), Mode=OneWay}" ToolTipService.ToolTip="{x:Bind ChangeTip, Mode=OneWay}">
-                      <FontIcon Glyph="{x:Bind ChangeGlyph, Mode=OneWay}" Style="{StaticResource EqIconStyle}" FontSize="16" VerticalAlignment="Center"
+                      <FontIcon Glyph="{x:Bind ChangeGlyph, Mode=OneWay}" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFontLg}" VerticalAlignment="Center"
                                 Foreground="{x:Bind local:DashboardBindings.ToneBrush(Tone), Mode=OneWay}" />
                       <controls:AnimatedText Text="{x:Bind Change, Mode=OneWay}" TextStyle="{StaticResource EqCaptionStyle}" VerticalAlignment="Center"
                                              TextForeground="{x:Bind local:DashboardBindings.ToneForeground(Tone), Mode=OneWay}" />
@@ -203,7 +203,7 @@
             </Grid.RowDefinitions>
             <TextBlock Text="{x:Bind services:Loc.Get('Dash_TopBrands')}" Style="{StaticResource EqCardTitleStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             <!-- Five equal rows, always: the brands share the card's height, so none is cut off; fewer than five leave the rest empty. -->
-            <Grid x:Name="BrandsHost" Grid.Row="1" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasTopBrands), Mode=OneWay}">
+            <Grid Grid.Row="1" Visibility="{x:Bind local:DashboardBindings.Visible(ViewModel.HasTopBrands), Mode=OneWay}">
               <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
                 <RowDefinition Height="*" />
