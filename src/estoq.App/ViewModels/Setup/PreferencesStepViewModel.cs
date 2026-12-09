@@ -10,7 +10,7 @@ namespace Estoq.App.ViewModels.Setup;
 /// Step 4. The base and default currency is USD unless changed; other currencies are found by search and added as chips.
 /// The tax rate defaults to 0 % and prices are tax-excluded unless the toggle says otherwise.
 /// </summary>
-public sealed partial class PreferencesStepViewModel : WizardStepViewModel
+public sealed partial class PreferencesStepViewModel : WizardStepViewModel, ICurrencyPicker
 {
 
     public PreferencesStepViewModel(ILocalizer localizer)

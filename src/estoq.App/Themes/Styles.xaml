@@ -166,6 +166,20 @@
     <Setter Property="Padding" Value="24" />
   </Style>
 
+  <!-- Dialog over a pop-up (backup delete, restore and progress, staff editor): the scrim covers the pop-up, the card sits centred on it on the glass pop-up surface.
+       Hosts set only Width (and MaxHeight), the Tapped handlers and the Escape accelerator. -->
+  <Style x:Key="EqDialogScrimStyle" TargetType="Grid">
+    <Setter Property="Background" Value="{ThemeResource EqScrimBrush}" />
+    <Setter Property="CornerRadius" Value="{StaticResource EqRadiusXl}" />
+    <Setter Property="Padding" Value="24" />
+  </Style>
+  <Style x:Key="EqDialogCardStyle" TargetType="Border" BasedOn="{StaticResource EqCardStyle}">
+    <Setter Property="Background" Value="{ThemeResource EqGlassPopupBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="KeyboardAcceleratorPlacementMode" Value="Hidden" />
+  </Style>
+
   <!-- Frosted glass page card (docs/technical/ui-implementation.md, "Frosted glass"): for cards that sit directly on the shell's silk image (Dashboard,
        Inventory, Sales). Cards inside pop-ups keep EqCardStyle: they sit on an opaque surface, so there is nothing to blur. -->
   <Style x:Key="EqGlassCardStyle" TargetType="Border" BasedOn="{StaticResource EqCardStyle}">
@@ -301,6 +315,13 @@
     <Setter Property="Background" Value="{ThemeResource EqBgBrush}" />
     <Setter Property="Opacity" Value="0.55" />
     <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <!-- Row hover tint of every table (wired by Controls/TableRowHover, which looks for the child named HoverFill): hidden until the pointer is over the row. OpacityTransition is not a dependency property, so each row sets its 100 ms ScalarTransition itself. -->
+  <Style x:Key="EqTableHoverFillStyle" TargetType="Border">
+    <Setter Property="Background" Value="{ThemeResource EqHoverFillBrush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Opacity" Value="0" />
   </Style>
 
   <Style x:Key="EqTableCellStyle" TargetType="TextBlock">

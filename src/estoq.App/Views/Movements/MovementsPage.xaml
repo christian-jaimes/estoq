@@ -213,7 +213,7 @@
                           PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                       <Border Style="{StaticResource EqTableBandStyle}"
                               Visibility="{x:Bind local:MovementsBindings.Visible(IsAlternateRow)}" />
-                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                      <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                         <Border.OpacityTransition>
                           <ScalarTransition Duration="0:0:0.1" />
                         </Border.OpacityTransition>

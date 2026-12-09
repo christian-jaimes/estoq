@@ -416,7 +416,14 @@ public sealed partial class ShellPage : Page
 
     private void OnAccountPointerExited(object sender, PointerRoutedEventArgs e) => AccountHoverGear.Opacity = 0;
 
-    private void OnPopupCloseRequested(object? sender, EventArgs e) => PopupState.CloseCommand.Execute(null);
+    // Esc or X while a dialog is open over the pop-up closes only that dialog.
+    private void OnPopupCloseRequested(object? sender, EventArgs e)
+    {
+        if (!DialogScope.TryCloseTop())
+        {
+            PopupState.CloseCommand.Execute(null);
+        }
+    }
 
     private void OnPopupPrimaryInvoked(object? sender, EventArgs e) => PopupState.PrimaryCommand.Execute(null);
 

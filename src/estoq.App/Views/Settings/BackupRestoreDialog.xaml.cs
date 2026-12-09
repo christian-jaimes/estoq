@@ -1,3 +1,4 @@
+using Estoq.App.Controls;
 using Estoq.App.ViewModels.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -14,6 +15,7 @@ public sealed partial class BackupRestoreDialog : UserControl
     {
         ViewModel = App.Current.Services.GetRequiredService<DataSettingsViewModel>();
         InitializeComponent();
+        DialogScope.Track(Scrim, () => ViewModel.CancelRestoreCommand.Execute(null));
         Loaded += (_, _) => ViewModel.PropertyChanged += OnViewModelChanged;
         Unloaded += (_, _) => ViewModel.PropertyChanged -= OnViewModelChanged;
     }

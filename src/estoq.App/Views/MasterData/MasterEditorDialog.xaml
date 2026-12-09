@@ -11,9 +11,7 @@
        One form for every kind; the fields a kind does not have are hidden. -->
   <Grid Background="{ThemeResource EqScrimBrush}" Padding="24"
         Visibility="{x:Bind local:MasterDataBindings.Visible(ViewModel.IsOpen), Mode=OneWay}" Tapped="OnScrimTapped">
-    <Border x:Name="DialogCard" Style="{StaticResource EqCardStyle}" Padding="24" Width="560" MaxHeight="720"
-            HorizontalAlignment="Center" VerticalAlignment="Center" Tapped="OnCardTapped" KeyboardAcceleratorPlacementMode="Hidden"
-            Background="{ThemeResource EqGlassPopupBrush}">
+    <Border x:Name="DialogCard" Style="{StaticResource EqDialogCardStyle}" Width="560" MaxHeight="720" Tapped="OnCardTapped">
       <Border.KeyboardAccelerators>
         <KeyboardAccelerator Key="Escape" ScopeOwner="{x:Bind DialogCard}" Invoked="OnEscape" />
       </Border.KeyboardAccelerators>

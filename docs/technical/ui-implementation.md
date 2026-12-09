@@ -24,6 +24,8 @@ The visual spec is `Design system/` (brand book, `tokens.json`, `tokens.css`, co
 
 Sizes in views (CPT60): `FontSize` uses the `EqFont*` scale (12 to 24 px) and badges, status words and method chips are rounded rectangles (`EqRadiusMd`, `EqBadgeStyle`), not ovals (`EqRadiusPill` is 999 and renders a short element as an ellipse, so keep it off anything that is not a long full-width capsule). Off-scale sizes (10, 11, 15, 25, 26, 29 px, large display numbers) stay literal until the scale grows.
 
+Shared pieces added in CPT60: table rows put `<Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">` with its own 100 ms `Border.OpacityTransition` (not a dependency property, so a style cannot set it) for the hover tint (the name is what `Controls/TableRowHover` looks for); dialogs over a pop-up use `EqDialogScrimStyle` (scrim `Grid`) and `EqDialogCardStyle` (card `Border`, set only `Width`/`MaxHeight`, `Tapped` and the Escape accelerator); the "Also accepted" currency search and chips are `Controls/CurrencyPicker` (`Picker` = a view model implementing `ICurrencyPicker`), used by Settings > Store and the setup wizard, with the host supplying the label.
+
 ## Barcode scanners
 
 USB and Bluetooth scanners act as keyboards: they type the code in a burst (a few ms per character), usually followed by Enter or Tab, sometimes nothing. Every search that takes a scan must find the article without waiting for Enter.

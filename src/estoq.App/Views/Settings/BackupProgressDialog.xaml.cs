@@ -1,3 +1,4 @@
+using Estoq.App.Controls;
 using Estoq.App.ViewModels.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
@@ -12,6 +13,7 @@ public sealed partial class BackupProgressDialog : UserControl
     {
         ViewModel = App.Current.Services.GetRequiredService<DataSettingsViewModel>();
         InitializeComponent();
+        DialogScope.Track(Scrim, () => ViewModel.CancelBackupCommand.Execute(null));
     }
 
     public DataSettingsViewModel ViewModel { get; }

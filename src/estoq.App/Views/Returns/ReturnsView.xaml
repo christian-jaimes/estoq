@@ -221,7 +221,7 @@
                   <DataTemplate x:DataType="vm:ReturnLineViewModel">
                     <Grid MinHeight="64" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                       <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind pos:PosBindings.Visible(IsAlternateRow)}" />
-                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                      <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                         <Border.OpacityTransition>
                           <ScalarTransition Duration="0:0:0.1" />
                         </Border.OpacityTransition>
@@ -350,7 +350,7 @@
                   <DataTemplate x:DataType="vm:ExchangeLineViewModel">
                     <Grid MinHeight="56" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
                       <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind pos:PosBindings.Visible(IsAlternateRow)}" />
-                      <Border x:Name="HoverFill" Background="{ThemeResource EqHoverFillBrush}" IsHitTestVisible="False" Opacity="0">
+                      <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
                         <Border.OpacityTransition>
                           <ScalarTransition Duration="0:0:0.1" />
                         </Border.OpacityTransition>
