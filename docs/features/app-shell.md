@@ -2,6 +2,17 @@
 
 The frame around every page: sidebar, top bar, pop-ups, notifications panel and theme. Visible in mockups 1, 6, 7, 8. Implementation details: [[ui-implementation]].
 
+## Window
+
+Decided by the product owner on 2026-12-09 (CPT65). Code: `Program.cs`, `MainWindow`, `Services/TrayIcon`.
+
+- **Always full screen.** The window opens maximized and stays that way: no maximize button, no restore (double-clicking the title strip does nothing) and it respects the taskbar: the window is sized to the screen's work area (`DisplayArea.WorkArea`) instead of using Windows' maximized state, which covers the taskbar once the maximize box is removed. The system minimize and maximize buttons are removed; a custom minimize button sits beside the system close button (`MinimizeButton` in `MainWindow.xaml`, passed through the drag strip with `InputNonClientPointerSource`). If anything restores the window it is maximized again.
+- **One instance.** `Program.Main` registers the app instance key `estoq-main-instance` (Windows App SDK `AppInstance`). A second launch redirects its activation to the running copy and exits without showing anything; the running copy shows its window (from the tray or minimized) and brings it to the front.
+- **Close to tray (default).** The window's close button hides the window and its taskbar button and puts the estoq icon (gold Q mark) in the system tray. Left click or "Open estoq" brings the window back; right click shows Open estoq and Exit (Exit really closes the app). The icon is only in the tray while the window is hidden.
+- The owner turns this off in [[settings]] > Store > Window ("Close to the system tray"). Off: the close button exits the app. Saved with Save changes, audited as `CloseToTray`, store-wide.
+- Closing always exits during the first-run [[setup-wizard]] (setup not complete) and when the setting cannot be read.
+- While in the tray the app keeps running: the [[backup]] and catalog schedules continue, and automatic log out ([[sign-in]]) still counts idle time, so a window left in the tray is signed out after the timeout and shows sign-in when opened. F12 is unchanged. Windows sign-out or shutdown is not blocked by close to tray.
+
 ## Splash
 
 At launch, before the wizard or the shell: always dark background, gold logo and wordmark (the gold lockup) centred, shown for 2 seconds (`Views/SplashPage`, `MainWindow.ShowSplash`). Then [[setup-wizard]] if no owner exists, otherwise the shell.

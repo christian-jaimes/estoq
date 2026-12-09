@@ -40,6 +40,15 @@ Set up first: `google-oauth.json` next to the app (git-ignored) or `ESTOQ_GOOGLE
 - [ ] Light and dark theme on the same screens.
 - [ ] Print a receipt and a label on a real printer.
 
+## Window (CPT65)
+
+- [ ] The window opens full screen; the maximize button is disabled and the window cannot be resized or restored. Minimize works and restores to full screen.
+- [ ] Launch estoq a second time (Start menu, shortcut): no second window; the running one comes to the front, also when minimized and when in the tray.
+- [ ] Close with the X: the window and taskbar button disappear and the tray icon shows. Left click opens it; right click shows Open and Exit; Exit closes the app.
+- [ ] Settings > Store > Window as owner: turn "Close to the system tray" off, Save, close with the X: the app exits. Manager and cashier do not see the switch.
+- [ ] In the tray past the automatic log out time: opening shows sign-in. A scheduled backup still runs while in the tray.
+- [ ] Windows sign-out or restart is not blocked while the app is in the tray. Spanish: tray menu and the Window card read correctly.
+
 ## Packaging (R8)
 
 - [ ] Code signing certificate for the MSIX.
