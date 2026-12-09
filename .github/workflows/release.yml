@@ -1,0 +1,41 @@
+name: release
+
+# Builds a release with the Google OAuth client injected from a GitHub secret.
+# Runs only for version tags (v0.1.0, ...). The secret never lives in the repository.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Release build (Windows)
+    runs-on: windows-latest
+    # Optional: create an environment named "release" (Settings > Environments) to add protection rules.
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Write google-oauth.json from the secret
+        shell: pwsh
+        env:
+          GOOGLE_OAUTH_JSON: ${{ secrets.GOOGLE_OAUTH_JSON }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:GOOGLE_OAUTH_JSON)) { throw 'GOOGLE_OAUTH_JSON secret is missing.' }
+          # Fail early if it is not valid JSON with a client id (never prints the value).
+          $cfg = $env:GOOGLE_OAUTH_JSON | ConvertFrom-Json
+          if ([string]::IsNullOrWhiteSpace($cfg.clientId)) { throw 'GOOGLE_OAUTH_JSON has no clientId.' }
+          Set-Content -Path google-oauth.json -Value $env:GOOGLE_OAUTH_JSON -Encoding utf8
+
+      - name: Build
+        run: dotnet build src/estoq.App/estoq.App.csproj --configuration Release -p:Platform=x64
+
+      - name: Remove the secret file from the runner
+        if: always()
+        shell: pwsh
+        run: Remove-Item google-oauth.json -ErrorAction SilentlyContinue
