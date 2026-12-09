@@ -24,7 +24,7 @@ The single place for what is planned and what is built. Replaces the former `Dev
 - [x] Pages
     - [x] Inventory ([[inventory]]); mockup `6 - inventory mock up.png`
     - [x] Sales ([[sales]]); mockup `7 - sales mockup.png`
-    - [ ] Movements ([[movements]]); no mockup, follows Inventory and Sales
+    - [x] Movements ([[movements]]); no mockup, follows Inventory and Sales
     - [x] Dashboard ([[dashboard]]); mockup `8 - Estoq Analytics Dashboard Overview.png`
 - [x] Notifications panel ([[app-shell]]), mock data
 - [x] Dark and light theme, all screens ([[app-shell]])
@@ -41,23 +41,23 @@ The single place for what is planned and what is built. Replaces the former `Dev
 
 Build each rule before or with the first screen that needs it.
 
-- [ ] Money and currency: conversion with rate snapshots and rounding done (`Money`, `ExchangeRates`); scaled integer storage comes with the data layer ([[decisions]] 3, 13)
+- [x] Money and currency: conversion with rate snapshots and rounding done (`Money`, `ExchangeRates`); scaled integer storage done in the data layer (`Scaled`) ([[decisions]] 3, 13)
 - [x] Cart totals: discounts, discount cap and approval threshold, tax, split payments, change ([[point-of-sale]])
-- [ ] Refund and exchange limits ([[returns-and-voids]])
-- [ ] Stock rules: sale-side check and units sold without stock done (`StockCheck`); movement types and signs with [[stock-adjustments]]
-- [ ] Product rules: generated name, duplicate check, SKU and internal barcode generation ([[add-product]])
+- [x] Refund and exchange limits ([[returns-and-voids]])
+- [x] Stock rules: sale-side check and units sold without stock done (`StockCheck`); movement types and signs done (`StockAdjustmentRules`)
+- [x] Product rules: generated name, duplicate check, SKU and internal barcode generation ([[add-product]])
 - [x] Roles and permissions matrix ([[roles-and-permissions]])
 - [x] Sign-in rules: code input, lockout, inactivity policy ([[sign-in]])
 - [x] Setup rules: owner email, password, store fields, six-digit user code, currency codes and accepted list, tax default 0 % and tax included or not ([[setup-wizard]])
 - [x] Dashboard figures: periods and previous-period change, totals, series, top brands, low stock, stock by product type, role access, report CSV ([[dashboard]])
-- [ ] Audit events: what each action and settings change records ([[data-model]])
+- [x] Audit events: what each action and settings change records ([[data-model]])
 
 ### Back end
 
 - [x] Encryption spike ([[encryption]])
 - [x] SQLite data layer and migrations, encrypted from the start ([[data-layer]], [[encryption]]); all screens on the SQLite services (CPT43)
-- [ ] Application services, permissions and approval ([[roles-and-permissions]])
-- [ ] Audit log for sensitive actions, settings and staff changes ([[data-model]])
+- [x] Application services, permissions and approval ([[roles-and-permissions]])
+- [x] Audit log for sensitive actions, settings and staff changes ([[data-model]])
 - [x] Product image storage: WebP master and thumbnail on disk, `product_images` table ([[add-product]]) (CPT55; included in backup and restore, [[backup]])
 
 ### Extra features

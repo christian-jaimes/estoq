@@ -1,0 +1,47 @@
+# Windows verification checklist (before the first release)
+
+Things only a real Windows machine and a real Google account can prove. Tick each when checked; note anything odd under it. Rules and background: [[backup]], [[catalog]], [[encryption]], [[open-questions]] (R4, R8).
+
+Set up first: `google-oauth.json` next to the app (git-ignored) or `ESTOQ_GOOGLE_CLIENT_ID` and `ESTOQ_GOOGLE_CLIENT_SECRET`. Use a Google account that is not the Cloud project owner, to test the consent screen as an outside user.
+
+## Fresh install
+
+- [ ] Run `scripts/run-local.ps1`. Icons, fonts and logos all show.
+- [ ] Setup wizard to the end, English. Recovery key step shows a key; keep it.
+- [ ] Owner is signed in automatically. Log out with F12 and sign in again with the 6-digit code.
+- [ ] Repeat the wizard on a clean profile in Spanish. No clipped or shifted text on any wizard step.
+
+## Google Drive backup (Settings > Data, owner)
+
+- [ ] Connect a Google account. The consent screen lists only Drive app data and email. (Yellow "requires verification" banner is expected until the branding review, R4.)
+- [ ] "Back up now" shows progress and finishes. A local copy appears in the Backups folder.
+- [ ] Turn the network off, back up again. The local copy is kept and the retry message shows.
+- [ ] Change the schedule (Daily, Weekly, Monthly). The change survives a restart.
+- [ ] Restore from the local copy: asks for the owner's code, then restarts into the restored data.
+- [ ] Restore from Drive on the same machine. Wrong code is refused.
+- [ ] Disconnect and reconnect the account.
+
+## Google Drive catalog (Settings > Store)
+
+- [ ] Authenticate (asks for the extra file permission only now).
+- [ ] "Update now": folders Store > type > product, JPG pictures and one PDF per product; only products with pictures.
+- [ ] PDF shows prices in base and accepted currencies and no cost, margin or stock.
+- [ ] "In stock only" on and off changes what is listed.
+- [ ] Change a price and update again: same folders, files updated, nothing duplicated.
+- [ ] Reorder the folder structure, update, and check the layout follows.
+- [ ] Share the folder from Drive and open the link in a private window.
+
+## Day-to-day, both languages
+
+- [ ] A sale with a discount above the cap: manager code approves once, a wrong code is refused.
+- [ ] A cashier sees no costs, margin, stock value or gross profit anywhere.
+- [ ] Return and exchange without approval as a cashier.
+- [ ] Switch language to Spanish: walk every sidebar page and every F1 to F4 pop-up and Settings section. No text clipped, no layout shift, no English left.
+- [ ] Light and dark theme on the same screens.
+- [ ] Print a receipt and a label on a real printer.
+
+## Packaging (R8)
+
+- [ ] Code signing certificate for the MSIX.
+- [ ] Version number and release notes.
+- [ ] Install the package on a second clean machine and run the list above again.
