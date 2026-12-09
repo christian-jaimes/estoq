@@ -37,6 +37,7 @@ The [[roadmap]] sets what is built and when and tracks what is done; these docs 
 | [[dashboard]] | `8 - Estoq Analytics Dashboard Overview.png` |
 | [[settings]] (Account, Store, Staff, Exchange rates) | `9`, `10`, `11` |
 | [[backup]] (extra feature) | none |
+| [[catalog]] (extra feature) | none |
 | [[label-printing]] (future) | none |
 
 ## Technical

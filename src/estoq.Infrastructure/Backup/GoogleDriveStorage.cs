@@ -7,22 +7,29 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Estoq.Core.Catalog;
+using Estoq.Infrastructure.Catalog;
 
 namespace Estoq.Infrastructure.Backup;
 
 /// <summary>
-/// Google Drive over its REST API, limited to the hidden app data folder (<c>drive.appdata</c>): estoq cannot see any other file of the owner.
+/// Google Drive over its REST API. Backups use only the hidden app data folder (<c>drive.appdata</c>). The optional product catalog (CPT61) adds
+/// <c>drive.file</c>, asked only when the owner turns the catalog on: estoq then sees only the files and folders it created itself, never any other file of the owner.
 /// Sign-in is the installed-app flow: the default browser opens Google's page, which returns to a loopback address on this computer; PKCE protects
 /// the code. Only the refresh token is kept (DPAPI). Nothing is logged and no token is ever shown.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public sealed class GoogleDriveStorage : IDriveStorage
+public sealed class GoogleDriveStorage : IDriveStorage, ICatalogDriveStorage
 {
     private const string AuthorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth";
     private const string TokenUrl = "https://oauth2.googleapis.com/token";
     private const string FilesUrl = "https://www.googleapis.com/drive/v3/files";
     private const string UploadUrl = "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable";
     private const string Scope = "https://www.googleapis.com/auth/drive.appdata openid email";
+    private const string CatalogScope = "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file openid email";
+    private const string CatalogScopeName = "auth/drive.file";
+    private const string FolderMime = "application/vnd.google-apps.folder";
+    private const string UploadFilesUrl = "https://www.googleapis.com/upload/drive/v3/files";
     private const string SaltProperty = "salt";
 
     private readonly HttpClient _http;
@@ -47,7 +54,13 @@ public sealed class GoogleDriveStorage : IDriveStorage
 
     public string? AccountEmail => IsConnected ? _email : null;
 
-    public async Task ConnectAsync(Action<Uri> openBrowser, CancellationToken cancellationToken)
+    public bool HasCatalogAccess => IsConnected && _tokens.CatalogGranted;
+
+    public Task ConnectAsync(Action<Uri> openBrowser, CancellationToken cancellationToken) => SignInAsync(openBrowser, Scope, cancellationToken);
+
+    public Task GrantCatalogAccessAsync(Action<Uri> openBrowser, CancellationToken cancellationToken) => SignInAsync(openBrowser, CatalogScope, cancellationToken);
+
+    private async Task SignInAsync(Action<Uri> openBrowser, string scope, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(openBrowser);
         if (!IsConfigured)
@@ -66,7 +79,7 @@ public sealed class GoogleDriveStorage : IDriveStorage
             ("client_id", _config.ClientId),
             ("redirect_uri", redirect),
             ("response_type", "code"),
-            ("scope", Scope),
+            ("scope", scope),
             ("code_challenge", challenge),
             ("code_challenge_method", "S256"),
             ("state", state),
@@ -99,7 +112,7 @@ public sealed class GoogleDriveStorage : IDriveStorage
         }
 
         _email = EmailFromIdToken(token["id_token"]?.GetValue<string>());
-        _tokens.Save(refresh, _email);
+        _tokens.Save(refresh, _email, token["scope"]?.GetValue<string>()?.Contains(CatalogScopeName, StringComparison.Ordinal) == true);
         Remember(token);
     }
 
@@ -200,6 +213,120 @@ public sealed class GoogleDriveStorage : IDriveStorage
     {
         using var response = await SendAsync(
             () => new HttpRequestMessage(HttpMethod.Delete, $"{FilesUrl}/{Uri.EscapeDataString(id)}"), cancellationToken);
+    }
+
+    // Product catalog (CPT61): visible folders and files created by the app, found again through private properties. ---------------------------------
+
+    private const string CatalogMarker = "estoq";
+    private const string CatalogValue = "catalog";
+    private const string KeyProperty = "key";
+    private const string FingerprintProperty = "fp";
+
+    public async Task<IReadOnlyList<CatalogRemote>> ListCatalogAsync(CancellationToken cancellationToken)
+    {
+        var result = new List<CatalogRemote>();
+        string? page = null;
+        do
+        {
+            var query = Query(
+                ("spaces", "drive"),
+                ("pageSize", "1000"),
+                ("q", $"appProperties has {{ key='{CatalogMarker}' and value='{CatalogValue}' }} and trashed = false"),
+                ("fields", "nextPageToken,files(id,name,parents,appProperties)"),
+                ("pageToken", page));
+            using var response = await SendAsync(() => new HttpRequestMessage(HttpMethod.Get, FilesUrl + "?" + query), cancellationToken);
+            var json = JsonNode.Parse(await response.Content.ReadAsStringAsync(cancellationToken))!;
+            foreach (var file in json["files"]?.AsArray() ?? [])
+            {
+                var key = file!["appProperties"]?[KeyProperty]?.GetValue<string>();
+                if (string.IsNullOrEmpty(key))
+                {
+                    continue;
+                }
+
+                result.Add(new CatalogRemote(
+                    file["id"]!.GetValue<string>(),
+                    key,
+                    file["parents"]?.AsArray().FirstOrDefault()?.GetValue<string>(),
+                    file["name"]!.GetValue<string>(),
+                    file["appProperties"]?[FingerprintProperty]?.GetValue<string>() ?? string.Empty));
+            }
+
+            page = json["nextPageToken"]?.GetValue<string>();
+        }
+        while (page is not null);
+
+        return result;
+    }
+
+    public async Task<string> CreateCatalogFolderAsync(string name, string? parentId, string key, CancellationToken cancellationToken)
+    {
+        var metadata = CatalogMetadata(name, key, string.Empty, parentId, FolderMime).ToJsonString();
+        using var response = await SendAsync(
+            () => new HttpRequestMessage(HttpMethod.Post, FilesUrl + "?fields=id") { Content = new StringContent(metadata, Encoding.UTF8, "application/json") }, cancellationToken);
+        return JsonNode.Parse(await response.Content.ReadAsStringAsync(cancellationToken))!["id"]!.GetValue<string>();
+    }
+
+    public async Task<string> CreateCatalogFileAsync(string name, string parentId, string key, CatalogContent content, CancellationToken cancellationToken)
+    {
+        var metadata = CatalogMetadata(name, key, content.Fingerprint, parentId, content.MimeType).ToJsonString();
+        using var response = await SendAsync(
+            () => new HttpRequestMessage(HttpMethod.Post, UploadFilesUrl + "?uploadType=multipart&fields=id") { Content = Multipart(metadata, content) }, cancellationToken);
+        return JsonNode.Parse(await response.Content.ReadAsStringAsync(cancellationToken))!["id"]!.GetValue<string>();
+    }
+
+    public async Task UpdateCatalogItemAsync(string id, string? newName, string? addParentId, string? removeParentId, CatalogContent? content, CancellationToken cancellationToken)
+    {
+        var metadata = new JsonObject();
+        if (newName is not null)
+        {
+            metadata["name"] = newName;
+        }
+
+        if (content is not null)
+        {
+            metadata["appProperties"] = new JsonObject { [FingerprintProperty] = content.Fingerprint };
+        }
+
+        var move = addParentId is null ? string.Empty : "&addParents=" + Uri.EscapeDataString(addParentId) + (removeParentId is null ? string.Empty : "&removeParents=" + Uri.EscapeDataString(removeParentId));
+        var json = metadata.ToJsonString();
+        var escaped = Uri.EscapeDataString(id);
+        using var response = content is null
+            ? await SendAsync(() => new HttpRequestMessage(HttpMethod.Patch, $"{FilesUrl}/{escaped}?fields=id{move}") { Content = new StringContent(json, Encoding.UTF8, "application/json") }, cancellationToken)
+            : await SendAsync(() => new HttpRequestMessage(HttpMethod.Patch, $"{UploadFilesUrl}/{escaped}?uploadType=multipart&fields=id{move}") { Content = Multipart(json, content) }, cancellationToken);
+    }
+
+    public async Task DeleteCatalogItemAsync(string id, CancellationToken cancellationToken)
+    {
+        using var response = await SendAsync(
+            () => new HttpRequestMessage(HttpMethod.Delete, $"{FilesUrl}/{Uri.EscapeDataString(id)}"), cancellationToken);
+    }
+
+    private static JsonObject CatalogMetadata(string name, string key, string fingerprint, string? parentId, string mimeType)
+    {
+        var metadata = new JsonObject
+        {
+            ["name"] = name,
+            ["mimeType"] = mimeType,
+            ["appProperties"] = new JsonObject { [CatalogMarker] = CatalogValue, [KeyProperty] = key, [FingerprintProperty] = fingerprint },
+        };
+        if (parentId is not null)
+        {
+            metadata["parents"] = new JsonArray(parentId);
+        }
+
+        return metadata;
+    }
+
+    // multipart/related: the JSON metadata, then the bytes.
+    private static MultipartContent Multipart(string metadataJson, CatalogContent content)
+    {
+        var multipart = new MultipartContent("related", "estoq-" + Guid.NewGuid().ToString("N"));
+        multipart.Add(new StringContent(metadataJson, Encoding.UTF8, "application/json"));
+        var media = new ByteArrayContent(content.Bytes);
+        media.Headers.ContentType = new MediaTypeHeaderValue(content.MimeType);
+        multipart.Add(media);
+        return multipart;
     }
 
     // One request with the current access token; a 401 refreshes the token once and tries again.

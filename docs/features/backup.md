@@ -5,7 +5,7 @@ Extra feature (CPT50), after the back end. Owner only, in [[settings]] > Data. L
 ## Setup
 
 1. **Recovery key.** The setup wizard's recovery key step creates the real key (existing installs create it in Settings > Data, shown once, with Copy and Print). It is never stored. A backup key is derived from it (PBKDF2-SHA256, 600,000 rounds, random salt) and kept on this computer under DPAPI (`backup.key`, `backup.salt`). Backups start now, to the local folder.
-2. **Google Drive (optional).** Settings > Data > Connect Google Drive opens the browser; the owner signs in and approves. Only the hidden app data folder (`drive.appdata`) plus the email address (`openid email`, shown as "Connected as ...") are requested. Disconnect forgets the sign-in on this computer.
+2. **Google Drive (optional).** Settings > Data > Connect Google Drive opens the browser; the owner signs in and approves. Only the hidden app data folder (`drive.appdata`) plus the email address (`openid email`, shown as "Connected as ...") are requested. The optional product catalog ([[catalog]], switched in Settings > Store, independent of backups) adds `drive.file` (only files estoq itself creates), asked when its switch is turned on. Disconnect forgets the sign-in on this computer.
 3. **Schedule.** Daily (default), weekly or monthly, plus **Back up now**.
 
 ## How it works

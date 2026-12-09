@@ -1232,4 +1232,48 @@
   <data name="Store_SecLabelsDesc" xml:space="preserve"><value>La impresora, el tamaño de la etiqueta y las líneas que se imprimen en las etiquetas de producto.</value></data>
   <data name="Store_SecAlertsTitle" xml:space="preserve"><value>Cierre de sesión y alertas de stock</value></data>
   <data name="Store_SecAlertsDesc" xml:space="preserve"><value>Cuándo se cierra la sesión de una pantalla inactiva y cuándo un artículo cuenta como stock bajo.</value></data>
+  <data name="Busy_CatalogPermission" xml:space="preserve"><value>Esperando el permiso de Google...</value></data>
+  <data name="Toast_CatalogOn" xml:space="preserve"><value>Catálogo activado</value></data>
+  <data name="Toast_CatalogOff" xml:space="preserve"><value>Catálogo desactivado. La carpeta en Google Drive se queda como está.</value></data>
+  <data name="Catalog_Brand" xml:space="preserve"><value>Marca</value></data>
+  <data name="Catalog_Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Catalog_Colour" xml:space="preserve"><value>Color</value></data>
+  <data name="Catalog_Size" xml:space="preserve"><value>Talla</value></data>
+  <data name="Catalog_Price" xml:space="preserve"><value>Precio</value></data>
+  <data name="Catalog_Variants" xml:space="preserve"><value>Variantes</value></data>
+  <data name="Catalog_Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Store_CatalogTitle" xml:space="preserve"><value>Catálogo de Google Drive</value></data>
+  <data name="Store_CatalogSwitch" xml:space="preserve"><value>Crear un catálogo de Google Drive</value></data>
+  <data name="Store_CatalogUpdateNow" xml:space="preserve"><value>Actualizar ahora</value></data>
+  <data name="Store_CatalogInStock" xml:space="preserve"><value>Solo con existencias</value></data>
+  <data name="Store_CatalogInStockHelp" xml:space="preserve"><value>Deja fuera las variantes sin existencias y los productos que se quedan sin ninguna. Las cantidades nunca se muestran en el catálogo.</value></data>
+  <data name="Store_CatalogStructure" xml:space="preserve"><value>Estructura de carpetas</value></data>
+  <data name="Store_CatalogStructureHelp" xml:space="preserve"><value>Elige qué carpetas usa el catálogo y en qué orden, por ejemplo tipo de producto, luego marca, luego producto. Cambiar el orden reconstruye las carpetas, así que un enlace compartido a una carpeta interior deja de funcionar; el enlace a la carpeta de la tienda sigue funcionando.</value></data>
+  <data name="Store_CatalogColumnOrder" xml:space="preserve"><value>Nivel</value></data>
+  <data name="Store_CatalogColumnFolder" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Store_CatalogColumnUse" xml:space="preserve"><value>Usar</value></data>
+  <data name="Store_CatalogColumnMove" xml:space="preserve"><value>Mover</value></data>
+  <data name="Store_CatalogLevelStore" xml:space="preserve"><value>Nombre de la tienda</value></data>
+  <data name="Store_CatalogLevelType" xml:space="preserve"><value>Tipo de producto</value></data>
+  <data name="Store_CatalogLevelBrand" xml:space="preserve"><value>Marca</value></data>
+  <data name="Store_CatalogLevelProduct" xml:space="preserve"><value>Producto</value></data>
+  <data name="Store_CatalogAlways" xml:space="preserve"><value>Siempre</value></data>
+  <data name="Store_CatalogMoveUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="Store_CatalogMoveDown" xml:space="preserve"><value>Bajar</value></data>
+  <data name="Store_CatalogOff" xml:space="preserve"><value>Desactivado. Actívalo para mantener un catálogo de productos para compartir en tu Google Drive.</value></data>
+  <data name="Store_CatalogWaiting" xml:space="preserve"><value>Creando el catálogo...</value></data>
+  <data name="Store_CatalogUpdated" xml:space="preserve"><value>Actualizado {0} · {1} productos</value></data>
+  <data name="Store_CatalogAccess" xml:space="preserve"><value>estoq necesita tu permiso para crear el catálogo. Desactívalo y vuelve a activarlo para permitirlo.</value></data>
+  <data name="Store_CatalogOffline" xml:space="preserve"><value>No se pudo conectar con Google Drive. El catálogo se intentará de nuevo pronto.</value></data>
+  <data name="Store_CatalogFailed" xml:space="preserve"><value>No se pudo actualizar el catálogo. Se intentará de nuevo pronto.</value></data>
+  <data name="Store_CatalogNotAllowed" xml:space="preserve"><value>El catálogo no se activó. Aprueba el permiso "ver y administrar los archivos creados por estoq" en tu navegador.</value></data>
+  <data name="Busy_CatalogUpdating" xml:space="preserve"><value>Actualizando el catálogo...</value></data>
+  <data name="Toast_CatalogSaved" xml:space="preserve"><value>Ajustes del catálogo guardados</value></data>
+  <data name="Store_CatalogSchedule" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="Store_CatalogScheduleHelp" xml:space="preserve"><value>Con qué frecuencia se actualiza el catálogo por sí solo, aparte de las copias de seguridad. Solo manual actualiza cuando pulsas Actualizar ahora o cambias los ajustes del catálogo. Solo se actualiza mientras estoq está abierto.</value></data>
+  <data name="Store_CatalogManual" xml:space="preserve"><value>Solo manual</value></data>
+  <data name="Store_CatalogAuthenticate" xml:space="preserve"><value>Autenticar</value></data>
+  <data name="Store_CatalogNeedsAuth" xml:space="preserve"><value>Autentica con Google para crear el catálogo.</value></data>
+  <data name="Toast_CatalogAuthenticated" xml:space="preserve"><value>Google autenticado</value></data>
+  <data name="Store_CatalogHelp" xml:space="preserve"><value>Mantiene en tu Google Drive una carpeta con el nombre de tu tienda, con las fotos de los productos (JPG) y una ficha en PDF por producto, lista para compartir con clientes. Solo se incluyen productos con fotos, y nunca costos, márgenes ni existencias. Se actualiza sola según la frecuencia que elijas y cada vez que cambias estos ajustes, aparte de las copias de seguridad. La carpeta la compartes tú desde Google Drive. Autenticar inicia sesión con Google (la misma cuenta que usan las copias) y pide permiso para los archivos que crea estoq.</value></data>
 </root>

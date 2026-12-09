@@ -25,6 +25,9 @@ public static class AuditEvents
     public const string BackupScheduleChanged = "backup_schedule_changed";
     public const string BackupEnabledChanged = "backup_enabled_changed";
     public const string BackupRetentionChanged = "backup_retention_changed";
+    public const string CatalogEnabledChanged = "catalog_enabled_changed";
+    public const string CatalogScheduleChanged = "catalog_schedule_changed";
+    public const string CatalogOptionsChanged = "catalog_options_changed";
     public const string DriveConnected = "drive_connected";
     public const string DriveDisconnected = "drive_disconnected";
     public const string BackupRestored = "backup_restored";

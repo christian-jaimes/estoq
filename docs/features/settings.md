@@ -29,6 +29,8 @@ The Store section is split into titled subsections, each with a short descriptio
 
 Store logo (change, remove; once added it shows on its own in its proportions at the height of the sidebar brand, 28 px, not inside a box), store name (required), registration number / tax ID, address, phone, email, store language (receipts and labels), tax rate (default 0 %, first set in the [[setup-wizard]]), and the **receipt printer** and **paper width** (owner and manager): a dropdown of the printers Windows has installed (PDF, XPS, OneNote and Fax are not offered) with "Windows default printer" first, and 58 mm or 80 mm paper (default 80 mm). Saved with Save changes, audited as `ReceiptPrinter` and `ReceiptPaper`; see [[receipts]], Printing. Below it: **label printer**, **label size**, **print labels automatically**, a **label content** switch per line and the **barcode on the label** (internal by default; see [[label-printing]], including how to choose and set up the printer); audited as `LabelPrinter`, `LabelSize`, `LabelAutoPrint`, `LabelBarcode` and `LabelFields`.
 
+Google Drive catalog (owner only, CPT61): a separate card at the bottom of Store with a "Create a Google Drive catalog" switch, "In stock only" and a table to order the folder levels. Applies at once, not part of Save changes. See [[catalog]].
+
 ## Staff
 
 Search by name or email, status filter, "Add staff". Table: avatar, name, email, role badge (Owner, Manager, Cashier), status badge (Active, Inactive), edit, more menu (regenerate code, deactivate or activate). Add or edit: full name, role, optional email and password, generated six-digit code.

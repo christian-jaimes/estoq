@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using Estoq.Core.Backup;
+using Estoq.Core.Catalog;
+using Estoq.Infrastructure.Catalog;
 
 namespace Estoq.Infrastructure.Backup;
 
@@ -50,11 +52,16 @@ public static class BackupErrors
 /// When <c>imagesFolder</c> is given and holds pictures, they travel in the same file (<see cref="BackupBundle"/>); a restore stages them beside the database.
 /// </summary>
 public sealed class BackupService(
-    IBackupSource source, IBackupKeyStore keys, IDriveStorage drive, BackupStateStore state, string folder, TimeProvider clock, string? imagesFolder = null) : IDisposable
+    IBackupSource source, IBackupKeyStore keys, IDriveStorage drive, BackupStateStore state, string folder, TimeProvider clock, string? imagesFolder = null, CatalogSync? catalog = null) : IDisposable
 {
     private readonly SemaphoreSlim _busy = new(1, 1);
+    private readonly SemaphoreSlim _catalogBusy = new(1, 1);
 
-    public void Dispose() => _busy.Dispose();
+    public void Dispose()
+    {
+        _busy.Dispose();
+        _catalogBusy.Dispose();
+    }
 
     public string Folder => folder;
 
@@ -204,6 +211,52 @@ public sealed class BackupService(
         finally
         {
             _busy.Release();
+        }
+    }
+
+    /// <summary>True when the owner turned the catalog on in Store settings and Drive is connected. Independent of backups: it has its own schedule.</summary>
+    public bool CatalogActive => catalog is not null && drive.IsConnected && state.Load().CatalogEnabled;
+
+    /// <summary>True when the catalog's own schedule says it is time (or a problem is waiting to be retried). Manual catalogs are never due.</summary>
+    public bool CatalogDue
+    {
+        get
+        {
+            var current = state.Load();
+            return CatalogActive && CatalogScheduleRules.IsDue(current.LastCatalogUtc, !string.IsNullOrEmpty(current.CatalogError), current.CatalogSchedule, clock.GetUtcNow().UtcDateTime);
+        }
+    }
+
+    /// <summary>
+    /// Brings the Google Drive product catalog up to date (docs/features/catalog.md). One run at a time. A problem is remembered for the screen and
+    /// never touches backups.
+    /// </summary>
+    public async Task<CatalogResult?> SyncCatalogAsync(CancellationToken cancellationToken, IProgress<double>? progress = null)
+    {
+        if (catalog is null || !drive.IsConnected)
+        {
+            return null;
+        }
+
+        await _catalogBusy.WaitAsync(cancellationToken);
+        try
+        {
+            var result = await catalog.SyncAsync(cancellationToken, progress);
+            var now = clock.GetUtcNow().UtcDateTime;
+            state.Update(s =>
+            {
+                s.CatalogError = result.Error;
+                if (result.Succeeded)
+                {
+                    s.LastCatalogUtc = now;
+                    s.CatalogProducts = result.Products;
+                }
+            });
+            return result;
+        }
+        finally
+        {
+            _catalogBusy.Release();
         }
     }
 

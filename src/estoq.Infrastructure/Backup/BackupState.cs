@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Estoq.Core.Backup;
+using Estoq.Core.Catalog;
 
 namespace Estoq.Infrastructure.Backup;
 
@@ -47,6 +48,29 @@ public sealed class BackupState
 
     /// <summary>The technical reason of the last problem (exception type and message, "disk_full" for a full disk), shown to the owner so a failure can be understood.</summary>
     public string LastErrorDetail { get; set; } = string.Empty;
+
+    /// <summary>The owner's switch for the Google Drive product catalog (Settings > Data). Off by default; when on, each backup that reaches Drive also updates the catalog.</summary>
+    public bool CatalogEnabled { get; set; }
+
+    /// <summary>How often the catalog updates by itself (Settings > Store); independent of the backup schedule.</summary>
+    public CatalogSchedule CatalogSchedule { get; set; } = CatalogScheduleRules.Default;
+
+    /// <summary>"In stock only": leave out variants without stock, and products with none.</summary>
+    public bool CatalogInStockOnly { get; set; }
+
+    /// <summary>The optional folder levels (<c>ProductType</c>, <c>Brand</c>) from top to bottom, as the owner ordered them in Store settings.</summary>
+    public List<string> CatalogOrder { get; set; } = ["ProductType", "Brand"];
+
+    /// <summary>Levels in <see cref="CatalogOrder"/> that are switched off (no folder level for them). Product type is on by default, brand off.</summary>
+    public List<string> CatalogLevelsOff { get; set; } = ["Brand"];
+
+    /// <summary>When the catalog was last brought up to date, and how many products it held then.</summary>
+    public DateTime? LastCatalogUtc { get; set; }
+
+    public int CatalogProducts { get; set; }
+
+    /// <summary>The last catalog problem ("access", "offline", "failed"); empty when the last sync was fine. A catalog problem never fails the backup.</summary>
+    public string CatalogError { get; set; } = string.Empty;
 
     /// <summary>The day a "backup is old" notification was last raised, so it is raised once a day at most.</summary>
     public DateTime? StaleNoticeUtc { get; set; }

@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Estoq.App.Controls"
     xmlns:services="using:Estoq.App.Services"
+    xmlns:local="using:Estoq.App.Views.Settings"
     xmlns:vm="using:Estoq.App.ViewModels.Settings">
 
   <StackPanel Spacing="20">
@@ -141,6 +142,37 @@
         <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_AcceptedRatesHint')}" />
       </StackPanel>
       <controls:CurrencyPicker Picker="{x:Bind ViewModel}" />
+    </StackPanel>
+
+    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+    <!-- Sign-out and stock alerts: automatic log out (owner only, docs/features/sign-in.md) and the low stock threshold (owners and managers). -->
+    <StackPanel Spacing="2">
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecAlertsTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecAlertsDesc')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+    </StackPanel>
+    <!-- Owner-only setting: automatic log out (docs/features/sign-in.md). -->
+    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.CanEditTimeout, Mode=OneWay}">
+      <Grid ColumnSpacing="24" MinHeight="84">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="240" />
+          <ColumnDefinition Width="*" MinWidth="0" />
+        </Grid.ColumnDefinitions>
+        <controls:EqField Label="{x:Bind services:Loc.Get('Settings_Timeout')}" Info="{x:Bind services:Loc.Get('Settings_TimeoutHelp')}" Suffix="{x:Bind services:Loc.Get('Settings_TimeoutUnit')}" Text="{x:Bind ViewModel.TimeoutText, Mode=TwoWay}"
+                          ErrorText="{x:Bind ViewModel.TimeoutError, Mode=OneWay}" />
+      </Grid>
+    </StackPanel>
+
+    <!-- Low stock threshold (owners and managers): at or below it an item is Low stock, at 0 it is No stock. -->
+    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.CanEditLowStock, Mode=OneWay}">
+      <Grid ColumnSpacing="24" MinHeight="84">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="240" />
+          <ColumnDefinition Width="*" MinWidth="0" />
+        </Grid.ColumnDefinitions>
+        <controls:EqField Label="{x:Bind services:Loc.Get('Settings_LowStock')}" Info="{x:Bind services:Loc.Get('Settings_LowStockHelp')}" Suffix="{x:Bind services:Loc.Get('Settings_LowStockUnit')}" Text="{x:Bind ViewModel.LowStockText, Mode=TwoWay}"
+                          ErrorText="{x:Bind ViewModel.LowStockError, Mode=OneWay}" />
+      </Grid>
     </StackPanel>
 
     <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
@@ -299,35 +331,9 @@
       </Grid>
     </StackPanel>
 
-    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
 
-    <!-- Sign-out and stock alerts: automatic log out (owner only, docs/features/sign-in.md) and the low stock threshold (owners and managers). -->
-    <StackPanel Spacing="2">
-      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecAlertsTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
-      <TextBlock Text="{x:Bind services:Loc.Get('Store_SecAlertsDesc')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
-    </StackPanel>
-    <!-- Owner-only setting: automatic log out (docs/features/sign-in.md). -->
-    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.CanEditTimeout, Mode=OneWay}">
-      <Grid ColumnSpacing="24" MinHeight="84">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="240" />
-          <ColumnDefinition Width="*" MinWidth="0" />
-        </Grid.ColumnDefinitions>
-        <controls:EqField Label="{x:Bind services:Loc.Get('Settings_Timeout')}" Info="{x:Bind services:Loc.Get('Settings_TimeoutHelp')}" Suffix="{x:Bind services:Loc.Get('Settings_TimeoutUnit')}" Text="{x:Bind ViewModel.TimeoutText, Mode=TwoWay}"
-                          ErrorText="{x:Bind ViewModel.TimeoutError, Mode=OneWay}" />
-      </Grid>
-    </StackPanel>
 
-    <!-- Low stock threshold (owners and managers): at or below it an item is Low stock, at 0 it is No stock. -->
-    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.CanEditLowStock, Mode=OneWay}">
-      <Grid ColumnSpacing="24" MinHeight="84">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="240" />
-          <ColumnDefinition Width="*" MinWidth="0" />
-        </Grid.ColumnDefinitions>
-        <controls:EqField Label="{x:Bind services:Loc.Get('Settings_LowStock')}" Info="{x:Bind services:Loc.Get('Settings_LowStockHelp')}" Suffix="{x:Bind services:Loc.Get('Settings_LowStockUnit')}" Text="{x:Bind ViewModel.LowStockText, Mode=TwoWay}"
-                          ErrorText="{x:Bind ViewModel.LowStockError, Mode=OneWay}" />
-      </Grid>
-    </StackPanel>
+    <!-- Google Drive catalog (owner only): own card, applies at once, not part of Save changes. -->
+    <local:CatalogCard />
   </StackPanel>
 </UserControl>

@@ -63,6 +63,7 @@ Build each rule before or with the first screen that needs it.
 ### Extra features
 
 - [x] Scheduled Google Drive backup and restore ([[backup]]) (CPT50; to be checked on Windows with a real Google account)
+- [ ] Product catalog on Google Drive: folders by store, type and product with JPG pictures and a PDF sheet, updated with each backup ([[catalog]]) (CPT61; built, to be checked on Windows with a real Google account; tick when merged)
 
 ## Status notes
 

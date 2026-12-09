@@ -1232,4 +1232,48 @@
   <data name="Store_SecLabelsDesc" xml:space="preserve"><value>The printer, sticker size and the lines printed on product labels.</value></data>
   <data name="Store_SecAlertsTitle" xml:space="preserve"><value>Sign-out and stock alerts</value></data>
   <data name="Store_SecAlertsDesc" xml:space="preserve"><value>When an idle screen signs out and when an item counts as low stock.</value></data>
+  <data name="Busy_CatalogPermission" xml:space="preserve"><value>Waiting for Google permission...</value></data>
+  <data name="Toast_CatalogOn" xml:space="preserve"><value>Catalog turned on</value></data>
+  <data name="Toast_CatalogOff" xml:space="preserve"><value>Catalog turned off. The folder on Google Drive stays as it is.</value></data>
+  <data name="Catalog_Brand" xml:space="preserve"><value>Brand</value></data>
+  <data name="Catalog_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Catalog_Colour" xml:space="preserve"><value>Colour</value></data>
+  <data name="Catalog_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Catalog_Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Catalog_Variants" xml:space="preserve"><value>Variants</value></data>
+  <data name="Catalog_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Store_CatalogTitle" xml:space="preserve"><value>Google Drive catalog</value></data>
+  <data name="Store_CatalogSwitch" xml:space="preserve"><value>Create a Google Drive catalog</value></data>
+  <data name="Store_CatalogUpdateNow" xml:space="preserve"><value>Update now</value></data>
+  <data name="Store_CatalogInStock" xml:space="preserve"><value>In stock only</value></data>
+  <data name="Store_CatalogInStockHelp" xml:space="preserve"><value>Leave out variants that have no stock, and products with none left. Stock quantities are never shown in the catalog.</value></data>
+  <data name="Store_CatalogStructure" xml:space="preserve"><value>Folder structure</value></data>
+  <data name="Store_CatalogStructureHelp" xml:space="preserve"><value>Choose which folders the catalog uses and in what order, for example product type, then brand, then product. Changing the order rebuilds the folders, so a link you shared to an inner folder stops working; the link to the store folder keeps working.</value></data>
+  <data name="Store_CatalogColumnOrder" xml:space="preserve"><value>Level</value></data>
+  <data name="Store_CatalogColumnFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Store_CatalogColumnUse" xml:space="preserve"><value>Use</value></data>
+  <data name="Store_CatalogColumnMove" xml:space="preserve"><value>Move</value></data>
+  <data name="Store_CatalogLevelStore" xml:space="preserve"><value>Store name</value></data>
+  <data name="Store_CatalogLevelType" xml:space="preserve"><value>Product type</value></data>
+  <data name="Store_CatalogLevelBrand" xml:space="preserve"><value>Brand</value></data>
+  <data name="Store_CatalogLevelProduct" xml:space="preserve"><value>Product</value></data>
+  <data name="Store_CatalogAlways" xml:space="preserve"><value>Always</value></data>
+  <data name="Store_CatalogMoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Store_CatalogMoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Store_CatalogOff" xml:space="preserve"><value>Off. Turn it on to keep a shareable product catalog on your Google Drive.</value></data>
+  <data name="Store_CatalogWaiting" xml:space="preserve"><value>Building the catalog...</value></data>
+  <data name="Store_CatalogUpdated" xml:space="preserve"><value>Updated {0} · {1} products</value></data>
+  <data name="Store_CatalogAccess" xml:space="preserve"><value>estoq needs your permission to create the catalog. Turn it off and on again to allow it.</value></data>
+  <data name="Store_CatalogOffline" xml:space="preserve"><value>Google Drive could not be reached. The catalog will be tried again soon.</value></data>
+  <data name="Store_CatalogFailed" xml:space="preserve"><value>The catalog could not be updated. It will be tried again soon.</value></data>
+  <data name="Store_CatalogNotAllowed" xml:space="preserve"><value>The catalog was not turned on. Approve the "see and manage files created by estoq" permission in your browser.</value></data>
+  <data name="Busy_CatalogUpdating" xml:space="preserve"><value>Updating the catalog...</value></data>
+  <data name="Toast_CatalogSaved" xml:space="preserve"><value>Catalog settings saved</value></data>
+  <data name="Store_CatalogSchedule" xml:space="preserve"><value>Update</value></data>
+  <data name="Store_CatalogScheduleHelp" xml:space="preserve"><value>How often the catalog updates by itself, separately from backups. Manual only updates when you press Update now or change the catalog settings. It updates only while estoq is open.</value></data>
+  <data name="Store_CatalogManual" xml:space="preserve"><value>Manual only</value></data>
+  <data name="Store_CatalogAuthenticate" xml:space="preserve"><value>Authenticate</value></data>
+  <data name="Store_CatalogNeedsAuth" xml:space="preserve"><value>Authenticate with Google to create the catalog.</value></data>
+  <data name="Toast_CatalogAuthenticated" xml:space="preserve"><value>Google authenticated</value></data>
+  <data name="Store_CatalogHelp" xml:space="preserve"><value>Keeps a folder named after your store on your Google Drive, with the product pictures (JPG) and a PDF sheet per product, ready to share with clients. Only products with pictures are included, and never costs, margins or stock levels. It updates by itself on the schedule you choose and whenever you change these settings, separately from backups. You share the folder from Google Drive yourself. Authenticate signs in with Google (the same account backups use) and asks for permission to the files estoq creates.</value></data>
 </root>
