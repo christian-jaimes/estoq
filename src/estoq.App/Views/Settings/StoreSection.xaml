@@ -177,6 +177,26 @@
 
     <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
 
+    <!-- Window: what closing the window does (owner only, docs/features/app-shell.md "Window"). -->
+    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.CanEditCloseToTray, Mode=OneWay}">
+      <StackPanel Spacing="2">
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_SecWindowTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_SecWindowDesc')}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+      </StackPanel>
+      <Grid ColumnSpacing="12" MinHeight="36">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <ToggleSwitch MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" IsOn="{x:Bind ViewModel.CloseToTray, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Settings_CloseToTray')}" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+          <TextBlock FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" TextWrapping="Wrap" VerticalAlignment="Center" Text="{x:Bind services:Loc.Get('Settings_CloseToTray')}" />
+          <controls:InfoTip Text="{x:Bind services:Loc.Get('Settings_CloseToTrayHelp')}" />
+        </StackPanel>
+      </Grid>
+      <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+    </StackPanel>
+
     <!-- Receipt printer and paper width (docs/features/receipts.md). Owners and managers. -->
     <StackPanel Spacing="2">
       <TextBlock Text="{x:Bind services:Loc.Get('Store_SecReceiptsTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />

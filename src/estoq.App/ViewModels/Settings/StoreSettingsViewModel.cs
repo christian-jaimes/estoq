@@ -30,6 +30,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrency
     private LabelPrinterSettings _savedLabels = LabelPrinterSettings.Default;
     private TimeSpan _savedTimeout;
     private int _savedLowStock;
+    private bool _savedCloseToTray = true;
     private bool _loading;
 
     public StoreSettingsViewModel(ISettingsService settings, ISessionService session, ILocalizer localizer, ILogoPickerService picker)
@@ -41,6 +42,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrency
         _saved = settings.GetStore();
         _savedTimeout = settings.InactivityTimeout;
         _savedLowStock = settings.LowStockThreshold;
+        _savedCloseToTray = settings.CloseToTray;
         _savedPrinter = settings.GetReceiptPrinter();
         _savedLabels = settings.GetLabelPrinter();
         Accepted.CollectionChanged += (_, _) =>
@@ -178,6 +180,13 @@ public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrency
     [ObservableProperty]
     public partial bool CanEditTimeout { get; set; }
 
+    // Close to tray: owner only. On (default) sends the app to the system tray when its window is closed; off exits.
+    [ObservableProperty]
+    public partial bool CanEditCloseToTray { get; set; }
+
+    [ObservableProperty]
+    public partial bool CloseToTray { get; set; } = true;
+
     /// <summary>Owners and managers set the low stock threshold.</summary>
     [ObservableProperty]
     public partial bool CanEditLowStock { get; set; }
@@ -208,7 +217,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrency
     public partial string TaxRateError { get; set; } = string.Empty;
 
     public bool IsDirty => !_loading && (!ProfileFields().SequenceEqual(_saved.ToFields()) || TimeoutMinutesOrSaved() != _savedTimeout.TotalMinutes
-        || LowStockOrSaved() != _savedLowStock || !PrinterChoice().ToFields().SequenceEqual(_savedPrinter.ToFields())
+        || LowStockOrSaved() != _savedLowStock || CloseToTrayOrSaved() != _savedCloseToTray || !PrinterChoice().ToFields().SequenceEqual(_savedPrinter.ToFields())
         || !LabelChoice().ToFields().SequenceEqual(_savedLabels.ToFields()));
 
     /// <summary>Loads the saved store details and drops unsaved edits.</summary>
@@ -218,6 +227,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrency
         _saved = _settings.GetStore();
         _savedTimeout = _settings.InactivityTimeout;
         _savedLowStock = _settings.LowStockThreshold;
+        _savedCloseToTray = _settings.CloseToTray;
         _savedPrinter = _settings.GetReceiptPrinter();
         _savedLabels = _settings.GetLabelPrinter();
         BuildCountries();
@@ -258,6 +268,8 @@ public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrency
         LogoError = string.Empty;
         CanEditTimeout = _session.Role == UserRole.Owner;
         CanEditLowStock = _session.Role is UserRole.Owner or UserRole.Manager;
+        CanEditCloseToTray = _session.Role == UserRole.Owner;
+        CloseToTray = _savedCloseToTray;
         TimeoutText = _savedTimeout.TotalMinutes.ToString("0.##", _localizer.Culture);
         LowStockText = _savedLowStock.ToString(_localizer.Culture);
         StoreNameError = EmailError = BaseCurrencyError = TaxRateError = TimeoutError = LowStockError = string.Empty;
@@ -325,6 +337,11 @@ public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrency
             _settings.SaveLowStockThreshold(LowStockValue());
         }
 
+        if (CanEditCloseToTray)
+        {
+            _settings.SaveCloseToTray(CloseToTray);
+        }
+
         _settings.SaveReceiptPrinter(PrinterChoice());
         _settings.SaveLabelPrinter(LabelChoice());
 
@@ -332,6 +349,7 @@ public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrency
         _saved = _settings.GetStore();
         _savedTimeout = _settings.InactivityTimeout;
         _savedLowStock = _settings.LowStockThreshold;
+        _savedCloseToTray = _settings.CloseToTray;
         _savedPrinter = _settings.GetReceiptPrinter();
         _savedLabels = _settings.GetLabelPrinter();
         Touch();
@@ -487,6 +505,8 @@ public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrency
     private int LowStockValue() =>
         int.TryParse(LowStockText, NumberStyles.None, _localizer.Culture, out var value) ? value : _savedLowStock;
 
+    private bool CloseToTrayOrSaved() => CanEditCloseToTray ? CloseToTray : _savedCloseToTray;
+
     private int LowStockOrSaved() => CanEditLowStock ? LowStockValue() : _savedLowStock;
 
     private double TimeoutMinutesOrSaved() => CanEditTimeout ? TimeoutMinutes() : _savedTimeout.TotalMinutes;
@@ -589,6 +609,8 @@ public sealed partial class StoreSettingsViewModel : ObservableObject, ICurrency
     partial void OnLabelShowDigitsChanged(bool value) => Touch();
 
     partial void OnStoreLanguageIndexChanged(int value) => Touch();
+
+    partial void OnCloseToTrayChanged(bool value) => Touch();
 
     partial void OnLowStockTextChanged(string value) { LowStockError = string.Empty; Touch(); }
 

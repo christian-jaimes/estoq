@@ -88,6 +88,7 @@ public static class StoreKeys
     public const string StoreLanguage = "store_language";
     public const string LowStockThreshold = "low_stock_threshold";
     public const string InactivityMinutes = "inactivity_timeout_minutes";
+    public const string CloseToTray = "close_to_tray";
     public const string ReturnWindowDays = "return_window_days";
     public const string ReceiptPrinter = "receipt_printer";
     public const string ReceiptPaperMillimetres = "receipt_paper_mm";
