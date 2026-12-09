@@ -26,6 +26,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     private readonly LoadingGate _primaryGate;
     private PopupKind? _shown;
     private IReadOnlyList<string>? _pendingAdjustSkus;
+    private Action? _pendingOpen;
 
     public PopupViewModel(IPopupService popups, ILocalizer localizer, ISessionService session, AddProductViewModel addProduct, ReturnsViewModel returns, StockAdjustmentViewModel adjustment, SettingsViewModel settings, IFeedbackService feedback, PointOfSale.PointOfSaleViewModel pointOfSale)
     {
@@ -210,6 +211,7 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
         {
             IsConfirmingDiscard = false;
             _pendingAdjustSkus = null;
+            _pendingOpen = null;
             return;
         }
 
@@ -245,6 +247,24 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
     {
         IsConfirmingDiscard = false;
         _pendingAdjustSkus = null;
+        _pendingOpen = null;
+    }
+
+    /// <summary>
+    /// An F key pressed while another pop-up is open: with unsaved work the Discard / Keep editing question comes first, and Discard opens the
+    /// pressed key's pop-up; without unsaved work it opens at once.
+    /// </summary>
+    public void RequestSwitch(Action open)
+    {
+        if (HasUnsavedChanges())
+        {
+            _pendingAdjustSkus = null;
+            _pendingOpen = open;
+            IsConfirmingDiscard = true;
+            return;
+        }
+
+        open();
     }
 
     [RelayCommand]
@@ -270,6 +290,14 @@ public sealed partial class PopupViewModel : ObservableObject, IScreenReset
             case PopupKind.Returns:
                 _returns.Reset();
                 break;
+        }
+
+        if (_pendingOpen is { } open)
+        {
+            // Another F key started this: its pop-up opens in place of the discarded one.
+            _pendingOpen = null;
+            open();
+            return;
         }
 
         _popups.Close();
