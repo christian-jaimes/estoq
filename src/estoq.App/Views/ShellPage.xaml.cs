@@ -202,10 +202,14 @@ public sealed partial class ShellPage : Page
     /// <summary>F1 to F4: the key opens its pop-up and, while it is open, closes it through the same path as Esc and the X, so unsaved work is asked about first.</summary>
     private void Toggle(bool isOpen, System.Windows.Input.ICommand open)
     {
-        // Another pop-up with unsaved work is asked about too, so switching never loses it.
-        if (PopupState.IsOpen && (isOpen || PopupState.HasUnsavedChanges()))
+        if (PopupState.IsOpen && isOpen)
         {
             PopupState.CloseCommand.Execute(null);
+        }
+        else if (PopupState.IsOpen)
+        {
+            // Another pop-up is open: with unsaved work the Discard / Keep editing question comes first and Discard opens this key's pop-up.
+            PopupState.RequestSwitch(() => open.Execute(null));
         }
         else
         {
