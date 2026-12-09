@@ -5,6 +5,7 @@ using Estoq.UseCases.Auditing;
 using Estoq.UseCases.Security;
 using Estoq.Infrastructure.Auditing;
 using Estoq.Infrastructure.Backup;
+using Estoq.Infrastructure.Catalog;
 using Estoq.Infrastructure.Security;
 using Estoq.App.ViewModels;
 using Estoq.App.ViewModels.AddProduct;
@@ -64,11 +65,23 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton(new BackupStateStore(AppDatabase.DataFolder));
         services.AddSingleton(GoogleOAuthConfig.Load([AppContext.BaseDirectory, AppDatabase.DataFolder]));
         services.AddSingleton(new DriveTokenStore(AppDatabase.DataFolder));
-        services.AddSingleton<IDriveStorage>(sp => new GoogleDriveStorage(
+        services.AddSingleton(sp => new GoogleDriveStorage(
             new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, sp.GetRequiredService<GoogleOAuthConfig>(), sp.GetRequiredService<DriveTokenStore>()));
+        services.AddSingleton<IDriveStorage>(sp => sp.GetRequiredService<GoogleDriveStorage>());
+        services.AddSingleton<ICatalogDriveStorage>(sp => sp.GetRequiredService<GoogleDriveStorage>());
+
+        // Optional product catalog on Google Drive (docs/features/catalog.md): pictures as JPG plus one PDF sheet per product, updated with each backup.
+        services.AddSingleton<ICatalogRenderer, SkiaCatalogRenderer>();
+        services.AddSingleton<ICatalogSource>(sp => new DbCatalogSource(
+            sp.GetRequiredService<IAppDatabase>().Open, AppDatabase.ImagesFolder,
+            () => CatalogStoreInfoProvider.Read(sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ILocalizer>())));
+        services.AddSingleton(sp => new CatalogSync(
+            sp.GetRequiredService<ICatalogSource>(), sp.GetRequiredService<ICatalogDriveStorage>(), sp.GetRequiredService<ICatalogRenderer>(),
+            () => CatalogSettingsMapper.Options(sp.GetRequiredService<BackupStateStore>().Load())));
         services.AddSingleton(sp => new BackupService(
             sp.GetRequiredService<IAppDatabase>().BackupSource, sp.GetRequiredService<IBackupKeyStore>(), sp.GetRequiredService<IDriveStorage>(),
-            sp.GetRequiredService<BackupStateStore>(), Path.Combine(AppDatabase.DataFolder, "Backups"), TimeProvider.System, AppDatabase.ImagesFolder));
+            sp.GetRequiredService<BackupStateStore>(), Path.Combine(AppDatabase.DataFolder, "Backups"), TimeProvider.System, AppDatabase.ImagesFolder,
+            sp.GetRequiredService<CatalogSync>()));
         services.AddSingleton<IBackupManager, BackupManager>();
         services.AddSingleton<DataSettingsViewModel>();
         services.AddSingleton<IActorProvider, SessionActorProvider>();
@@ -129,6 +142,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IRateFeed, ExchangeRateApiFeed>();
         services.AddSingleton<AccountSettingsViewModel>();
         services.AddSingleton<StoreSettingsViewModel>();
+        services.AddSingleton<CatalogSettingsViewModel>();
         services.AddSingleton<StaffSettingsViewModel>();
         services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<DiscountsSettingsViewModel>();

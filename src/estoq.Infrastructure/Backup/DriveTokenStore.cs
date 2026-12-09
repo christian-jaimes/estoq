@@ -11,16 +11,16 @@ public sealed class DriveTokenStore(string directory, DataProtectionScope scope 
 {
     public const string FileName = "google.token";
 
-    private sealed record Stored(string RefreshToken, string? Email);
+    private sealed record Stored(string RefreshToken, string? Email, bool Catalog = false);
 
     private string TokenPath => Path.Combine(directory, FileName);
 
     public bool Exists => File.Exists(TokenPath);
 
-    public void Save(string refreshToken, string? email)
+    public void Save(string refreshToken, string? email, bool catalogGranted = false)
     {
         Directory.CreateDirectory(directory);
-        var json = JsonSerializer.SerializeToUtf8Bytes(new Stored(refreshToken, email));
+        var json = JsonSerializer.SerializeToUtf8Bytes(new Stored(refreshToken, email, catalogGranted));
         try
         {
             var temporary = TokenPath + ".tmp";
@@ -34,8 +34,13 @@ public sealed class DriveTokenStore(string directory, DataProtectionScope scope 
         }
     }
 
+    /// <summary>True when the owner approved the catalog permission (<c>drive.file</c>) at sign-in.</summary>
+    public bool CatalogGranted => Read()?.Catalog == true;
+
     /// <summary>The stored sign-in, or null when none exists or it cannot be read.</summary>
-    public (string RefreshToken, string? Email)? Load()
+    public (string RefreshToken, string? Email)? Load() => Read() is { } stored ? (stored.RefreshToken, stored.Email) : null;
+
+    private Stored? Read()
     {
         if (!Exists)
         {
@@ -48,7 +53,7 @@ public sealed class DriveTokenStore(string directory, DataProtectionScope scope 
             try
             {
                 var stored = JsonSerializer.Deserialize<Stored>(json);
-                return stored is null || stored.RefreshToken.Length == 0 ? null : (stored.RefreshToken, stored.Email);
+                return stored is null || stored.RefreshToken.Length == 0 ? null : stored;
             }
             finally
             {

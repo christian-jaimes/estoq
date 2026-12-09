@@ -1,0 +1,160 @@
+<UserControl
+    x:Class="Estoq.App.Views.Settings.CatalogCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Estoq.App.Controls"
+    xmlns:services="using:Estoq.App.Services"
+    xmlns:vm="using:Estoq.App.ViewModels.Settings"
+    Loaded="OnLoaded">
+
+  <!-- Google Drive catalog (docs/features/catalog.md): a shareable folder of pictures and product sheets, kept up to date on its own. Separate from backups.
+       Top row: title, switch, In stock only (check box), and on the right the schedule and Update now (switch on and authenticated) or Authenticate (not authenticated).
+       Then the status, then the folder table. -->
+  <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.IsVisible, Mode=OneWay}">
+    <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
+
+    <Grid ColumnSpacing="16" MinHeight="40">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_CatalogTitle')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontXl}" />
+        <controls:InfoTip Text="{x:Bind services:Loc.Get('Store_CatalogHelp')}" />
+      </StackPanel>
+      <ToggleSwitch Grid.Column="1" MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" IsOn="{x:Bind ViewModel.CatalogOn, Mode=TwoWay}"
+                    AutomationProperties.Name="{x:Bind services:Loc.Get('Store_CatalogSwitch')}" />
+      <!-- Shown while the catalog is on and Google is authenticated: In stock only (a check box) beside the main switch. -->
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.ShowUpdateNow, Mode=OneWay}">
+        <CheckBox MinWidth="0" MinHeight="32" Padding="8,0,0,0" VerticalAlignment="Center" VerticalContentAlignment="Center" IsChecked="{x:Bind ViewModel.InStockOnly, Mode=TwoWay}"
+                  Content="{x:Bind services:Loc.Get('Store_CatalogInStock')}" AutomationProperties.Name="{x:Bind services:Loc.Get('Store_CatalogInStock')}" />
+        <controls:InfoTip Text="{x:Bind services:Loc.Get('Store_CatalogInStockHelp')}" />
+      </StackPanel>
+      <!-- Right side: the schedule, then Update now (on and authenticated), or Authenticate (not authenticated). -->
+      <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.ShowUpdateNow, Mode=OneWay}">
+          <controls:InfoTip Text="{x:Bind services:Loc.Get('Store_CatalogScheduleHelp')}" />
+          <Border Style="{StaticResource EqComboFieldStyle}" Width="170">
+            <ComboBox HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                      SelectedIndex="{x:Bind ViewModel.ScheduleIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind services:Loc.Get('Store_CatalogSchedule')}">
+              <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_DataDaily')}" />
+              <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_DataWeekly')}" />
+              <ComboBoxItem Content="{x:Bind services:Loc.Get('Settings_DataMonthly')}" />
+              <ComboBoxItem Content="{x:Bind services:Loc.Get('Store_CatalogManual')}" />
+            </ComboBox>
+          </Border>
+        </StackPanel>
+        <Button Style="{StaticResource EqPrimaryButtonStyle}" Click="OnUpdateNowClick" VerticalAlignment="Center"
+                Content="{x:Bind services:Loc.Get('Store_CatalogUpdateNow')}" Visibility="{x:Bind ViewModel.ShowUpdateNow, Mode=OneWay}" />
+        <Button Style="{StaticResource EqPrimaryButtonStyle}" Click="OnAuthenticateClick" VerticalAlignment="Center"
+                Content="{x:Bind services:Loc.Get('Store_CatalogAuthenticate')}" Visibility="{x:Bind ViewModel.IsNotAuthenticated, Mode=OneWay}" />
+      </StackPanel>
+    </Grid>
+
+    <TextBlock Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" Margin="0,-8,0,0" />
+
+    <!-- Folder structure: the store folder first, the product folders last, the levels in between in the order the owner chooses. -->
+    <StackPanel Spacing="8">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{x:Bind services:Loc.Get('Store_CatalogStructure')}" FontWeight="SemiBold" />
+        <controls:InfoTip Text="{x:Bind services:Loc.Get('Store_CatalogStructureHelp')}" />
+      </StackPanel>
+      <TextBlock Text="{x:Bind ViewModel.StructureText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" TextWrapping="Wrap" />
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+        <Grid Grid.Row="0" Style="{StaticResource EqTableHeaderStyle}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="64" />
+            <ColumnDefinition Width="*" MinWidth="120" />
+            <ColumnDefinition Width="90" />
+            <ColumnDefinition Width="104" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Grid.Column="0" Text="{x:Bind services:Loc.Get('Store_CatalogColumnOrder')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+          <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Store_CatalogColumnFolder')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+          <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Store_CatalogColumnUse')}" Style="{StaticResource EqTableHeaderTextStyle}" />
+          <TextBlock Grid.Column="3" Text="{x:Bind services:Loc.Get('Store_CatalogColumnMove')}" Style="{StaticResource EqTableHeaderTextStyle}" HorizontalAlignment="Right" />
+        </Grid>
+
+        <!-- Fixed first row: the store folder. -->
+        <Grid Grid.Row="1" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnFixedRowPointerEntered" PointerExited="OnFixedRowPointerExited">
+          <Border Tag="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
+            <Border.OpacityTransition>
+              <ScalarTransition Duration="0:0:0.1" />
+            </Border.OpacityTransition>
+          </Border>
+          <Grid MinHeight="52" Padding="12,7,8,7" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="64" />
+              <ColumnDefinition Width="*" MinWidth="120" />
+              <ColumnDefinition Width="90" />
+              <ColumnDefinition Width="104" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="1" Style="{StaticResource EqTableCellStyle}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Store_CatalogLevelStore')}" Style="{StaticResource EqTableCellStrongStyle}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+            <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Store_CatalogAlways')}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+          </Grid>
+        </Grid>
+
+        <ItemsRepeater Grid.Row="2" ItemsSource="{x:Bind ViewModel.Levels, Mode=OneWay}">
+          <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="vm:CatalogLevelRowViewModel">
+              <Grid Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
+                <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind IsAlternateRow}" />
+                <Border x:Name="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
+                  <Border.OpacityTransition>
+                    <ScalarTransition Duration="0:0:0.1" />
+                  </Border.OpacityTransition>
+                </Border>
+                <Grid MinHeight="52" Padding="12,7,8,7" ColumnSpacing="8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="64" />
+                    <ColumnDefinition Width="*" MinWidth="120" />
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="104" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="{x:Bind PositionText, Mode=OneWay}" Style="{StaticResource EqTableCellStyle}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{x:Bind Name}" Style="{StaticResource EqTableCellStrongStyle}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                  <ToggleSwitch Grid.Column="2" MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" IsOn="{x:Bind IsOn, Mode=TwoWay}"
+                                AutomationProperties.Name="{x:Bind Name}" />
+                  <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Width="40" Padding="0" DataContext="{x:Bind}" Click="OnMoveUpClick"
+                            IsEnabled="{x:Bind CanMoveUp, Mode=OneWay}" Content="&#x2191;"
+                            AutomationProperties.Name="{x:Bind services:Loc.Get('Store_CatalogMoveUp')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Store_CatalogMoveUp')}" />
+                    <Button Style="{StaticResource EqSecondaryButtonStyle}" MinWidth="0" Width="40" Padding="0" DataContext="{x:Bind}" Click="OnMoveDownClick"
+                            IsEnabled="{x:Bind CanMoveDown, Mode=OneWay}" Content="&#x2193;"
+                            AutomationProperties.Name="{x:Bind services:Loc.Get('Store_CatalogMoveDown')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Store_CatalogMoveDown')}" />
+                  </StackPanel>
+                </Grid>
+              </Grid>
+            </DataTemplate>
+          </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+
+        <!-- Fixed last row: the product folders, which hold the pictures and the sheet. -->
+        <Grid Grid.Row="3" Background="Transparent" Style="{StaticResource EqTableRowStyle}" PointerEntered="OnFixedRowPointerEntered" PointerExited="OnFixedRowPointerExited">
+          <Border Style="{StaticResource EqTableBandStyle}" Visibility="{x:Bind ViewModel.ProductIsAlternate, Mode=OneWay}" />
+          <Border Tag="HoverFill" Style="{StaticResource EqTableHoverFillStyle}">
+            <Border.OpacityTransition>
+              <ScalarTransition Duration="0:0:0.1" />
+            </Border.OpacityTransition>
+          </Border>
+          <Grid MinHeight="52" Padding="12,7,8,7" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="64" />
+              <ColumnDefinition Width="*" MinWidth="120" />
+              <ColumnDefinition Width="90" />
+              <ColumnDefinition Width="104" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{x:Bind ViewModel.ProductPositionText, Mode=OneWay}" Style="{StaticResource EqTableCellStyle}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{x:Bind services:Loc.Get('Store_CatalogLevelProduct')}" Style="{StaticResource EqTableCellStrongStyle}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+            <TextBlock Grid.Column="2" Text="{x:Bind services:Loc.Get('Store_CatalogAlways')}" Style="{StaticResource EqSecondaryStyle}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+          </Grid>
+        </Grid>
+      </Grid>
+    </StackPanel>
+
+    <TextBlock Text="{x:Bind ViewModel.ProblemText, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource EqDangerBrush}" />
+  </StackPanel>
+</UserControl>

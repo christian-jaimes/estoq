@@ -14,6 +14,7 @@ Backups to Google Drive are off until you click **Connect Google Drive** in Sett
 
 - **What estoq asks Google for:**
   - Access to its own hidden app data folder in your Drive (`drive.appdata`). estoq cannot see, read or change any of your other Drive files, and other apps cannot see this folder.
+  - Only if you turn on **Create a catalog** in Settings > Data: access to the files and folders estoq itself creates in your Drive (`drive.file`), so it can keep a product catalog folder you can share. estoq still cannot see or change any other file in your Drive. The catalog holds product pictures, names, brands, types, descriptions, sale prices and variants, never costs, margins or stock. Nothing is shared unless you share the folder yourself.
   - Your email address (`openid email`), only to show which account is connected.
 - **What is uploaded:** encrypted backup files of your estoq database. They are encrypted on your computer before upload with a key derived from your recovery key. Google and the estoq project cannot read them. Without your recovery key (or the key kept on your computer), a backup cannot be opened.
 - **Where it goes:** straight from your computer to Google Drive. Nothing passes through any estoq server.

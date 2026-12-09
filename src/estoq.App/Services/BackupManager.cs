@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.Globalization;
 using Estoq.Core.Backup;
+using Estoq.Core.Catalog;
 using Estoq.Core.Roles;
 using Estoq.Infrastructure.Backup;
+using Estoq.Infrastructure.Catalog;
 using Estoq.UseCases.Auditing;
 using Estoq.UseCases.Security;
 using Microsoft.UI.Dispatching;
@@ -46,6 +48,48 @@ public interface IBackupManager
 
     /// <summary>The technical reason of the last problem, or <see cref="BackupErrors.DiskFull"/>; empty when there is none.</summary>
     string LastErrorDetail { get; }
+
+    // Google Drive product catalog (docs/features/catalog.md). Own settings and schedule; backups do not depend on it and it does not depend on backups.
+
+    /// <summary>The owner's catalog switch (Settings > Store). On does not mean it can run: it also needs <see cref="IsCatalogAuthenticated"/>.</summary>
+    bool CatalogEnabled { get; }
+
+    /// <summary>True while Google is connected and the owner approved the catalog permission (Drive files estoq creates itself).</summary>
+    bool IsCatalogAuthenticated { get; }
+
+    /// <summary>"In stock only": leave out what has no stock.</summary>
+    bool CatalogInStockOnly { get; }
+
+    /// <summary>The optional folder levels from top to bottom, each on or off. The product folder is always last.</summary>
+    IReadOnlyList<CatalogLevelSetting> CatalogLevels { get; }
+
+    /// <summary>When the catalog was last brought up to date, and how many products it held then.</summary>
+    DateTime? LastCatalogUtc { get; }
+
+    int CatalogProducts { get; }
+
+    /// <summary>Empty, or one of <see cref="CatalogErrors"/>.</summary>
+    string CatalogError { get; }
+
+    /// <summary>Turns the catalog on or off (owner only, audited). Turning it on builds it in the background when authenticated; turning it off leaves the folder on Drive as it is.</summary>
+    void SetCatalogEnabled(bool enabled);
+
+    /// <summary>
+    /// Signs in with Google in the browser and asks for the catalog permission (owner only). This also connects Google Drive for backups when it was not connected.
+    /// Returns false when the permission was not given. Builds the catalog in the background when it is on.
+    /// </summary>
+    Task<bool> AuthenticateCatalogAsync();
+
+    /// <summary>Saves "In stock only" and the folder levels (owner only, audited) and rebuilds the catalog in the background when it is on.</summary>
+    void SetCatalogOptions(bool inStockOnly, IReadOnlyList<CatalogLevelSetting> levels);
+
+    /// <summary>How often the catalog updates by itself (own schedule, separate from backups).</summary>
+    CatalogSchedule CatalogSchedule { get; }
+
+    void SetCatalogSchedule(CatalogSchedule schedule);
+
+    /// <summary>Updates the catalog now instead of waiting for the schedule.</summary>
+    Task UpdateCatalogNowAsync(IProgress<double>? progress = null);
 
     event EventHandler? Changed;
 
@@ -102,6 +146,7 @@ public sealed class BackupManager(
     IBackupKeyStore keys,
     BackupStateStore state,
     IDriveStorage drive,
+    ICatalogDriveStorage catalogDrive,
     ActionGuard guard,
     IActorProvider actors,
     IAuditWriter audit,
@@ -165,6 +210,146 @@ public sealed class BackupManager(
         state.Update(s => s.Enabled = enabled);
         Record(AuditEvents.BackupEnabledChanged, "backup", "enabled", (!enabled).ToString(), enabled.ToString());
         RaiseChanged();
+    }
+
+    public bool CatalogEnabled => state.Load().CatalogEnabled;
+
+    public bool IsCatalogAuthenticated => catalogDrive.IsConnected && catalogDrive.HasCatalogAccess;
+
+    public bool CatalogInStockOnly => state.Load().CatalogInStockOnly;
+
+    public IReadOnlyList<CatalogLevelSetting> CatalogLevels => CatalogSettingsMapper.Levels(state.Load());
+
+    public DateTime? LastCatalogUtc => state.Load().LastCatalogUtc;
+
+    public int CatalogProducts => state.Load().CatalogProducts;
+
+    public string CatalogError => state.Load().CatalogError;
+
+    public void SetCatalogEnabled(bool enabled)
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        if (state.Load().CatalogEnabled == enabled)
+        {
+            return;
+        }
+
+        state.Update(s =>
+        {
+            s.CatalogEnabled = enabled;
+            if (enabled)
+            {
+                s.CatalogError = string.Empty;
+            }
+        });
+        Record(AuditEvents.CatalogEnabledChanged, "catalog", "enabled", (!enabled).ToString(), enabled.ToString());
+        RaiseChanged();
+        if (enabled)
+        {
+            SyncCatalogInBackground();
+        }
+    }
+
+    public async Task<bool> AuthenticateCatalogAsync()
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        var wasConnected = catalogDrive.IsConnected;
+        await catalogDrive.GrantCatalogAccessAsync(OpenBrowser, CancellationToken.None);
+        if (!catalogDrive.HasCatalogAccess)
+        {
+            // The owner signed in but did not tick the Drive file permission.
+            return false;
+        }
+
+        if (!wasConnected)
+        {
+            Record(AuditEvents.DriveConnected, "backup", "google_drive", null, null);
+        }
+
+        state.Update(s => s.CatalogError = string.Empty);
+        RaiseChanged();
+        SyncCatalogInBackground();
+        return true;
+    }
+
+    public void SetCatalogOptions(bool inStockOnly, IReadOnlyList<CatalogLevelSetting> levels)
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        var before = state.Load();
+        var oldStock = before.CatalogInStockOnly;
+        var oldLevels = DescribeLevels(CatalogSettingsMapper.Levels(before));
+        var newLevels = DescribeLevels(levels);
+        if (oldStock == inStockOnly && oldLevels == newLevels)
+        {
+            return;
+        }
+
+        state.Update(s =>
+        {
+            s.CatalogInStockOnly = inStockOnly;
+            CatalogSettingsMapper.Apply(s, levels);
+        });
+        if (oldStock != inStockOnly)
+        {
+            Record(AuditEvents.CatalogOptionsChanged, "catalog", "in_stock_only", oldStock.ToString(), inStockOnly.ToString());
+        }
+
+        if (oldLevels != newLevels)
+        {
+            Record(AuditEvents.CatalogOptionsChanged, "catalog", "folder_levels", oldLevels, newLevels);
+        }
+
+        RaiseChanged();
+        SyncCatalogInBackground();
+    }
+
+    public CatalogSchedule CatalogSchedule => state.Load().CatalogSchedule;
+
+    public void SetCatalogSchedule(CatalogSchedule schedule)
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        var old = state.Load().CatalogSchedule;
+        if (old == schedule)
+        {
+            return;
+        }
+
+        state.Update(s => s.CatalogSchedule = schedule);
+        Record(AuditEvents.CatalogScheduleChanged, "catalog", "schedule", old.ToString(), schedule.ToString());
+        RaiseChanged();
+    }
+
+    public async Task UpdateCatalogNowAsync(IProgress<double>? progress = null)
+    {
+        guard.Require(actors.Current, Permission.SettingsData);
+        _ = await service.SyncCatalogAsync(CancellationToken.None, progress);
+        RaiseChanged();
+    }
+
+    private static string DescribeLevels(IReadOnlyList<CatalogLevelSetting> levels) =>
+        string.Join(" > ", levels.Select(l => l.IsOn ? l.Level.ToString() : l.Level + " (off)"));
+
+    // Build it now instead of waiting for the daily run, but in the background: the owner is looking at the switch, not at a progress bar.
+    private void SyncCatalogInBackground()
+    {
+        if (!service.CatalogActive)
+        {
+            return;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                _ = await service.SyncCatalogAsync(CancellationToken.None);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                Debug.WriteLine($"Catalog sync failed: {error.GetType().Name}");
+            }
+
+            RaiseChanged();
+        });
     }
 
     public int LocalKeep => BackupRules.Nearest(BackupRules.LocalChoices, state.Load().LocalKeep);
@@ -335,6 +520,20 @@ public sealed class BackupManager(
             {
                 // The schedule must never take the app down; the next tick tries again.
                 Debug.WriteLine($"Backup tick failed: {error.GetType().Name}");
+            }
+
+            // The catalog has its own schedule: it runs whether or not backups are on.
+            try
+            {
+                if (service.CatalogDue)
+                {
+                    _ = await service.SyncCatalogAsync(CancellationToken.None);
+                    RaiseChanged();
+                }
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                Debug.WriteLine($"Catalog tick failed: {error.GetType().Name}");
             }
         }
         while (await timer.WaitForNextTickAsync());
