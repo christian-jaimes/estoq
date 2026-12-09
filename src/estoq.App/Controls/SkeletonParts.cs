@@ -11,8 +11,6 @@ namespace Estoq.App.Controls;
 /// </summary>
 internal static class SkeletonParts
 {
-    private const double HeaderHeight = 44;
-
     private static readonly double[] CellWidths = [110, 72, 92, 60, 84, 52, 72, 60];
 
     private static Style Res(string key) => (Style)Application.Current.Resources[key];

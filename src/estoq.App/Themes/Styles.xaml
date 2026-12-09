@@ -53,6 +53,19 @@
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
+  <!-- Every ComboBox sits inside an EqComboFieldStyle container that draws the field, so the combo itself stays see-through in every state (no lighter box inside the field). -->
+  <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="Transparent" />
+
 
   <!-- Default text: Manrope, primary text colour. -->
   <Style TargetType="TextBlock">
@@ -798,9 +811,9 @@
       </Setter>
   </Style>
 
-  <!-- Pill used for stock status words. -->
+  <!-- Rounded badge used for stock status words. -->
   <Style x:Key="EqBadgeStyle" TargetType="Border">
-    <Setter Property="CornerRadius" Value="{StaticResource EqRadiusPill}" />
+    <Setter Property="CornerRadius" Value="{StaticResource EqRadiusMd}" />
     <Setter Property="Padding" Value="10,3" />
   </Style>
 

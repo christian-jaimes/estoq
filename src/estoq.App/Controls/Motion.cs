@@ -11,6 +11,9 @@ namespace Estoq.App.Controls;
 /// </summary>
 internal static class Motion
 {
+    /// <summary>The standard UI motion (hover pops, the detail card sliding, a dialog changing width): 100 ms, the design system's cap.</summary>
+    public const int UiMilliseconds = 100;
+
     /// <summary>Length of a data tween in milliseconds.</summary>
     public const int DataMilliseconds = 150;
 

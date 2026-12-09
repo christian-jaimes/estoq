@@ -60,30 +60,6 @@
         <Setter Property="FontSize" Value="{StaticResource EqFontLg}" />
       </Style>
 
-      <!-- The open list uses the same surface, border and hover as the Add product flyouts, not the stock grey. -->
-      <ResourceDictionary.ThemeDictionaries>
-        <ResourceDictionary x:Key="Default">
-          <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="EqSurfaceElevatedBrush" />
-          <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="EqBorderBrush" />
-          <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="EqHoverFillBrush" />
-          <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="EqGoldTintBrush" />
-          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="EqHoverFillBrush" />
-        </ResourceDictionary>
-        <ResourceDictionary x:Key="Light">
-          <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="EqSurfaceElevatedBrush" />
-          <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="EqBorderBrush" />
-          <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="EqHoverFillBrush" />
-          <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="EqGoldTintBrush" />
-          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="EqHoverFillBrush" />
-        </ResourceDictionary>
-        <ResourceDictionary x:Key="Dark">
-          <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="EqSurfaceElevatedBrush" />
-          <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="EqBorderBrush" />
-          <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="EqHoverFillBrush" />
-          <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="EqGoldTintBrush" />
-          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="EqHoverFillBrush" />
-        </ResourceDictionary>
-      </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
   </UserControl.Resources>
 
@@ -122,7 +98,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <controls:SearchLookup x:Name="ReceiptInput" NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Grid.Column="0" Height="36" MaxSuggestionListHeight="240"
+              <controls:SearchLookup NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Grid.Column="0" Height="36" MaxSuggestionListHeight="240"
                                      Text="{x:Bind ViewModel.ReceiptText, Mode=TwoWay}"
                                      ItemsSource="{x:Bind ViewModel.ReceiptSuggestions}"
                                      PlaceholderText="{x:Bind services:Loc.Get('Ret_ReceiptPlaceholder')}"
@@ -282,7 +258,7 @@
                               <TextBlock Grid.Column="0" Text="{x:Bind Name}" Style="{StaticResource EqTableCellStyle}" TextTrimming="CharacterEllipsis" />
                               <!-- "Returned" pill: shown when earlier returns (read from the stock movements) took this line back. -->
                               <!-- Same pill as the currency chips: elevated fill, 1 px border, themed text. -->
-                              <Border Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="12,0" Height="26" CornerRadius="13"
+                              <Border Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="12,0" Height="26" CornerRadius="{StaticResource EqRadiusMd}"
                                       Background="{ThemeResource EqSurfaceElevatedBrush}" BorderBrush="{ThemeResource EqBorderBrush}" BorderThickness="1"
                                       Visibility="{x:Bind pos:PosBindings.Visible(HasStatus), Mode=OneWay}">
                                 <TextBlock Text="{x:Bind StatusText, Mode=OneWay}" Style="{StaticResource EqLabelStyle}" FontSize="{StaticResource EqFontSm}"
@@ -341,7 +317,7 @@
           </StackPanel>
 
           <!-- Scan or search: Enter adds the matching item, a barcode scanner types the code and presses Enter. -->
-          <controls:SearchLookup x:Name="ExchangeSearchBox" NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Height="36" Grid.Row="1" HorizontalAlignment="Stretch"
+          <controls:SearchLookup NoResultsTitle="{x:Bind services:Loc.Get('Empty_NoResultsTitle')}" NoResultsHint="{x:Bind services:Loc.Get('Empty_NoResultsHint')}" Height="36" Grid.Row="1" HorizontalAlignment="Stretch"
                                  ItemsSource="{x:Bind ViewModel.ExchangeSuggestions}"
                                  ItemTemplate="{StaticResource ReturnSuggestionTemplate}"
                                  PlaceholderText="{x:Bind services:Loc.Get('Ret_ScanPlaceholder')}"

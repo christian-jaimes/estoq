@@ -31,8 +31,6 @@ public sealed class HeatCellViewModel(HeatmapCell cell, string tooltip)
 {
     public string Tooltip { get; } = tooltip;
 
-    public bool IsBlank { get; } = !cell.IsInRange;
-
     public bool IsNone { get; } = cell.IsInRange && cell.Kind == 0;
 
     /// <summary>Backed up on this computer only (offline, or not uploaded yet).</summary>

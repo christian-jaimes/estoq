@@ -7,18 +7,6 @@
     xmlns:vm="using:Estoq.App.ViewModels.Setup"
     Foreground="{ThemeResource EqTextBrush}">
 
-  <Page.Resources>
-    <!-- Combo boxes sit inside the same bordered container as text fields, so their own chrome is transparent. -->
-    <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
-    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="Transparent" />
-    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="Transparent" />
-    <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="Transparent" />
-    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
-    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
-    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
-    <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="Transparent" />
-  </Page.Resources>
-
   <Grid Background="{ThemeResource EqBgBrush}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="340" />

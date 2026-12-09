@@ -297,7 +297,7 @@
 
             <!-- Movement id, type badge, close. -->
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-              <TextBlock Text="{x:Bind ViewModel.DetailId, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="22"
+              <TextBlock Text="{x:Bind ViewModel.DetailId, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFont3xl}"
                          VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
               <controls:StatusBadge Grid.Column="1" Kind="{x:Bind ViewModel.DetailKindBadge, Mode=OneWay}"
                                     Text="{x:Bind ViewModel.DetailKindText, Mode=OneWay}" VerticalAlignment="Center" />
@@ -311,15 +311,15 @@
 
             <StackPanel Spacing="8">
               <StackPanel Orientation="Horizontal" Spacing="10">
-                <FontIcon Glyph="&#xE935;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqTextSecondaryBrush}" />
+                <FontIcon Glyph="&#xE935;" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqTextSecondaryBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.DetailDateText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="10">
-                <FontIcon Glyph="&#xF0D3;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqTextSecondaryBrush}" />
+                <FontIcon Glyph="&#xF0D3;" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqTextSecondaryBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.DetailStaffText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="10">
-                <FontIcon Glyph="&#xE558;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqTextSecondaryBrush}" />
+                <FontIcon Glyph="&#xE558;" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqTextSecondaryBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.DetailLocationText, Mode=OneWay}" Style="{StaticResource EqSecondaryStyle}" Foreground="{ThemeResource EqTextBrush}" />
               </StackPanel>
             </StackPanel>
@@ -327,7 +327,7 @@
             <Rectangle Height="1" Fill="{ThemeResource EqBorderBrush}" />
 
             <!-- Product: swatch, name, size / colour, SKU. -->
-            <TextBlock Text="{x:Bind services:Loc.Get('Movements_Product')}" Style="{StaticResource EqCardTitleStyle}" FontSize="16" />
+            <TextBlock Text="{x:Bind services:Loc.Get('Movements_Product')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFontLg}" />
             <StackPanel Orientation="Horizontal" Spacing="12">
               <Ellipse Width="40" Height="40" VerticalAlignment="Center"
                        Fill="{x:Bind views:InventoryBindings.SwatchFill(ViewModel.DetailColourHex), Mode=OneWay}"
@@ -344,11 +344,11 @@
 
             <!-- What changed: the signed quantity, then price, cost (hidden from cashiers) and value. -->
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <TextBlock Text="{x:Bind services:Loc.Get('Movements_Quantity')}" Style="{StaticResource EqCardTitleStyle}" FontSize="20" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DetailQuantityText, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="20"
+              <TextBlock Text="{x:Bind services:Loc.Get('Movements_Quantity')}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFont2xl}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DetailQuantityText, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFont2xl}"
                          Foreground="{ThemeResource EqSuccessBrush}"
                          Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.DetailIsIncoming), Mode=OneWay}" />
-              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DetailQuantityText, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="20"
+              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.DetailQuantityText, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFont2xl}"
                          Foreground="{ThemeResource EqDangerBrush}"
                          Visibility="{x:Bind local:MovementsBindings.Hidden(ViewModel.DetailIsIncoming), Mode=OneWay}" />
             </Grid>
@@ -383,7 +383,7 @@
                   Command="{x:Bind ViewModel.ViewSaleCommand}"
                   Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.DetailHasReceipt), Mode=OneWay}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+              <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqGoldInkBrush}" />
               <TextBlock Text="{x:Bind services:Loc.Get('Movements_ViewSale')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Button>
@@ -392,7 +392,7 @@
                   Command="{x:Bind ViewModel.ViewProductCommand}"
                   Visibility="{x:Bind local:MovementsBindings.Visible(ViewModel.DetailHasProduct), Mode=OneWay}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <FontIcon Glyph="&#xE1A1;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+              <FontIcon Glyph="&#xE1A1;" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqGoldInkBrush}" />
               <TextBlock Text="{x:Bind services:Loc.Get('Movements_ViewProduct')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Button>

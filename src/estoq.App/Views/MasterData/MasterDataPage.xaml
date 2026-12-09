@@ -237,7 +237,7 @@
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
               <StackPanel VerticalAlignment="Center" Spacing="2">
                 <TextBlock Text="{x:Bind ViewModel.DetailKindText, Mode=OneWay}" Style="{StaticResource EqCaptionStyle}" />
-                <TextBlock Text="{x:Bind ViewModel.DetailName, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="22" TextWrapping="Wrap" />
+                <TextBlock Text="{x:Bind ViewModel.DetailName, Mode=OneWay}" Style="{StaticResource EqCardTitleStyle}" FontSize="{StaticResource EqFont3xl}" TextWrapping="Wrap" />
               </StackPanel>
               <Button Grid.Column="1" Style="{StaticResource EqPlainIconButtonStyle}" VerticalAlignment="Top"
                       Command="{x:Bind ViewModel.CloseDetailCommand}"

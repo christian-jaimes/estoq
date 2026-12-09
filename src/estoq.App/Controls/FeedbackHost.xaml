@@ -57,10 +57,10 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <Grid Grid.Column="0" Width="22" Height="22" VerticalAlignment="Center">
-                <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="22" Foreground="{ThemeResource EqSuccessBrush}" Visibility="{x:Bind IsSuccess}" />
-                <FontIcon Glyph="&#xE88E;" FontFamily="{StaticResource EqIconFont}" FontSize="22" Foreground="{ThemeResource EqInfoBrush}" Visibility="{x:Bind IsInfo}" />
-                <FontIcon Glyph="&#xF083;" FontFamily="{StaticResource EqIconFont}" FontSize="22" Foreground="{ThemeResource EqWarningBrush}" Visibility="{x:Bind IsWarning}" />
-                <FontIcon Glyph="&#xF8B6;" FontFamily="{StaticResource EqIconFont}" FontSize="22" Foreground="{ThemeResource EqDangerBrush}" Visibility="{x:Bind IsError}" />
+                <FontIcon Glyph="&#xF0BE;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqSuccessBrush}" Visibility="{x:Bind IsSuccess}" />
+                <FontIcon Glyph="&#xE88E;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqInfoBrush}" Visibility="{x:Bind IsInfo}" />
+                <FontIcon Glyph="&#xF083;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqWarningBrush}" Visibility="{x:Bind IsWarning}" />
+                <FontIcon Glyph="&#xF8B6;" FontFamily="{StaticResource EqIconFont}" FontSize="{StaticResource EqFont3xl}" Foreground="{ThemeResource EqDangerBrush}" Visibility="{x:Bind IsError}" />
               </Grid>
               <TextBlock Grid.Column="1" Text="{x:Bind Message}" Foreground="{ThemeResource EqTextBrush}" FontSize="{StaticResource EqFontMd}" TextWrapping="Wrap" VerticalAlignment="Center" />
               <Button Grid.Column="2" Style="{StaticResource EqPlainIconButtonStyle}" Tag="{x:Bind Id}" Click="OnDismissClick" VerticalAlignment="Center"

@@ -12,7 +12,7 @@ namespace Estoq.App.Controls;
 /// </summary>
 public sealed class DetailPanelController
 {
-    private static readonly Duration SlideDuration = new(TimeSpan.FromMilliseconds(100));
+    private static readonly Duration SlideDuration = new(TimeSpan.FromMilliseconds(Motion.UiMilliseconds));
 
     private readonly FrameworkElement _panel;
     private readonly CompositeTransform _transform;

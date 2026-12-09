@@ -433,7 +433,7 @@
                           <Button Grid.Column="3" Style="{StaticResource EqPlainIconButtonStyle}" Width="28" Height="28" Tag="{x:Bind Sku}" Click="OnPrintVariantLabel"
                                   HorizontalAlignment="Right" VerticalAlignment="Center"
                                   AutomationProperties.Name="{x:Bind services:Loc.Get('Labels_PrintOne')}" ToolTipService.ToolTip="{x:Bind services:Loc.Get('Labels_PrintOne')}">
-                            <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="16" />
+                            <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFontLg}" />
                           </Button>
                         </Grid>
                       </Grid>

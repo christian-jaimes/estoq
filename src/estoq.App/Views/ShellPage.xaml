@@ -100,7 +100,7 @@
           <Rectangle Grid.Row="2" Height="1" VerticalAlignment="Bottom" Fill="{ThemeResource EqBorderBrush}" Margin="4,0,4,8" />
 
           <!-- Account settings: avatar, name and role with a gear on the right. In the rail the avatar shows the gear on hover. -->
-          <Button x:Name="AccountButton" Grid.Row="3" Background="Transparent" BorderThickness="0" CornerRadius="{StaticResource EqRadiusMd}" Padding="8"
+          <Button Grid.Row="3" Background="Transparent" BorderThickness="0" CornerRadius="{StaticResource EqRadiusMd}" Padding="8"
                   HorizontalAlignment="{x:Bind ViewModel.AccountAlignment, Mode=OneWay}"
                   HorizontalContentAlignment="Stretch"
                   Command="{x:Bind ViewModel.OpenSettingsCommand}"
@@ -407,7 +407,7 @@
 
     <!-- Add product confirmation over the whole pop-up (header and footer included): the summary first (nothing saved yet),
          then, after Confirm, a check and "Add another product". Same button morph as the point of sale ("Confirm button morph" in ui-implementation.md). -->
-    <Border x:Name="AddReviewOverlay" Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
+    <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.AddProduct.IsReviewOpen, Mode=OneWay}">
       <Border Width="640" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
               Background="{ThemeResource EqGlassPopupBrush}">
@@ -494,12 +494,12 @@
                       IsEnabled="{x:Bind PopupState.AddProduct.IsDone, Mode=OneWay}"
                       AutomationProperties.Name="{x:Bind services:Loc.Get('Labels_Print')}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="18" Foreground="{ThemeResource EqGoldInkBrush}" />
+                  <FontIcon Glyph="&#xEF6E;" Style="{StaticResource EqIconStyle}" FontSize="{StaticResource EqFontXl}" Foreground="{ThemeResource EqGoldInkBrush}" />
                   <TextBlock Text="{x:Bind services:Loc.Get('Labels_Print')}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
               </Button>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-              <Button x:Name="AddReviewLeftButton" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnAddReviewLeftClick">
+              <Button Style="{StaticResource EqSecondaryButtonStyle}" Click="OnAddReviewLeftClick">
                 <Grid>
                   <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Common_Cancel')}" Opacity="{x:Bind pos:PosBindings.Fade(PopupState.AddProduct.IsReviewing), Mode=OneWay}">
                     <TextBlock.OpacityTransition>
@@ -687,7 +687,7 @@
     <pos:PointOfSaleView x:Name="PosView" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                          Visibility="{x:Bind PopupState.IsPointOfSale, Mode=OneWay}" Tapped="OnPopupTapped" />
     <!-- Unsaved changes: asked when the pop-up is closed (X, Esc or the dimmed area) with work in the form. Discard closes, Keep editing returns. -->
-    <Border x:Name="DiscardOverlay" Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
+    <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.IsConfirmingDiscard, Mode=OneWay}">
       <Border x:Name="DiscardCard" Width="460" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
               Background="{ThemeResource EqGlassPopupBrush}" KeyboardAcceleratorPlacementMode="Hidden">
@@ -710,7 +710,7 @@
     <returns:ReturnConfirmOverlay />
     <!-- Stock adjustment confirmation over the whole pop-up (header and footer included): the summary first (nothing saved yet),
          then, after Confirm, a check and "New adjustment". Same button morph as Add product ("Confirm button morph" in ui-implementation.md). -->
-    <Border x:Name="AdjustReviewOverlay" Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
+    <Border Background="{ThemeResource EqScrimBrush}" Tapped="OnPopupTapped" CornerRadius="{StaticResource EqRadiusXl}"
             Visibility="{x:Bind PopupState.Adjustment.IsReviewOpen, Mode=OneWay}">
       <Border Width="640" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource EqCardStyle}" Padding="24"
               Background="{ThemeResource EqGlassPopupBrush}">
@@ -796,7 +796,7 @@
           </StackPanel>
           <!-- Buttons. The Confirm slot shows the label, then a check, then "New adjustment"; Cancel becomes Close. -->
           <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Padding="0,8,0,0">
-            <Button x:Name="AdjustReviewLeftButton" Style="{StaticResource EqSecondaryButtonStyle}" Click="OnAdjustReviewLeftClick">
+            <Button Style="{StaticResource EqSecondaryButtonStyle}" Click="OnAdjustReviewLeftClick">
               <Grid>
                 <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource EqUiFontSemiBold}" FontSize="{StaticResource EqFontMd}" Foreground="{ThemeResource EqTextBrush}" Text="{x:Bind services:Loc.Get('Common_Cancel')}" Opacity="{x:Bind pos:PosBindings.Fade(PopupState.Adjustment.IsReviewing), Mode=OneWay}">
                   <TextBlock.OpacityTransition>
