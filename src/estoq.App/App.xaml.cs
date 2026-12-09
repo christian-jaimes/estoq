@@ -29,6 +29,10 @@ public partial class App : Microsoft.UI.Xaml.Application
     private Window? _window;
     private ILogger<App>? _logger;
 
+    // For OnSecondLaunch, which runs on a background thread: the window and its dispatcher, set once the window exists.
+    private static volatile MainWindow? s_mainWindow;
+    private static volatile Microsoft.UI.Dispatching.DispatcherQueue? s_uiQueue;
+
     public App()
     {
         InitializeComponent();
@@ -49,6 +53,13 @@ public partial class App : Microsoft.UI.Xaml.Application
 
     /// <summary>The main window; used for dialogs that need its handle (file picker, printing).</summary>
     public MainWindow? MainWindow => _window as MainWindow;
+
+    /// <summary>A second launch was redirected to this running copy (Program.cs): show the window and bring it to the front.</summary>
+    internal static void OnSecondLaunch()
+    {
+        var window = s_mainWindow;
+        s_uiQueue?.TryEnqueue(() => window?.BringToFront());
+    }
 
     private static ServiceProvider ConfigureServices()
     {
@@ -190,6 +201,8 @@ public partial class App : Microsoft.UI.Xaml.Application
     {
         _logger = Services.GetRequiredService<ILogger<App>>();
         _window = new MainWindow();
+        s_uiQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+        s_mainWindow = (MainWindow)_window;
         _window.Activate();
 
         // Each person's saved theme and language are applied at sign-in and saved when they change; the service must exist from the start.

@@ -5,5 +5,18 @@
     Title="estoq">
   <Grid x:Name="Root" Background="{ThemeResource EqBgBrush}">
     <Frame x:Name="HostFrame" />
+    <!-- The window has no system minimize or maximize button (the app is always full screen); this replaces minimize, beside the system close button. -->
+    <Button x:Name="MinimizeButton" HorizontalAlignment="Right" VerticalAlignment="Top" Width="46" Height="32" Padding="0" CornerRadius="0"
+            Background="Transparent" BorderThickness="0" Foreground="{ThemeResource TextFillColorPrimaryBrush}">
+      <Button.Resources>
+        <SolidColorBrush x:Key="ButtonBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="Transparent" />
+        <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent" />
+      </Button.Resources>
+      <FontIcon Glyph="&#xE921;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" />
+    </Button>
   </Grid>
 </Window>
