@@ -1230,6 +1230,13 @@
   <data name="Store_SecReceiptsDesc" xml:space="preserve"><value>La impresora y el ancho de papel de los recibos de venta.</value></data>
   <data name="Store_SecLabelsTitle" xml:space="preserve"><value>Etiquetas</value></data>
   <data name="Store_SecLabelsDesc" xml:space="preserve"><value>La impresora, el tamaño de la etiqueta y las líneas que se imprimen en las etiquetas de producto.</value></data>
+  <data name="Store_SecWindowTitle" xml:space="preserve"><value>Ventana</value></data>
+  <data name="Store_SecWindowDesc" xml:space="preserve"><value>Qué pasa al cerrar la ventana de estoq.</value></data>
+  <data name="Settings_CloseToTray" xml:space="preserve"><value>Cerrar a la bandeja del sistema</value></data>
+  <data name="Settings_CloseToTrayHelp" xml:space="preserve"><value>Activado: al cerrar la ventana, estoq sigue en la bandeja del sistema (las copias de seguridad continúan; usa el icono de la bandeja para abrir o salir). Desactivado: al cerrar la ventana, estoq se cierra. Solo el propietario puede cambiarlo.</value></data>
+  <data name="Window_Minimize" xml:space="preserve"><value>Minimizar</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Abrir estoq</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Salir</value></data>
   <data name="Store_SecAlertsTitle" xml:space="preserve"><value>Cierre de sesión y alertas de stock</value></data>
   <data name="Store_SecAlertsDesc" xml:space="preserve"><value>Cuándo se cierra la sesión de una pantalla inactiva y cuándo un artículo cuenta como stock bajo.</value></data>
   <data name="Busy_CatalogPermission" xml:space="preserve"><value>Esperando el permiso de Google...</value></data>

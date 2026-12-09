@@ -32,7 +32,7 @@ Full window, dark textured background, gold wordmark, "PRECISION IN EVERY MOVE",
 ## Log out
 
 - Log out button in the [[settings]] Account pop-up, and F12 anywhere in the shell. Both close any pop-up and return to sign-in.
-- Automatic after inactivity (no pointer or key input). Default 3 minutes, range 1 to 60, held in `ISecuritySettings.InactivityTimeout`; the rule is `InactivityPolicy` in Core. The sign-in screen then says the session ended for inactivity.
+- Automatic after inactivity (no pointer or key input). Default 3 minutes, range 1 to 60, held in `ISecuritySettings.InactivityTimeout`; the rule is `InactivityPolicy` in Core. The sign-in screen then says the session ended for inactivity. Idle time keeps counting while the app sits in the system tray ([[app-shell]] "Window").
 
 ## Safeguards
 

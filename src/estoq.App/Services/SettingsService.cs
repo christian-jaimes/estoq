@@ -59,6 +59,8 @@ public sealed class SettingsService : ISettingsService, IStockSettings
     public TimeSpan InactivityTimeout => InactivityPolicy.Clamp(TimeSpan.FromMinutes(
         double.TryParse(_table.Value(StoreKeys.InactivityMinutes), NumberStyles.Float, CultureInfo.InvariantCulture, out var minutes) ? minutes : InactivityPolicy.DefaultTimeout.TotalMinutes));
 
+    public bool CloseToTray => !string.Equals(_table.Value(StoreKeys.CloseToTray), "false", StringComparison.OrdinalIgnoreCase);
+
     public int LowStockThreshold => int.TryParse(_table.Value(StoreKeys.LowStockThreshold), NumberStyles.None, CultureInfo.InvariantCulture, out var threshold) && LowStockPolicy.IsValid(threshold)
         ? threshold
         : LowStockPolicy.DefaultThreshold;
@@ -233,6 +235,24 @@ public sealed class SettingsService : ISettingsService, IStockSettings
             Record([new SettingChange(SettingsSection.Store, "InactivityTimeout",
                 before.TotalMinutes.ToString("0.##", CultureInfo.InvariantCulture),
                 timeout.TotalMinutes.ToString("0.##", CultureInfo.InvariantCulture), ActorName, DateTimeOffset.Now)]);
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        return true;
+    }
+
+    public bool SaveCloseToTray(bool closeToTray)
+    {
+        if (ActorRole != UserRole.Owner)
+        {
+            return false;
+        }
+
+        var before = CloseToTray;
+        if (before != closeToTray)
+        {
+            _table.Save(StoreKeys.CloseToTray, closeToTray ? "true" : "false", ActorId);
+            Record([new SettingChange(SettingsSection.Store, "CloseToTray", before ? "true" : "false", closeToTray ? "true" : "false", ActorName, DateTimeOffset.Now)]);
             Changed?.Invoke(this, EventArgs.Empty);
         }
 

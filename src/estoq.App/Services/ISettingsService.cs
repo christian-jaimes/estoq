@@ -57,6 +57,11 @@ public interface ISettingsService
 
     bool SaveInactivityTimeout(TimeSpan timeout);
 
+    /// <summary>True (the default) when closing the window sends the app to the system tray; false when closing the window exits. Only the owner may change it.</summary>
+    bool CloseToTray { get; }
+
+    bool SaveCloseToTray(bool closeToTray);
+
     /// <summary>Stock at or below this count is "Low stock" (see <see cref="LowStockPolicy"/>). Only the owner may change it.</summary>
     int LowStockThreshold { get; }
 

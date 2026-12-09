@@ -20,8 +20,13 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         Title = "estoq";
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1440, 900));
-        // Always open maximized; the size above is what the window restores to.
-        (AppWindow.Presenter as OverlappedPresenter)?.Maximize();
+        // The app always fills the screen's work area (above the taskbar) and cannot be moved, resized or maximized.
+        KeepMaximized();
+        AppWindow.Changed += OnAppWindowChanged;
+
+        // Closing the window goes to the system tray unless the owner turned that off in Store settings (docs/features/app-shell.md, "Window").
+        AppWindow.Closing += OnAppWindowClosing;
+        Closed += (_, _) => _tray?.Dispose();
         ExtendsContentIntoTitleBar = true;
         AppWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
         AppWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
@@ -35,6 +40,14 @@ public sealed partial class MainWindow : Window
         // This keeps startup working if Visual Studio has stale generated name fields after a XAML edit.
         HostFrame ??= root.FindName("HostFrame") as Frame ?? FindVisualDescendant<Frame>(root)
             ?? throw new InvalidOperationException("MainWindow XAML did not create its host frame.");
+
+        var minimize = root.FindName("MinimizeButton") as Button
+            ?? throw new InvalidOperationException("MainWindow XAML did not create its minimize button.");
+        var minimizeLabel = AppServices.Get<ILocalizer>()["Window_Minimize"];
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(minimize, minimizeLabel);
+        ToolTipService.SetToolTip(minimize, minimizeLabel);
+        minimize.Click += (_, _) => ShowWindow(Handle, SwMinimize);
+        minimize.LayoutUpdated += (_, _) => PlaceMinimizeButton(root, minimize);
 
         AppServices.Get<IThemeService>().Attach(root);
         AppServices.Get<IThemeService>().Changed += (_, _) => UpdateCaptionButtons();
@@ -52,6 +65,182 @@ public sealed partial class MainWindow : Window
     }
 
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _splashTimer;
+    private TrayIcon? _tray;
+    private bool _exiting;
+    private bool _keepingMaximized;
+
+    private IntPtr Handle => WinRT.Interop.WindowNative.GetWindowHandle(this);
+
+    /// <summary>
+    /// Makes the window fill the screen's work area (everything except the taskbar) and takes away the system minimize and maximize buttons and resizing
+    /// (only close stays; minimize is <c>MinimizeButton</c>). A real maximized state is not used: without a maximize box Windows maximizes over the taskbar.
+    /// </summary>
+    private void KeepMaximized()
+    {
+        if (AppWindow.Presenter is not OverlappedPresenter presenter || _keepingMaximized)
+        {
+            return;
+        }
+
+        _keepingMaximized = true;
+        try
+        {
+            if (presenter.State == OverlappedPresenterState.Maximized)
+            {
+                _ = ShowWindow(Handle, SwRestore);
+            }
+
+            presenter.IsMaximizable = false;
+            presenter.IsMinimizable = false;
+            presenter.IsResizable = false;
+            var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
+
+            // The window rectangle includes Windows' invisible resize borders (about 8 px each side), which would show as a gap. Measure them and
+            // grow the target by the same amount so the visible window touches the edges of the work area.
+            var (left, top, right, bottom) = InvisibleBorders();
+            var target = new Windows.Graphics.RectInt32(area.X - left, area.Y - top, area.Width + left + right, area.Height + top + bottom);
+            if (AppWindow.Position.X != target.X || AppWindow.Position.Y != target.Y || AppWindow.Size.Width != target.Width || AppWindow.Size.Height != target.Height)
+            {
+                AppWindow.MoveAndResize(target);
+            }
+        }
+        finally
+        {
+            _keepingMaximized = false;
+        }
+    }
+
+    /// <summary>The widths of the invisible frame around the window (window rectangle minus the visible frame), in pixels.</summary>
+    private (int Left, int Top, int Right, int Bottom) InvisibleBorders()
+    {
+        const int ExtendedFrameBounds = 9; // DWMWA_EXTENDED_FRAME_BOUNDS
+        var window = Handle;
+        if (!GetWindowRect(window, out var outer) || DwmGetWindowAttribute(window, ExtendedFrameBounds, out var visible, System.Runtime.InteropServices.Marshal.SizeOf<NativeRect>()) != 0)
+        {
+            return (0, 0, 0, 0);
+        }
+
+        return (Math.Max(0, visible.Left - outer.Left), Math.Max(0, visible.Top - outer.Top), Math.Max(0, outer.Right - visible.Right), Math.Max(0, outer.Bottom - visible.Bottom));
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct NativeRect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr window, out NativeRect rect);
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out NativeRect value, int size);
+
+    private Windows.Graphics.RectInt32 _minimizeRegion;
+
+    private const int SwMaximize = 3;
+    private const int SwMinimize = 6;
+    private const int SwRestore = 9;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr window, int command);
+
+    /// <summary>Puts the minimize button beside the system close button and tells Windows it is clickable although it sits over the drag strip.</summary>
+    private void PlaceMinimizeButton(FrameworkElement root, Button minimize)
+    {
+        var scale = root.XamlRoot?.RasterizationScale ?? 1.0;
+        minimize.Margin = new Thickness(0, 0, AppWindow.TitleBar.RightInset / scale, 0);
+        if (minimize.ActualWidth <= 0)
+        {
+            return;
+        }
+
+        var bounds = minimize.TransformToVisual(root).TransformBounds(new Windows.Foundation.Rect(0, 0, minimize.ActualWidth, minimize.ActualHeight));
+        var region = new Windows.Graphics.RectInt32((int)(bounds.X * scale), (int)(bounds.Y * scale), (int)(bounds.Width * scale), (int)(bounds.Height * scale));
+        if (region.Equals(_minimizeRegion))
+        {
+            return;
+        }
+
+        _minimizeRegion = region;
+        Microsoft.UI.Input.InputNonClientPointerSource.GetForWindowId(AppWindow.Id).SetRegionRects(Microsoft.UI.Input.NonClientRegionKind.Passthrough, [region]);
+    }
+
+    /// <summary>Safety net: if anything moves, resizes or maximizes the visible window, it is fitted to the work area again.</summary>
+    private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        if ((args.DidPresenterChange || args.DidSizeChange || args.DidPositionChange) && sender.IsVisible
+            && sender.Presenter is OverlappedPresenter { State: not OverlappedPresenterState.Minimized })
+        {
+            KeepMaximized();
+        }
+    }
+
+    private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (_exiting || !ShouldCloseToTray())
+        {
+            return;
+        }
+
+        args.Cancel = true;
+        HideToTray();
+    }
+
+    /// <summary>Close to tray applies once setup is complete and the owner has not turned it off. If the setting cannot be read, closing exits.</summary>
+    private static bool ShouldCloseToTray()
+    {
+        try
+        {
+            return AppServices.Get<ISetupService>().IsSetupComplete && AppServices.Get<ISettingsService>().CloseToTray;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Hides the window (and its taskbar button) and shows the tray icon. The app keeps running: the backup and catalog schedules go on, and automatic log out
+    /// still counts idle time, so a window left in the tray signs out by itself.
+    /// </summary>
+    private void HideToTray()
+    {
+        _tray ??= new TrayIcon(Handle, TrayLabels, BringToFront, () => DispatcherQueue.TryEnqueue(Exit));
+        _tray.Show();
+        AppWindow.Hide();
+    }
+
+    private static (string Open, string Exit) TrayLabels()
+    {
+        var localizer = AppServices.Get<ILocalizer>();
+        return (localizer["Tray_Open"], localizer["Tray_Exit"]);
+    }
+
+    /// <summary>Shows the window again and puts it in front: from the tray icon, or when a second launch is redirected here.</summary>
+    public void BringToFront()
+    {
+        _tray?.Hide();
+        AppWindow.Show();
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
+        {
+            _ = ShowWindow(Handle, SwRestore);
+        }
+
+        KeepMaximized();
+        Activate();
+        TrayIcon.BringToForeground(Handle);
+    }
+
+    /// <summary>Really closes the app (tray Exit), whatever the close-to-tray setting says.</summary>
+    public void Exit()
+    {
+        _exiting = true;
+        _tray?.Dispose();
+        Close();
+    }
 
     /// <summary>The time the splash stays on screen.</summary>
     private static readonly TimeSpan SplashDuration = TimeSpan.FromSeconds(2);
@@ -135,7 +324,7 @@ public sealed partial class MainWindow : Window
     private async void Transition(Action swap, bool crossFade, int fadeMilliseconds = SplashFadeMilliseconds)
     {
         if (!crossFade || _isTransitioning || Content is not Grid host || HostFrame.Content is null
-            || host.ActualWidth <= 0 || !new UISettings().AnimationsEnabled)
+            || host.ActualWidth <= 0 || !AppWindow.IsVisible || !new UISettings().AnimationsEnabled)
         {
             swap();
             return;
