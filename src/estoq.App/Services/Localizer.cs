@@ -73,7 +73,16 @@ public sealed class Localizer : ILocalizer
         }
         catch (InvalidOperationException)
         {
-            // Not running packaged: nothing to persist to; the language still applies for this run.
+            // Not packaged (the installer build): keep it in a small file instead.
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(FallbackFile)!);
+                File.WriteAllText(FallbackFile, Language == AppLanguage.Spanish ? SpanishCode : "en");
+            }
+            catch (IOException)
+            {
+                // The language still applies for this run.
+            }
         }
     }
 
@@ -85,9 +94,20 @@ public sealed class Localizer : ILocalizer
         }
         catch (InvalidOperationException)
         {
-            return null;
+            try
+            {
+                return File.Exists(FallbackFile) ? File.ReadAllText(FallbackFile).Trim() : null;
+            }
+            catch (IOException)
+            {
+                return null;
+            }
         }
     }
+
+    /// <summary>Where the language is kept when the app is not packaged (ApplicationData is unavailable then).</summary>
+    private static string FallbackFile { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "estoq", "language.txt");
 
     private void Apply(AppLanguage language)
     {

@@ -45,7 +45,7 @@ Purchasing, Transactions and Analytics in the visual references are not part of 
 | F12 | Log out ([[sign-in]]) |
 | Esc | Close the open pop-up |
 
-Decided by the product owner on 2026-11-21. Only one pop-up is open at a time; another F key replaces it, the same key does nothing.
+Decided by the product owner on 2026-11-21. Only one pop-up is open at a time. The same F key again, the X and the Close button close it; another F key replaces it. All of these ask first (Discard / Keep editing) when the open pop-up holds unsaved work, and Discard then opens the pop-up of the key pressed.
 
 Inside pop-ups, local keys (for example "Complete Sale F2" in the POS mockup) conflict with the global keys. Working default: Complete sale uses Ctrl+Enter ([[open-questions]] Q16). Print receipt is F8 on the Sales page.
 

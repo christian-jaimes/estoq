@@ -27,9 +27,19 @@ Unit tests: `dotnet test estoq.Portable.slnf` builds and tests the portable proj
 
 Builds Release x64, copies the output into the `AppX` layout and launches the packaged app. Windows runs the app from `bin\x64\Release\<tfm>\AppX`, which also holds `Assets` (fonts, icons, logos). `dotnet build` writes the binaries one folder up, so registering that folder gives a stale or asset-less app (missing icons and logos); the script avoids it. The `AppX` layout is first created by the F5 package launch in Visual Studio.
 
+## Build the installer
+
+```powershell
+.\scripts\build-installer.ps1 -Version 0.1.0
+```
+
+Produces `artifacts\estoq-setup-0.1.0.exe`, the single file to hand to testers. Inno Setup 6 is downloaded and installed for the current user on the first run if it is missing. The script runs `dotnet publish` with `-r win-x64 --self-contained -p:WindowsPackageType=None`: an unpackaged app with the .NET runtime and Windows App Runtime bundled, so no MSIX, certificate or prerequisite install is involved. `installer\estoq.iss` wraps the result: per-user install (the first dialog offers all users), Start menu entry, optional desktop shortcut, English and Spanish setup, uninstaller that keeps `%ProgramData%\estoq`. `google-oauth.json` is bundled when it exists at the repository root.
+
+Day-to-day development still uses the packaged MSIX build (F5, `run-local.ps1`); only the installer build is unpackaged. When unpackaged, `ApplicationData` is unavailable, so the app language is kept in `%LocalAppData%\estoq\language.txt` (Services/Localizer.cs). Unsigned installers show a SmartScreen prompt; signing (Azure Trusted Signing or a code-signing certificate, then `signtool` or Inno's `SignTool`) can be added later without changing the flow.
+
 ## CI
 
-`.github/workflows/ci.yml`: a Windows job builds `src/estoq.App` in Release for x64. A Linux job runs the portable solution filter (`dotnet test estoq.Portable.slnf`).
+`.github/workflows/ci.yml`: a Windows job builds `src/estoq.App` in Release for x64. A Linux job runs the portable solution filter (`dotnet test estoq.Portable.slnf`). `release.yml` runs on `v*` tags: it injects Google OAuth, runs `build-installer.ps1` and attaches `estoq-setup-<version>.exe` to a GitHub Release (a tag with a suffix such as `v0.0.1-test` becomes a pre-release).
 
 ## Data during development
 
