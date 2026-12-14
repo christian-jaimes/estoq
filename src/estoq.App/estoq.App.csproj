@@ -44,9 +44,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Assets\**\*.png" />
-    <Content Include="Assets\**\*.jpg" />
-    <Content Include="Assets\Fonts\*.ttf" />
+    <!-- Explicit CopyToPublishDirectory: the installer build (dotnet publish, unpackaged) otherwise leaves Assets out and every image, logo and icon font is missing. -->
+    <Content Include="Assets\**\*.png" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\**\*.jpg" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\*.ttf" CopyToPublishDirectory="PreserveNewest" />
     <!-- The Google client id for Drive backup. Not in git (see google-oauth.template.json); copied beside the app only when the file exists. -->
     <Content Include="..\..\google-oauth.json" Link="google-oauth.json" Condition="Exists('..\..\google-oauth.json')"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
