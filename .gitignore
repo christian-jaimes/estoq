@@ -22,3 +22,4 @@ google-oauth.json
 google.token
 backup.key
 backup.salt
+artifacts/

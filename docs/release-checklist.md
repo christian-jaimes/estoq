@@ -49,8 +49,14 @@ Set up first: `google-oauth.json` next to the app (git-ignored) or `ESTOQ_GOOGLE
 - [ ] In the tray past the automatic log out time: opening shows sign-in. A scheduled backup still runs while in the tray.
 - [ ] Windows sign-out or restart is not blocked while the app is in the tray. Spanish: tray menu and the Window card read correctly.
 
-## Packaging (R8)
+## Installer (CPT67)
 
-- [ ] Code signing certificate for the MSIX.
+- [ ] Dry run: push a throwaway tag (`v0.0.1-test`), check the `release` workflow attaches `estoq-setup-0.0.1.exe` to a pre-release.
+- [ ] On a clean Windows 10/11 PC without Visual Studio or .NET: double-click the installer, accept the SmartScreen prompt (More info > Run anyway), finish setup, the app opens to the setup wizard with fonts, icons and logos.
+- [ ] Start menu entry and desktop shortcut work; the app runs once (second launch focuses it); close-to-tray works.
+- [ ] Language choice (EN/ES) is kept after restart (unpackaged language file).
+- [ ] Google sign-in (loopback) and backup/restore, including the restart after a restore, work unpackaged.
+- [ ] Label printing and file save/open dialogs (CSV, reports, pictures) work.
+- [ ] Installing a newer version over the old one keeps the data; uninstall removes the program but keeps `%ProgramData%\estoq`.
+- [ ] Code signing (later): Azure Trusted Signing or a certificate, to remove the SmartScreen prompt.
 - [ ] Version number and release notes.
-- [ ] Install the package on a second clean machine and run the list above again.

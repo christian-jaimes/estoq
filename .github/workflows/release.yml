@@ -7,7 +7,7 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: read
+  contents: write # attaches the installer to the GitHub Release
 
 jobs:
   build:
@@ -32,10 +32,39 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($cfg.clientId)) { throw 'GOOGLE_OAUTH_JSON has no clientId.' }
           Set-Content -Path google-oauth.json -Value $env:GOOGLE_OAUTH_JSON -Encoding utf8
 
-      - name: Build
-        run: dotnet build src/estoq.App/estoq.App.csproj --configuration Release -p:Platform=x64
+      - name: Version from the tag
+        id: ver
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          # Inno Setup and the assembly want numbers only: v0.0.1-test -> 0.0.1
+          $num = ($v -split '-')[0]
+          "version=$num" >> $env:GITHUB_OUTPUT
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Build the installer
+        shell: pwsh
+        run: ./scripts/build-installer.ps1 -Version '${{ steps.ver.outputs.version }}'
 
       - name: Remove the secret file from the runner
         if: always()
         shell: pwsh
         run: Remove-Item google-oauth.json -ErrorAction SilentlyContinue
+
+      - name: Publish the GitHub Release
+        # Test tags (v0.0.1-test) become pre-releases so they never look like the real one.
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ github.ref_name }}'
+          $installer = "artifacts/estoq-setup-${{ steps.ver.outputs.version }}.exe"
+          $flags = @()
+          if ($tag -like '*-*') { $flags += '--prerelease' }
+          gh release create $tag $installer --title "estoq $tag" --generate-notes @flags

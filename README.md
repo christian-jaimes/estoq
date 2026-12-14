@@ -159,13 +159,11 @@ Product picture files on your computer are not encrypted yet. They are encrypted
 
 ## Install (preview testers)
 
-<!-- TODO: link the GitHub Release for v0.1.0 when the MSIX package is published. The package needs a code-signing certificate (release item R8). -->
+Download **estoq-setup-<version>.exe** from the [Releases page](https://github.com/christian-jaimes/estoq/releases) and double-click it. Windows 10 (version 1809 or later) or Windows 11, 64-bit, is required. Nothing else needs to be installed.
 
-The v0.1.0 preview package will be attached to the **v0.1.0** release on this repository's Releases page. Windows 10 (version 1809 or later) or Windows 11 is required.
+The installer is not code-signed yet, so Windows SmartScreen may say "Windows protected your PC": click **More info**, then **Run anyway**. It installs for the current user (no administrator prompt), adds a Start menu entry and an optional desktop shortcut, and can be removed from Settings > Apps. Uninstalling keeps your store data (`%ProgramData%\estoq`). Read the [changelog](CHANGELOG.md) before you test: it lists the known gaps and how to report bugs.
 
-The package is not code-signed yet, so Windows may show a SmartScreen warning. Read the [changelog](CHANGELOG.md) before you test: it lists the known gaps and how to report bugs.
-
-Until the package is published, build from source below.
+To build the installer yourself, see [Build the installer](docs/technical/development.md#build-the-installer).
 
 ## Build from source
 
